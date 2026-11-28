@@ -1,65 +1,189 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { mplusSeasonsQuery, type PveBoard } from '@/api/pve';
-import { isLadderRole } from '@/api/pvp';
+import { isLadderRole, type LadderRole } from '@/api/pvp';
 import { GameIcon } from '@/components/GameIcon';
 import { Page, PageTitle } from '@/components/Page';
 import { tabBar } from '@/components/tabBar';
 import { IconFilter } from '@/components/widgets/IconFilter';
 import { PveTierList } from '@/components/widgets/TierLists';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid';
-import { classSpecRoleTree } from '@/components/widgets/filterTrees';
-import { regionLabel } from '@/i18n/labels';
+import { classRoleTree, classSpecRoleTree, classSpecTree } from '@/components/widgets/filterTrees';
+import { regionLabel, roleText } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets';
 import { MPLUS_BOARDS, liveSeason, type MplusBoardSearch } from '@/lib/mplusBoard';
+import { ALL } from '@/lib/mplusParams';
 import { useSite } from '@/lib/site';
+import { resolveClass } from '@/lib/wow/classes';
+import { roleKindOfSlug } from '@/lib/wow/roles';
+import { resolveSpec } from '@/lib/wow/specs';
 import { MplusLeaderboard } from './MplusLeaderboard';
 import { MplusSeasonInfo } from './MplusSeasonInfo';
+import { PveRepresentationWidget } from './PveRepresentationWidget';
 import styles from './MplusCharactersPage.module.css';
 
 /**
- * Mythic+ → Leaderboards → All Characters (the user, 2026-11-28): every character by
- * Mythic+ score this season, from `/pve/mplus-leaderboard`, on the large board
- * (MplusLeaderboard). Above it: the heading with the season's facts (MplusSeasonInfo: name,
- * dates, the region's top 0.1% and 1% scores), the region bar (World and the
- * five Raider.io regions, China included) and the leaderboard's class → spec / role filter.
- * Everything is in the URL (`?region=eu&class=mage&spec=fire&page=2`).
+ * Which Mythic+ board page this is (the user, 2026-11-28: one page in three menus):
+ * - `all`: All Characters, the filter in the URL's query (`?class&spec&role`);
+ * - `specs`: Specs, a class and spec in the path (`specs/mage/fire`, `specs/mage/all`);
+ * - `roles`: Classes & Roles, a class and role in the path (`roles/druid/melee`, `…/all`).
+ */
+export type MplusBoardSection =
+  | { kind: 'all' }
+  | { kind: 'specs'; cls: string; spec: string }
+  | { kind: 'roles'; cls: string; role: string };
+
+/**
+ * The Mythic+ character board (the user, 2026-11-28): every character by Mythic+ score this
+ * season, from `/pve/mplus-leaderboard`, on the large board (MplusLeaderboard). Above it:
+ * the heading (naming the filter: "Mythic+ Leaderboard · Mage · Fire") with the season's
+ * facts (MplusSeasonInfo), the region bar (World and the five Raider.io regions), the
+ * compact tier list and the section's filter: class → spec and roles (All Characters),
+ * class → spec (Specs), class → role (Classes & Roles). Below, the spec representation.
+ *
+ * Specs and Classes & Roles keep their filter in the path, so a pick there opens that page;
+ * clearing it goes back to All Characters. The region and page are in the query everywhere.
  */
 export function MplusCharactersPage({
+  section = { kind: 'all' },
   search,
   onSearch,
 }: {
+  section?: MplusBoardSection;
   search: MplusBoardSearch;
   onSearch: (next: MplusBoardSearch) => void;
 }) {
   const { t, name } = useI18n();
   const site = useSite();
-  const tree = useMemo(() => classSpecRoleTree(name, t), [name, t]);
+  const navigate = useNavigate();
+  const tree = useMemo(
+    () =>
+      section.kind === 'all'
+        ? classSpecRoleTree(name, t)
+        : section.kind === 'specs'
+          ? classSpecTree(name)
+          : classRoleTree(name, t),
+    [section.kind, name, t],
+  );
   const region = search.region ?? 'world';
   const page = search.page ?? 1;
-  const { class: cls, spec, role } = search;
+  // The board's filter: the query's on All Characters, the path's on the other two
+  const cls = section.kind === 'all' ? search.class : section.cls;
+  const spec =
+    section.kind === 'all'
+      ? search.spec
+      : section.kind === 'specs' && section.spec !== ALL
+        ? section.spec
+        : undefined;
+  const role =
+    section.kind === 'all'
+      ? search.role
+      : section.kind === 'roles' && section.role !== ALL
+        ? (section.role as LadderRole)
+        : undefined;
+  const c = cls ? resolveClass(cls) : undefined;
+  const sp = c && spec ? resolveSpec(spec, c.slug) : undefined;
+  const kind = role ? roleKindOfSlug(role) : null;
+  const title = [
+    t('mplus.boardTitle'),
+    c && name('classes', c.id, c.name),
+    sp && name('specs', sp.id, sp.name),
+    kind && roleText(t, kind),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const regionSearch = region === 'world' ? undefined : region;
 
   // The live season: the region's own, on World the newest any region is on (Soulseeker's
   // `current`); its dungeons are the board's tile columns
   const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, region);
   const art = iconUrl('game-modes/mplus');
 
-  const linkFor = (r: PveBoard) => ({
-    to: '/$game/$locale/pve/mythic-plus/characters' as const,
-    params: site,
-    search: { ...search, region: r === 'world' ? undefined : r, page: undefined },
+  // A region tab: this page in that region, from page 1; the section's own route
+  const linkFor = (r: PveBoard) => {
+    const next = { region: r === 'world' ? undefined : r, page: undefined };
     // A key left out must be absent from the URL too, or its tab is marked current
-    activeOptions: { explicitUndefined: true },
-  });
+    const activeOptions = { explicitUndefined: true };
+    if (section.kind === 'specs')
+      return {
+        to: '/$game/$locale/pve/mythic-plus/specs/$class/$spec' as const,
+        params: { ...site, class: section.cls, spec: section.spec },
+        search: next,
+        activeOptions,
+      };
+    if (section.kind === 'roles')
+      return {
+        to: '/$game/$locale/pve/mythic-plus/roles/$class/$role' as const,
+        params: { ...site, class: section.cls, role: section.role },
+        search: next,
+        activeOptions,
+      };
+    return {
+      to: '/$game/$locale/pve/mythic-plus/characters' as const,
+      params: site,
+      search: { ...search, ...next },
+      activeOptions,
+    };
+  };
+
+  // A filter pick: All Characters keeps it in the query; the other two open its page, and
+  // a cleared filter goes back to All Characters
+  const pick = ([first, second]: string[]) => {
+    if (section.kind === 'all') {
+      onSearch({
+        region: search.region,
+        ...(first && !isLadderRole(first)
+          ? { class: first, spec: second }
+          : { role: isLadderRole(first) ? first : undefined }),
+      });
+      return;
+    }
+    if (!first) {
+      void navigate({
+        to: '/$game/$locale/pve/mythic-plus/characters',
+        params: site,
+        search: { region: regionSearch },
+      });
+      return;
+    }
+    if (section.kind === 'specs')
+      void navigate({
+        to: '/$game/$locale/pve/mythic-plus/specs/$class/$spec',
+        params: { ...site, class: first, spec: second ?? ALL },
+        search: { region: regionSearch },
+      });
+    else
+      void navigate({
+        to: '/$game/$locale/pve/mythic-plus/roles/$class/$role',
+        params: { ...site, class: first, role: second ?? ALL },
+        search: { region: regionSearch },
+      });
+  };
+  const filterValue =
+    section.kind === 'all'
+      ? cls
+        ? spec
+          ? [cls, spec]
+          : [cls]
+        : role
+          ? [role]
+          : []
+      : section.kind === 'specs'
+        ? spec
+          ? [section.cls, spec]
+          : [section.cls]
+        : role
+          ? [section.cls, role]
+          : [section.cls];
 
   return (
     <Page className={styles.page}>
       <div className={styles.headingRow}>
         <PageTitle className={styles.title}>
           {art && <GameIcon src={art} label="" shape="round" />}
-          <span>{t('mplus.boardTitle')}</span>
+          <span>{title}</span>
         </PageTitle>
         {season && <MplusSeasonInfo season={season} region={region} />}
       </div>
@@ -84,17 +208,16 @@ export function MplusCharactersPage({
         <PveTierList region={region} compact />
         <IconFilter
           options={tree}
-          value={cls ? (spec ? [cls, spec] : [cls]) : role ? [role] : []}
-          levels={[t('filter.classOrRole'), t('filter.spec')]}
-          label={t('filter.leaderboard')}
-          onChange={([first, sp]) =>
-            onSearch({
-              region: search.region,
-              ...(first && !isLadderRole(first)
-                ? { class: first, spec: sp }
-                : { role: isLadderRole(first) ? first : undefined }),
-            })
+          value={filterValue}
+          levels={
+            section.kind === 'all'
+              ? [t('filter.classOrRole'), t('filter.spec')]
+              : section.kind === 'specs'
+                ? [t('filter.class'), t('filter.spec')]
+                : [t('filter.class'), t('filter.role')]
           }
+          label={t('filter.leaderboard')}
+          onChange={pick}
         />
         <MplusLeaderboard
           region={region}
@@ -107,6 +230,9 @@ export function MplusCharactersPage({
           // Page 1 is left out of the URL
           onPageChange={(next) => onSearch({ ...search, page: next > 1 ? next : undefined })}
         />
+        {/* At the foot, as the PvP bracket pages' cutoffs: who plays what this season, in the
+            board's region and filter (the user, 2026-11-28) */}
+        <PveRepresentationWidget region={region} role={role ?? 'all'} cls={cls} size="large" />
       </WidgetGrid>
     </Page>
   );

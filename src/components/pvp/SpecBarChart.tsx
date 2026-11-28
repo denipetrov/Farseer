@@ -1,13 +1,11 @@
-import { Link } from '@tanstack/react-router';
+import { Link, type LinkOptions } from '@tanstack/react-router';
 import { useId, useRef, useState, type CSSProperties } from 'react';
-import type { PvpBoard, PvpBracket } from '@/api/pvp';
 import { HoverCard } from '@/components/HoverCard';
 import { SpecIcon } from '@/components/SpecIcon';
 import { useI18n } from '@/i18n/useI18n';
 import { niceAxis, type ShownSpec } from '@/lib/representation';
-import { useSite } from '@/lib/site';
 import { classColorKey } from '@/lib/wow/classes';
-import { classOfSpec } from '@/lib/wow/specs';
+import { classOfSpec, type Spec } from '@/lib/wow/specs';
 import styles from './SpecBarChart.module.css';
 
 /**
@@ -15,27 +13,28 @@ import styles from './SpecBarChart.module.css';
  * - each bar in its class colour, 4px rounded at the top, on recessive gridlines;
  * - the spec's icon under its bar, the direct label (no rotated names);
  * - on hover or focus a card: the spec, its players and share, and its hero talents;
- * - each bar links to the spec's ladder on the bracket, in the region.
+ * - each bar links to the spec's board (`linkFor`: its PvP ladder, or its Mythic+ board).
  * Heights (`--h`) and gridline places (`--at`) are custom properties: values only the data
  * knows (the inline-style exception). It scrolls sideways when the page is narrow.
  */
 export function SpecBarChart({
   specs,
   classified,
-  bracket,
-  region,
+  linkFor,
   compact = false,
+  unit = 'players',
 }: {
   specs: readonly ShownSpec[];
   /** The snapshot's players with a known spec: shares are of them */
   classified: number;
-  bracket: PvpBracket;
-  region: PvpBoard;
+  /** Where a spec's bar leads */
+  linkFor: (sp: Spec) => LinkOptions;
   /** A shorter plot, for the home's widgets */
   compact?: boolean;
+  /** What a count is: players (PvP), or picks (Mythic+ roster places) */
+  unit?: 'players' | 'picks';
 }) {
   const { t, name, locale } = useI18n();
-  const site = useSite();
   const cardId = useId();
   const anchor = useRef<HTMLElement | null>(null);
   const [hovered, setHovered] = useState<ShownSpec | null>(null);
@@ -55,7 +54,7 @@ export function SpecBarChart({
 
   return (
     <div className={styles.chart} data-compact={compact || undefined}>
-      <span className={styles.axisTitle}>{t('rep.players')}</span>
+      <span className={styles.axisTitle}>{t(unit === 'picks' ? 'rep.picks' : 'rep.players')}</span>
       {/* The axis: its values beside the gridlines */}
       <ol className={styles.axis} aria-hidden>
         {/* Unseen, in the flow: widens the column to the widest value ("2,000"), which the
@@ -80,9 +79,7 @@ export function SpecBarChart({
               return (
                 <li key={`${s.sp.classSlug}-${s.sp.slug}`} className={styles.column}>
                   <Link
-                    to="/$game/$locale/pvp/leaderboards/$bracket/$class/$spec"
-                    params={{ ...site, bracket, class: s.sp.classSlug, spec: s.sp.slug }}
-                    search={region === 'world' ? {} : { region }}
+                    {...linkFor(s.sp)}
                     className={styles.bar}
                     data-class-color={classColorKey(s.sp.classSlug)}
                     style={{ '--h': s.entry.count / top } as CSSProperties}
@@ -109,7 +106,11 @@ export function SpecBarChart({
             {specName(hovered)}
           </span>
           <span className={styles.cardLine}>
-            <strong>{t('rep.playersCount', { count: num(hovered.entry.count) })}</strong>
+            <strong>
+              {t(unit === 'picks' ? 'rep.picksCount' : 'rep.playersCount', {
+                count: num(hovered.entry.count),
+              })}
+            </strong>
             {pct(hovered.entry.count / (classified || 1))}
           </span>
           {hovered.entry.heroTalents.map((h) => (

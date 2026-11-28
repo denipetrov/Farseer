@@ -252,5 +252,10 @@
   "mplus.top1": "Top 1 % en {region}: {score}+",
   "mplus.factTop01": "Top 0,1 %",
   "mplus.factTop1": "Top 1 %",
-  "tier.disclaimerPve": "La lista se basa en partidas de Mítica+ actuales: los cambios recientes tardan en mover el meta, y la lista con él."
+  "tier.disclaimerPve": "La lista se basa en partidas de Mítica+ actuales: los cambios recientes tardan en mover el meta, y la lista con él.",
+  "rep.allDungeons": "Todas las mazmorras",
+  "rep.pveMissing": "Aún no hay recuento para esta región y mazmorra.",
+  "rep.pveSummary": "{runs} partidas · {slots} plazas de grupo, cada una contada",
+  "rep.picksCount": "{count} plazas",
+  "rep.picks": "Plazas"
 }

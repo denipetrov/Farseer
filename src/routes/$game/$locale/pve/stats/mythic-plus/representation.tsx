@@ -1,7 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusStatsPage } from '@/components/pve/MplusPages';
+import { PveRepresentationPage } from '@/components/pve/PveRepresentationPage';
+import { validatePveRepresentationSearch } from '@/lib/pveRepresentation';
 
-/** Which specs are played in Mythic+, and how much. */
+/** Which specs are played in Mythic+, and how much (`?region&dungeon&role`) */
 export const Route = createFileRoute('/$game/$locale/pve/stats/mythic-plus/representation')({
-  component: () => <MplusStatsPage stat="representation" />,
+  validateSearch: validatePveRepresentationSearch,
+  component: function Page() {
+    return <PveRepresentationPage search={Route.useSearch()} />;
+  },
 });

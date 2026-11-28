@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import type { CSSProperties } from 'react';
 import {
   PVP_BOARDS,
   PVP_BRACKETS,
@@ -9,15 +8,10 @@ import {
   type PvpBoard,
   type PvpBracket,
   type RepresentationRating,
-  type RepresentedSpec,
 } from '@/api/pvp';
 import { ApiError } from '@/api/errors';
-import { ClassIcon } from '@/components/ClassIcon';
 import { GameIcon } from '@/components/GameIcon';
-import { HeroTalentIcon } from '@/components/HeroTalentIcon';
 import { Page, PageTitle } from '@/components/Page';
-import { RoleIcon } from '@/components/RoleIcon';
-import { SpecIcon } from '@/components/SpecIcon';
 import { tabBar } from '@/components/tabBar';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget';
 import { regionLabel } from '@/i18n/labels';
@@ -30,15 +24,13 @@ import {
   daysBefore,
   representationColumns,
   shownSpecs,
-  type RepresentationColumn,
   type RepresentationDay,
   type RepresentationSearch,
 } from '@/lib/representation';
 import { useSite } from '@/lib/site';
-import { classColorKey } from '@/lib/wow/classes';
 import { seasonDates } from '@/lib/wow/pvpSeason';
-import { classOfSpec } from '@/lib/wow/specs';
 import type { TierRole } from '@/lib/wow/tierRoles';
+import { RepresentationColumns } from './RepresentationColumns';
 import { SpecBarChart } from './SpecBarChart';
 import { RatingSelect, RoleTabs } from './StatsControls';
 import styles from './RepresentationPage.module.css';
@@ -57,20 +49,6 @@ const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
   rbg: 'bracketShort.rbg',
 };
 
-const COLUMN_LABEL: Record<RepresentationColumn, MessageKey> = {
-  melee: 'tier.role.melee',
-  ranged: 'tier.role.ranged',
-  healer: 'tier.role.healer',
-  tank: 'tier.role.tank',
-};
-
-/** The columns' stacks: Tanks sit under Healers, as in the user's example */
-const STACKS: readonly (readonly RepresentationColumn[])[] = [
-  ['melee'],
-  ['ranged'],
-  ['healer', 'tank'],
-];
-
 /**
  * PvP Stats → Spec Representation (the user's design, 2026-11-27): who plays what at or
  * above a rating, on one day, from `GET /pvp/spec-representation` (one snapshot a day;
@@ -87,7 +65,7 @@ const STACKS: readonly (readonly RepresentationColumn[])[] = [
  * Everything is in the URL (`?bracket=3v3&region=us&rating=2100&role=healer&day=7`).
  */
 export function RepresentationPage({ search }: { search: RepresentationSearch }) {
-  const { t, name, locale } = useI18n();
+  const { t, locale } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
   const bracket = search.bracket ?? 'shuffle';
@@ -112,8 +90,6 @@ export function RepresentationPage({ search }: { search: RepresentationSearch })
   const missing = snapshot.error instanceof ApiError && snapshot.error.status === 404;
 
   const num = (n: number) => n.toLocaleString(locale.htmlLang);
-  const pct = (n: number) =>
-    n.toLocaleString(locale.htmlLang, { style: 'percent', maximumFractionDigits: 2 });
   const dateText = (iso: string) =>
     new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeZone: 'UTC' }).format(
       new Date(`${iso}T00:00:00Z`),
@@ -251,8 +227,11 @@ export function RepresentationPage({ search }: { search: RepresentationSearch })
             <SpecBarChart
               specs={shown}
               classified={data.classified}
-              bracket={bracket}
-              region={region}
+              linkFor={(sp) => ({
+                to: '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec',
+                params: { ...site, bracket, class: sp.classSlug, spec: sp.slug },
+                search: region === 'world' ? {} : { region },
+              })}
             />
           </div>
         )}
@@ -263,115 +242,16 @@ export function RepresentationPage({ search }: { search: RepresentationSearch })
           <p className={styles.summary}>
             {t('rep.summary', { classified: num(data.classified), total: num(data.total) })}
           </p>
-          <div className={styles.columns}>
-            {STACKS.map((stack) => {
-              const cols = columns.filter((c) => stack.includes(c.column));
-              return cols.length ? (
-                <div key={stack[0]} className={styles.stack}>
-                  {cols.map((col) => {
-                    const most = col.rows[0]?.entry.count ?? 0;
-                    return (
-                      <section key={col.column} className={styles.column}>
-                        <header className={styles.columnHeader}>
-                          <h2>
-                            <ColumnRoleIcon column={col.column} />
-                            {t(COLUMN_LABEL[col.column])}
-                          </h2>
-                          <span>{t('rep.playersCount', { count: num(col.players) })}</span>
-                        </header>
-                        <ol className={styles.rows}>
-                          {col.rows.map(({ entry, sp }, i) => (
-                            <li key={`${sp.classSlug}-${sp.slug}`}>
-                              <Link
-                                to="/$game/$locale/pvp/leaderboards/$bracket/$class/$spec"
-                                params={{ ...site, bracket, class: sp.classSlug, spec: sp.slug }}
-                                search={region === 'world' ? {} : { region }}
-                                className={styles.row}
-                                data-class-color={classColorKey(sp.classSlug)}
-                                title={t('spec.label', {
-                                  spec: name('specs', sp.id, sp.name),
-                                  class: name('classes', classOfSpec(sp).id, classOfSpec(sp).name),
-                                })}
-                              >
-                                <span className={styles.place}>{i + 1}</span>
-                                <ClassIcon cls={sp.classSlug} size="sm" />
-                                <SpecIcon spec={sp.id} size="sm" />
-                                <span className={styles.count}>{num(entry.count)}</span>
-                                <span className={styles.share}>
-                                  {pct(col.players ? entry.count / col.players : 0)}
-                                </span>
-                                {/* Against the column's most: --share (0–1), from the data */}
-                                <span
-                                  className={styles.bar}
-                                  style={
-                                    { '--share': most ? entry.count / most : 0 } as CSSProperties
-                                  }
-                                  aria-hidden
-                                />
-                              </Link>
-                              <HeroSplit entry={entry} classSlug={sp.classSlug} />
-                            </li>
-                          ))}
-                        </ol>
-                      </section>
-                    );
-                  })}
-                </div>
-              ) : null;
+          <RepresentationColumns
+            columns={columns}
+            linkFor={(sp) => ({
+              to: '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec',
+              params: { ...site, bracket, class: sp.classSlug, spec: sp.slug },
+              search: region === 'world' ? {} : { region },
             })}
-          </div>
+          />
         </>
       )}
     </Page>
-  );
-}
-
-/**
- * Under a spec, the split between its hero talents (the user, 2026-11-27): one bar in two
- * tones of the class colour (the most played first, full; the other lighter), each tree's
- * icon, name and share at its end. Shares are of the spec's players whose hero talents are
- * known (`heroTalentsClassified`); the counts are on hover. Nothing when none are known.
- */
-function HeroSplit({ entry, classSlug }: { entry: RepresentedSpec; classSlug: string }) {
-  const { t, name, locale } = useI18n();
-  const trees = [...entry.heroTalents].sort((a, b) => b.count - a.count);
-  if (!entry.heroTalentsClassified || !trees.length) return null;
-  const pct = (n: number) =>
-    n.toLocaleString(locale.htmlLang, { style: 'percent', maximumFractionDigits: 0 });
-  const label = (h: (typeof trees)[number]) => name('heroTalents', h.id, h.name);
-  const hover = trees
-    .map(
-      (h) =>
-        `${label(h)}: ${t('rep.playersCount', { count: h.count.toLocaleString(locale.htmlLang) })}`,
-    )
-    .join(' · ');
-
-  return (
-    <div className={styles.hero} data-class-color={classColorKey(classSlug)} title={hover}>
-      <ul className={styles.heroTrees}>
-        {trees.map((h) => (
-          <li key={h.id}>
-            <HeroTalentIcon tree={h.id} size="sm" />
-            <span className={styles.heroName}>{label(h)}</span>
-            <span className={styles.heroShare}>{pct(h.share)}</span>
-          </li>
-        ))}
-      </ul>
-      {/* Each tree's part grows by its count: --part, from the data */}
-      <div className={styles.heroBar} aria-hidden>
-        {trees.map((h) => (
-          <span key={h.id} style={{ '--part': h.count } as CSSProperties} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** A column's role icon beside its name (the user, 2026-11-27) */
-function ColumnRoleIcon({ column }: { column: RepresentationColumn }) {
-  return column === 'melee' || column === 'ranged' ? (
-    <RoleIcon role="dps" subRole={column} size="sm" />
-  ) : (
-    <RoleIcon role={column} size="sm" />
   );
 }

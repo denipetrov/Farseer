@@ -61,8 +61,11 @@ export function RepresentationWidget({
           <SpecBarChart
             specs={specs}
             classified={data.classified}
-            bracket={bracket}
-            region={region}
+            linkFor={(sp) => ({
+              to: '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec',
+              params: { ...site, bracket, class: sp.classSlug, spec: sp.slug },
+              search: region === 'world' ? {} : { region },
+            })}
             compact
           />
         )}

@@ -268,6 +268,57 @@ export const mplusLeaderboardQuery = ({
     staleTime: 60_000,
   });
 
+/** A spec in `GET /pve/spec-representation`, counted by roster slot */
+export interface PveRepresentedSpec {
+  class: string;
+  spec: string;
+  classId: number | null;
+  specId: number | null;
+  className: string | null;
+  specName: string | null;
+  role: 'dps' | 'healer' | 'tank' | null;
+  /** Roster slots: a player in forty runs counts forty times */
+  count: number;
+  /** Of all classified slots, 0–100 (not 0–1 as the PvP share) */
+  percent: number;
+  /** Of its role's slots, 0–100 */
+  rolePercent: number;
+}
+
+/** `GET /pve/spec-representation`: one season's snapshot, a region and a dungeon (or all) */
+export interface PveSpecRepresentation {
+  region: PveBoard;
+  season: string;
+  /** A dungeon slug, or `all` */
+  dungeon: string;
+  /** `live`: still moving; `archive`: final */
+  source: 'live' | 'archive';
+  computedAt: string;
+  runs: number;
+  slots: number;
+  classified: number;
+  roles: { dps: number; tank: number; healer: number };
+  /** Most played first */
+  specs: PveRepresentedSpec[];
+}
+
+/**
+ * Which specs a Mythic+ season's best runs were played with (the spec representation page
+ * and its home widgets; the user, 2026-11-28). Per season, not per day: Rankwarden
+ * recomputes the live season after every pass. A snapshot not counted yet is a 404.
+ */
+export const pveSpecRepresentationQuery = (region: PveBoard, dungeon = 'all', season = 'current') =>
+  queryOptions({
+    queryKey: ['pve', 'spec-representation', region, dungeon, season],
+    queryFn: ({ signal }) =>
+      api.get<PveSpecRepresentation>(
+        '/pve/spec-representation',
+        { region, dungeonSlug: dungeon, season },
+        signal,
+      ),
+    staleTime: 10 * 60_000,
+  });
+
 /** A guild as the PvE boards name it. Fields other than `id` are null for a guild not stored. */
 export interface PveGuildRef {
   id: number;

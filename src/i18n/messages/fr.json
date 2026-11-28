@@ -252,5 +252,10 @@
   "mplus.top1": "Top 1 % en {region} : {score}+",
   "mplus.factTop01": "Top 0,1 %",
   "mplus.factTop1": "Top 1 %",
-  "tier.disclaimerPve": "Le classement est tiré des clés Mythique+ en cours : les up et les nerfs récents mettent du temps à faire bouger la méta, et le classement avec elle."
+  "tier.disclaimerPve": "Le classement est tiré des clés Mythique+ en cours : les up et les nerfs récents mettent du temps à faire bouger la méta, et le classement avec elle.",
+  "rep.allDungeons": "Tous les donjons",
+  "rep.pveMissing": "Pas encore de décompte pour cette région et ce donjon.",
+  "rep.pveSummary": "{runs} clés · {slots} places de groupe, chacune comptée",
+  "rep.picksCount": "{count} places",
+  "rep.picks": "Places"
 }

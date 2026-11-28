@@ -519,6 +519,15 @@ below).
   and is not found otherwise. Names: `raidName` / `bossName` (`/i18n/names`, else English).
 - `stats/mythic-plus/{representation,compositions,cutoffs}` (`stats/` opens the first),
   `tier-list`.
+- **Specs and Classes & Roles are the same board** (the user, 2026-11-28):
+  `mythic-plus/specs/$class/$spec` and `mythic-plus/roles/$class/$role` (`all` = the whole
+  class) render `MplusCharactersPage` with a `section` (`{ kind: 'specs' | 'roles', cls,
+spec | role }`): the filter comes from the path, the query keeps only `region` and
+  `page`. Their filter rows are class → spec (`classSpecTree`) and class → role
+  (`classRoleTree`); a pick opens that path (a class alone → `…/all`), clearing goes back
+  to All Characters. The heading names the filter ("Mythic+ Leaderboard · Druid · Melee
+  DPS"); region tabs keep the section's route; the representation chart follows (`cls`,
+  `role`). The archive versions are still placeholders (`MplusPages.tsx`).
 - **Mythic+ All Characters board** (`mythic-plus/characters?region&class&spec&role&page`,
   `MplusCharactersPage.tsx` + `MplusLeaderboard.tsx`; the user's design of 2026-11-28, was
   Coming soon). `/pve/mplus-leaderboard` (`mplusLeaderboardQuery`, now with `class`/`spec`
@@ -551,6 +560,28 @@ below).
     title "Healers Tier List"; the board's remembered region). Spec links open this board
     filtered (`?class&spec&region`): the per-spec Mythic+ pages are still placeholders.
     Mythic+ lists say "made from live Mythic+ runs" (`tier.disclaimerPve`, `pve` prop).
+- **Mythic+ Spec Representation** (Mythic+ → Stats, `/pve/stats/mythic-plus/representation?
+region&dungeon&role`, `PveRepresentationPage.tsx`; the user, 2026-11-28, was Coming
+  soon). `GET /pve/spec-representation` (`pveSpecRepresentationQuery`): **per season, not
+  per day**, counted by roster place (a player in forty runs counts forty times), so the
+  page has **dungeon tabs** (All dungeons + each dungeon's icon and short name) where PvP
+  has rating and day. Specs are mapped into the PvP shape (`asRepresentedSpecs`:
+  `percent` 0–100 → `share` 0–1, no hero talents; tested) so the PvP pieces draw them:
+  `SpecBarChart` (now takes `linkFor` and `unit="picks"`) and **`RepresentationColumns`**
+  (extracted from the PvP page, shared; `countKey="rep.picksCount"`). Specs link to the
+  Mythic+ board filtered (`?class&spec&region`). "800,796 runs · 4,003,868 roster places,
+  each counted". A snapshot not counted yet is a 404 ("No count for this region and
+  dungeon yet").
+  - **On the PvE home** (`PveRepresentationWidget.tsx`): under each role's board (the
+    `PveHomeRole` column now spans 3 subgrid rows: tier list, board, representation),
+    that role's specs (≤ 14, all fit the compact chart), every dungeon, the board's region;
+    "View full spec representation" to the page on that role and region.
+  - **At the foot of the Mythic+ board** (the user, 2026-11-28; as the PvP bracket pages'
+    cutoffs): `PveRepresentationWidget size="large"` with the board's region and filter
+    (role, or class: `cls` keeps that class's specs). The widget now takes `region`,
+    `role` and `cls` from its owner (the home passes the role board's remembered region).
+    `SpecBarChart` columns are `flex: 1 0 26px` (were 30px) so 40 specs fit a full-width
+    widget without scrolling.
   - **Compact version on the PvE home** (`MplusRoleWidget.tsx`; the user, 2026-11-28):
     four medium widgets, two by two: Melee DPS, Ranged DPS, Healers, Tanks (`role` sent
     as `subRole` for melee/ranged). `MplusLeaderboard size="medium"`: the top 10, no

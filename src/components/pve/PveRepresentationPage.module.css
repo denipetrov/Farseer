@@ -1,0 +1,83 @@
+/*
+ * The Mythic+ spec representation page: the PvP page's layout (RepresentationPage.module.css),
+ * with dungeon tabs (icon and short name) in place of the rating and day.
+ */
+main.page {
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+/* Rating, role and day, on one row, wrapping when narrow */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* A day before the first with data */
+.controls [aria-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chartHeader {
+  gap: var(--space-2);
+}
+
+.chartTitle {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chartMeta {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.chartBody {
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.skeleton {
+  height: 320px;
+  margin: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.summary {
+  margin: var(--space-2) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* A dungeon tab: its art (as given) and short name */
+.dungeonTab {
+  gap: var(--space-1);
+}
+
+.dungeonTab > img {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+}

@@ -252,5 +252,10 @@
   "mplus.top1": "Top 1% in {region}: {score}+",
   "mplus.factTop01": "Top 0.1%",
   "mplus.factTop1": "Top 1%",
-  "tier.disclaimerPve": "The tier list is made from live Mythic+ runs: recent buffs and nerfs take time to shift the meta, and the tier list with it."
+  "tier.disclaimerPve": "The tier list is made from live Mythic+ runs: recent buffs and nerfs take time to shift the meta, and the tier list with it.",
+  "rep.allDungeons": "All dungeons",
+  "rep.pveMissing": "No count for this region and dungeon yet.",
+  "rep.pveSummary": "{runs} runs · {slots} roster places, each counted",
+  "rep.picksCount": "{count} picks",
+  "rep.picks": "Picks"
 }

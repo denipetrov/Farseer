@@ -252,5 +252,10 @@
   "mplus.top1": "Top 1% em {region}: {score}+",
   "mplus.factTop01": "Top 0,1%",
   "mplus.factTop1": "Top 1%",
-  "tier.disclaimerPve": "A lista vem de corridas de Mítica+ atuais: buffs e nerfs recentes levam tempo para mudar o meta, e a lista com ele."
+  "tier.disclaimerPve": "A lista vem de corridas de Mítica+ atuais: buffs e nerfs recentes levam tempo para mudar o meta, e a lista com ele.",
+  "rep.allDungeons": "Todas as masmorras",
+  "rep.pveMissing": "Ainda não há contagem para esta região e masmorra.",
+  "rep.pveSummary": "{runs} corridas · {slots} vagas de grupo, cada uma contada",
+  "rep.picksCount": "{count} vagas",
+  "rep.picks": "Vagas"
 }

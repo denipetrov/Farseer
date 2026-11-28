@@ -96,7 +96,8 @@
 
 .column {
   display: grid;
-  flex: 1 0 30px;
+  /* As narrow as its 24px icon allows, so 40 specs fit a full-width widget */
+  flex: 1 0 26px;
   grid-template-rows: var(--plot) auto;
   justify-items: center;
   gap: var(--space-2);

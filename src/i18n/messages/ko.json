@@ -252,5 +252,10 @@
   "mplus.top1": "{region} 상위 1%: {score}+",
   "mplus.factTop01": "상위 0.1%",
   "mplus.factTop1": "상위 1%",
-  "tier.disclaimerPve": "등급표는 현재 신화+ 기록으로 만듭니다. 최근의 상향과 하향이 메타와 등급표에 반영되기까지는 시간이 걸립니다."
+  "tier.disclaimerPve": "등급표는 현재 신화+ 기록으로 만듭니다. 최근의 상향과 하향이 메타와 등급표에 반영되기까지는 시간이 걸립니다.",
+  "rep.allDungeons": "모든 던전",
+  "rep.pveMissing": "이 지역과 던전은 아직 집계되지 않았습니다.",
+  "rep.pveSummary": "{runs}회 기록 · 파티 자리 {slots}개, 각각 집계",
+  "rep.picksCount": "{count}자리",
+  "rep.picks": "자리"
 }
