@@ -257,5 +257,15 @@
   "rep.pveMissing": "Для этого региона и подземелья подсчёта ещё нет.",
   "rep.pveSummary": "Забегов: {runs} · мест в группе: {slots}, каждое учтено",
   "rep.picksCount": "Мест: {count}",
-  "rep.picks": "Места"
+  "rep.picks": "Места",
+  "runs.pageTitle": "Рейтинг забегов эпохальных+",
+  "runs.topTitle": "Лучшие забеги в таймер",
+  "runs.dungeon": "Подземелье",
+  "runs.level": "Уровень",
+  "runs.time": "Время",
+  "runs.affixes": "Модификаторы",
+  "runs.group": "Группа",
+  "runs.chests": "В таймер: +{chests}",
+  "runs.empty": "Забегов в таймер пока нет.",
+  "pagination.summaryRuns": "Страница {page} из {pages} · забегов: {total}"
 }

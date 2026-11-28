@@ -257,5 +257,15 @@
   "rep.pveMissing": "No count for this region and dungeon yet.",
   "rep.pveSummary": "{runs} runs · {slots} roster places, each counted",
   "rep.picksCount": "{count} picks",
-  "rep.picks": "Picks"
+  "rep.picks": "Picks",
+  "runs.pageTitle": "Mythic+ Runs Leaderboard",
+  "runs.topTitle": "Top Timed Mythic+ Runs",
+  "runs.dungeon": "Dungeon",
+  "runs.level": "Level",
+  "runs.time": "Time",
+  "runs.affixes": "Affixes",
+  "runs.group": "Group",
+  "runs.chests": "Timed: +{chests}",
+  "runs.empty": "No timed runs here yet.",
+  "pagination.summaryRuns": "Page {page} of {pages} · {total} runs"
 }

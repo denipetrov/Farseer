@@ -20,3 +20,14 @@ main.page {
   margin: 0;
   font-size: var(--font-size-xl);
 }
+
+/* The runs page's dungeon tabs: each dungeon's art (as given) and short name */
+.dungeonTab {
+  gap: var(--space-1);
+}
+
+.dungeonTab > img {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+}

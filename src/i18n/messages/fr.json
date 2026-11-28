@@ -257,5 +257,15 @@
   "rep.pveMissing": "Pas encore de décompte pour cette région et ce donjon.",
   "rep.pveSummary": "{runs} clés · {slots} places de groupe, chacune comptée",
   "rep.picksCount": "{count} places",
-  "rep.picks": "Places"
+  "rep.picks": "Places",
+  "runs.pageTitle": "Classement des clés Mythique+",
+  "runs.topTitle": "Meilleures clés Mythique+ dans les temps",
+  "runs.dungeon": "Donjon",
+  "runs.level": "Niveau",
+  "runs.time": "Temps",
+  "runs.affixes": "Affixes",
+  "runs.group": "Groupe",
+  "runs.chests": "Dans les temps : +{chests}",
+  "runs.empty": "Aucune clé dans les temps pour le moment.",
+  "pagination.summaryRuns": "Page {page} sur {pages} · {total} clés"
 }

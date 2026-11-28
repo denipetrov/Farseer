@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ModeHome } from '@/components/ModeHome';
+import { MplusTopRunsWidget } from '@/components/pve/MplusTopRunsWidget';
 import { PveHomeRole } from '@/components/pve/PveHomeRole';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid';
 
@@ -11,6 +12,8 @@ export const Route = createFileRoute('/$game/$locale/pve/')({
   component: () => (
     <ModeHome mode="pve">
       <WidgetGrid>
+        {/* The season's best runs across the top (the user, 2026-11-28) */}
+        <MplusTopRunsWidget />
         <PveHomeRole role="melee" />
         <PveHomeRole role="ranged" />
         <PveHomeRole role="healer" />

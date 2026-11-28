@@ -319,6 +319,77 @@ export const pveSpecRepresentationQuery = (region: PveBoard, dungeon = 'all', se
     staleTime: 10 * 60_000,
   });
 
+/** One of a run's five players, as stored */
+export interface MplusRosterMember {
+  rioCharacterId: number;
+  characterName: string;
+  realmSlug: string;
+  realmId: number | null;
+  region: PveRegion;
+  classId: number | null;
+  className: string | null;
+  specId: number | null;
+  specName: string | null;
+  role: 'tank' | 'healer' | 'dps' | null;
+  faction: string | null;
+  /** Raider.io hides the character: no page to link to */
+  anonymized: boolean;
+}
+
+/** A timed run on `GET /pve/mplus-runs` */
+export interface MplusRun {
+  /** Its place on this board */
+  rank: number;
+  keystoneRunId: number;
+  region: PveRegion;
+  score: number;
+  dungeon: { id: number; name: string; slug: string; shortName: string | null };
+  mythicLevel: number;
+  clearTimeMs: number;
+  keystoneTimeMs: number;
+  timeRemainingMs: number;
+  /** 1–3: how far under the timer */
+  numChests: number;
+  completedAt: string;
+  /** Named by `/pve/mplus-seasons`' `affixes` */
+  affixIds: number[];
+  faction: string | null;
+  roster: MplusRosterMember[];
+}
+
+export interface MplusRunsResponse {
+  region: PveBoard;
+  season: string;
+  current: boolean;
+  dungeon: string | null;
+  page: number;
+  pageSize: number;
+  total: number;
+  /** Capped at the last page Soulseeker serves (row 200,000) */
+  totalPages: number;
+  runs: MplusRun[];
+}
+
+/** The season's best timed runs by score, one page at a time (the runs board) */
+export const mplusRunsQuery = ({
+  region = 'world',
+  dungeon,
+  page = 1,
+  pageSize = 50,
+}: {
+  region?: PveBoard;
+  /** A dungeon slug of the season; absent: all */
+  dungeon?: string;
+  page?: number;
+  pageSize?: number;
+}) =>
+  queryOptions({
+    queryKey: ['pve', 'mplus-runs', region, dungeon, page, pageSize],
+    queryFn: ({ signal }) =>
+      api.get<MplusRunsResponse>('/pve/mplus-runs', { region, dungeon, page, pageSize }, signal),
+    staleTime: 60_000,
+  });
+
 /** A guild as the PvE boards name it. Fields other than `id` are null for a guild not stored. */
 export interface PveGuildRef {
   id: number;
@@ -390,7 +461,7 @@ export function bossIconUrl(raid: Pick<Raid, 'slug'>, boss: Pick<RaidEncounter, 
 }
 
 /** A game icon by its name (`achievement_zone_azjkahet`) or file id, as Raider.io serves it */
-const gameIconUrl = (icon: string | undefined | null): string | null =>
+export const gameIconUrl = (icon: string | undefined | null): string | null =>
   icon ? `https://cdn.raiderio.net/images/wow/icons/large/${encodeURIComponent(icon)}.jpg` : null;
 
 /** A raid's name in the page's language (`/i18n/names`), else Raider.io's English one. */

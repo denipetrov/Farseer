@@ -11,6 +11,8 @@ interface PaginationProps {
   /** How many there are in all, for "Page 3 of 4,000 · 265,120 players" */
   total: number;
   onChange: (page: number) => void;
+  /** What is counted: players (the default), or runs (the Mythic+ runs board) */
+  unit?: 'players' | 'runs';
 }
 
 /**
@@ -20,7 +22,13 @@ interface PaginationProps {
  * arrows are the nav/page-* icons; there is no text to translate on any button. Buttons that
  * would go nowhere are disabled.
  */
-export function Pagination({ page, totalPages, total, onChange }: PaginationProps) {
+export function Pagination({
+  page,
+  totalPages,
+  total,
+  onChange,
+  unit = 'players',
+}: PaginationProps) {
   const { t, locale } = useI18n();
   const fmt = (n: number) => n.toLocaleString(locale.htmlLang);
   const last = Math.max(1, totalPages);
@@ -52,7 +60,11 @@ export function Pagination({ page, totalPages, total, onChange }: PaginationProp
   return (
     <nav className={styles.pagination} aria-label={t('pagination.aria')}>
       <span className={styles.range}>
-        {t('pagination.summary', { page: fmt(page), pages: fmt(last), total: fmt(total) })}
+        {t(unit === 'runs' ? 'pagination.summaryRuns' : 'pagination.summary', {
+          page: fmt(page),
+          pages: fmt(last),
+          total: fmt(total),
+        })}
       </span>
       <span className={styles.controls}>
         {arrow(1, t('pagination.first'), 'nav/page-first', page <= 1)}

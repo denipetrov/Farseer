@@ -257,5 +257,15 @@
   "rep.pveMissing": "该地区和地下城尚未统计。",
   "rep.pveSummary": "{runs} 次记录 · {slots} 个队伍位置，逐一计入",
   "rep.picksCount": "{count} 个位置",
-  "rep.picks": "位置"
+  "rep.picks": "位置",
+  "runs.pageTitle": "史诗+记录排行榜",
+  "runs.topTitle": "限时史诗+最佳记录",
+  "runs.dungeon": "地下城",
+  "runs.level": "层数",
+  "runs.time": "用时",
+  "runs.affixes": "词缀",
+  "runs.group": "队伍",
+  "runs.chests": "限时：+{chests}",
+  "runs.empty": "这里还没有限时记录。",
+  "pagination.summaryRuns": "第 {page} / {pages} 页 · {total} 条记录"
 }

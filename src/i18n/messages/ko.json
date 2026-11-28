@@ -257,5 +257,15 @@
   "rep.pveMissing": "이 지역과 던전은 아직 집계되지 않았습니다.",
   "rep.pveSummary": "{runs}회 기록 · 파티 자리 {slots}개, 각각 집계",
   "rep.picksCount": "{count}자리",
-  "rep.picks": "자리"
+  "rep.picks": "자리",
+  "runs.pageTitle": "신화+ 기록 순위표",
+  "runs.topTitle": "시간 내 완료 최고 신화+ 기록",
+  "runs.dungeon": "던전",
+  "runs.level": "단계",
+  "runs.time": "시간",
+  "runs.affixes": "어픽스",
+  "runs.group": "파티",
+  "runs.chests": "시간 내 완료: +{chests}",
+  "runs.empty": "아직 시간 내 완료한 기록이 없습니다.",
+  "pagination.summaryRuns": "{pages}쪽 중 {page}쪽 · 기록 {total}개"
 }

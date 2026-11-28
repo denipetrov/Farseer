@@ -257,5 +257,15 @@
   "rep.pveMissing": "Aún no hay recuento para esta región y mazmorra.",
   "rep.pveSummary": "{runs} partidas · {slots} plazas de grupo, cada una contada",
   "rep.picksCount": "{count} plazas",
-  "rep.picks": "Plazas"
+  "rep.picks": "Plazas",
+  "runs.pageTitle": "Clasificación de partidas de Mítica+",
+  "runs.topTitle": "Mejores partidas de Mítica+ a tiempo",
+  "runs.dungeon": "Mazmorra",
+  "runs.level": "Nivel",
+  "runs.time": "Tiempo",
+  "runs.affixes": "Afijos",
+  "runs.group": "Grupo",
+  "runs.chests": "A tiempo: +{chests}",
+  "runs.empty": "Aún no hay partidas a tiempo.",
+  "pagination.summaryRuns": "Página {page} de {pages} · {total} partidas"
 }

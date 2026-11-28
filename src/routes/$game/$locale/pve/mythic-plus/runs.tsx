@@ -1,7 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusBoardPage } from '@/components/pve/MplusPages';
+import { MplusRunsPage } from '@/components/pve/MplusRunsPage';
+import { validateMplusRunsSearch } from '@/lib/mplusRuns';
 
-/** The best timed runs: the current season's board. */
+/** The best timed runs: the current season's board (`?region&dungeon&page`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/runs')({
-  component: () => <MplusBoardPage board="runs" />,
+  validateSearch: validateMplusRunsSearch,
+  component: function Page() {
+    const navigate = Route.useNavigate();
+    return (
+      <MplusRunsPage
+        search={Route.useSearch()}
+        onSearch={(next) => void navigate({ search: next })}
+      />
+    );
+  },
 });

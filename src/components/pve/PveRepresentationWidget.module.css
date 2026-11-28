@@ -24,6 +24,7 @@
 
 .body {
   padding: var(--space-3) var(--space-3) var(--space-2);
+  transition: opacity var(--transition-fast);
 }
 
 .message {
@@ -50,4 +51,9 @@
 .fullLink > a:hover {
   color: var(--color-accent-hover);
   text-decoration: underline;
+}
+
+/* The previous chart, faded, while the next region's or dungeon's loads */
+.body[data-stale] {
+  opacity: 0.55;
 }

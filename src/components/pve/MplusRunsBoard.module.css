@@ -1,0 +1,282 @@
+/*
+ * The Mythic+ runs board: the leaderboards' table look. Full size: fixed columns, the three
+ * role columns taking the rest; compact (the home): rank, dungeon icon, level and the five
+ * names flowing on one or two lines.
+ */
+/* The board's own width decides which columns fit (a container query, below) */
+.scroll {
+  container-type: inline-size;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  transition: opacity var(--transition-fast);
+}
+
+.table[data-size='large'] {
+  min-width: 72rem;
+  table-layout: fixed;
+}
+
+.table[data-stale] {
+  opacity: 0.55;
+}
+
+.head th {
+  padding: var(--space-3) 6px var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Rank, dungeon, level, time, affixes keep their widths; the roles share the rest */
+.table[data-size='large'] th:nth-child(1) {
+  width: 4.5rem;
+}
+
+.table[data-size='large'] th:nth-child(2) {
+  width: 7rem;
+}
+
+.table[data-size='large'] th:nth-child(3) {
+  width: 5.5rem;
+}
+
+.table[data-size='large'] th.colTime {
+  width: 6.5rem;
+}
+
+.table[data-size='large'] th.colAffixes {
+  width: 7.5rem;
+}
+
+.table[data-size='large'] th:last-child {
+  width: 6rem;
+}
+
+/* A role column's title, its icon beside it, the names under it start at the left */
+.head .thRole {
+  text-align: left;
+}
+
+.head .thRole > img {
+  vertical-align: middle;
+}
+
+.row {
+  height: 52px;
+}
+
+/* The full board's rows hold a name over its icons */
+.table[data-size='large'] .row {
+  height: 60px;
+}
+
+.row > td {
+  padding: 0 6px;
+  border-bottom: 1px solid var(--color-trim-muted);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.row:last-child > td {
+  border-bottom: 0;
+}
+
+.row > td:first-child {
+  padding-left: var(--space-4);
+}
+
+.row > td:last-child {
+  padding-right: var(--space-4);
+}
+
+.place {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.dungeon {
+  /* A flex box, not inline: inline, its icon rode the line box above the row's middle */
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+/* The dungeon's art, as given */
+.dungeon > img {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+}
+
+.level {
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* A star a chest, in the game's gold */
+.stars {
+  margin-left: 3px;
+  color: var(--color-tooltip-description);
+  font-size: var(--font-size-xs);
+  letter-spacing: -1px;
+  vertical-align: 3px;
+  cursor: help;
+}
+
+.time {
+  color: var(--color-text);
+}
+
+.affixes {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+/* An affix's icon, as given; its name and effect on hover */
+.affixes > img {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  cursor: help;
+}
+
+.affixes > span {
+  font-size: var(--font-size-xs);
+}
+
+/* The dungeon column starts at the left, as its title (the user, 2026-11-28) */
+.head .thDungeon,
+.dungeonCell {
+  text-align: left;
+}
+
+.row > td.dungeonCell {
+  text-align: left;
+}
+
+/* A player's cell: the name, and under it the faction, class and spec, from the left */
+.row > td.player {
+  text-align: left;
+  vertical-align: middle;
+}
+
+.playerIcons {
+  display: flex;
+  gap: 2px;
+  margin-top: 3px;
+}
+
+/* Small, under the name (the icons as given, smaller) */
+.playerIcons img {
+  width: 18px;
+  height: 18px;
+}
+
+.names {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+}
+
+/* A name in the class colour (data-class-color, gameColors.css) */
+.name {
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* On the full board a name fits its column, cut short (…) when long */
+.player > .name {
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+a.name:hover {
+  text-decoration: underline;
+}
+
+.score {
+  color: var(--color-text-highlight);
+  font-weight: 700;
+}
+
+/* Compact (the home): shorter rows, the names on the left */
+.table[data-size='compact'] .row {
+  height: 44px;
+}
+
+.table[data-size='compact'] .row > td:nth-child(1) {
+  width: 2.5rem;
+}
+
+.table[data-size='compact'] .row > td:nth-child(2) {
+  width: 2.75rem;
+}
+
+.table[data-size='compact'] .row > td:nth-child(3) {
+  width: 4.5rem;
+}
+
+.table[data-size='compact'] .row > td:nth-child(4) {
+  text-align: left;
+}
+
+.skeleton {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.pagingBottom:empty {
+  display: none;
+}
+
+/*
+ * Narrower boards (the user, 2026-11-28): first the time goes, then the affixes; only
+ * below that does the board scroll sideways. The full board needs ~72rem: rank, dungeon,
+ * level, time, affixes and score (37rem) and five players of ~7rem.
+ */
+@container (max-width: 72rem) {
+  .colTime {
+    display: none;
+  }
+
+  .table[data-size='large'] {
+    min-width: 65.5rem;
+  }
+}
+
+@container (max-width: 65.5rem) {
+  .colAffixes {
+    display: none;
+  }
+
+  .table[data-size='large'] {
+    min-width: 58rem;
+  }
+}

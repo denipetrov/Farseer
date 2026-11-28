@@ -1,0 +1,327 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  gameIconUrl,
+  mplusRunsQuery,
+  mplusSeasonsQuery,
+  type MplusDungeon,
+  type MplusRosterMember,
+  type MplusRun,
+  type PveBoard,
+} from '@/api/pve';
+import { ClassIcon } from '@/components/ClassIcon';
+import { FactionIcon } from '@/components/FactionIcon';
+import { Pagination } from '@/components/Pagination';
+import { RoleIcon } from '@/components/RoleIcon';
+import { SpecIcon } from '@/components/SpecIcon';
+import { WidgetFrame } from '@/components/widgets/Widget';
+import { useI18n } from '@/i18n/useI18n';
+import { rosterByRole, runClock } from '@/lib/mplusRuns';
+import { lastReachablePage } from '@/lib/pagination';
+import { useSite } from '@/lib/site';
+import { classColorKey } from '@/lib/wow/classes';
+import styles from './MplusRunsBoard.module.css';
+
+/** Rows a page: the full board's 50, the home widget's 5 (the user's example) */
+const ROWS = { large: 50, compact: 5 } as const;
+
+/**
+ * The Mythic+ runs board (the user's design, 2026-11-28): the season's best timed runs by
+ * score, from `/pve/mplus-runs`.
+ *
+ * - `large` (the Runs page): rank, dungeon (icon and short name), level with a ★ a chest,
+ *   clear time, affixes (icons, named on hover), the tank, the healer, the three damage
+ *   dealers (names in their class colours, linking to their Mythic+ pages), score; paged
+ *   50 a page, controls above and below.
+ * - `compact` (the PvE home): the top 5, rank, dungeon icon, level and the five names; its
+ *   owner gives the header and footer.
+ */
+export function MplusRunsBoard({
+  region,
+  dungeon,
+  dungeons,
+  page = 1,
+  onPageChange,
+  size = 'large',
+  label,
+  header,
+  footer,
+}: {
+  region: PveBoard;
+  /** A dungeon slug of the season; absent: every dungeon */
+  dungeon?: string;
+  /** The season's dungeons: their art for the dungeon column */
+  dungeons: readonly MplusDungeon[];
+  page?: number;
+  onPageChange?: (page: number) => void;
+  size?: 'large' | 'compact';
+  label?: string;
+  header?: ReactNode;
+  footer?: ReactNode;
+}) {
+  const { t, locale } = useI18n();
+  const frame = useRef<HTMLElement>(null);
+  const large = size === 'large';
+  const pageSize = ROWS[size];
+  const board = useQuery({
+    ...mplusRunsQuery({
+      region,
+      dungeon,
+      page: Math.min(page, lastReachablePage(Infinity, pageSize)),
+      pageSize,
+    }),
+    placeholderData: (previous) => previous,
+  });
+  const affixes = new Map(
+    (useQuery(mplusSeasonsQuery()).data?.affixes ?? []).map((a) => [a.id, a]),
+  );
+  const art = new Map(dungeons.map((d) => [d.id, d.iconUrl]));
+  const runs = board.data?.runs;
+  const lastPage = board.data ? Math.max(1, board.data.totalPages) : null;
+  const offset = (page - 1) * pageSize;
+
+  useEffect(() => {
+    if (onPageChange && lastPage != null && page > lastPage) onPageChange(lastPage);
+  }, [onPageChange, lastPage, page]);
+
+  const paging = (where: 'top' | 'bottom') =>
+    onPageChange && board.data && lastPage ? (
+      <Pagination
+        page={page}
+        totalPages={lastPage}
+        total={board.data.total}
+        unit="runs"
+        onChange={(next) => {
+          onPageChange(next);
+          if (where === 'bottom') frame.current?.scrollIntoView({ block: 'start' });
+        }}
+      />
+    ) : null;
+
+  return (
+    <WidgetFrame
+      ref={frame}
+      // Full width either way: the home's compact list spans the page too
+      size="large"
+      aria-label={label ?? t('nav.mplusRuns')}
+      data-compact={large ? undefined : ''}
+    >
+      {header}
+      {paging('top')}
+      {board.isError ? (
+        <p className={styles.message} role="alert">
+          {t('widget.unavailable')}
+        </p>
+      ) : runs && runs.length === 0 ? (
+        <p className={styles.message}>{t('runs.empty')}</p>
+      ) : (
+        <div className={styles.scroll}>
+          <table
+            className={styles.table}
+            data-size={size}
+            aria-busy={!runs || board.isFetching}
+            data-stale={board.isPlaceholderData || undefined}
+          >
+            {/* Column titles: shown on the full board, for screen readers on the widget */}
+            <thead className={large ? styles.head : 'sr-only'}>
+              <tr>
+                <th scope="col">{t('widget.rank')}</th>
+                <th scope="col" className={styles.thDungeon}>
+                  {t('runs.dungeon')}
+                </th>
+                <th scope="col">{t('runs.level')}</th>
+                {large && (
+                  <th scope="col" className={styles.colTime}>
+                    {t('runs.time')}
+                  </th>
+                )}
+                {large && (
+                  <th scope="col" className={styles.colAffixes}>
+                    {t('runs.affixes')}
+                  </th>
+                )}
+                {large ? (
+                  <>
+                    <th scope="col" className={styles.thRole}>
+                      {t('role.tank')} <RoleIcon role="tank" size="sm" />
+                    </th>
+                    <th scope="col" className={styles.thRole}>
+                      {t('role.healer')} <RoleIcon role="healer" size="sm" />
+                    </th>
+                    {/* The three damage dealers, a column each (the user, 2026-11-28) */}
+                    <th scope="col" colSpan={3} className={styles.thRole}>
+                      {t('tier.role.dps')} <RoleIcon role="dps" size="sm" />
+                    </th>
+                  </>
+                ) : (
+                  <th scope="col">{t('runs.group')}</th>
+                )}
+                {large && <th scope="col">{t('mplus.score')}</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {runs
+                ? runs.map((run, i) => (
+                    <tr key={run.keystoneRunId} className={styles.row}>
+                      <td className={styles.place}>
+                        {(offset + i + 1).toLocaleString(locale.htmlLang)}
+                      </td>
+                      <td className={styles.dungeonCell}>
+                        <span className={styles.dungeon} title={run.dungeon.name}>
+                          {art.get(run.dungeon.id) && (
+                            <img src={art.get(run.dungeon.id)!} alt="" loading="lazy" />
+                          )}
+                          {large && <span>{run.dungeon.shortName ?? run.dungeon.name}</span>}
+                          <span className="sr-only">{run.dungeon.name}</span>
+                        </span>
+                      </td>
+                      <td>
+                        <Level run={run} />
+                      </td>
+                      {large && (
+                        <td className={`${styles.time} ${styles.colTime}`}>
+                          {runClock(run.clearTimeMs)}
+                        </td>
+                      )}
+                      {large && (
+                        <td className={styles.colAffixes}>
+                          <span className={styles.affixes}>
+                            {run.affixIds.map((id) => {
+                              const a = affixes.get(id);
+                              const src = gameIconUrl(a?.icon);
+                              const tip = a
+                                ? [a.name, a.description].filter(Boolean).join(': ')
+                                : String(id);
+                              return src ? (
+                                <img key={id} src={src} alt={a?.name ?? ''} title={tip} />
+                              ) : (
+                                <span key={id} title={tip}>
+                                  {a?.name ?? id}
+                                </span>
+                              );
+                            })}
+                          </span>
+                        </td>
+                      )}
+                      {large ? (
+                        <RoleCells run={run} />
+                      ) : (
+                        <td>
+                          <span className={styles.names}>
+                            {[
+                              ...rosterByRole(run.roster).tank,
+                              ...rosterByRole(run.roster).healer,
+                              ...rosterByRole(run.roster).dps,
+                            ].map((m) => (
+                              <Member key={m.rioCharacterId} member={m} />
+                            ))}
+                          </span>
+                        </td>
+                      )}
+                      {large && (
+                        <td className={styles.score}>
+                          {run.score.toLocaleString(locale.htmlLang, {
+                            minimumFractionDigits: 1,
+                            maximumFractionDigits: 1,
+                          })}
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                : Array.from({ length: Math.min(pageSize, 12) }, (_, i) => (
+                    <tr key={i} className={styles.row} aria-hidden>
+                      <td className={styles.place}>
+                        {(offset + i + 1).toLocaleString(locale.htmlLang)}
+                      </td>
+                      <td colSpan={large ? 10 : 3}>
+                        <span className={styles.skeleton} />
+                      </td>
+                    </tr>
+                  ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className={styles.pagingBottom}>{paging('bottom')}</div>
+      {footer}
+    </WidgetFrame>
+  );
+}
+
+/** "+25 ★": the key level, a star a chest (how far under the timer) */
+function Level({ run }: { run: MplusRun }) {
+  const { t } = useI18n();
+  const label = t('runs.chests', { chests: run.numChests });
+  return (
+    <span className={styles.level}>
+      +{run.mythicLevel}
+      {run.numChests > 0 && (
+        <span className={styles.stars} title={label} aria-label={label} role="img">
+          {'★'.repeat(Math.min(3, run.numChests))}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * The tank, the healer and each of the three damage dealers, a column each (the user,
+ * 2026-11-28): the name, and under it the player's faction, class and spec
+ */
+function RoleCells({ run }: { run: MplusRun }) {
+  const { tank, healer, dps } = rosterByRole(run.roster);
+  // Always five cells: a missing player (a role nobody filled) leaves its cell empty
+  const cells = [tank[0], healer[0], dps[0], dps[1], dps[2]];
+  return (
+    <>
+      {cells.map((m, i) => (
+        <td key={i} className={styles.player}>
+          {m && (
+            <>
+              <Member member={m} />
+              <PlayerIcons member={m} />
+            </>
+          )}
+        </td>
+      ))}
+    </>
+  );
+}
+
+/** Under a name: the player's faction, class and spec, small (unknown ones left out) */
+function PlayerIcons({ member: m }: { member: MplusRosterMember }) {
+  const cls = m.classId ?? m.className;
+  const spec = m.specId ?? m.specName;
+  return (
+    <span className={styles.playerIcons}>
+      {m.faction && <FactionIcon faction={m.faction} size="sm" />}
+      {cls != null && <ClassIcon cls={cls} size="sm" />}
+      {spec != null && <SpecIcon spec={spec} cls={cls ?? undefined} size="sm" />}
+    </span>
+  );
+}
+
+/** A player: the name in the class colour, a link to the Mythic+ page unless hidden */
+function Member({ member: m }: { member: MplusRosterMember }) {
+  const site = useSite();
+  const color = classColorKey(m.classId ?? m.className);
+  const title = [m.specName, m.className].filter(Boolean).join(' ');
+  if (m.anonymized)
+    return (
+      <span className={styles.name} data-class-color={color} title={title}>
+        {m.characterName}
+      </span>
+    );
+  return (
+    <Link
+      to="/$game/$locale/pve/character/$region/$realm/$name"
+      params={{ ...site, region: m.region, realm: m.realmSlug, name: m.characterName }}
+      className={styles.name}
+      data-class-color={color}
+      title={title}
+    >
+      {m.characterName}
+    </Link>
+  );
+}

@@ -519,6 +519,32 @@ below).
   and is not found otherwise. Names: `raidName` / `bossName` (`/i18n/names`, else English).
 - `stats/mythic-plus/{representation,compositions,cutoffs}` (`stats/` opens the first),
   `tier-list`.
+- **Mythic+ Runs board** (`mythic-plus/runs?region&dungeon&page`, `MplusRunsPage.tsx` +
+  `MplusRunsBoard.tsx`; the user's design of 2026-11-28, was Coming soon).
+  `/pve/mplus-runs` (`mplusRunsQuery`): the season's best timed runs by score, 50 a page
+  ("Page 1 of 4,001 · 800,876 runs": `Pagination unit="runs"`). Heading with
+  `MplusSeasonInfo`, region bar, dungeon tabs (All + icon and short name); above the board
+  the region's `PveTierList compact`, below it `PveRepresentationWidget` (role all, the
+  region, and the dungeon tab's dungeon via its `dungeon` prop: query, header meta and
+  the full-page link follow it; the previous chart stays faded while the next loads), as on
+  the character boards. Columns: rank,
+  dungeon (art + short name), level "+25" with a ★ a chest, clear time `00:30:51`
+  (`runClock`), affixes (icons from `gameIconUrl`, name and effect on hover, from
+  `/pve/mplus-seasons` `affixes`), Tank, Healer, and **each of the three DPS in its own
+  column** under one "DPS" title (`colSpan={3}`; the user, 2026-11-28) (`rosterByRole`;
+  names in class colour linking to `/pve/character/...`, plain text when `anonymized`,
+  and **under each name its faction, class and spec icons**, 18px), score. The dungeon
+  column is left-aligned (title and cells; its cell a flex box so the icon centres).
+  **Narrower boards** (a container query on the board's own width; the user, 2026-11-28):
+  under 72rem the Time column goes, under 65.5rem the Affixes too, under 58rem the board
+  scrolls sideways (1920/1600 wide: all; 1440: no time; 1366/1280: no time or affixes).
+  Hidden by class (`colTime`, `colAffixes`), so column widths are set by class, not
+  position. Rules in
+  `src/lib/mplusRuns.ts` (tested). Not built: the expand arrow (run details:
+  `/pve/mplus-run`), video/route icons, run-score colours.
+  - **Compact** on the PvE home, across the top (`MplusTopRunsWidget.tsx`): "Top Timed
+    Mythic+ Runs", the World's top 5: rank, dungeon icon, level, the five names; "View full
+    leaderboard".
 - **Specs and Classes & Roles are the same board** (the user, 2026-11-28):
   `mythic-plus/specs/$class/$spec` and `mythic-plus/roles/$class/$role` (`all` = the whole
   class) render `MplusCharactersPage` with a `section` (`{ kind: 'specs' | 'roles', cls,

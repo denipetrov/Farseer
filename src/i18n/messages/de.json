@@ -257,5 +257,15 @@
   "rep.pveMissing": "Für diese Region und diesen Dungeon gibt es noch keine Zählung.",
   "rep.pveSummary": "{runs} Läufe · {slots} Gruppenplätze, jeder gezählt",
   "rep.picksCount": "{count} Plätze",
-  "rep.picks": "Plätze"
+  "rep.picks": "Plätze",
+  "runs.pageTitle": "Mythisch+-Läufe",
+  "runs.topTitle": "Beste Mythisch+-Läufe in der Zeit",
+  "runs.dungeon": "Dungeon",
+  "runs.level": "Stufe",
+  "runs.time": "Zeit",
+  "runs.affixes": "Affixe",
+  "runs.group": "Gruppe",
+  "runs.chests": "In der Zeit: +{chests}",
+  "runs.empty": "Hier gibt es noch keine Läufe in der Zeit.",
+  "pagination.summaryRuns": "Seite {page} von {pages} · {total} Läufe"
 }
