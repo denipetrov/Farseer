@@ -120,6 +120,14 @@ export const palette = {
    * dataviz validator's ordinal checks on the surface
    */
   ordinal: ['#e3efff', '#b7d3f9', '#8bb8f3', '#629dea', '#3f82dc', '#2c69bd'],
+  /**
+   * Faction colours for text on the dark surfaces (a guild's name): the emblems' red and
+   * blue, lightened to read (both over 5:1 on the surface)
+   */
+  factionText: {
+    horde: '#ff5f57',
+    alliance: '#5ea1ff',
+  },
 } as const;
 
 export type Faction = 'horde' | 'alliance';

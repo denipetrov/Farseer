@@ -300,5 +300,20 @@
   "cut.titleName": "Titel",
   "cut.missing": "Raider.IO hat für diese Saison und Region keine Schwellenwertanalyse.",
   "cut.titlesWorld": "Titel-Prozentränge werden je Region gezählt: Wähle eine Region.",
-  "cut.titlesNone": "Keine Titel-Prozentränge für diese Saison und Region."
+  "cut.titlesNone": "Keine Titel-Prozentränge für diese Saison und Region.",
+  "difficulty.label": "Schwierigkeit",
+  "difficulty.mythic": "Mythisch",
+  "difficulty.heroic": "Heroisch",
+  "difficulty.normal": "Normal",
+  "hof.leaders": "Führende Gilden",
+  "hof.bosses": "Erste Siege je Boss",
+  "hof.progress": "{done}/{total} Bosse",
+  "hof.tba": "Offen",
+  "hof.place": "Platz {place}",
+  "hof.unknownGuild": "Unbekannte Gilde",
+  "filter.expansion": "Erweiterung",
+  "filter.raid": "Schlachtzug",
+  "filter.raids": "Schlachtzug wählen",
+  "hof.viewFull": "Zur Ruhmeshalle",
+  "hof.tracker": "RWF-Tracker"
 }

@@ -18,6 +18,10 @@ export interface FilterOption {
    * divider goes between groups. Still one pick per row.
    */
   group?: string;
+  /** A wide picture (an expansion's logo): the button takes its width */
+  wide?: boolean;
+  /** Its name written beside the picture, where the picture alone does not say which */
+  caption?: boolean;
 }
 
 /**
@@ -37,6 +41,7 @@ export function IconFilter({
   onChange,
   levels,
   label,
+  clearable = true,
 }: {
   options: readonly FilterOption[];
   value: readonly string[];
@@ -44,6 +49,8 @@ export function IconFilter({
   levels: readonly string[];
   /** The filter's name for screen readers ("Filter the leaderboard") */
   label: string;
+  /** False where something is always picked (the raid pages): no × */
+  clearable?: boolean;
 }) {
   const { t } = useI18n();
 
@@ -73,15 +80,18 @@ export function IconFilter({
               aria-pressed={picked === c.id}
               aria-label={c.label}
               title={c.label}
+              data-wide={c.wide || undefined}
+              data-caption={c.caption || undefined}
               // The rest of a row with a pick is dimmed (the user's design)
               data-dimmed={(picked !== undefined && picked !== c.id) || undefined}
               onClick={() => pick(level, c.id)}
             >
               {c.icon}
+              {c.caption && <span className={styles.caption}>{c.label}</span>}
             </button>,
           ])}
           {/* The ×, at the end of the deepest row, once something is picked */}
-          {level === rows.length - 1 && value.length > 0 && (
+          {clearable && level === rows.length - 1 && value.length > 0 && (
             <button
               type="button"
               className={styles.clear}

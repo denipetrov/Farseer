@@ -31,6 +31,8 @@ describe('tokens.css follows palette.ts', () => {
     for (const [k, v] of Object.entries(palette.role))
       expect(root[`--color-role-${kebab(k)}`], k).toBe(v);
     palette.ordinal.forEach((v, i) => expect(root[`--color-ordinal-${i + 1}`]).toBe(v));
+    for (const [k, v] of Object.entries(palette.factionText))
+      expect(root[`--color-${k}-text`], k).toBe(v);
   });
 
   it('has the surfaces, text, status and faction colours', () => {

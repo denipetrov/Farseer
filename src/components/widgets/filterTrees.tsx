@@ -3,16 +3,22 @@
  * name, gameOrder.ts) and names things in the page's language. More trees (dungeons, raid →
  * boss) follow the same shape: `{ id, label, icon, children? }`.
  */
+import type { GameNamesResponse } from '@/api/gameNames';
+import { raidIconUrl, raidName, type Raid } from '@/api/pve';
 import { ClassIcon } from '@/components/ClassIcon';
+import { GameIcon } from '@/components/GameIcon';
 import { RoleIcon } from '@/components/RoleIcon';
 import { SpecIcon } from '@/components/SpecIcon';
+import { UnknownIcon } from '@/components/UnknownIcon';
 import { CLASSES_AZ, rolesAz, specsAz } from '@/components/nav/gameOrder';
+import { EXPANSION_ART, EXPANSION_LABELS } from '@/components/nav/pveNav';
 import { roleText } from '@/i18n/labels';
 import type { Translate } from '@/i18n/messages';
 import type { GameName } from '@/i18n/useI18n';
 import { roleKindOfSlug, roleSlug } from '@/lib/wow/roles';
 import { LADDER_ROLES } from '@/api/pvp';
 import type { FilterOption } from './IconFilter';
+import { iconUrl } from '@/lib/assets';
 
 /** Class → spec, by Soulseeker's slugs (`mage` → `fire`) */
 export function classSpecTree(name: GameName): FilterOption[] {
@@ -59,4 +65,40 @@ export function classSpecRoleTree(name: GameName, t: Translate): FilterOption[] 
       };
     }),
   ];
+}
+
+/**
+ * Expansion → its raids (the raid pages; the user, 2026-11-29), newest first as the
+ * catalogue and the menu list them. An expansion shows its logo (its name without one).
+ */
+export function raidTree(
+  raids: readonly Raid[],
+  names: GameNamesResponse | undefined,
+  t: Translate,
+): FilterOption[] {
+  const byExpansion = new Map<number, Raid[]>();
+  for (const raid of raids)
+    byExpansion.set(raid.expansionId, [...(byExpansion.get(raid.expansionId) ?? []), raid]);
+  return [...byExpansion].map(([id, list]) => {
+    const key = EXPANSION_LABELS[id];
+    const label = key ? t(key) : `#${id}`;
+    const art = EXPANSION_ART[id] ? iconUrl(EXPANSION_ART[id]) : undefined;
+    return {
+      id: String(id),
+      label,
+      wide: true,
+      icon: art ? <img src={art} alt="" draggable={false} /> : <span>{label}</span>,
+      children: list.map((raid) => {
+        const src = raidIconUrl(raid);
+        const name = raidName(names, raid);
+        return {
+          id: raid.slug,
+          label: name,
+          // Raid icons alone don't say which raid (and re-releases share theirs)
+          caption: true,
+          icon: src ? <GameIcon src={src} label="" size="md" /> : <UnknownIcon label="" />,
+        };
+      }),
+    };
+  });
 }

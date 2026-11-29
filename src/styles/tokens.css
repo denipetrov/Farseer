@@ -36,6 +36,9 @@
   --color-alliance: #0062cc;
   --color-horde-trim: #4d4947;
   --color-alliance-trim: #6b4a10;
+  /* A guild's or player's faction as text on dark surfaces */
+  --color-horde-text: #ff5f57;
+  --color-alliance-text: #5ea1ff;
 
   /* Item quality: --color-quality-epic, ... */
   --color-quality-poor: #9d9d9d;

@@ -277,7 +277,7 @@ const ROLE_LABEL: Record<ReturnType<typeof roleSlug>, MessageKey> = {
 };
 
 /** Raider.io's expansion ids that have a translated name (`expansion.<id>`). */
-const EXPANSION_LABELS: Record<number, MessageKey> = {
+export const EXPANSION_LABELS: Record<number, MessageKey> = {
   6: 'expansion.6',
   7: 'expansion.7',
   8: 'expansion.8',

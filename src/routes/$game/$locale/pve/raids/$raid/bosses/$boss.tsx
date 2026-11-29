@@ -4,9 +4,11 @@ import { bossName, raidName, raidsQuery } from '@/api/pve';
 import { ComingSoonPage } from '@/components/ComingSoonPage';
 import { PVE_ICONS } from '@/components/nav/pveNav';
 import { useI18n } from '@/i18n/useI18n';
+import { validateRaidSearch } from '@/lib/raids';
 
-/** One boss's first kills: `/<lang>/pve/raids/<raid slug>/bosses/<boss slug>` (`/pve/bosses`). */
+/** One boss's first kills: `…/pve/raids/<raid slug>/bosses/<boss slug>` (`?region&difficulty`) */
 export const Route = createFileRoute('/$game/$locale/pve/raids/$raid/bosses/$boss')({
+  validateSearch: validateRaidSearch,
   loader: async ({ context, params }) => {
     const raid = await catalogueRaid(context.queryClient, params.raid);
     const boss = raid.encounters.find((e) => e.slug === params.boss);

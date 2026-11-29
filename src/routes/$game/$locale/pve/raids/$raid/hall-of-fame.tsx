@@ -1,14 +1,16 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { raidName, raidsQuery } from '@/api/pve';
-import { ComingSoonPage } from '@/components/ComingSoonPage';
-import { PVE_ICONS } from '@/components/nav/pveNav';
-import { useI18n } from '@/i18n/useI18n';
+import { raidsQuery } from '@/api/pve';
+import { RaidHallOfFamePage } from '@/components/pve/RaidHallOfFamePage';
+import { validateRaidSearch } from '@/lib/raids';
 
-/** A raid's top guilds: `/<lang>/pve/raids/<raid slug>/hall-of-fame` (`/pve/raid`). */
+/** A raid's Hall of Fame: `…/pve/raids/<raid slug>/hall-of-fame` (`?region&difficulty`) */
 export const Route = createFileRoute('/$game/$locale/pve/raids/$raid/hall-of-fame')({
+  validateSearch: validateRaidSearch,
   loader: ({ context, params }) => catalogueRaid(context.queryClient, params.raid),
-  component: HallOfFamePage,
+  component: function Page() {
+    return <RaidHallOfFamePage raid={Route.useLoaderData()} search={Route.useSearch()} />;
+  },
 });
 
 /** The raid in the catalogue (fetched once, shared with the menu), or a 404 */
@@ -17,16 +19,4 @@ async function catalogueRaid(queryClient: QueryClient, slug: string) {
   const raid = raids.find((r) => r.slug === slug);
   if (!raid) throw notFound();
   return raid;
-}
-
-function HallOfFamePage() {
-  const raid = Route.useLoaderData();
-  const { t, names } = useI18n();
-  return (
-    <ComingSoonPage
-      title={raidName(names, raid)}
-      subtitle={t('nav.hallOfFame')}
-      icon={PVE_ICONS.hallOfFame}
-    />
-  );
 }

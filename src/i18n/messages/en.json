@@ -300,5 +300,20 @@
   "cut.titleName": "Title",
   "cut.missing": "Raider.IO has no cutoff analysis for this season and region.",
   "cut.titlesWorld": "Title percentiles are counted per region: pick a region.",
-  "cut.titlesNone": "No title percentiles for this season and region."
+  "cut.titlesNone": "No title percentiles for this season and region.",
+  "difficulty.label": "Difficulty",
+  "difficulty.mythic": "Mythic",
+  "difficulty.heroic": "Heroic",
+  "difficulty.normal": "Normal",
+  "hof.leaders": "Raid leaders",
+  "hof.bosses": "First kills by boss",
+  "hof.progress": "{done}/{total} bosses",
+  "hof.tba": "TBA",
+  "hof.place": "Place {place}",
+  "hof.unknownGuild": "Unknown guild",
+  "filter.expansion": "Expansion",
+  "filter.raid": "Raid",
+  "filter.raids": "Choose a raid",
+  "hof.viewFull": "View Hall of Fame",
+  "hof.tracker": "RWF Tracker"
 }

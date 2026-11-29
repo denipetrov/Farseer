@@ -300,5 +300,20 @@
   "cut.titleName": "称号",
   "cut.missing": "Raider.IO 没有该赛季和地区的分数线分析。",
   "cut.titlesWorld": "称号比例按地区统计：请选择地区。",
-  "cut.titlesNone": "没有该赛季和地区的称号比例。"
+  "cut.titlesNone": "没有该赛季和地区的称号比例。",
+  "difficulty.label": "难度",
+  "difficulty.mythic": "史诗",
+  "difficulty.heroic": "英雄",
+  "difficulty.normal": "普通",
+  "hof.leaders": "领先公会",
+  "hof.bosses": "各首领首杀",
+  "hof.progress": "首领 {done}/{total}",
+  "hof.tba": "待定",
+  "hof.place": "第 {place} 名",
+  "hof.unknownGuild": "未知公会",
+  "filter.expansion": "资料片",
+  "filter.raid": "团队副本",
+  "filter.raids": "选择团队副本",
+  "hof.viewFull": "查看名人堂",
+  "hof.tracker": "RWF 进度"
 }

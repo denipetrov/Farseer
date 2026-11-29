@@ -55,6 +55,44 @@
   height: 36px;
 }
 
+/*
+ * A wide picture (an expansion's logo). The files are square with clear space above and
+ * below the logo: drawn large, that space reaching past the button (negative margins), the
+ * file as given.
+ */
+.row[data-level] .choice[data-wide] {
+  width: auto;
+  height: 56px;
+  padding: 0 var(--space-2);
+}
+
+.row[data-level] .choice[data-wide] > img {
+  width: 80px;
+  height: 80px;
+  margin: -14px 0;
+}
+
+/* A logo's dark colours vanish when dimmed as far as a class icon: dimmed less */
+.choice[data-wide][data-dimmed] {
+  opacity: 0.6;
+}
+
+/* A picture with its name beside it */
+.row[data-level] .choice[data-caption] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: auto;
+  padding: 0 var(--space-3) 0 var(--space-1);
+  color: var(--color-text);
+}
+
+.caption {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .choice:hover {
   background: var(--color-surface-hover);
 }

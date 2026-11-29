@@ -300,5 +300,20 @@
   "cut.titleName": "Titre",
   "cut.missing": "Raider.IO n’a pas d’analyse des seuils pour cette saison et cette région.",
   "cut.titlesWorld": "Les centiles des titres sont comptés par région : choisissez-en une.",
-  "cut.titlesNone": "Pas de centiles de titres pour cette saison et cette région."
+  "cut.titlesNone": "Pas de centiles de titres pour cette saison et cette région.",
+  "difficulty.label": "Difficulté",
+  "difficulty.mythic": "Mythique",
+  "difficulty.heroic": "Héroïque",
+  "difficulty.normal": "Normal",
+  "hof.leaders": "Guildes en tête",
+  "hof.bosses": "Premières victoires par boss",
+  "hof.progress": "{done}/{total} boss",
+  "hof.tba": "À venir",
+  "hof.place": "Place {place}",
+  "hof.unknownGuild": "Guilde inconnue",
+  "filter.expansion": "Extension",
+  "filter.raid": "Raid",
+  "filter.raids": "Choisir un raid",
+  "hof.viewFull": "Voir le tableau d’honneur",
+  "hof.tracker": "Suivi de la RWF"
 }

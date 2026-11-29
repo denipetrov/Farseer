@@ -522,8 +522,46 @@ export interface RaidBoardResponse {
   difficulty: 'mythic' | 'heroic' | 'normal';
   raid: { slug: string; name: string; icon: string | null; encounters: RaidEncounter[] };
   updatedAt: string | null;
-  guilds: { rank: number; regionRank?: number; guild: PveGuildRef }[];
+  guilds: {
+    rank: number;
+    regionRank?: number;
+    guild: PveGuildRef;
+    /** The bosses the guild has killed, by encounter */
+    encountersDefeated?: { slug: string; firstDefeated: string | null }[];
+  }[];
 }
+
+/** A guild's place on a boss's board (`GET /pve/bosses`) */
+export interface RaidBossKill {
+  rank: number;
+  guild: PveGuildRef;
+  /** Null for a guild ranked for progress, without a kill */
+  firstDefeated: string | null;
+}
+
+export interface RaidBossesResponse {
+  region: PveBoard;
+  /** The difficulty every boss is answered at; null when no board has guilds */
+  difficulty: RaidBoardResponse['difficulty'] | null;
+  bosses: { bossName: string; bossSlug: string; bossRankings: RaidBossKill[] }[];
+}
+
+/**
+ * The first guilds to kill each boss of a raid. Without a difficulty, Soulseeker answers at
+ * the hardest one any boss has guilds on.
+ */
+export const raidBossesQuery = ({
+  raidSlug,
+  region = 'world',
+  difficulty,
+  top = 50,
+}: RaidBoardParams & { top?: number }) =>
+  queryOptions({
+    queryKey: ['pve', 'bosses', raidSlug, region, difficulty, top],
+    queryFn: ({ signal }) =>
+      api.get<RaidBossesResponse>('/pve/bosses', { raidSlug, region, difficulty, top }, signal),
+    staleTime: 5 * 60_000,
+  });
 
 export interface RaidBoardParams {
   /** A catalogue raid, or `current` (the tier's main raid) */
@@ -579,9 +617,16 @@ export function bossIconUrl(raid: Pick<Raid, 'slug'>, boss: Pick<RaidEncounter, 
 export const gameIconUrl = (icon: string | undefined | null): string | null =>
   icon ? `https://cdn.raiderio.net/images/wow/icons/large/${encodeURIComponent(icon)}.jpg` : null;
 
-/** A raid's name in the page's language (`/i18n/names`), else Raider.io's English one. */
+/** Re-releases of a raid: Shadowlands' "Fated" and Dragonflight's "Awakened" seasons */
+const RERELEASE = /^(awakened|fated)-/;
+
+/**
+ * A raid's name in the page's language (`/i18n/names`), else Raider.io's English one. A
+ * re-release keeps the English one ("Awakened Vault of the Incarnates", "Fated Castle
+ * Nathria"): its translated name is the original raid's, and the two could not be told apart.
+ */
 export const raidName = (names: GameNamesResponse | undefined, raid: Raid): string =>
-  names?.raids[raid.slug]?.name || raid.name;
+  (!RERELEASE.test(raid.slug) && names?.raids[raid.slug]?.name) || raid.name;
 
 /** A boss's name in the page's language, else Raider.io's English one. */
 export const bossName = (

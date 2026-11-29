@@ -300,5 +300,20 @@
   "cut.titleName": "Звание",
   "cut.missing": "У Raider.IO нет анализа порогов для этого сезона и региона.",
   "cut.titlesWorld": "Доли по званиям считаются по регионам: выберите регион.",
-  "cut.titlesNone": "Нет данных по званиям для этого сезона и региона."
+  "cut.titlesNone": "Нет данных по званиям для этого сезона и региона.",
+  "difficulty.label": "Сложность",
+  "difficulty.mythic": "Эпохальный",
+  "difficulty.heroic": "Героический",
+  "difficulty.normal": "Обычный",
+  "hof.leaders": "Лидеры рейда",
+  "hof.bosses": "Первые убийства по боссам",
+  "hof.progress": "Боссы: {done}/{total}",
+  "hof.tba": "Ожидается",
+  "hof.place": "Место {place}",
+  "hof.unknownGuild": "Неизвестная гильдия",
+  "filter.expansion": "Дополнение",
+  "filter.raid": "Рейд",
+  "filter.raids": "Выбрать рейд",
+  "hof.viewFull": "Открыть зал славы",
+  "hof.tracker": "Гонка за RWF"
 }

@@ -300,5 +300,20 @@
   "cut.titleName": "Título",
   "cut.missing": "Raider.IO no tiene análisis de cortes para esta temporada y región.",
   "cut.titlesWorld": "Los percentiles de los títulos se cuentan por región: elige una.",
-  "cut.titlesNone": "No hay percentiles de títulos para esta temporada y región."
+  "cut.titlesNone": "No hay percentiles de títulos para esta temporada y región.",
+  "difficulty.label": "Dificultad",
+  "difficulty.mythic": "Mítico",
+  "difficulty.heroic": "Heroico",
+  "difficulty.normal": "Normal",
+  "hof.leaders": "Hermandades líderes",
+  "hof.bosses": "Primeras muertes por jefe",
+  "hof.progress": "{done}/{total} jefes",
+  "hof.tba": "Por determinar",
+  "hof.place": "Puesto {place}",
+  "hof.unknownGuild": "Hermandad desconocida",
+  "filter.expansion": "Expansión",
+  "filter.raid": "Banda",
+  "filter.raids": "Elegir una banda",
+  "hof.viewFull": "Ver el salón de la fama",
+  "hof.tracker": "Seguimiento de la RWF"
 }

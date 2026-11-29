@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import type { Raid, RaidBossKill, RaidEncounter } from '@/api/pve';
+import { bossesDefeated, firstKills, latestRaid, validateRaidSearch } from './raids';
+
+const kill = (rank: number, firstDefeated: string | null) =>
+  ({ rank, firstDefeated }) as RaidBossKill;
+
+describe('validateRaidSearch', () => {
+  it('keeps a raid region and difficulty; World and China are left out', () => {
+    expect(validateRaidSearch({ region: 'eu', difficulty: 'heroic' })).toEqual({
+      region: 'eu',
+      difficulty: 'heroic',
+    });
+    expect(validateRaidSearch({ region: 'world' }).region).toBeUndefined();
+    expect(validateRaidSearch({ region: 'cn', difficulty: 'lfr' })).toEqual({
+      region: undefined,
+      difficulty: undefined,
+    });
+  });
+});
+
+describe('firstKills', () => {
+  it('gives three places by rank, null where nobody has killed the boss', () => {
+    expect(firstKills([kill(2, 'b'), kill(1, 'a')]).map((k) => k?.rank ?? null)).toEqual([
+      1,
+      2,
+      null,
+    ]);
+    expect(firstKills(undefined)).toEqual([null, null, null]);
+  });
+
+  it('skips a ranking without a kill', () => {
+    expect(firstKills([kill(1, null)])).toEqual([null, null, null]);
+  });
+});
+
+describe('latestRaid', () => {
+  const raid = (slug: string, bosses: number, start: string) =>
+    ({ slug, encounters: Array(bosses).fill({}), starts: { us: start } }) as Raid;
+  const raids = [
+    raid('one-boss', 1, '2026-10-14'),
+    raid('future', 8, '2027-01-01'),
+    raid('tier', 8, '2026-08-19'),
+    raid('older', 9, '2026-03-18'),
+  ];
+
+  it('is the newest opened raid with three or more bosses', () => {
+    expect(latestRaid(raids, new Date('2026-11-29'))?.slug).toBe('tier');
+    expect(latestRaid([raids[0]!], new Date('2026-11-29'))).toBeUndefined();
+  });
+});
+
+describe('bossesDefeated', () => {
+  it('counts the raid bosses among the defeated', () => {
+    const encounters = [{ slug: 'a' }, { slug: 'b' }] as RaidEncounter[];
+    expect(bossesDefeated(encounters, [{ slug: 'b' }, { slug: 'z' }])).toBe(1);
+    expect(bossesDefeated(encounters, undefined)).toBe(0);
+  });
+});

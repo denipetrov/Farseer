@@ -543,6 +543,22 @@ below).
   analysis. Not in our data, so not shown: ladder pressure, forecasts, per-key-level
   percentiles. No archive top-10,000 note: cutoffs count Raider.io's whole population.
   Rules in `src/lib/mplusCutoffs.ts` (tested). `MplusPages.tsx` (placeholders) is gone.
+- **Raid Hall of Fame** (the user, 2026-11-29; `raids/$raid/hall-of-fame?region&difficulty`,
+  `RaidHallOfFamePage`): leaders (top 3 of `/pve/raid`, with bosses defeated), then every
+  encounter in catalogue order with its first 3 kills (`raidBossesQuery`, `top=3`), TBA
+  where a place is empty. Places are the user's badges (`places/place-1…3`, number drawn in); difficulty tabs show
+  `difficulty/<d>.png` (the PNG art, not the faction-welled SVGs);
+  guilds as `GuildLine`, linking to the guild page;
+  each boss links to `raids/$raid/bosses/$boss` (still Coming soon) keeping region and
+  difficulty (`validateRaidSearch` there too). Regions without China. No difficulty in
+  the URL: Soulseeker picks the hardest with guilds, and the leaders follow it. Not in the
+  data, so not shown: how many guilds defeated a boss, videos. Rules in `src/lib/raids.ts`.
+  Above: an expansion → raid `IconFilter` (`raidTree`; expansion logos are `wide` options,
+  `clearable={false}`; raids are `caption` options: icon and name); `raidName` keeps the
+  English name for `awakened-*` and `fated-*` raids (`/i18n/names` gives the original's, even
+  in English). The open
+  expansion is page state, a raid pick navigates keeping
+  region and difficulty.
 - **Mythic+ Runs board** (`mythic-plus/runs?region&dungeon&page`, `MplusRunsPage.tsx` +
   `MplusRunsBoard.tsx`; the user's design of 2026-11-28, was Coming soon).
   `/pve/mplus-runs` (`mplusRunsQuery`): the season's best timed runs by score, 50 a page
@@ -1017,8 +1033,13 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
 - **The PvP home** (the user's layout): Solo Shuffle and 3v3 as medium boards, then 2v2,
   Blitz and RBG as small ones (`ModeHome` takes children).
 - **The PvE home is split by content** (the user, 2026-11-29): its widgets sit in a
-  `HomeSection` (`game-modes/mplus` art, "Mythic+", a trim rule); raid widgets get their
-  own section (`game-modes/raid`) when they exist.
+  `HomeSection` (`game-modes/mplus` art, "Mythic+", a trim rule); the raid widgets have
+  their own (`game-modes/raid`, "Raids"): `RaidHallWidget` (titled "RWF Tracker", with a
+  difficulty dropdown kept in the widget's state; its links carry the choice), the newest opened raid with 3+
+  bosses (`latestRaid`), a progress bar (bosses killed of all) and a column a boss: the first killer's logo, the
+  boss, its World first three kills in faction colours (`--color-horde-text` /
+  `--color-alliance-text`, readable on dark; `data-guild-faction`, never `data-faction`,
+  which themes the page).
 - **The mode homes' hero** (`ModeHome`, both PvP and PvE; the user's design, 2026-11-28):
   **the wordmark only** (`rankwarden-wordmark.svg`: the logo's "RANKWARDEN" paths and
   gradients lifted out unchanged, viewBox cropped to their measured box; no emblem, the

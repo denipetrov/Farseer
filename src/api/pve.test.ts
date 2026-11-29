@@ -6,8 +6,11 @@ import {
   isRunningIn,
   mplusSeasonsQuery,
   raidIconUrl,
+  raidName,
+  type Raid,
   raidsQuery,
 } from './pve';
+import type { GameNamesResponse } from './gameNames';
 
 describe('PvE catalogue', () => {
   it('has one cache entry each, shared by every reader', () => {
@@ -78,5 +81,22 @@ describe('boss icons', () => {
       expect(key, key).toMatch(/^[a-z0-9-]+\/[a-z0-9-]+$/);
       expect(icon, key).toMatch(/^[a-z0-9_-]+$/);
     }
+  });
+});
+
+describe('raid names', () => {
+  const names = {
+    raids: {
+      'castle-nathria': { name: 'Schloss Nathria' },
+      'fated-castle-nathria': { name: 'Schloss Nathria' },
+    },
+  } as unknown as GameNamesResponse;
+  const raid = (slug: string, name: string) => ({ slug, name }) as Raid;
+
+  it('translates a raid but keeps a re-release told apart by its catalogue name', () => {
+    expect(raidName(names, raid('castle-nathria', 'Castle Nathria'))).toBe('Schloss Nathria');
+    expect(raidName(names, raid('fated-castle-nathria', 'Fated Castle Nathria'))).toBe(
+      'Fated Castle Nathria',
+    );
   });
 });
