@@ -1,7 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusStatsPage } from '@/components/pve/MplusPages';
+import { MplusCutoffsPage } from '@/components/pve/MplusCutoffsPage';
+import { validateMplusCutoffsSearch } from '@/lib/mplusCutoffs';
 
-/** The season's Mythic+ score cutoffs: titles and the top 0.1% / 1%. */
+/** This season's Mythic+ score cutoffs (`?region`) */
 export const Route = createFileRoute('/$game/$locale/pve/stats/mythic-plus/cutoffs')({
-  component: () => <MplusStatsPage stat="cutoffs" />,
+  validateSearch: validateMplusCutoffsSearch,
+  component: function Page() {
+    return <MplusCutoffsPage search={Route.useSearch()} />;
+  },
 });

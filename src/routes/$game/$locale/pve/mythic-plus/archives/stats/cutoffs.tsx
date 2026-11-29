@@ -1,9 +1,22 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusStatsPage } from '@/components/pve/MplusPages';
+import { MplusCutoffsPage } from '@/components/pve/MplusCutoffsPage';
+import { validateMplusCutoffsSearch } from '@/lib/mplusCutoffs';
 import { validateArchiveSearch } from '@/lib/mplusParams';
 
-/** Score cutoffs of an archived season (`?season=<slug>`): each season in `/pve/mplus-seasons` has its own. */
+/** A finished season's score cutoffs (`?season&region`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/stats/cutoffs')({
-  validateSearch: validateArchiveSearch,
-  component: () => <MplusStatsPage stat="cutoffs" archive />,
+  validateSearch: (search: Record<string, unknown>) => ({
+    ...validateMplusCutoffsSearch(search),
+    ...validateArchiveSearch(search),
+  }),
+  component: function Page() {
+    const navigate = Route.useNavigate();
+    return (
+      <MplusCutoffsPage
+        archive
+        search={Route.useSearch()}
+        onSearch={(next) => void navigate({ search: next })}
+      />
+    );
+  },
 });

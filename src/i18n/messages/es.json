@@ -284,5 +284,21 @@
   "comp.viewFull": "Ver todas las composiciones",
   "comp.noneFiltered": "Ninguna de las 50 composiciones más jugadas coincide con este filtro.",
   "comp.filter": "Filtrar composiciones",
-  "comp.summaryFiltered": "{runs} mejores partidas contadas · {shown} de las {count} composiciones más jugadas coinciden con el filtro"
+  "comp.summaryFiltered": "{runs} mejores partidas contadas · {shown} de las {count} composiciones más jugadas coinciden con el filtro",
+  "cut.title": "Cortes de Mítica+",
+  "cut.archiveTitle": "Archivo de cortes de Mítica+",
+  "cut.estimate": "Los gráficos son estimaciones basadas en los datos registrados y pueden diferir de los de Blizzard.",
+  "cut.updated": "Actualizado el {date}.",
+  "cut.topPercent": "Mejor {percent}",
+  "cut.characters": "{count} personajes",
+  "cut.population": "Población",
+  "cut.chartTitle": "Corte a lo largo de la temporada",
+  "cut.show": "Percentiles mostrados",
+  "cut.table": "Cortes por facción",
+  "cut.all": "Todas",
+  "cut.titles": "Títulos de piedra angular",
+  "cut.titleName": "Título",
+  "cut.missing": "Raider.IO no tiene análisis de cortes para esta temporada y región.",
+  "cut.titlesWorld": "Los percentiles de los títulos se cuentan por región: elige una.",
+  "cut.titlesNone": "No hay percentiles de títulos para esta temporada y región."
 }

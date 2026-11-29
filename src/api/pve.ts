@@ -463,6 +463,48 @@ export const mplusCompositionsQuery = ({
     staleTime: 5 * 60_000,
   });
 
+/** The cutoffs now for one faction (or both, `all`): a score per top percentage */
+export interface MplusCutoffPopulation {
+  faction: 'all' | 'horde' | 'alliance';
+  /** Characters Raider.io counted */
+  population: number;
+  percentiles: {
+    /** 0.1, 1, 5, 10, 25, 40: the top percentage */
+    percentile: number;
+    cutoffScore: number;
+    /** Characters at or above the score */
+    tailSize: number;
+  }[];
+}
+
+/** `GET /pve/mplus-cutoffs`: Raider.io's analysis, passed on as it comes (what is used) */
+export interface MplusCutoffAnalysis {
+  region: PveBoard;
+  /** `2026-11-29` */
+  snapshotDate: string;
+  /** Both factions together; on a single region Horde and Alliance too */
+  populations: MplusCutoffPopulation[];
+  /** One entry a day since the season started */
+  history: {
+    date: string;
+    population: number;
+    cutoffs: { percentile: number; score: number }[];
+  }[];
+}
+
+/**
+ * A season's percentile cutoffs, now and day by day (the cutoffs pages). A 404: Raider.io
+ * has no analysis for that season and region (TWW 1, some of Dragonflight).
+ */
+export const mplusCutoffsQuery = (region: PveBoard, season = 'current') =>
+  queryOptions({
+    queryKey: ['pve', 'mplus-cutoffs', region, season],
+    queryFn: ({ signal }) =>
+      api.get<MplusCutoffAnalysis>('/pve/mplus-cutoffs', { region, season }, signal),
+    // Soulseeker keeps it an hour; Raider.io dates its snapshot by day
+    staleTime: 30 * 60_000,
+  });
+
 /** A guild as the PvE boards name it. Fields other than `id` are null for a guild not stored. */
 export interface PveGuildRef {
   id: number;

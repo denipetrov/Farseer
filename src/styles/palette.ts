@@ -115,6 +115,11 @@ export const palette = {
     healer: '#3fb950',
     tank: '#d07cf2',
   },
+  /**
+   * One hue, light to dark, for ordered series (the cutoff chart's percentiles); passes the
+   * dataviz validator's ordinal checks on the surface
+   */
+  ordinal: ['#e3efff', '#b7d3f9', '#8bb8f3', '#629dea', '#3f82dc', '#2c69bd'],
 } as const;
 
 export type Faction = 'horde' | 'alliance';

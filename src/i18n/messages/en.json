@@ -284,5 +284,21 @@
   "comp.viewFull": "View all compositions",
   "comp.noneFiltered": "None of the 50 most played compositions matches this filter.",
   "comp.filter": "Filter compositions",
-  "comp.summaryFiltered": "{runs} best runs counted · {shown} of the {count} most played compositions match the filter"
+  "comp.summaryFiltered": "{runs} best runs counted · {shown} of the {count} most played compositions match the filter",
+  "cut.title": "Mythic+ Cutoffs",
+  "cut.archiveTitle": "Mythic+ Archive Cutoffs",
+  "cut.estimate": "The graphs are estimations based on recorded data which may vary from Blizzard.",
+  "cut.updated": "Updated {date}.",
+  "cut.topPercent": "Top {percent}",
+  "cut.characters": "{count} characters",
+  "cut.population": "Population",
+  "cut.chartTitle": "Cutoff over the season",
+  "cut.show": "Percentiles shown",
+  "cut.table": "Cutoffs by faction",
+  "cut.all": "All",
+  "cut.titles": "Keystone titles",
+  "cut.titleName": "Title",
+  "cut.missing": "Raider.IO has no cutoff analysis for this season and region.",
+  "cut.titlesWorld": "Title percentiles are counted per region: pick a region.",
+  "cut.titlesNone": "No title percentiles for this season and region."
 }

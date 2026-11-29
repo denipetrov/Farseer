@@ -16,15 +16,18 @@ const SHIELDS = {
  * start, the last end, or in progress while any region plays it), and the region's top
  * 0.1% and top 1% scores beside their shields. Those are per region, so World has none.
  * On the archive pages `picker` (the season dropdown) stands in place of the name.
+ * `scores={false}` (the cutoffs page) leaves the two cutoffs to the page itself.
  */
 export function MplusSeasonInfo({
   season,
   region,
   picker,
+  scores = true,
 }: {
   season: MplusSeason;
   region: PveBoard;
   picker?: ReactNode;
+  scores?: boolean;
 }) {
   const { t, locale } = useI18n();
   const date = (iso: string) =>
@@ -44,7 +47,7 @@ export function MplusSeasonInfo({
         .filter((e): e is string => !!e)
         .sort()
         .at(-1) ?? null);
-  const cutoffs = region === 'world' ? null : tierCutoffs(season, region);
+  const cutoffs = !scores || region === 'world' ? null : tierCutoffs(season, region);
   const score = (n: number) =>
     `${n.toLocaleString(locale.htmlLang, { maximumFractionDigits: 1 })}+`;
 

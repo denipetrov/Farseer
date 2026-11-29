@@ -284,5 +284,21 @@
   "comp.viewFull": "查看全部配置",
   "comp.noneFiltered": "最常用的 50 种配置中没有符合此筛选条件的。",
   "comp.filter": "筛选配置",
-  "comp.summaryFiltered": "统计了 {runs} 条最佳记录 · 最常用的 {count} 种配置中有 {shown} 种符合筛选"
+  "comp.summaryFiltered": "统计了 {runs} 条最佳记录 · 最常用的 {count} 种配置中有 {shown} 种符合筛选",
+  "cut.title": "史诗钥石分数线",
+  "cut.archiveTitle": "史诗钥石分数线存档",
+  "cut.estimate": "图表是根据已记录数据得出的估算值，可能与暴雪的数据不同。",
+  "cut.updated": "更新于 {date}。",
+  "cut.topPercent": "前 {percent}",
+  "cut.characters": "{count} 个角色",
+  "cut.population": "角色数",
+  "cut.chartTitle": "赛季分数线走势",
+  "cut.show": "显示的百分位",
+  "cut.table": "各阵营分数线",
+  "cut.all": "全部",
+  "cut.titles": "钥石称号",
+  "cut.titleName": "称号",
+  "cut.missing": "Raider.IO 没有该赛季和地区的分数线分析。",
+  "cut.titlesWorld": "称号比例按地区统计：请选择地区。",
+  "cut.titlesNone": "没有该赛季和地区的称号比例。"
 }

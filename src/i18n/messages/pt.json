@@ -284,5 +284,21 @@
   "comp.viewFull": "Ver todas as composições",
   "comp.noneFiltered": "Nenhuma das 50 composições mais jogadas corresponde a este filtro.",
   "comp.filter": "Filtrar composições",
-  "comp.summaryFiltered": "{runs} melhores corridas contadas · {shown} das {count} composições mais jogadas correspondem ao filtro"
+  "comp.summaryFiltered": "{runs} melhores corridas contadas · {shown} das {count} composições mais jogadas correspondem ao filtro",
+  "cut.title": "Cortes de Mítica+",
+  "cut.archiveTitle": "Arquivo de cortes de Mítica+",
+  "cut.estimate": "Os gráficos são estimativas baseadas em dados registrados e podem diferir dos da Blizzard.",
+  "cut.updated": "Atualizado em {date}.",
+  "cut.topPercent": "Top {percent}",
+  "cut.characters": "{count} personagens",
+  "cut.population": "População",
+  "cut.chartTitle": "Corte ao longo da temporada",
+  "cut.show": "Percentis exibidos",
+  "cut.table": "Cortes por facção",
+  "cut.all": "Todas",
+  "cut.titles": "Títulos de pedra-chave",
+  "cut.titleName": "Título",
+  "cut.missing": "A Raider.IO não tem análise de cortes para esta temporada e região.",
+  "cut.titlesWorld": "Os percentis dos títulos são contados por região: escolha uma.",
+  "cut.titlesNone": "Sem percentis de títulos para esta temporada e região."
 }

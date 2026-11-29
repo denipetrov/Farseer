@@ -284,5 +284,21 @@
   "comp.viewFull": "Voir toutes les compositions",
   "comp.noneFiltered": "Aucune des 50 compositions les plus jouées ne correspond à ce filtre.",
   "comp.filter": "Filtrer les compositions",
-  "comp.summaryFiltered": "{runs} meilleures clés comptées · {shown} des {count} compositions les plus jouées correspondent au filtre"
+  "comp.summaryFiltered": "{runs} meilleures clés comptées · {shown} des {count} compositions les plus jouées correspondent au filtre",
+  "cut.title": "Seuils Mythique+",
+  "cut.archiveTitle": "Archives des seuils Mythique+",
+  "cut.estimate": "Les graphiques sont des estimations fondées sur les données enregistrées et peuvent différer de ceux de Blizzard.",
+  "cut.updated": "Mis à jour le {date}.",
+  "cut.topPercent": "Top {percent}",
+  "cut.characters": "{count} personnages",
+  "cut.population": "Population",
+  "cut.chartTitle": "Seuil au fil de la saison",
+  "cut.show": "Centiles affichés",
+  "cut.table": "Seuils par faction",
+  "cut.all": "Toutes",
+  "cut.titles": "Titres de clé mythique",
+  "cut.titleName": "Titre",
+  "cut.missing": "Raider.IO n’a pas d’analyse des seuils pour cette saison et cette région.",
+  "cut.titlesWorld": "Les centiles des titres sont comptés par région : choisissez-en une.",
+  "cut.titlesNone": "Pas de centiles de titres pour cette saison et cette région."
 }

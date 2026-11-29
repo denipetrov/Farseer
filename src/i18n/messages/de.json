@@ -284,5 +284,21 @@
   "comp.viewFull": "Alle Zusammensetzungen ansehen",
   "comp.noneFiltered": "Keine der 50 meistgespielten Zusammensetzungen passt zu diesem Filter.",
   "comp.filter": "Zusammensetzungen filtern",
-  "comp.summaryFiltered": "{runs} beste Läufe gezählt · {shown} der {count} meistgespielten Zusammensetzungen passen zum Filter"
+  "comp.summaryFiltered": "{runs} beste Läufe gezählt · {shown} der {count} meistgespielten Zusammensetzungen passen zum Filter",
+  "cut.title": "Mythisch+-Schwellenwerte",
+  "cut.archiveTitle": "Archiv der Mythisch+-Schwellenwerte",
+  "cut.estimate": "Die Diagramme sind Schätzungen auf Grundlage erfasster Daten und können von Blizzard abweichen.",
+  "cut.updated": "Aktualisiert am {date}.",
+  "cut.topPercent": "Top {percent}",
+  "cut.characters": "{count} Charaktere",
+  "cut.population": "Spielerzahl",
+  "cut.chartTitle": "Schwellenwert im Saisonverlauf",
+  "cut.show": "Angezeigte Prozentränge",
+  "cut.table": "Schwellenwerte nach Fraktion",
+  "cut.all": "Alle",
+  "cut.titles": "Schlüsselstein-Titel",
+  "cut.titleName": "Titel",
+  "cut.missing": "Raider.IO hat für diese Saison und Region keine Schwellenwertanalyse.",
+  "cut.titlesWorld": "Titel-Prozentränge werden je Region gezählt: Wähle eine Region.",
+  "cut.titlesNone": "Keine Titel-Prozentränge für diese Saison und Region."
 }

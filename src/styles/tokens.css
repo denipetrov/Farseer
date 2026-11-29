@@ -47,6 +47,14 @@
   --color-quality-artifact: #e6cc80;
   --color-quality-heirloom: #00ccff;
 
+  /* Ordered chart series, light to dark: --color-ordinal-1 … 6 */
+  --color-ordinal-1: #e3efff;
+  --color-ordinal-2: #b7d3f9;
+  --color-ordinal-3: #8bb8f3;
+  --color-ordinal-4: #629dea;
+  --color-ordinal-5: #3f82dc;
+  --color-ordinal-6: #2c69bd;
+
   /* In-game tooltips: a spell's description (Wowhead's .q) */
   --color-tooltip-description: #ffd100;
 

@@ -533,6 +533,16 @@ below).
   `src/lib/mplusCompositions.ts` (tested).
   The page has a class → spec filter (the user, 2026-11-29; `?class&spec`, `classSpecTree`,
   client-side among the 50, summary says how many match); the widget's footer link carries it.
+- **Mythic+ Cutoffs** (the user, 2026-11-29): `MplusCutoffsPage`, live
+  `stats/mythic-plus/cutoffs?region`, archive `archives/stats/cutoffs?season&region`.
+  `/pve/mplus-cutoffs` (`mplusCutoffsQuery`; Raider.io's analysis: percentiles 0.1–40 now
+  per faction and daily history; 404 for some seasons: TWW 1, DF 2, DF 3) gives tiles,
+  `CutoffChart` (end labels and a legend below; percentiles toggled, state not in the URL; ordinal ramp
+  `--color-ordinal-1…6`) and the faction table. Keystone titles come from
+  `/pve/mplus-seasons` `cutoffs[region].keystones` (not on World), so they show without the
+  analysis. Not in our data, so not shown: ladder pressure, forecasts, per-key-level
+  percentiles. No archive top-10,000 note: cutoffs count Raider.io's whole population.
+  Rules in `src/lib/mplusCutoffs.ts` (tested). `MplusPages.tsx` (placeholders) is gone.
 - **Mythic+ Runs board** (`mythic-plus/runs?region&dungeon&page`, `MplusRunsPage.tsx` +
   `MplusRunsBoard.tsx`; the user's design of 2026-11-28, was Coming soon).
   `/pve/mplus-runs` (`mplusRunsQuery`): the season's best timed runs by score, 50 a page
@@ -672,8 +682,7 @@ region&dungeon&role`, `PveRepresentationPage.tsx`; the user, 2026-11-28, was Com
     China, so those tabs are empty.
   - Only the top of each region is kept (~5,000 characters,
     10,000 runs), so some spec boards are empty (Fire Mage in MN 1 and TWW 2). Empty
-    boards show "nothing here", tabs are not hidden. The Cutoffs archive and page are still
-    placeholders (`MplusPages.tsx`).
+    boards show "nothing here", tabs are not hidden.
   - **Disclaimer** (the user, 2026-11-29): `MplusArchiveNote` under the heading of every
     built archive page: only each season's top 10,000 runs (2,000 per region).
   - **Spec representation archive** (the user, 2026-11-29):
@@ -692,8 +701,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
   `…/roles/<class>/all`, PvP → `…/leaderboards/<bracket>/<class>/all` (`ALL` in
   `mplusParams.ts`; no spec or role has that slug; Soulseeker's `class=` alone). The
   `nav.allSpecs` / `nav.allRoles` labels are gone; `roles/all.png` is now the tier list's All role tab.
-- The current and archived pages share their components (the Stats placeholders in
-  `src/components/pve/MplusPages.tsx`) and URL checks (`src/lib/mplusParams.ts`); the menu builds both Leaderboards from one
+- The current and archived pages share their components (`src/components/pve/`) and URL checks (`src/lib/mplusParams.ts`); the menu builds both Leaderboards from one
   `leaderboardsGroup(locale, name, archive)`, archive ids prefixed `archives-`.
 
 **Widgets** (`src/components/widgets/`): the content of the pages, built one widget at a time
