@@ -519,6 +519,20 @@ below).
   and is not found otherwise. Names: `raidName` / `bossName` (`/i18n/names`, else English).
 - `stats/mythic-plus/{representation,compositions,cutoffs}` (`stats/` opens the first),
   `tier-list`.
+- **Mythic+ Compositions** (the user, 2026-11-29): `/pve/mplus-compositions`
+  (`mplusCompositionsQuery`, `top` 100 / 1,000 default / 10,000; 50 parties answered, no
+  in-time %, so popularity only). `MplusCompositionsPage` (live
+  `stats/mythic-plus/compositions?region&dungeon&top`, archive
+  `archives/stats/compositions?season&…`), `MplusCompositionsWidget` (top 5: PvE home,
+  World, `size="medium"` beside the compact top runs; foot of every M+ leaderboard, above the
+  representation, following region, season, dungeon and class / spec / role). The endpoint
+  takes no class filter: `matchingCompositions` keeps the parties with a matching member among
+  the 50 answered, with their own rank and share (a rare spec may have none). Both draw
+  `CompositionList`: chart and table in one (spec icons, a bar in the members' class
+  colours through `--c1`…`--c5`, share against the most played, runs). Rules in
+  `src/lib/mplusCompositions.ts` (tested).
+  The page has a class → spec filter (the user, 2026-11-29; `?class&spec`, `classSpecTree`,
+  client-side among the 50, summary says how many match); the widget's footer link carries it.
 - **Mythic+ Runs board** (`mythic-plus/runs?region&dungeon&page`, `MplusRunsPage.tsx` +
   `MplusRunsBoard.tsx`; the user's design of 2026-11-28, was Coming soon).
   `/pve/mplus-runs` (`mplusRunsQuery`): the season's best timed runs by score, 50 a page
@@ -553,7 +567,11 @@ spec | role }`): the filter comes from the path, the query keeps only `region` a
   (`classRoleTree`); a pick opens that path (a class alone → `…/all`), clearing goes back
   to All Characters. The heading names the filter ("Mythic+ Leaderboard · Druid · Melee
   DPS"); region tabs keep the section's route; the representation chart follows (`cls`,
-  `role`). The archive versions are still placeholders (`MplusPages.tsx`).
+  `role`). The archive versions are the same pages with `archive`.
+- **Tooltips that must work at once or on touch use `Hint`** (`src/components/Hint.tsx`, a
+  `HoverCard` on hover, focus or click), not `title` (the user reported the native one as
+  not working, 2026-11-29): the board's `*` (partial score, padded hit area) and the dash
+  tile of a dungeon without a run (`tabStop={false}`).
 - **Mythic+ All Characters board** (`mythic-plus/characters?region&class&spec&role&page`,
   `MplusCharactersPage.tsx` + `MplusLeaderboard.tsx`; the user's design of 2026-11-28, was
   Coming soon). `/pve/mplus-leaderboard` (`mplusLeaderboardQuery`, now with `class`/`spec`
@@ -639,6 +657,31 @@ region&dungeon&role`, `PveRepresentationPage.tsx`; the user, 2026-11-28, was Com
   malformed value is dropped; checking it against the catalogue is the page's job). Every
   board and stat Soulseeker serves takes `season`, and `/pve/spec-representation` lists the
   seasons it has (`getSeasons=true`), for a season picker.
+  - **Leaderboards built** (the user, 2026-11-29): characters, runs, specs and roles are
+    the current pages with the `archive` prop (`MplusCharactersPage`, `MplusRunsPage`):
+    no tier list or spec representation, a `SeasonSelect` (shared with the PvP archives)
+    in `MplusSeasonInfo` ("Ended"), and links that stay under Archives keeping `season`.
+    Boards take `archive={slug}` (no score trend: archived rows have no previous score;
+    the score colours' top is that season's #1). Until the catalogue loads only the title
+    shows, so the live season never flashes. Sidebar links carry no season (the latest).
+  - **Which seasons** (the user, 2026-11-29: from the data, never a hard-coded list):
+    `/pve/mplus-seasons` sends `hasArchivedData` per season. The dropdown lists every
+    season but the live one (`pastSeasons`); those without data are `disabled` (greyed);
+    the page shows the one in the URL if it has data, else the latest that does
+    (`archiveSeason`). It is per season, not per region: DF 2 is US only and DF 3 has no
+    China, so those tabs are empty.
+  - Only the top of each region is kept (~5,000 characters,
+    10,000 runs), so some spec boards are empty (Fire Mage in MN 1 and TWW 2). Empty
+    boards show "nothing here", tabs are not hidden. The Cutoffs archive and page are still
+    placeholders (`MplusPages.tsx`).
+  - **Disclaimer** (the user, 2026-11-29): `MplusArchiveNote` under the heading of every
+    built archive page: only each season's top 10,000 runs (2,000 per region).
+  - **Spec representation archive** (the user, 2026-11-29):
+    `archives/stats/representation?season&region&dungeon&role` is `PveRepresentationPage
+archive` (dropdown in `MplusSeasonInfo`); every archive board has
+    `PveRepresentationWidget archive={slug}` at its foot (season, region, role/class, and
+    the runs page's dungeon). A 404 snapshot says `rep.pveNoArchive`: DF 2 has boards but
+    no counts. `/pve/spec-representation?getSeasons=true` lists the seasons counted.
 - **Order:** classes, specs and roles are A–Z by their English names (`CLASSES_AZ`,
   `specsAz` in `gameOrder.ts`, `rolesAz` in `pveNav.ts`; the user's choice, 2026-11-26) in
   every language, so the order never moves with the language; roles read Healer, Melee
@@ -649,8 +692,8 @@ region&dungeon&role`, `PveRepresentationPage.tsx`; the user, 2026-11-28, was Com
   `…/roles/<class>/all`, PvP → `…/leaderboards/<bracket>/<class>/all` (`ALL` in
   `mplusParams.ts`; no spec or role has that slug; Soulseeker's `class=` alone). The
   `nav.allSpecs` / `nav.allRoles` labels are gone; `roles/all.png` is now the tier list's All role tab.
-- The current and archived pages share their components (`src/components/pve/MplusPages.tsx`)
-  and URL checks (`src/lib/mplusParams.ts`); the menu builds both Leaderboards from one
+- The current and archived pages share their components (the Stats placeholders in
+  `src/components/pve/MplusPages.tsx`) and URL checks (`src/lib/mplusParams.ts`); the menu builds both Leaderboards from one
   `leaderboardsGroup(locale, name, archive)`, archive ids prefixed `archives-`.
 
 **Widgets** (`src/components/widgets/`): the content of the pages, built one widget at a time

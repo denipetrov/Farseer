@@ -1,0 +1,12 @@
+/*
+ * A button without the button's look: the caller's class draws the mark. `:where` keeps
+ * this weaker than that class, whichever stylesheet loads last.
+ */
+:where(.hint) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}

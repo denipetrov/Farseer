@@ -267,5 +267,22 @@
   "runs.group": "파티",
   "runs.chests": "시간 내 완료: +{chests}",
   "runs.empty": "아직 시간 내 완료한 기록이 없습니다.",
-  "pagination.summaryRuns": "{pages}쪽 중 {page}쪽 · 기록 {total}개"
+  "pagination.summaryRuns": "{pages}쪽 중 {page}쪽 · 기록 {total}개",
+  "archive.mplusTitle": "쐐기 기록 보관소",
+  "archive.mplusRunsTitle": "쐐기 던전 기록 보관소",
+  "rep.pveNoArchive": "이 시즌, 지역, 던전의 전문화 집계가 없습니다.",
+  "archive.mplusNote": "보관 기록에는 각 시즌 상위 {top}개 기록만 포함됩니다(지역당 {region}개).",
+  "comp.pageTitle": "쐐기 파티 조합",
+  "comp.archiveTitle": "쐐기 파티 조합 보관 기록",
+  "comp.party": "파티",
+  "comp.popularity": "선호도",
+  "comp.runs": "기록",
+  "comp.topLabel": "집계할 기록 수",
+  "comp.top": "상위 {count}개 기록",
+  "comp.summary": "상위 기록 {runs}개 집계 · 가장 많이 쓴 조합 {count}개",
+  "comp.empty": "아직 집계할 기록이 없습니다.",
+  "comp.viewFull": "모든 조합 보기",
+  "comp.noneFiltered": "가장 많이 쓴 조합 50개 중 이 필터에 맞는 조합이 없습니다.",
+  "comp.filter": "조합 필터",
+  "comp.summaryFiltered": "상위 기록 {runs}개 집계 · 가장 많이 쓴 조합 {count}개 중 {shown}개가 필터에 맞음"
 }

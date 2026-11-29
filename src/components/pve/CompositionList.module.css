@@ -1,0 +1,139 @@
+/* The compositions board: the boards' table look, the share as a bar beside the party */
+.wrap {
+  container-type: inline-size;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  transition: opacity var(--transition-fast);
+}
+
+.table[data-stale] {
+  opacity: 0.55;
+}
+
+.table th {
+  padding: var(--space-3) 6px var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--color-trim-muted);
+  vertical-align: middle;
+}
+
+.row:last-child > td {
+  border-bottom: 0;
+}
+
+/* Hovering a row picks it out */
+.row:hover > td {
+  background: var(--color-surface-raised);
+}
+
+.table .colRank {
+  width: 3.5rem;
+  color: var(--color-text-subtle);
+  text-align: center;
+}
+
+/* Five 28px icons, 4px apart, the wider gaps after the tank and the healer, and the padding */
+.table .colParty {
+  width: 13rem;
+  text-align: left;
+}
+
+.party {
+  display: flex;
+  gap: 4px;
+}
+
+.slot {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+}
+
+/* The tank and the healer stand a little apart from the damage dealers */
+.slot:nth-child(-n + 2) {
+  margin-right: var(--space-2);
+}
+
+/* The damage title over its three places */
+.damage {
+  display: flex;
+  justify-content: center;
+  width: calc(3 * 28px + 2 * 4px);
+}
+
+.slot > img {
+  width: 28px;
+  height: 28px;
+}
+
+.table .thShare {
+  text-align: left;
+}
+
+.shareCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.track {
+  flex: 1;
+  min-width: 0;
+}
+
+/* As long as the share against the most played party; its members' class colours in order */
+.bar {
+  display: block;
+  width: calc(var(--share) * 100%);
+  min-width: 4px;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c5));
+}
+
+.percent {
+  flex: none;
+  width: 3.5rem;
+  color: var(--color-text-highlight);
+  font-weight: 700;
+  text-align: right;
+}
+
+.table .colRuns {
+  width: 6rem;
+  text-align: right;
+}
+
+.row .colRuns {
+  padding-right: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+/* Narrow (a phone): the run count goes, the share stays */
+@container (max-width: 34rem) {
+  .table .colRuns {
+    display: none;
+  }
+
+  .table .colRank {
+    width: 2.25rem;
+  }
+}

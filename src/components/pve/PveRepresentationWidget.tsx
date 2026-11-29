@@ -23,6 +23,8 @@ import styles from './PveRepresentationWidget.module.css';
  *   board's region and filter, the full chart.
  * - `dungeon` (the Runs page's dungeon tab, the user, 2026-11-28): that dungeon's runs only;
  *   the previous chart stays, faded, while the next one loads.
+ * - `archive` (the archive boards, the user, 2026-11-29): that finished season; its links
+ *   stay under Archives.
  * Its bars open the Mythic+ board filtered to the spec; the footer, the full page.
  */
 export function PveRepresentationWidget({
@@ -30,6 +32,7 @@ export function PveRepresentationWidget({
   role = 'all',
   cls,
   dungeon,
+  archive,
   size = 'medium',
 }: {
   region: PveBoard;
@@ -38,20 +41,31 @@ export function PveRepresentationWidget({
   cls?: string;
   /** One dungeon of the season (its slug); absent: all of them */
   dungeon?: string;
+  /** A finished season's slug; absent: the live season */
+  archive?: string;
   size?: 'medium' | 'large';
 }) {
   const { t } = useI18n();
   const site = useSite();
-  const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, region);
+  const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
+  const season = archive ? seasons?.find((s) => s.slug === archive) : liveSeason(seasons, region);
   const dungeonInfo = dungeon ? season?.dungeons.find((d) => d.slug === dungeon) : undefined;
-  const { data, isError, isPlaceholderData } = useQuery({
-    ...pveSpecRepresentationQuery(region, dungeon ?? 'all'),
+  const { data, error, isError, isPlaceholderData } = useQuery({
+    ...pveSpecRepresentationQuery(region, dungeon ?? 'all', archive),
     placeholderData: keepPreviousData,
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
   });
   const specs = data
     ? shownSpecs(asRepresentedSpecs(data.specs), role).filter((s) => !cls || s.sp.classSlug === cls)
     : [];
+  // A 404 is a snapshot never counted, not a failure
+  const missing = error instanceof ApiError && error.status === 404;
+  const regionSearch = region === 'world' ? undefined : region;
+  const fullSearch = {
+    role: role === 'all' ? undefined : role,
+    region: regionSearch,
+    dungeon,
+  };
   // Shares of what is shown: within the role or class
   const shownPicks = specs.reduce((n, s) => n + s.entry.count, 0);
 
@@ -71,7 +85,9 @@ export function PveRepresentationWidget({
       </WidgetHeader>
       <div className={styles.body} data-stale={isPlaceholderData || undefined}>
         {isError ? (
-          <p className={styles.message}>{t('widget.unavailable')}</p>
+          <p className={styles.message}>
+            {missing ? t(archive ? 'rep.pveNoArchive' : 'rep.pveMissing') : t('widget.unavailable')}
+          </p>
         ) : !data ? (
           <div className={styles.skeleton} aria-busy />
         ) : specs.length === 0 ? (
@@ -82,28 +98,33 @@ export function PveRepresentationWidget({
             classified={shownPicks}
             compact={size === 'medium'}
             unit="picks"
-            linkFor={(sp) => ({
-              to: '/$game/$locale/pve/mythic-plus/characters',
-              params: site,
-              search: {
-                class: sp.classSlug,
-                spec: sp.slug,
-                region: region === 'world' ? undefined : region,
-              },
-            })}
+            linkFor={(sp) => {
+              const picked = { class: sp.classSlug, spec: sp.slug, region: regionSearch };
+              return archive
+                ? {
+                    to: '/$game/$locale/pve/mythic-plus/archives/characters',
+                    params: site,
+                    search: { season: archive, ...picked },
+                  }
+                : { to: '/$game/$locale/pve/mythic-plus/characters', params: site, search: picked };
+            }}
           />
         )}
       </div>
       <WidgetFooter>
         <span className={styles.fullLink}>
           <Link
-            to="/$game/$locale/pve/stats/mythic-plus/representation"
-            params={site}
-            search={{
-              role: role === 'all' ? undefined : role,
-              region: region === 'world' ? undefined : region,
-              dungeon,
-            }}
+            {...(archive
+              ? {
+                  to: '/$game/$locale/pve/mythic-plus/archives/stats/representation' as const,
+                  params: site,
+                  search: { season: archive, ...fullSearch },
+                }
+              : {
+                  to: '/$game/$locale/pve/stats/mythic-plus/representation' as const,
+                  params: site,
+                  search: fullSearch,
+                })}
           >
             {t('rep.viewFull')}
             <span aria-hidden>→</span>

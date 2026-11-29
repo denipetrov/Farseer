@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useId, useMemo } from 'react';
+import { useMemo } from 'react';
 import { PVP_BOARDS, isLadderRole, pvpSeasonsQuery, type PvpBracket } from '@/api/pvp';
 import { GameIcon } from '@/components/GameIcon';
 import { Page, PageTitle } from '@/components/Page';
+import { SeasonSelect } from '@/components/SeasonSelect';
 import { tabBar } from '@/components/tabBar';
 import { IconFilter } from '@/components/widgets/IconFilter';
 import { LeaderboardWidget } from '@/components/widgets/LeaderboardWidget';
@@ -59,7 +60,6 @@ export function ArchivesPage({
   const { t, name } = useI18n();
   const site = useSite();
   const tree = useMemo(() => classSpecRoleTree(name, t), [name, t]);
-  const selectId = useId();
   const seasons = useQuery(pvpSeasonsQuery());
   const list = seasons.data ? archiveSeasons(seasons.data.seasons) : [];
   const shown = seasons.data ? resolveArchive(search, seasons.data.seasons) : null;
@@ -108,25 +108,14 @@ export function ArchivesPage({
           page={page}
           seasonId={seasonId}
           picker={
-            <>
-              <label htmlFor={selectId} className="sr-only">
-                {t('season.label')}
-              </label>
-              <select
-                id={selectId}
-                className={styles.seasonSelect}
-                value={seasonId}
-                onChange={(e) =>
-                  onSearch({ season: Number(e.target.value), bracket, role, region: search.region })
-                }
-              >
-                {list.map((s) => (
-                  <option key={s.seasonId} value={s.seasonId}>
-                    {seasonLabel(s) ?? t('season.unnamed', { id: s.seasonId })}
-                  </option>
-                ))}
-              </select>
-            </>
+            <SeasonSelect
+              options={list.map((s) => ({
+                value: s.seasonId,
+                label: seasonLabel(s) ?? t('season.unnamed', { id: s.seasonId }),
+              }))}
+              value={seasonId}
+              onChange={(season) => onSearch({ season, bracket, role, region: search.region })}
+            />
           }
         />
       </div>

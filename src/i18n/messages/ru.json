@@ -267,5 +267,22 @@
   "runs.group": "Группа",
   "runs.chests": "В таймер: +{chests}",
   "runs.empty": "Забегов в таймер пока нет.",
-  "pagination.summaryRuns": "Страница {page} из {pages} · забегов: {total}"
+  "pagination.summaryRuns": "Страница {page} из {pages} · забегов: {total}",
+  "archive.mplusTitle": "Архив эпохального+",
+  "archive.mplusRunsTitle": "Архив забегов эпохального+",
+  "rep.pveNoArchive": "Нет подсчета специализаций для этого сезона, региона и подземелья.",
+  "archive.mplusNote": "В архив входят только лучшие забеги сезона: {top} всего, {region} на регион.",
+  "comp.pageTitle": "Составы групп эпохального+",
+  "comp.archiveTitle": "Архив составов эпохального+",
+  "comp.party": "Группа",
+  "comp.popularity": "Популярность",
+  "comp.runs": "Забеги",
+  "comp.topLabel": "Учитываемые забеги",
+  "comp.top": "Лучшие {count} забегов",
+  "comp.summary": "Учтено лучших забегов: {runs} · самых популярных составов: {count}",
+  "comp.empty": "Пока нет забегов для подсчета.",
+  "comp.viewFull": "Все составы",
+  "comp.noneFiltered": "Среди 50 самых популярных составов нет подходящих под этот фильтр.",
+  "comp.filter": "Фильтр составов",
+  "comp.summaryFiltered": "Учтено лучших забегов: {runs} · под фильтр подходят {shown} из {count} самых популярных составов"
 }

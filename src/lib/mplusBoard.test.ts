@@ -1,6 +1,9 @@
+import type { MplusSeason } from '@/api/pve';
 import { describe, expect, it } from 'vitest';
 import type { MplusDungeon, MplusDungeonRun } from '@/api/pve';
 import {
+  archiveSeason,
+  pastSeasons,
   clock,
   mplusSeasonName,
   runState,
@@ -132,5 +135,32 @@ describe('mplusSeasonName', () => {
 
   it('keeps the name as sent for an expansion it does not know', () => {
     expect(mplusSeasonName({ name: 'XX Season 1', expansionId: 12 })).toBe('XX Season 1');
+  });
+});
+
+describe('the archive seasons', () => {
+  const season = (slug: string, hasArchivedData: boolean) =>
+    ({ slug, hasArchivedData }) as MplusSeason;
+  const list = [
+    season('season-mn-2', false),
+    season('season-mn-1', true),
+    season('season-df-2', true),
+    season('season-df-1', false),
+  ];
+
+  it('lists every season but the live one, with or without data', () => {
+    expect(pastSeasons(list).map((s) => s.slug)).toEqual([
+      'season-mn-1',
+      'season-df-2',
+      'season-df-1',
+    ]);
+    expect(pastSeasons(undefined)).toEqual([]);
+  });
+
+  it('shows the season asked for only when it has data, else the latest that does', () => {
+    const past = pastSeasons(list);
+    expect(archiveSeason(past, 'season-df-2')?.slug).toBe('season-df-2');
+    expect(archiveSeason(past, 'season-df-1')?.slug).toBe('season-mn-1');
+    expect(archiveSeason(past, undefined)?.slug).toBe('season-mn-1');
   });
 });

@@ -5,6 +5,7 @@ import { mplusSeasonsQuery, type PveBoard } from '@/api/pve';
 import { isLadderRole, type LadderRole } from '@/api/pvp';
 import { GameIcon } from '@/components/GameIcon';
 import { Page, PageTitle } from '@/components/Page';
+import { SeasonSelect } from '@/components/SeasonSelect';
 import { tabBar } from '@/components/tabBar';
 import { IconFilter } from '@/components/widgets/IconFilter';
 import { PveTierList } from '@/components/widgets/TierLists';
@@ -13,12 +14,21 @@ import { classRoleTree, classSpecRoleTree, classSpecTree } from '@/components/wi
 import { regionLabel, roleText } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets';
-import { MPLUS_BOARDS, liveSeason, type MplusBoardSearch } from '@/lib/mplusBoard';
+import {
+  MPLUS_BOARDS,
+  archiveSeason,
+  liveSeason,
+  mplusSeasonName,
+  pastSeasons,
+  type MplusBoardSearch,
+} from '@/lib/mplusBoard';
 import { ALL } from '@/lib/mplusParams';
 import { useSite } from '@/lib/site';
 import { resolveClass } from '@/lib/wow/classes';
 import { roleKindOfSlug } from '@/lib/wow/roles';
 import { resolveSpec } from '@/lib/wow/specs';
+import { MplusArchiveNote } from './MplusArchiveNote';
+import { MplusCompositionsWidget } from './MplusCompositionsWidget';
 import { MplusLeaderboard } from './MplusLeaderboard';
 import { MplusSeasonInfo } from './MplusSeasonInfo';
 import { PveRepresentationWidget } from './PveRepresentationWidget';
@@ -45,13 +55,20 @@ export type MplusBoardSection =
  *
  * Specs and Classes & Roles keep their filter in the path, so a pick there opens that page;
  * clearing it goes back to All Characters. The region and page are in the query everywhere.
+ *
+ * `archive` is the same page under Archives (the user, 2026-11-29): a finished season
+ * (`?season=`, the latest when absent) picked from a dropdown in the season's facts, without
+ * the tier list; the spec representation at the foot counts that season, and its links stay
+ * under Archives.
  */
 export function MplusCharactersPage({
   section = { kind: 'all' },
+  archive = false,
   search,
   onSearch,
 }: {
   section?: MplusBoardSection;
+  archive?: boolean;
   search: MplusBoardSearch;
   onSearch: (next: MplusBoardSearch) => void;
 }) {
@@ -87,7 +104,7 @@ export function MplusCharactersPage({
   const sp = c && spec ? resolveSpec(spec, c.slug) : undefined;
   const kind = role ? roleKindOfSlug(role) : null;
   const title = [
-    t('mplus.boardTitle'),
+    t(archive ? 'archive.mplusTitle' : 'mplus.boardTitle'),
     c && name('classes', c.id, c.name),
     sp && name('specs', sp.id, sp.name),
     kind && roleText(t, kind),
@@ -97,31 +114,46 @@ export function MplusCharactersPage({
   const regionSearch = region === 'world' ? undefined : region;
 
   // The live season: the region's own, on World the newest any region is on (Soulseeker's
-  // `current`); its dungeons are the board's tile columns
-  const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, region);
+  // `current`), or the archive's pick; its dungeons are the board's tile columns
+  const seasons = useQuery(mplusSeasonsQuery());
+  const past = archive ? pastSeasons(seasons.data?.seasons) : [];
+  const season = archive
+    ? archiveSeason(past, search.season)
+    : liveSeason(seasons.data?.seasons, region);
+  const archived = archive ? season?.slug : undefined;
+  // Carried by the archive pages' links; absent elsewhere
+  const kept = archive ? search.season : undefined;
   const art = iconUrl('game-modes/mplus');
+
+  const charactersTo = archive
+    ? ('/$game/$locale/pve/mythic-plus/archives/characters' as const)
+    : ('/$game/$locale/pve/mythic-plus/characters' as const);
 
   // A region tab: this page in that region, from page 1; the section's own route
   const linkFor = (r: PveBoard) => {
-    const next = { region: r === 'world' ? undefined : r, page: undefined };
+    const next = { season: kept, region: r === 'world' ? undefined : r, page: undefined };
     // A key left out must be absent from the URL too, or its tab is marked current
     const activeOptions = { explicitUndefined: true };
     if (section.kind === 'specs')
       return {
-        to: '/$game/$locale/pve/mythic-plus/specs/$class/$spec' as const,
+        to: archive
+          ? ('/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec' as const)
+          : ('/$game/$locale/pve/mythic-plus/specs/$class/$spec' as const),
         params: { ...site, class: section.cls, spec: section.spec },
         search: next,
         activeOptions,
       };
     if (section.kind === 'roles')
       return {
-        to: '/$game/$locale/pve/mythic-plus/roles/$class/$role' as const,
+        to: archive
+          ? ('/$game/$locale/pve/mythic-plus/archives/roles/$class/$role' as const)
+          : ('/$game/$locale/pve/mythic-plus/roles/$class/$role' as const),
         params: { ...site, class: section.cls, role: section.role },
         search: next,
         activeOptions,
       };
     return {
-      to: '/$game/$locale/pve/mythic-plus/characters' as const,
+      to: charactersTo,
       params: site,
       search: { ...search, ...next },
       activeOptions,
@@ -133,6 +165,7 @@ export function MplusCharactersPage({
   const pick = ([first, second]: string[]) => {
     if (section.kind === 'all') {
       onSearch({
+        season: kept,
         region: search.region,
         ...(first && !isLadderRole(first)
           ? { class: first, spec: second }
@@ -142,23 +175,27 @@ export function MplusCharactersPage({
     }
     if (!first) {
       void navigate({
-        to: '/$game/$locale/pve/mythic-plus/characters',
+        to: charactersTo,
         params: site,
-        search: { region: regionSearch },
+        search: { season: kept, region: regionSearch },
       });
       return;
     }
     if (section.kind === 'specs')
       void navigate({
-        to: '/$game/$locale/pve/mythic-plus/specs/$class/$spec',
+        to: archive
+          ? '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec'
+          : '/$game/$locale/pve/mythic-plus/specs/$class/$spec',
         params: { ...site, class: first, spec: second ?? ALL },
-        search: { region: regionSearch },
+        search: { season: kept, region: regionSearch },
       });
     else
       void navigate({
-        to: '/$game/$locale/pve/mythic-plus/roles/$class/$role',
+        to: archive
+          ? '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role'
+          : '/$game/$locale/pve/mythic-plus/roles/$class/$role',
         params: { ...site, class: first, role: second ?? ALL },
-        search: { region: regionSearch },
+        search: { season: kept, region: regionSearch },
       });
   };
   const filterValue =
@@ -178,6 +215,16 @@ export function MplusCharactersPage({
           ? [section.cls, role]
           : [section.cls];
 
+  // The archive waits for the catalogue: without a season it would show the live one
+  if (archive && !season) {
+    return (
+      <Page className={styles.page}>
+        <PageTitle className={styles.title}>{title}</PageTitle>
+        {seasons.isError && <p role="alert">{t('widget.unavailable')}</p>}
+      </Page>
+    );
+  }
+
   return (
     <Page className={styles.page}>
       <div className={styles.headingRow}>
@@ -185,8 +232,29 @@ export function MplusCharactersPage({
           {art && <GameIcon src={art} label="" shape="round" />}
           <span>{title}</span>
         </PageTitle>
-        {season && <MplusSeasonInfo season={season} region={region} />}
+        {season && (
+          <MplusSeasonInfo
+            season={season}
+            region={region}
+            picker={
+              archived && (
+                <SeasonSelect
+                  options={past.map((s) => ({
+                    value: s.slug,
+                    label: mplusSeasonName(s),
+                    disabled: !s.hasArchivedData,
+                  }))}
+                  value={archived}
+                  // The same filter and region in another season, page 1
+                  onChange={(next) => onSearch({ ...search, season: next, page: undefined })}
+                />
+              )
+            }
+          />
+        )}
       </div>
+
+      {archive && <MplusArchiveNote />}
 
       <div className={tabBar.bar} data-dense>
         <nav className={tabBar.group} aria-label={t('widget.region')}>
@@ -205,7 +273,7 @@ export function MplusCharactersPage({
 
       <WidgetGrid dense>
         {/* Below the bar, above the filter, as on the PvP boards: the region's tier list */}
-        <PveTierList region={region} compact />
+        {!archive && <PveTierList region={region} compact />}
         <IconFilter
           options={tree}
           value={filterValue}
@@ -220,6 +288,9 @@ export function MplusCharactersPage({
           onChange={pick}
         />
         <MplusLeaderboard
+          // Another season is another board: no stale rows under its dungeons
+          key={archived ?? 'live'}
+          archive={archived}
           region={region}
           dungeons={season?.dungeons ?? []}
           season={season}
@@ -230,9 +301,22 @@ export function MplusCharactersPage({
           // Page 1 is left out of the URL
           onPageChange={(next) => onSearch({ ...search, page: next > 1 ? next : undefined })}
         />
-        {/* At the foot, as the PvP bracket pages' cutoffs: who plays what this season, in the
-            board's region and filter (the user, 2026-11-28) */}
-        <PveRepresentationWidget region={region} role={role ?? 'all'} cls={cls} size="large" />
+        {/* At the foot, as the PvP bracket pages' cutoffs: who plays what in the season, in the
+            board's region and filter: the most played parties, then the specs (the user) */}
+        <MplusCompositionsWidget
+          region={region}
+          cls={cls}
+          spec={spec}
+          role={role}
+          archive={archived}
+        />
+        <PveRepresentationWidget
+          region={region}
+          role={role ?? 'all'}
+          cls={cls}
+          archive={archived}
+          size="large"
+        />
       </WidgetGrid>
     </Page>
   );

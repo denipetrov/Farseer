@@ -57,3 +57,16 @@
 .body[data-stale] {
   opacity: 0.55;
 }
+
+/* The compositions widget's five rows, while they load */
+.listSkeleton {
+  height: 220px;
+  margin: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+/* The compositions' list stays under its header; a taller neighbour only lowers the footer */
+.listFrame > footer {
+  margin-top: auto;
+}

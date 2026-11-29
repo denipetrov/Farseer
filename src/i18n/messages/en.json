@@ -267,5 +267,22 @@
   "runs.group": "Group",
   "runs.chests": "Timed: +{chests}",
   "runs.empty": "No timed runs here yet.",
-  "pagination.summaryRuns": "Page {page} of {pages} · {total} runs"
+  "pagination.summaryRuns": "Page {page} of {pages} · {total} runs",
+  "archive.mplusTitle": "Mythic+ Archive",
+  "archive.mplusRunsTitle": "Mythic+ Runs Archive",
+  "rep.pveNoArchive": "No spec count for this season, region and dungeon.",
+  "archive.mplusNote": "Archives only include each season’s top {top} runs ({region} per region).",
+  "comp.pageTitle": "Mythic+ Group Compositions",
+  "comp.archiveTitle": "Mythic+ Archive Group Compositions",
+  "comp.party": "Party",
+  "comp.popularity": "Popularity",
+  "comp.runs": "Runs",
+  "comp.topLabel": "Runs counted",
+  "comp.top": "Top {count} runs",
+  "comp.summary": "{runs} best runs counted · the {count} most played compositions",
+  "comp.empty": "No runs to count yet.",
+  "comp.viewFull": "View all compositions",
+  "comp.noneFiltered": "None of the 50 most played compositions matches this filter.",
+  "comp.filter": "Filter compositions",
+  "comp.summaryFiltered": "{runs} best runs counted · {shown} of the {count} most played compositions match the filter"
 }

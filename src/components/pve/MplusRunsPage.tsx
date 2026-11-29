@@ -3,15 +3,24 @@ import { Link } from '@tanstack/react-router';
 import { mplusSeasonsQuery, type PveBoard } from '@/api/pve';
 import { GameIcon } from '@/components/GameIcon';
 import { Page, PageTitle } from '@/components/Page';
+import { SeasonSelect } from '@/components/SeasonSelect';
 import { tabBar } from '@/components/tabBar';
 import { PveTierList } from '@/components/widgets/TierLists';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets';
-import { MPLUS_BOARDS, liveSeason } from '@/lib/mplusBoard';
+import {
+  MPLUS_BOARDS,
+  archiveSeason,
+  liveSeason,
+  mplusSeasonName,
+  pastSeasons,
+} from '@/lib/mplusBoard';
 import type { MplusRunsSearch } from '@/lib/mplusRuns';
 import { useSite } from '@/lib/site';
+import { MplusArchiveNote } from './MplusArchiveNote';
+import { MplusCompositionsWidget } from './MplusCompositionsWidget';
 import { MplusRunsBoard } from './MplusRunsBoard';
 import { MplusSeasonInfo } from './MplusSeasonInfo';
 import { PveRepresentationWidget } from './PveRepresentationWidget';
@@ -22,43 +31,95 @@ import styles from './MplusCharactersPage.module.css';
  * runs by score (MplusRunsBoard, full size). Above it: the heading with the season's facts
  * (as the character board), the region bar and the dungeons (all, or one: each its icon and
  * short name). Everything is in the URL (`?region=eu&dungeon=murder-row&page=2`).
+ *
+ * `archive` is the archive page (the user, 2026-11-29): a finished season (`?season=`, the
+ * latest when absent) picked from a dropdown in the season's facts, without the tier list;
+ * the spec representation counts that season (and dungeon).
  */
 export function MplusRunsPage({
+  archive = false,
   search,
   onSearch,
 }: {
+  archive?: boolean;
   search: MplusRunsSearch;
   onSearch: (next: MplusRunsSearch) => void;
 }) {
   const { t } = useI18n();
   const site = useSite();
   const region = search.region ?? 'world';
-  const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, region);
+  const seasons = useQuery(mplusSeasonsQuery());
+  const past = archive ? pastSeasons(seasons.data?.seasons) : [];
+  const season = archive
+    ? archiveSeason(past, search.season)
+    : liveSeason(seasons.data?.seasons, region);
   // A dungeon the season does not run (an old link) shows them all
   const dungeon = season?.dungeons.find((d) => d.slug === search.dungeon) ?? null;
   const art = iconUrl('game-modes/mplus');
+  const title = t(archive ? 'archive.mplusRunsTitle' : 'runs.pageTitle');
 
   const to = (next: { region?: PveBoard; dungeon?: string | null }) => {
     const r = next.region ?? region;
     const d = next.dungeon === undefined ? dungeon?.slug : next.dungeon;
+    const picked = { region: r === 'world' ? undefined : r, dungeon: d ?? undefined };
+    // A key left out must be absent from the URL too, or its tab is marked current
+    const activeOptions = { explicitUndefined: true };
+    if (archive)
+      return {
+        to: '/$game/$locale/pve/mythic-plus/archives/runs' as const,
+        params: site,
+        search: { season: search.season, ...picked },
+        activeOptions,
+      };
     return {
       to: '/$game/$locale/pve/mythic-plus/runs' as const,
       params: site,
-      search: { region: r === 'world' ? undefined : r, dungeon: d ?? undefined },
-      // A key left out must be absent from the URL too, or its tab is marked current
-      activeOptions: { explicitUndefined: true },
+      search: picked,
+      activeOptions,
     };
   };
+
+  // The archive waits for the catalogue: without a season it would show the live one
+  if (archive && !season) {
+    return (
+      <Page className={styles.page}>
+        <PageTitle className={styles.title}>{title}</PageTitle>
+        {seasons.isError && <p role="alert">{t('widget.unavailable')}</p>}
+      </Page>
+    );
+  }
+  const archived = archive ? season?.slug : undefined;
 
   return (
     <Page className={styles.page}>
       <div className={styles.headingRow}>
         <PageTitle className={styles.title}>
           {art && <GameIcon src={art} label="" shape="round" />}
-          <span>{t('runs.pageTitle')}</span>
+          <span>{title}</span>
         </PageTitle>
-        {season && <MplusSeasonInfo season={season} region={region} />}
+        {season && (
+          <MplusSeasonInfo
+            season={season}
+            region={region}
+            picker={
+              archived && (
+                <SeasonSelect
+                  options={past.map((s) => ({
+                    value: s.slug,
+                    label: mplusSeasonName(s),
+                    disabled: !s.hasArchivedData,
+                  }))}
+                  value={archived}
+                  // Another season has other dungeons: back to all of them, page 1
+                  onChange={(next) => onSearch({ season: next, region: search.region })}
+                />
+              )
+            }
+          />
+        )}
       </div>
+
+      {archive && <MplusArchiveNote />}
 
       <div className={tabBar.bar} data-dense>
         <nav className={tabBar.group} aria-label={t('widget.region')}>
@@ -100,8 +161,11 @@ export function MplusRunsPage({
 
       <WidgetGrid dense>
         {/* At the top, as on the character boards: the region's tier list (the user, 2026-11-28) */}
-        <PveTierList region={region} compact />
+        {!archive && <PveTierList region={region} compact />}
         <MplusRunsBoard
+          // Another season is another board: no stale rows under its dungeons
+          key={archived ?? 'live'}
+          archive={archived}
           region={region}
           dungeon={dungeon?.slug ?? undefined}
           dungeons={season?.dungeons ?? []}
@@ -109,12 +173,18 @@ export function MplusRunsPage({
           // Page 1 is left out of the URL
           onPageChange={(next) => onSearch({ ...search, page: next > 1 ? next : undefined })}
         />
-        {/* At the foot: who plays what this season in the region, in the dungeon tab's
-            dungeon when one is picked (the user, 2026-11-28) */}
+        {/* At the foot, following the board's season, region and dungeon: the most played
+            parties (the user, 2026-11-29), then who plays what */}
+        <MplusCompositionsWidget
+          region={region}
+          dungeon={dungeon?.slug ?? undefined}
+          archive={archived}
+        />
         <PveRepresentationWidget
           region={region}
           role="all"
           dungeon={dungeon?.slug ?? undefined}
+          archive={archived}
           size="large"
         />
       </WidgetGrid>

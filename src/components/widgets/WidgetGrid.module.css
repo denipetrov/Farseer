@@ -34,6 +34,13 @@
   }
 }
 
+/* A pair of halves whose rows need more room (the PvE home's runs and compositions) */
+@container (max-width: 899px) {
+  .grid > [data-wide-early] {
+    grid-column: span 6;
+  }
+}
+
 @container (max-width: 599px) {
   .grid > [data-size] {
     grid-column: span 6;

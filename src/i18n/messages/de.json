@@ -267,5 +267,22 @@
   "runs.group": "Gruppe",
   "runs.chests": "In der Zeit: +{chests}",
   "runs.empty": "Hier gibt es noch keine Läufe in der Zeit.",
-  "pagination.summaryRuns": "Seite {page} von {pages} · {total} Läufe"
+  "pagination.summaryRuns": "Seite {page} von {pages} · {total} Läufe",
+  "archive.mplusTitle": "Mythisch+-Archiv",
+  "archive.mplusRunsTitle": "Archiv der Mythisch+-Läufe",
+  "rep.pveNoArchive": "Für diese Saison, Region und diesen Dungeon gibt es keine Spezialisierungszählung.",
+  "archive.mplusNote": "Die Archive enthalten nur die besten {top} Läufe jeder Saison ({region} pro Region).",
+  "comp.pageTitle": "Mythisch+-Gruppenzusammensetzungen",
+  "comp.archiveTitle": "Archiv der Mythisch+-Gruppenzusammensetzungen",
+  "comp.party": "Gruppe",
+  "comp.popularity": "Beliebtheit",
+  "comp.runs": "Läufe",
+  "comp.topLabel": "Gezählte Läufe",
+  "comp.top": "Top {count} Läufe",
+  "comp.summary": "{runs} beste Läufe gezählt · die {count} meistgespielten Zusammensetzungen",
+  "comp.empty": "Noch keine Läufe zu zählen.",
+  "comp.viewFull": "Alle Zusammensetzungen ansehen",
+  "comp.noneFiltered": "Keine der 50 meistgespielten Zusammensetzungen passt zu diesem Filter.",
+  "comp.filter": "Zusammensetzungen filtern",
+  "comp.summaryFiltered": "{runs} beste Läufe gezählt · {shown} der {count} meistgespielten Zusammensetzungen passen zum Filter"
 }

@@ -267,5 +267,22 @@
   "runs.group": "Grupo",
   "runs.chests": "A tiempo: +{chests}",
   "runs.empty": "Aún no hay partidas a tiempo.",
-  "pagination.summaryRuns": "Página {page} de {pages} · {total} partidas"
+  "pagination.summaryRuns": "Página {page} de {pages} · {total} partidas",
+  "archive.mplusTitle": "Archivo de Mítica+",
+  "archive.mplusRunsTitle": "Archivo de partidas Mítica+",
+  "rep.pveNoArchive": "No hay recuento de especializaciones para esta temporada, región y mazmorra.",
+  "archive.mplusNote": "Los archivos solo incluyen las {top} mejores partidas de cada temporada ({region} por región).",
+  "comp.pageTitle": "Composiciones de grupo de Mítica+",
+  "comp.archiveTitle": "Archivo de composiciones de Mítica+",
+  "comp.party": "Grupo",
+  "comp.popularity": "Popularidad",
+  "comp.runs": "Partidas",
+  "comp.topLabel": "Partidas contadas",
+  "comp.top": "Las {count} mejores partidas",
+  "comp.summary": "{runs} mejores partidas contadas · las {count} composiciones más jugadas",
+  "comp.empty": "Todavía no hay partidas que contar.",
+  "comp.viewFull": "Ver todas las composiciones",
+  "comp.noneFiltered": "Ninguna de las 50 composiciones más jugadas coincide con este filtro.",
+  "comp.filter": "Filtrar composiciones",
+  "comp.summaryFiltered": "{runs} mejores partidas contadas · {shown} de las {count} composiciones más jugadas coinciden con el filtro"
 }

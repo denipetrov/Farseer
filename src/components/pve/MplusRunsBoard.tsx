@@ -39,6 +39,7 @@ const ROWS = { large: 50, compact: 5 } as const;
  */
 export function MplusRunsBoard({
   region,
+  archive,
   dungeon,
   dungeons,
   page = 1,
@@ -49,6 +50,8 @@ export function MplusRunsBoard({
   footer,
 }: {
   region: PveBoard;
+  /** A finished season's slug (the archive page); absent: the live season */
+  archive?: string;
   /** A dungeon slug of the season; absent: every dungeon */
   dungeon?: string;
   /** The season's dungeons: their art for the dungeon column */
@@ -67,6 +70,7 @@ export function MplusRunsBoard({
   const board = useQuery({
     ...mplusRunsQuery({
       region,
+      season: archive,
       dungeon,
       page: Math.min(page, lastReachablePage(Infinity, pageSize)),
       pageSize,
@@ -102,10 +106,11 @@ export function MplusRunsBoard({
   return (
     <WidgetFrame
       ref={frame}
-      // Full width either way: the home's compact list spans the page too
-      size="large"
+      // The home's compact list shares its row with the compositions
+      size={large ? 'large' : 'medium'}
       aria-label={label ?? t('nav.mplusRuns')}
       data-compact={large ? undefined : ''}
+      data-wide-early={large ? undefined : ''}
     >
       {header}
       {paging('top')}

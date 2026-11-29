@@ -267,5 +267,22 @@
   "runs.group": "队伍",
   "runs.chests": "限时：+{chests}",
   "runs.empty": "这里还没有限时记录。",
-  "pagination.summaryRuns": "第 {page} / {pages} 页 · {total} 条记录"
+  "pagination.summaryRuns": "第 {page} / {pages} 页 · {total} 条记录",
+  "archive.mplusTitle": "史诗钥石存档",
+  "archive.mplusRunsTitle": "史诗钥石记录存档",
+  "rep.pveNoArchive": "该赛季、地区和地下城没有专精统计。",
+  "archive.mplusNote": "存档仅收录每个赛季排名前 {top} 的记录（每个地区 {region} 条）。",
+  "comp.pageTitle": "史诗钥石队伍配置",
+  "comp.archiveTitle": "史诗钥石队伍配置存档",
+  "comp.party": "队伍",
+  "comp.popularity": "热门度",
+  "comp.runs": "记录",
+  "comp.topLabel": "统计记录数",
+  "comp.top": "前 {count} 条记录",
+  "comp.summary": "统计了 {runs} 条最佳记录 · 最常用的 {count} 种配置",
+  "comp.empty": "暂无可统计的记录。",
+  "comp.viewFull": "查看全部配置",
+  "comp.noneFiltered": "最常用的 50 种配置中没有符合此筛选条件的。",
+  "comp.filter": "筛选配置",
+  "comp.summaryFiltered": "统计了 {runs} 条最佳记录 · 最常用的 {count} 种配置中有 {shown} 种符合筛选"
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { MplusSeason, PveBoard } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets';
@@ -10,12 +11,21 @@ const SHIELDS = {
 };
 
 /**
- * The live Mythic+ season under the board's heading (the user, 2026-11-28; the PvP pages'
+ * The Mythic+ season under the board's heading (the user, 2026-11-28; the PvP pages'
  * SeasonInfo): its name, its start and end in the region shown (World: the first region's
  * start, the last end, or in progress while any region plays it), and the region's top
  * 0.1% and top 1% scores beside their shields. Those are per region, so World has none.
+ * On the archive pages `picker` (the season dropdown) stands in place of the name.
  */
-export function MplusSeasonInfo({ season, region }: { season: MplusSeason; region: PveBoard }) {
+export function MplusSeasonInfo({
+  season,
+  region,
+  picker,
+}: {
+  season: MplusSeason;
+  region: PveBoard;
+  picker?: ReactNode;
+}) {
   const { t, locale } = useI18n();
   const date = (iso: string) =>
     new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' }).format(new Date(iso));
@@ -42,7 +52,7 @@ export function MplusSeasonInfo({ season, region }: { season: MplusSeason; regio
     <dl className={styles.facts}>
       <div>
         <dt>{t('season.label')}</dt>
-        <dd>{mplusSeasonName(season)}</dd>
+        <dd>{picker ?? mplusSeasonName(season)}</dd>
       </div>
       {starts[0] && (
         <div>
@@ -53,7 +63,7 @@ export function MplusSeasonInfo({ season, region }: { season: MplusSeason; regio
         </div>
       )}
       <div>
-        <dt>{t('season.ended')}</dt>
+        <dt>{t(picker ? 'season.endedPast' : 'season.ended')}</dt>
         <dd>
           {end ? (
             <time dateTime={end}>{date(end)}</time>

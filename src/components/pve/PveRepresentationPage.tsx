@@ -7,17 +7,26 @@ import { Page, PageTitle } from '@/components/Page';
 import { RepresentationColumns } from '@/components/pvp/RepresentationColumns';
 import { SpecBarChart } from '@/components/pvp/SpecBarChart';
 import { RoleTabs } from '@/components/pvp/StatsControls';
+import { SeasonSelect } from '@/components/SeasonSelect';
 import { tabBar } from '@/components/tabBar';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets';
-import { MPLUS_BOARDS, liveSeason, mplusSeasonName } from '@/lib/mplusBoard';
+import {
+  MPLUS_BOARDS,
+  archiveSeason,
+  liveSeason,
+  mplusSeasonName,
+  pastSeasons,
+} from '@/lib/mplusBoard';
 import { asRepresentedSpecs, type PveRepresentationSearch } from '@/lib/pveRepresentation';
 import { representationColumns, shownSpecs } from '@/lib/representation';
 import { useSite } from '@/lib/site';
 import type { Spec } from '@/lib/wow/specs';
 import type { TierRole } from '@/lib/wow/tierRoles';
+import { MplusArchiveNote } from './MplusArchiveNote';
+import { MplusSeasonInfo } from './MplusSeasonInfo';
 import styles from './PveRepresentationPage.module.css';
 
 /**
@@ -32,18 +41,37 @@ import styles from './PveRepresentationPage.module.css';
  *   to the Mythic+ board filtered to it. No hero talents: the endpoint has none.
  *
  * Everything is in the URL (`?region=eu&dungeon=altar-of-fangs&role=healer`).
+ *
+ * `archive` is the page under Archives (the user, 2026-11-29): a finished season (`?season=`,
+ * the latest when absent) picked from a dropdown in the season's facts beside the heading.
  */
-export function PveRepresentationPage({ search }: { search: PveRepresentationSearch }) {
+export function PveRepresentationPage({
+  archive = false,
+  search,
+  onSearch,
+}: {
+  archive?: boolean;
+  search: PveRepresentationSearch;
+  /** The season dropdown (the archive page) */
+  onSearch?: (next: PveRepresentationSearch) => void;
+}) {
   const { t, locale } = useI18n();
   const site = useSite();
   const region = search.region ?? 'world';
   const role: TierRole = search.role ?? 'all';
-  const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, region);
+  const seasons = useQuery(mplusSeasonsQuery());
+  const past = archive ? pastSeasons(seasons.data?.seasons) : [];
+  const season = archive
+    ? archiveSeason(past, search.season)
+    : liveSeason(seasons.data?.seasons, region);
+  const archived = archive ? season?.slug : undefined;
   // A dungeon the season doesn't run (an old link) shows them all
   const dungeon = season?.dungeons.find((d) => d.slug === search.dungeon) ?? null;
 
   const snapshot = useQuery({
-    ...pveSpecRepresentationQuery(region, dungeon?.slug ?? 'all'),
+    ...pveSpecRepresentationQuery(region, dungeon?.slug ?? 'all', archived),
+    // The archive waits for its season: without one this would count the live season
+    enabled: !archive || !!archived,
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
   });
   const data = snapshot.data;
@@ -55,34 +83,86 @@ export function PveRepresentationPage({ search }: { search: PveRepresentationSea
 
   const to = (next: Partial<{ region: PveBoard; dungeon: string | null; role: TierRole }>) => {
     const s = { region, dungeon: dungeon?.slug ?? null, role, ...next };
+    const picked = {
+      region: s.region === 'world' ? undefined : s.region,
+      dungeon: s.dungeon ?? undefined,
+      role: s.role === 'all' ? undefined : s.role,
+    } satisfies PveRepresentationSearch;
+    // A key left out must be absent from the URL too, or its tab is marked current
+    const activeOptions = { explicitUndefined: true };
+    if (archive)
+      return {
+        to: '/$game/$locale/pve/mythic-plus/archives/stats/representation' as const,
+        params: site,
+        search: { season: search.season, ...picked },
+        activeOptions,
+      };
     return {
       to: '/$game/$locale/pve/stats/mythic-plus/representation' as const,
       params: site,
-      search: {
-        region: s.region === 'world' ? undefined : s.region,
-        dungeon: s.dungeon ?? undefined,
-        role: s.role === 'all' ? undefined : s.role,
-      } satisfies PveRepresentationSearch,
-      // A key left out must be absent from the URL too, or its tab is marked current
-      activeOptions: { explicitUndefined: true },
+      search: picked,
+      activeOptions,
     };
   };
-  const linkFor = (sp: Spec) => ({
-    to: '/$game/$locale/pve/mythic-plus/characters' as const,
-    params: site,
-    search: {
+  // A spec opens the board filtered to it, of the same season
+  const linkFor = (sp: Spec) => {
+    const picked = {
       class: sp.classSlug,
       spec: sp.slug,
       region: region === 'world' ? undefined : region,
-    },
+    };
+    return archive
+      ? {
+          to: '/$game/$locale/pve/mythic-plus/archives/characters' as const,
+          params: site,
+          search: { season: archived, ...picked },
+        }
+      : { to: '/$game/$locale/pve/mythic-plus/characters' as const, params: site, search: picked };
+  };
+  const title = t('rep.pageTitle', {
+    bracket: t(archive ? 'archive.mplusTitle' : 'nav.mythicPlus'),
   });
+
+  // The archive waits for the catalogue
+  if (archive && !season) {
+    return (
+      <Page className={styles.page}>
+        <PageTitle className={styles.title}>{title}</PageTitle>
+        {seasons.isError && <p role="alert">{t('widget.unavailable')}</p>}
+      </Page>
+    );
+  }
 
   return (
     <Page className={styles.page}>
-      <PageTitle className={styles.title}>
-        {art && <GameIcon src={art} label="" shape="round" />}
-        <span>{t('rep.pageTitle', { bracket: t('nav.mythicPlus') })}</span>
-      </PageTitle>
+      <div className={styles.headingRow}>
+        <PageTitle className={styles.title}>
+          {art && <GameIcon src={art} label="" shape="round" />}
+          <span>{title}</span>
+        </PageTitle>
+        {season && archived && (
+          <MplusSeasonInfo
+            season={season}
+            region={region}
+            picker={
+              <SeasonSelect
+                options={past.map((s) => ({
+                  value: s.slug,
+                  label: mplusSeasonName(s),
+                  disabled: !s.hasArchivedData,
+                }))}
+                value={archived}
+                // Another season has other dungeons: back to all of them
+                onChange={(next) =>
+                  onSearch?.({ season: next, region: search.region, role: search.role })
+                }
+              />
+            }
+          />
+        )}
+      </div>
+
+      {archive && <MplusArchiveNote />}
 
       <div className={tabBar.bar} data-dense>
         <nav className={tabBar.group} aria-label={t('widget.region')}>
@@ -140,7 +220,7 @@ export function PveRepresentationPage({ search }: { search: PveRepresentationSea
         </WidgetHeader>
         {snapshot.isError ? (
           <p className={styles.message} role={missing ? undefined : 'alert'}>
-            {missing ? t('rep.pveMissing') : t('widget.unavailable')}
+            {missing ? t(archive ? 'rep.pveNoArchive' : 'rep.pveMissing') : t('widget.unavailable')}
           </p>
         ) : !data ? (
           <div className={styles.skeleton} aria-busy />

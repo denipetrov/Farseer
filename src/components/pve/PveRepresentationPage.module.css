@@ -7,6 +7,15 @@ main.page {
   padding-top: var(--space-4);
 }
 
+/* The heading, and on the archive the season's facts on the right */
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-8);
+}
+
 .title {
   display: flex;
   align-items: center;

@@ -9,6 +9,8 @@ import { MPLUS_BOARDS } from '@/lib/mplusBoard';
 /** The page's URL: all optional, invalid values dropped */
 export interface MplusRunsSearch {
   region?: PveBoard;
+  /** The archive page: a finished season's slug (absent: the latest one) */
+  season?: string;
   /** A dungeon slug of the season (absent: all of them) */
   dungeon?: string;
   page?: number;

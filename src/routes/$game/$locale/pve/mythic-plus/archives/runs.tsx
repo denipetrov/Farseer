@@ -1,9 +1,22 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusBoardPage } from '@/components/pve/MplusPages';
+import { MplusRunsPage } from '@/components/pve/MplusRunsPage';
 import { validateArchiveSearch } from '@/lib/mplusParams';
+import { validateMplusRunsSearch } from '@/lib/mplusRuns';
 
-/** The best timed runs: an archived season's (`?season=<slug>`) board. */
+/** A finished season's best timed runs (`?season&region&dungeon&page`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/runs')({
-  validateSearch: validateArchiveSearch,
-  component: () => <MplusBoardPage board="runs" archive />,
+  validateSearch: (search: Record<string, unknown>) => ({
+    ...validateMplusRunsSearch(search),
+    ...validateArchiveSearch(search),
+  }),
+  component: function Page() {
+    const navigate = Route.useNavigate();
+    return (
+      <MplusRunsPage
+        archive
+        search={Route.useSearch()}
+        onSearch={(next) => void navigate({ search: next })}
+      />
+    );
+  },
 });

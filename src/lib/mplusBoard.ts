@@ -22,6 +22,8 @@ export const MPLUS_BOARDS: readonly PveBoard[] = ['world', 'us', 'eu', 'kr', 'tw
 export interface MplusBoardSearch {
   region?: PveBoard;
   page?: number;
+  /** The archive pages: a finished season's slug (absent: the latest one) */
+  season?: string;
   /** The filter: a class (with `spec`, one spec), or a role */
   class?: string;
   spec?: string;
@@ -138,4 +140,22 @@ export function mplusSeasonName(season: Pick<MplusSeason, 'name' | 'expansionId'
   if (!expansion) return season.name;
   const m = /^(?:[A-Z]+\s+)?(Season\b.*)$/.exec(season.name.trim());
   return m ? `${expansion} ${m[1]}` : season.name;
+}
+
+/**
+ * The archive dropdown's seasons, newest first: every one but the live season (the
+ * catalogue's first). Those without `hasArchivedData` are listed but cannot be picked.
+ */
+export function pastSeasons(seasons: readonly MplusSeason[] | undefined): MplusSeason[] {
+  // A first season that is already archived has ended: it is past too
+  return seasons?.filter((s, i) => i > 0 || s.hasArchivedData) ?? [];
+}
+
+/** The season an archive page shows: the one asked for if it has data, else the latest that does */
+export function archiveSeason(
+  past: readonly MplusSeason[],
+  slug: string | undefined,
+): MplusSeason | undefined {
+  const withData = past.filter((s) => s.hasArchivedData);
+  return withData.find((s) => s.slug === slug) ?? withData[0];
 }

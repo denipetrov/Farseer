@@ -1,11 +1,24 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusStatsPage } from '@/components/pve/MplusPages';
+import { PveRepresentationPage } from '@/components/pve/PveRepresentationPage';
 import { validateArchiveSearch } from '@/lib/mplusParams';
+import { validatePveRepresentationSearch } from '@/lib/pveRepresentation';
 
-/** Spec Representation of an archived season (`?season=<slug>`). */
+/** Which specs were played in a finished Mythic+ season (`?season&region&dungeon&role`) */
 export const Route = createFileRoute(
   '/$game/$locale/pve/mythic-plus/archives/stats/representation',
 )({
-  validateSearch: validateArchiveSearch,
-  component: () => <MplusStatsPage stat="representation" archive />,
+  validateSearch: (search: Record<string, unknown>) => ({
+    ...validatePveRepresentationSearch(search),
+    ...validateArchiveSearch(search),
+  }),
+  component: function Page() {
+    const navigate = Route.useNavigate();
+    return (
+      <PveRepresentationPage
+        archive
+        search={Route.useSearch()}
+        onSearch={(next) => void navigate({ search: next })}
+      />
+    );
+  },
 });

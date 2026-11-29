@@ -11,6 +11,7 @@ import {
 } from '@/api/pve';
 import { ClassIcon } from '@/components/ClassIcon';
 import { FactionIcon } from '@/components/FactionIcon';
+import { Hint } from '@/components/Hint';
 import { Pagination } from '@/components/Pagination';
 import { RaceIcon } from '@/components/RaceIcon';
 import { SpecIcon } from '@/components/SpecIcon';
@@ -59,6 +60,7 @@ export function MplusLeaderboard({
   region,
   dungeons,
   season,
+  archive,
   cls,
   spec,
   role,
@@ -74,6 +76,8 @@ export function MplusLeaderboard({
   dungeons: readonly MplusDungeon[];
   /** The season shown: its top 0.1% / 1% cutoffs badge the places */
   season: MplusSeason | undefined;
+  /** A finished season's slug (the archive pages); absent: the live season */
+  archive?: string;
   cls?: string;
   spec?: string;
   role?: string;
@@ -94,6 +98,7 @@ export function MplusLeaderboard({
   const board = useQuery({
     ...mplusLeaderboardQuery({
       region,
+      season: archive,
       class: cls,
       spec,
       role,
@@ -104,9 +109,10 @@ export function MplusLeaderboard({
     placeholderData: (previous) => previous,
   });
   const entries = board.data?.entries;
-  // The season's best score anywhere (World #1, current season): the score colours' top, so
+  // The season's best score anywhere (World #1 of the season shown): the score colours' top, so
   // they move with the season (mplusScoreColor.ts). The same query as the character page's.
-  const top = useQuery(mplusLeaderboardQuery({ pageSize: 1 })).data?.entries[0]?.mythicScore;
+  const top = useQuery(mplusLeaderboardQuery({ season: archive, pageSize: 1 })).data?.entries[0]
+    ?.mythicScore;
   const lastPage = board.data ? lastReachablePage(board.data.totalPages, pageSize) : null;
   const offset = (page - 1) * pageSize;
 
@@ -194,6 +200,7 @@ export function MplusLeaderboard({
                       top={top}
                       season={season}
                       compact={!large}
+                      archived={!!archive}
                     />
                   ))
                 : Array.from({ length: large ? 12 : pageSize }, (_, i) => (
@@ -223,8 +230,11 @@ function Row({
   top,
   season,
   compact,
+  archived,
 }: {
   entry: MplusLeaderboardEntry;
+  /** A finished season: no previous score, so no trend */
+  archived: boolean;
   place: number;
   dungeons: readonly MplusDungeon[];
   season: MplusSeason | undefined;
@@ -298,7 +308,7 @@ function Row({
         className={styles.score}
         style={{ '--score-color': scoreColor(entry.mythicScore, top) } as CSSProperties}
       >
-        <Trend score={entry.mythicScore} previous={entry.previousMythicScore} />
+        {!archived && <Trend score={entry.mythicScore} previous={entry.previousMythicScore} />}
         <span className={styles.scoreValue}>
           {entry.mythicScore.toLocaleString(locale.htmlLang, {
             minimumFractionDigits: 1,
@@ -306,13 +316,9 @@ function Row({
           })}
         </span>
         {entry.isFullyCovered === false && (
-          <span
-            className={styles.partial}
-            title={t('mplus.partial')}
-            aria-label={t('mplus.partial')}
-          >
+          <Hint text={t('mplus.partial')} className={styles.partial}>
             *
-          </span>
+          </Hint>
         )}
       </td>
       <td className={styles.faction}>
@@ -375,9 +381,10 @@ function DungeonTile({ dungeon, run }: { dungeon: MplusDungeon; run: MplusDungeo
   if (!run) {
     const label = t('mplus.noRun', { dungeon: name });
     return (
-      <span className={styles.tile} data-state="none" title={label} aria-label={label} role="img">
+      // Up to eight a row: hover and touch only, the full board is not tabbed through them
+      <Hint text={label} className={styles.tile} state="none" tabStop={false}>
         –
-      </span>
+      </Hint>
     );
   }
   const state = runState(run);

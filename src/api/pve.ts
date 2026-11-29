@@ -110,6 +110,8 @@ export interface MplusSeason {
   dungeons: MplusDungeon[];
   /** Empty for a season without cutoffs (before TWW 3) */
   cutoffs: Partial<Record<PveRegion, MplusRegionCutoffs>>;
+  /** The archive holds characters or runs of it, in at least one region; false while live */
+  hasArchivedData: boolean;
 }
 
 export interface MplusAffix {
@@ -370,24 +372,95 @@ export interface MplusRunsResponse {
   runs: MplusRun[];
 }
 
-/** The season's best timed runs by score, one page at a time (the runs board) */
+/** A season's best timed runs by score, one page at a time (the runs board) */
 export const mplusRunsQuery = ({
   region = 'world',
+  season = 'current',
   dungeon,
   page = 1,
   pageSize = 50,
 }: {
   region?: PveBoard;
+  /** A season slug, or `current` */
+  season?: string;
   /** A dungeon slug of the season; absent: all */
   dungeon?: string;
   page?: number;
   pageSize?: number;
 }) =>
   queryOptions({
-    queryKey: ['pve', 'mplus-runs', region, dungeon, page, pageSize],
+    queryKey: ['pve', 'mplus-runs', region, season, dungeon, page, pageSize],
     queryFn: ({ signal }) =>
-      api.get<MplusRunsResponse>('/pve/mplus-runs', { region, dungeon, page, pageSize }, signal),
+      api.get<MplusRunsResponse>(
+        '/pve/mplus-runs',
+        { region, season, dungeon, page, pageSize },
+        signal,
+      ),
     staleTime: 60_000,
+  });
+
+/** One party member of a composition, as the runs store them */
+export interface MplusCompositionMember {
+  /** Slugs; null for an id Soulseeker doesn't know */
+  class: string | null;
+  spec: string | null;
+  classId: number;
+  className: string;
+  /** Null for a member reported without a spec */
+  specId: number | null;
+  specName: string | null;
+  role: string;
+}
+
+export interface MplusComposition {
+  /** 1 for the most played */
+  rank: number;
+  /** Runs among those read that this party finished */
+  count: number;
+  /** `count` over the runs read, 0–1 */
+  share: number;
+  /** Tank, healer, then damage dealers */
+  members: MplusCompositionMember[];
+}
+
+export interface MplusCompositionsResponse {
+  region: PveBoard;
+  season: string;
+  current: boolean;
+  dungeon: string | null;
+  /** The best runs asked to be read */
+  top: number;
+  /** Runs read: `top`, or fewer on a smaller board */
+  runs: number;
+  /** The 50 most played, most played first */
+  compositions: MplusComposition[];
+}
+
+/** The most played parties among a board's best runs (the compositions page and widget) */
+export const mplusCompositionsQuery = ({
+  region = 'world',
+  season = 'current',
+  dungeon,
+  top = 1000,
+}: {
+  region?: PveBoard;
+  /** A season slug, or `current` */
+  season?: string;
+  /** A dungeon slug of the season; absent: all */
+  dungeon?: string;
+  /** How many of the best runs to count, 1–10,000 */
+  top?: number;
+}) =>
+  queryOptions({
+    queryKey: ['pve', 'mplus-compositions', region, season, dungeon, top],
+    queryFn: ({ signal }) =>
+      api.get<MplusCompositionsResponse>(
+        '/pve/mplus-compositions',
+        { region, season, dungeon, top },
+        signal,
+      ),
+    // Soulseeker keeps it five minutes, as the runs
+    staleTime: 5 * 60_000,
   });
 
 /** A guild as the PvE boards name it. Fields other than `id` are null for a guild not stored. */

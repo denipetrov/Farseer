@@ -11,6 +11,8 @@ import { TIER_ROLES, type TierRole } from '@/lib/wow/tierRoles';
 /** The page's URL: all optional, invalid values dropped */
 export interface PveRepresentationSearch {
   region?: PveBoard;
+  /** The archive page: a finished season's slug (absent: the latest one) */
+  season?: string;
   /** A dungeon slug of the season (absent: all of them) */
   dungeon?: string;
   role?: Exclude<TierRole, 'all'>;

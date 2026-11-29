@@ -1,9 +1,22 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusStatsPage } from '@/components/pve/MplusPages';
+import { MplusCompositionsPage } from '@/components/pve/MplusCompositionsPage';
+import { validateMplusCompositionsSearch } from '@/lib/mplusCompositions';
 import { validateArchiveSearch } from '@/lib/mplusParams';
 
-/** Compositions of an archived season (`?season=<slug>`). */
+/** The most played compositions of a finished season (`?season&region&dungeon&top`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/stats/compositions')({
-  validateSearch: validateArchiveSearch,
-  component: () => <MplusStatsPage stat="compositions" archive />,
+  validateSearch: (search: Record<string, unknown>) => ({
+    ...validateMplusCompositionsSearch(search),
+    ...validateArchiveSearch(search),
+  }),
+  component: function Page() {
+    const navigate = Route.useNavigate();
+    return (
+      <MplusCompositionsPage
+        archive
+        search={Route.useSearch()}
+        onSearch={(next) => void navigate({ search: next })}
+      />
+    );
+  },
 });

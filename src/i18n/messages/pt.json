@@ -267,5 +267,22 @@
   "runs.group": "Grupo",
   "runs.chests": "No tempo: +{chests}",
   "runs.empty": "Ainda não há corridas no tempo.",
-  "pagination.summaryRuns": "Página {page} de {pages} · {total} corridas"
+  "pagination.summaryRuns": "Página {page} de {pages} · {total} corridas",
+  "archive.mplusTitle": "Arquivo de Mítica+",
+  "archive.mplusRunsTitle": "Arquivo de corridas Mítica+",
+  "rep.pveNoArchive": "Não há contagem de especializações para esta temporada, região e masmorra.",
+  "archive.mplusNote": "Os arquivos incluem apenas as {top} melhores corridas de cada temporada ({region} por região).",
+  "comp.pageTitle": "Composições de grupo de Mítica+",
+  "comp.archiveTitle": "Arquivo de composições de Mítica+",
+  "comp.party": "Grupo",
+  "comp.popularity": "Popularidade",
+  "comp.runs": "Corridas",
+  "comp.topLabel": "Corridas contadas",
+  "comp.top": "As {count} melhores corridas",
+  "comp.summary": "{runs} melhores corridas contadas · as {count} composições mais jogadas",
+  "comp.empty": "Ainda não há corridas para contar.",
+  "comp.viewFull": "Ver todas as composições",
+  "comp.noneFiltered": "Nenhuma das 50 composições mais jogadas corresponde a este filtro.",
+  "comp.filter": "Filtrar composições",
+  "comp.summaryFiltered": "{runs} melhores corridas contadas · {shown} das {count} composições mais jogadas correspondem ao filtro"
 }

@@ -1,18 +1,29 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { ClassRoleBoardPage } from '@/components/pve/MplusPages';
+import { MplusCharactersPage } from '@/components/pve/MplusCharactersPage';
+import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/mplusBoard';
 import { isClassRoleParams, validateArchiveSearch } from '@/lib/mplusParams';
 
-/**
- * One class in one role on the Mythic+ board, an archived season's (`?season=<slug>`): `…/roles/druid/melee`. The role
- * is `tank`, `healer`, `melee` or `ranged`, and must be one the class plays.
- */
+/** A finished season's class in one role: `…/roles/druid/melee`, or `…/roles/druid/all` (`?season&region&page`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/roles/$class/$role')({
   beforeLoad: ({ params }) => {
     if (!isClassRoleParams(params)) throw notFound();
   },
-  validateSearch: validateArchiveSearch,
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): Pick<MplusBoardSearch, 'season' | 'region' | 'page'> => {
+    const { region, page } = validateMplusBoardSearch(search);
+    return { ...validateArchiveSearch(search), region, page };
+  },
   component: function Page() {
     const { class: cls, role } = Route.useParams();
-    return <ClassRoleBoardPage cls={cls} role={role} archive />;
+    const navigate = Route.useNavigate();
+    return (
+      <MplusCharactersPage
+        archive
+        section={{ kind: 'roles', cls, role }}
+        search={Route.useSearch()}
+        onSearch={({ season, region, page }) => void navigate({ search: { season, region, page } })}
+      />
+    );
   },
 });

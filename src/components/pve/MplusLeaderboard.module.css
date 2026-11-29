@@ -234,6 +234,11 @@
   cursor: default;
 }
 
+/* No run: the dash says why (Hint) */
+button.tile {
+  cursor: help;
+}
+
 .tile > img {
   position: absolute;
   inset: 0;
@@ -275,11 +280,11 @@
   color: var(--score-color, var(--color-text-highlight));
 }
 
-/* The score misses a dungeon: a partial sum */
+/* The score misses a dungeon: a partial sum. Padded so the narrow * is easy to point at */
 .partial {
-  margin-left: 2px;
+  margin: -6px -6px -6px -2px;
+  padding: 6px;
   color: var(--color-warning);
-  cursor: help;
 }
 
 .faction > * {

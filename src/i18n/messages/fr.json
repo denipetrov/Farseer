@@ -267,5 +267,22 @@
   "runs.group": "Groupe",
   "runs.chests": "Dans les temps : +{chests}",
   "runs.empty": "Aucune clé dans les temps pour le moment.",
-  "pagination.summaryRuns": "Page {page} sur {pages} · {total} clés"
+  "pagination.summaryRuns": "Page {page} sur {pages} · {total} clés",
+  "archive.mplusTitle": "Archives Mythique+",
+  "archive.mplusRunsTitle": "Archives des clés Mythique+",
+  "rep.pveNoArchive": "Aucun décompte des spécialisations pour cette saison, cette région et ce donjon.",
+  "archive.mplusNote": "Les archives ne comprennent que les {top} meilleures clés de chaque saison ({region} par région).",
+  "comp.pageTitle": "Compositions de groupe Mythique+",
+  "comp.archiveTitle": "Archives des compositions Mythique+",
+  "comp.party": "Groupe",
+  "comp.popularity": "Popularité",
+  "comp.runs": "Clés",
+  "comp.topLabel": "Clés comptées",
+  "comp.top": "Les {count} meilleures clés",
+  "comp.summary": "{runs} meilleures clés comptées · les {count} compositions les plus jouées",
+  "comp.empty": "Aucune clé à compter pour le moment.",
+  "comp.viewFull": "Voir toutes les compositions",
+  "comp.noneFiltered": "Aucune des 50 compositions les plus jouées ne correspond à ce filtre.",
+  "comp.filter": "Filtrer les compositions",
+  "comp.summaryFiltered": "{runs} meilleures clés comptées · {shown} des {count} compositions les plus jouées correspondent au filtre"
 }
