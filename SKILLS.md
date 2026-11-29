@@ -1016,6 +1016,9 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
   (`bracketShort.*`; the full name on hover and as the widget's label).
 - **The PvP home** (the user's layout): Solo Shuffle and 3v3 as medium boards, then 2v2,
   Blitz and RBG as small ones (`ModeHome` takes children).
+- **The PvE home is split by content** (the user, 2026-11-29): its widgets sit in a
+  `HomeSection` (`game-modes/mplus` art, "Mythic+", a trim rule); raid widgets get their
+  own section (`game-modes/raid`) when they exist.
 - **The mode homes' hero** (`ModeHome`, both PvP and PvE; the user's design, 2026-11-28):
   **the wordmark only** (`rankwarden-wordmark.svg`: the logo's "RANKWARDEN" paths and
   gradients lifted out unchanged, viewBox cropped to their measured box; no emblem, the
