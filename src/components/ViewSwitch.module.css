@@ -1,0 +1,11 @@
+.switch {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Small tabs (the bar's own are 40px high) */
+.switch > button {
+  min-height: 28px;
+  padding: 2px var(--space-3);
+  font-size: var(--font-size-sm);
+}

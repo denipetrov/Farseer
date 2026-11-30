@@ -1,0 +1,542 @@
+/*
+ * The detailed gear (the user's design, 2026-11-30): a header, the stats (PvP only), three
+ * summary cards, and the paper doll around the character's render. Narrow: one column.
+ */
+.gear {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  container-type: inline-size;
+  /* Inside a table cell (the run widget) that centres its text */
+  text-align: left;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-md, 1rem);
+  font-weight: 700;
+}
+
+.level {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.level > strong {
+  color: var(--color-text-highlight);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Stats: four cards, the stat's colour down their left edge and in their number */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-muted);
+  border-left: 3px solid var(--stat);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.stat[data-stat='haste'] {
+  --stat: var(--color-quality-legendary);
+}
+
+.stat[data-stat='crit'] {
+  --stat: var(--color-quality-epic);
+}
+
+.stat[data-stat='versatility'] {
+  --stat: var(--color-gear-gem);
+}
+
+.stat[data-stat='mastery'] {
+  --stat: var(--color-text-highlight);
+}
+
+.statName {
+  color: var(--stat);
+  font-weight: 600;
+}
+
+.rating {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.percent {
+  grid-column: 1 / -1;
+  color: var(--stat);
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Embellishments, tier set, gems: the site's /info art by each title */
+/* Two by two (the user, 2026-11-30); one column when narrow */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@container (max-width: 36rem) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-muted);
+  border-left: 3px solid var(--kind);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.card[data-kind='embellishments'] {
+  --kind: var(--color-gear-embellishment);
+}
+
+.card[data-kind='tier'] {
+  --kind: var(--color-quality-legendary);
+}
+
+.card[data-kind='enchants'] {
+  --kind: var(--color-quality-uncommon);
+}
+
+.card[data-kind='gems'] {
+  --kind: var(--color-gear-gem);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  color: var(--kind);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.cardTitle > img {
+  width: 20px;
+  height: 20px;
+}
+
+.badge {
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  font-variant-numeric: tabular-nums;
+}
+
+.card p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.pairs,
+.chips,
+.gems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Embellishments: the slot, then the embellishment */
+.pairs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.pairs > li {
+  display: contents;
+}
+
+.embellishment {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-gear-embellishment);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tier set: a chip per piece worn */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3px var(--space-2) 3px 3px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-quality-epic);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.chip > img {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+}
+
+/* Gems: icon, "4x", the gem's name over its stats */
+.gems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.gemRow {
+  display: grid;
+  grid-template-columns: 28px auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gems img {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+}
+
+.count {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-gear-gem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gemText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+}
+
+.gemText > .gemName {
+  color: var(--color-gear-gem);
+  font-weight: 600;
+}
+
+.gemText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The paper doll: the left and right columns of slots, the weapons below, the render behind
+ * the middle (the figure is the middle of Blizzard's 1600 × 1200 picture, 60% of its height)
+ */
+.doll {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'left . right'
+    'weapons weapons weapons';
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 0.7fr) minmax(0, 1fr);
+  gap: var(--space-4) var(--space-3);
+  padding: var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(ellipse at 50% 45%, var(--color-surface-raised), transparent 70%),
+    var(--color-bg-sunken);
+}
+
+.renderBox {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The class's scene (2400 × 1860, the user's), as it is, the figure standing on its floor */
+.renderBox[data-scene] {
+  background: var(--scene) center 40% / cover no-repeat;
+}
+
+.render {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  height: 135%;
+  transform: translate(-50%, -50%);
+}
+
+.column {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column[data-side='left'] {
+  grid-area: left;
+}
+
+.column[data-side='right'] {
+  grid-area: right;
+}
+
+.weapons {
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  grid-area: weapons;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weapons > .piece {
+  flex: 0 1 22rem;
+  min-width: 0;
+}
+
+/* A piece: its icon by the column's outer edge, its lines beside it */
+.piece {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+}
+
+.column[data-side='right'] > .piece,
+.piece[data-side='right'] {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.piece > span:first-child {
+  width: 40px;
+  height: 40px;
+}
+
+.emptyIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}
+
+/* An empty slot: its contents faint, its panel as solid as the others' (over the scene) */
+.piece[data-empty] > * {
+  opacity: 0.6;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+}
+
+.line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lines > .line:first-child {
+  font-size: var(--font-size-sm);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.name[data-quality='poor'] {
+  color: var(--color-quality-poor);
+}
+
+.name[data-quality='uncommon'] {
+  color: var(--color-quality-uncommon);
+}
+
+.name[data-quality='rare'] {
+  color: var(--color-gear-gem);
+}
+
+.name[data-quality='epic'] {
+  color: var(--color-quality-epic);
+}
+
+.name[data-quality='legendary'] {
+  color: var(--color-quality-legendary);
+}
+
+.name[data-quality='artifact'] {
+  color: var(--color-quality-artifact);
+}
+
+.name[data-quality='heirloom'] {
+  color: var(--color-quality-heirloom);
+}
+
+.enchant {
+  color: var(--color-quality-uncommon);
+}
+
+.gem {
+  color: var(--color-gear-gem);
+}
+
+.line[data-embellishment] {
+  color: var(--color-gear-embellishment);
+}
+
+/* Narrow: the render above, then one column of pieces, icons on the left */
+@container (max-width: 46rem) {
+  .doll {
+    grid-template-areas:
+      'render'
+      'left'
+      'right'
+      'weapons';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .renderBox {
+    position: relative;
+    height: 18rem;
+    grid-area: render;
+  }
+
+  .render {
+    height: 150%;
+  }
+
+  .column[data-side='right'] > .piece,
+  .piece[data-side='right'] {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .weapons {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .weapons > .piece {
+    flex: none;
+  }
+}
+
+.message {
+  margin: var(--space-3) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.skeleton {
+  height: 30rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  opacity: 0.5;
+}
+
+/* Enchants: the enchant's icon and name, in the game's green */
+.enchantEntry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-quality-uncommon);
+}
+
+.enchantEntry > img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+}
+
+.enchantEntry > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The cards' entries open Wowhead's tooltip (the spell, the piece, the gem) on hover */
+.enchantEntry,
+.embellishment,
+.chip,
+.gemRow {
+  cursor: help;
+}
+
+.chip:hover,
+.gemRow:hover {
+  background: var(--color-surface-hover);
+}
+
+.gemRow {
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+.enchantEntry:hover > span,
+.embellishment:hover {
+  text-decoration: underline;
+}
+
+.enchantEntry:focus-visible,
+.embellishment:focus-visible,
+.chip:focus-visible,
+.gemRow:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}

@@ -4,7 +4,7 @@ import { Fragment, useState } from 'react';
 import { ApiError } from '@/api/errors';
 import { gameIconUrl, mplusRunQuery, type MplusRunMember } from '@/api/pve';
 import { GameIcon } from '@/components/GameIcon';
-import { GearCompact } from '@/components/gear/GearCompact';
+import { GearLoadout, type GearView } from '@/components/gear/GearLoadout';
 import { ItemIcon } from '@/components/gear/ItemIcon';
 import { NavGlyph } from '@/components/NavGlyph';
 import { RoleIcon } from '@/components/RoleIcon';
@@ -45,8 +45,9 @@ const SCORE_ART = iconUrl('info/tier-set');
  *   talents (the important and choice nodes), their season score, and their loadout on
  *   Wowhead's talent calculator (a new tab; as on the PvP boards). A row opens to the player's gear
  *   and every talent of the three trees: the compact gear and talent tree components
- *   (GearCompact; detailed gear is to come). The talents switch between compact rows and
- *   the full trees (TalentLoadout; one choice for the whole party).
+ *   (GearLoadout: compact icons, or GearDetailed's paper doll with the player's render). The
+ *   talents switch between compact rows and the full trees (TalentLoadout). Each switch
+ *   is one choice for the whole party.
  *   Every icon tells what it is on hover.
  */
 export function MplusRunWidget({
@@ -67,6 +68,7 @@ export function MplusRunWidget({
   });
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   const [talentView, setTalentView] = useState<TalentView>('compact');
+  const [gearView, setGearView] = useState<GearView>('compact');
   const data = run.data;
 
   if (run.isError) {
@@ -252,7 +254,19 @@ export function MplusRunWidget({
                     <tr className={styles.details}>
                       <td colSpan={11}>
                         <div className={styles.detailsBody}>
-                          <GearCompact items={gear(m)} worn={worn} />
+                          <GearLoadout
+                            character={{
+                              region: m.character.region.slug,
+                              realm: m.character.realm.slug,
+                              name: m.character.name,
+                            }}
+                            items={m.items?.items ?? {}}
+                            list={gear(m)}
+                            worn={worn}
+                            itemLevel={m.items?.item_level_equipped}
+                            view={gearView}
+                            onViewChange={setGearView}
+                          />
                           <TalentLoadout
                             trees={trees}
                             specId={m.character.talentLoadout?.specId ?? m.character.spec?.id}

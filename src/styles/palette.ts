@@ -132,6 +132,14 @@ export const palette = {
    * Talent trees, as in game: a node picked with every rank (gold), with ranks left
    * (green), not picked (grey); links take the colour of their state
    */
+  /**
+   * The detailed gear's accents: gems (and versatility) in a light blue that reads on the
+   * dark surfaces (rare quality's own blue does not), embellishments in the tooltip gold
+   */
+  gear: {
+    gem: '#71a7ff',
+    embellishment: '#ffd100',
+  },
   talent: {
     picked: '#ffd100',
     partial: '#1eff00',

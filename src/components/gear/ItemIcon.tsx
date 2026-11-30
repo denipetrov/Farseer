@@ -1,6 +1,7 @@
 import { gameIconUrl, type MplusRunItem } from '@/api/pve';
 import { HoverIcon } from '@/components/HoverIcon';
 import { useI18n } from '@/i18n/useI18n';
+import { gameText } from '@/lib/wow/gear';
 import { useItemTooltip } from '@/lib/wow/wowheadItem';
 import { withWornSet } from '@/lib/wow/wowheadTooltipHtml';
 import tipStyles from '@/components/WowheadTooltip.module.css';
@@ -35,18 +36,21 @@ export function ItemIcon({
   );
 }
 
-/** Wowhead's tooltip of the item as worn; Raider.io's facts until (or unless) it comes */
-function ItemCard({
+/**
+ * Wowhead's tooltip of the item as worn; Raider.io's facts until (or unless) it comes. Also
+ * the card of the detailed gear's tier set pieces and gems.
+ */
+export function ItemCard({
   item,
-  quality,
-  worn,
+  quality = QUALITY[item.item_quality ?? 1],
+  worn = [],
 }: {
   item: MplusRunItem;
-  quality: string | undefined;
-  worn: readonly string[];
+  quality?: string | undefined;
+  worn?: readonly string[];
 }) {
   const { t, locale } = useI18n();
-  const html = useItemTooltip(item, locale.slug).data;
+  const html = useItemTooltip(item, locale.slug).data?.html;
   if (html)
     return (
       // Rebuilt from an allow-list by wowheadTooltipHtml, the worn set filled in after
@@ -62,7 +66,7 @@ function ItemCard({
       {item.tier && <span className={styles.muted}>{t('run.tierPiece')}</span>}
       {item.enchants_detail?.map((e) => (
         <span key={e.name} className={styles.enchant}>
-          {e.name}
+          {gameText(e.name)}
         </span>
       ))}
       {item.gems_detail?.map((g, i) => (

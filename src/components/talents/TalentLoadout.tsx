@@ -1,5 +1,5 @@
 import type { MplusTalentPick } from '@/api/pve';
-import { tabBar } from '@/components/tabBar';
+import { ViewSwitch } from '@/components/ViewSwitch';
 import { useI18n } from '@/i18n/useI18n';
 import type { TalentTrees } from '@/lib/mplusRun';
 import { CopyLoadoutButton } from './CopyLoadoutButton';
@@ -8,8 +8,6 @@ import { TalentTreesFull } from './TalentTreesFull';
 import styles from './TalentLoadout.module.css';
 
 export type TalentView = 'compact' | 'full';
-
-const VIEWS: readonly TalentView[] = ['compact', 'full'];
 
 /**
  * A player's talents, compact or as the full trees (the user, 2026-11-30: a switch between
@@ -39,19 +37,15 @@ export function TalentLoadout({
   return (
     <div className={styles.loadout}>
       <div className={styles.bar}>
-        <div className={styles.switch} role="group" aria-label={t('talents.view')}>
-          {VIEWS.map((v) => (
-            <button
-              key={v}
-              type="button"
-              className={tabBar.tab}
-              aria-pressed={view === v}
-              onClick={() => onViewChange(v)}
-            >
-              {t(v === 'full' ? 'talents.full' : 'talents.compact')}
-            </button>
-          ))}
-        </div>
+        <ViewSwitch
+          label={t('talents.view')}
+          value={view}
+          options={[
+            { value: 'compact', label: t('talents.compact') },
+            { value: 'full', label: t('talents.full') },
+          ]}
+          onChange={onViewChange}
+        />
         <CopyLoadoutButton code={code} />
       </div>
       {view === 'full' ? (

@@ -542,12 +542,14 @@ export interface MplusRunItem {
   item_quality?: number;
   /** The tier set's number when it is a set piece */
   tier?: string;
-  gems_detail?: { name: string; icon?: string }[];
+  /** `id`: the gem's item id (Wowhead names it); `name`: its stats ("16 Crit & 7 Vers") */
+  gems_detail?: { id?: number; name: string; icon?: string }[];
   /** For Wowhead's tooltip of the item as worn: its bonus ids, enchant id and gem ids */
   bonuses?: number[];
   enchant?: number;
   gems?: number[];
-  enchants_detail?: { name: string; icon?: string }[];
+  /** `id`: the enchant's item (its scroll or kit): Wowhead names it and has its tooltip */
+  enchants_detail?: { id?: number; name: string; icon?: string }[];
 }
 
 /** One of a run's players, as Raider.io gives them (what the run page reads) */
@@ -614,6 +616,42 @@ export const mplusRunQuery = (runId: number, season?: string) =>
     queryFn: ({ signal }) =>
       api.get<MplusRunDetails>('/pve/mplus-run', { keystoneRunId: runId, season }, signal),
     staleTime: Infinity,
+  });
+
+/**
+ * `GET /pve/character` (the whole page): Raider.io's profile with Blizzard's renders, and the
+ * gear equipped now. Only what Farseer reads is typed; the run lists, raids and scores are
+ * there too.
+ */
+export interface PveCharacter {
+  region: string;
+  realmSlug: string;
+  character: {
+    name: string;
+    classId?: number | null;
+    activeSpecId?: number | null;
+    faction: string | null;
+    /** `mainRaw`: the full-body render (1600 × 1200, transparent, the figure centred) */
+    media?: { avatar: string; mainRaw: string | null } | null;
+  };
+  gear?: {
+    itemLevelEquipped: number | null;
+    /** Keyed by slot; enchants and gems as details only (no `enchant` / `gems` ids) */
+    items: Partial<Record<string, MplusRunItem>>;
+  } | null;
+}
+
+export const pveCharacterQuery = (region: string, realm: string, name: string) =>
+  queryOptions({
+    queryKey: ['pve', 'character', region, realm, name.toLowerCase()],
+    queryFn: ({ signal }) =>
+      api.get<PveCharacter>(
+        '/pve/character',
+        { region, realmSlug: realm, characterName: name },
+        signal,
+      ),
+    // Soulseeker keeps it a while; a visit needs it once
+    staleTime: 10 * 60_000,
   });
 
 /** A guild as the PvE boards name it. Fields other than `id` are null for a guild not stored. */

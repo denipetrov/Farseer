@@ -58,6 +58,10 @@
   --color-ordinal-5: #3f82dc;
   --color-ordinal-6: #2c69bd;
 
+  /* Detailed gear: --color-gear-gem, --color-gear-embellishment */
+  --color-gear-gem: #71a7ff;
+  --color-gear-embellishment: #ffd100;
+
   /* Talent trees: --color-talent-picked, -partial, -open */
   --color-talent-picked: #ffd100;
   --color-talent-partial: #1eff00;

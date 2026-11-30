@@ -12,28 +12,24 @@
   margin-bottom: var(--space-3);
 }
 
-.switch {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.bar button {
+/* Copy, the size of the switch's tabs (ViewSwitch) */
+.bar > button {
   min-height: 28px;
   padding: 2px var(--space-3);
   font-size: var(--font-size-sm);
 }
 
-.bar button:disabled {
+.bar > button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 /* Copied: a green line under it, as a pressed tab, for a moment */
-.bar button[data-state='copied'] {
+.bar > button[data-state='copied'] {
   box-shadow: inset 0 -2px 0 var(--color-success);
   color: var(--color-text-highlight);
 }
 
-.bar button[data-state='failed'] {
+.bar > button[data-state='failed'] {
   color: var(--color-danger);
 }

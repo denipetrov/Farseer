@@ -586,7 +586,54 @@ below).
   `src/components/gear/GearCompact.tsx` (a titled row of `ItemIcon`s) and
   `src/components/talents/TalentTreeCompact.tsx` (a titled row of one tree's `TalentIcon`s),
   sharing `compactSection.module.css`; `HoverIcon` (`src/components/HoverIcon.tsx`) is the
-  icon with a delayed card both use. A detailed character gear widget is planned.
+  icon with a delayed card both use.
+- **Detailed gear** (the user's design, 2026-11-30): `src/components/gear/GearDetailed.tsx`.
+  `GearLoadout.tsx` switches Compact / Detailed in the run widget (one choice for the party,
+  as the talents; both switches use `src/components/ViewSwitch.tsx`). The rules live in
+  `src/lib/wow/gear.ts` (tested).
+  - **Data:** `/pve/character` (`pveCharacterQuery`) is always asked, for the render
+    (`character.media.mainRaw`, 1600 × 1200 transparent, the figure centred and 60% of the
+    height). Its gear is shown unless `items` is given: the run widget passes the run's gear
+    as worn, which also has the `enchant` ids Wowhead's tooltip needs. Character gear has
+    gems only in `gems_detail`, so `withGemIds` fills `gems`.
+  - **Stats:** an optional prop. Raider.io has none, so PvE shows none. `pvpGearStats`
+    turns `/pvp/character`'s Blizzard `statistics` into crit, haste, mastery and vers;
+    versatility's percent is `versatilityDamageDoneBonus`.
+  - **Embellishments:** Raider.io doesn't mark them. Wowhead's raw item tooltip says
+    "Unique-Equipped: Embellished (2)", and its "Equip:" line links the embellishment's
+    spell, whose name is the embellishment's (`embellishmentSpell`, `wowheadItem.ts`;
+    `useItemTooltip` now returns `{ html, name, embellishment }`). Names come from
+    `useSpellTooltip`, in the site's language.
+  - **Tier set and gems:** the tier set is the pieces with `tier`, out of
+    `TIER_SET_SIZE = 5`. Gems are counted by id; the name comes from Wowhead's item tooltip
+    and the stats from Raider.io's `name`.
+  - **Armory link** (the user, 2026-11-30): next to Compact / Detailed, a link opens the
+    character on Blizzard's Armory in a new tab (`armoryUrl`, `src/lib/wow/armory.ts`,
+    tested). The URL is
+    `https://worldofwarcraft.blizzard.com/<lang>/worldsoul/<region>/armory/character/<realm>/<name>`
+    in the site's language: English is en-us in the US and en-gb elsewhere; cn becomes
+    zh-tw. China has no armory there, so no link.
+  - **Enchants card** (the user, 2026-11-30): the slot and each enchant, from
+    `slotEnchants` (`gear.ts`). Raider.io's `enchants_detail[].id` is the enchant's item
+    (scroll, kit or oil), so Wowhead gives its tooltip and translated name;
+    `enchantShortName` drops the "Enchant Helm - " part. The four cards are 2 × 2 (one
+    column under a 36rem container).
+  - **Card tooltips** (the user, 2026-11-30): every entry opens Wowhead's card through
+    `HoverIcon`. An embellishment shows its spell (`SpellCard`). A tier chip shows the
+    piece with the worn set (`ItemCard`, now exported from `ItemIcon.tsx`). A gem row shows
+    the gem's item.
+  - **Art and colours:** cards use `/info` art (`embellishments`, `tier-set`, `gems`).
+    Colours are `--color-gear-gem` and `--color-gear-embellishment` (palette `gear`).
+  - **Text:** Raider.io sometimes passes game colour codes ("|cnIQ4:…|r"); `gameText`
+    strips them. The widget sets `text-align: left`, because the run widget's cells centre.
+  - **Scene:** behind the render is the class's scene (the user's art, 2026-11-30):
+    `src/assets/images/backgrounds/character/<class>.webp`, 2400 × 1860, unfiltered.
+    `characterBackgroundUrl(class)` (`src/lib/wow/characterBackgrounds.ts`, tested: every
+    class has one) matches by letters. It is the render box's `--scene`, `cover` at
+    `center 40%`, so on phones it stays with the render at the top.
+  - **Layout:** the paper doll is a grid, `left . right` with weapons below and the render
+    absolutely placed behind the middle; an empty off hand is left out. Under a 46rem
+    container it becomes one column with the render on top.
 - **Full talent trees** (the user, 2026-11-30): `src/components/talents/TalentTreesFull.tsx`
   draws the class, chosen hero and spec trees as in game; `TalentLoadout.tsx` switches
   Compact / Full tree (the run widget holds one choice for the whole party). Beside the
