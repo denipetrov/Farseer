@@ -696,6 +696,11 @@ below).
   (`pcs` had no effect: the set line read 0/5), so `withWornSet` fills them in from the
   player's gear: the count, worn pieces bright (`q1`), the bonuses reached green (`q2`).
   - **Talent trees** (`talentTrees`, `src/lib/mplusRun.ts`, tested): Raider.io sends one tree.
+    Free picks (`grantedNode: true`, a tree's starting talent) are left out of the compact
+    lists and summaries, as Raider.io lists them. A loadout can hold an old free node beside
+    the new one on the same spot (a Lightsmith's Holy Bulwark and Holy Armaments), which
+    showed 15 hero talents instead of 13 (the user, 2026-11-30). The full tree still shows
+    the free node picked.
     Ranks: a tiered node (type 1, the apex talents) has its tiers as entries,
     so its most ranks are their sum (1+2+1 = 4) and the pick's `rank` the total ("3/4").
     Reading order is `posY` then `posX` (`row` counts from the bottom: the

@@ -530,6 +530,12 @@ export interface MplusTalentPick {
   };
   entryIndex: number;
   rank: number;
+  /**
+   * Given for free (a tree's starting talent, e.g. a hero tree's top node), not picked with a
+   * point. Raider.io leaves these out of its lists; a loadout may hold an old one too (Holy
+   * Bulwark beside Holy Armaments, both on the same spot)
+   */
+  grantedNode?: boolean;
 }
 
 /** A piece of gear on the run page */

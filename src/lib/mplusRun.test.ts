@@ -81,6 +81,16 @@ describe('talentTrees', () => {
     expect(talentSummary(trees.heroTree)).toEqual([]);
   });
 
+  it('leaves out talents given for free, as Raider.io does', () => {
+    const granted = {
+      ...pick(9000, 'Holy Armaments', { subTreeId: 49, posY: 400 }),
+      grantedNode: true,
+    };
+    const old = { ...pick(9000, 'Holy Bulwark', { subTreeId: 49, posY: 401 }), grantedNode: true };
+    const trees = talentTrees([granted, old, pick(9600, 'Masterwork', { subTreeId: 49 })]);
+    expect(trees.heroTree.map((t) => t.name)).toEqual(['Masterwork']);
+  });
+
   it('finds the split by the widest gap without the hero choice node', () => {
     const trees = talentTrees([pick(2400, 'C1'), pick(3000, 'C2'), pick(11000, 'S1')]);
     expect(trees.classTree.map((t) => t.name)).toEqual(['C1', 'C2']);

@@ -81,7 +81,9 @@ function maxRanks(pick: MplusTalentPick): number {
  * by `posY`, then left to right by `posX`. Not by `row`, which Raider.io counts from the
  * bottom (a tree's first talents have the highest row; the user caught the reversed order).
  * Raider.io sends one tree: hero talents carry a sub-tree, and the class tree sits left of
- * the spec tree, the hero choice node between them (else: the widest gap).
+ * the spec tree, the hero choice node between them (else: the widest gap). Talents given for
+ * free (`grantedNode`) are left out, as Raider.io lists them (the user caught 15 hero talents
+ * shown for Raider.io's 13: a Lightsmith's free top node, twice, 2026-11-30).
  */
 export function talentTrees(loadout: readonly MplusTalentPick[] | undefined): TalentTrees {
   const picks = [...(loadout ?? [])].sort(
@@ -90,7 +92,8 @@ export function talentTrees(loadout: readonly MplusTalentPick[] | undefined): Ta
   const hero = picks.filter((p) => p.node.subTreeId > 0);
   const main = picks.filter((p) => p.node.subTreeId === 0 && p.node.type !== 3);
   const divider = picks.find((p) => p.node.type === 3)?.node.posX ?? widestGap(main);
-  const keep = (list: MplusTalentPick[]) => list.flatMap((p) => asTalent(p) ?? []);
+  const keep = (list: MplusTalentPick[]) =>
+    list.flatMap((p) => (p.grantedNode ? [] : (asTalent(p) ?? [])));
   return {
     classTree: keep(main.filter((p) => p.node.posX < divider)),
     specTree: keep(main.filter((p) => p.node.posX >= divider)),
