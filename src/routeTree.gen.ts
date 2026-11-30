@@ -49,6 +49,7 @@ import { Route as GameLocalePveMythicPlusArchivesStatsCutoffsRouteImport } from 
 import { Route as GameLocalePveMythicPlusArchivesStatsRepresentationRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/stats/representation'
 import { Route as GameLocalePveMythicPlusRolesClassRoleRouteImport } from './routes/$game/$locale/pve/mythic-plus/roles/$class.$role'
 import { Route as GameLocalePveMythicPlusSpecsClassSpecRouteImport } from './routes/$game/$locale/pve/mythic-plus/specs/$class.$spec'
+import { Route as GameLocalePveRaidsRaidBossesIndexRouteImport } from './routes/$game/$locale/pve/raids/$raid/bosses/index'
 import { Route as GameLocalePveRaidsRaidBossesBossRouteImport } from './routes/$game/$locale/pve/raids/$raid/bosses/$boss'
 import { Route as GameLocalePvpCharacterRegionRealmNameRouteImport } from './routes/$game/$locale/pvp/character/$region.$realm.$name'
 import { Route as GameLocalePvpLeaderboardsBracketClassSpecRouteImport } from './routes/$game/$locale/pvp/leaderboards/$bracket/$class.$spec'
@@ -281,6 +282,12 @@ const GameLocalePveMythicPlusSpecsClassSpecRoute =
     path: '/pve/mythic-plus/specs/$class/$spec',
     getParentRoute: () => GameLocaleRouteRoute,
   } as any)
+const GameLocalePveRaidsRaidBossesIndexRoute =
+  GameLocalePveRaidsRaidBossesIndexRouteImport.update({
+    id: '/pve/raids/$raid/bosses/',
+    path: '/pve/raids/$raid/bosses/',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
 const GameLocalePveRaidsRaidBossesBossRoute =
   GameLocalePveRaidsRaidBossesBossRouteImport.update({
     id: '/pve/raids/$raid/bosses/$boss',
@@ -356,6 +363,7 @@ export interface FileRoutesByFullPath {
   '/$game/$locale/pve/raids/$raid/bosses/$boss': typeof GameLocalePveRaidsRaidBossesBossRoute
   '/$game/$locale/pvp/character/$region/$realm/$name': typeof GameLocalePvpCharacterRegionRealmNameRoute
   '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec': typeof GameLocalePvpLeaderboardsBracketClassSpecRoute
+  '/$game/$locale/pve/raids/$raid/bosses/': typeof GameLocalePveRaidsRaidBossesIndexRoute
   '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role': typeof GameLocalePveMythicPlusArchivesRolesClassRoleRoute
   '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec': typeof GameLocalePveMythicPlusArchivesSpecsClassSpecRoute
 }
@@ -402,6 +410,7 @@ export interface FileRoutesByTo {
   '/$game/$locale/pve/raids/$raid/bosses/$boss': typeof GameLocalePveRaidsRaidBossesBossRoute
   '/$game/$locale/pvp/character/$region/$realm/$name': typeof GameLocalePvpCharacterRegionRealmNameRoute
   '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec': typeof GameLocalePvpLeaderboardsBracketClassSpecRoute
+  '/$game/$locale/pve/raids/$raid/bosses': typeof GameLocalePveRaidsRaidBossesIndexRoute
   '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role': typeof GameLocalePveMythicPlusArchivesRolesClassRoleRoute
   '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec': typeof GameLocalePveMythicPlusArchivesSpecsClassSpecRoute
 }
@@ -450,6 +459,7 @@ export interface FileRoutesById {
   '/$game/$locale/pve/raids/$raid/bosses/$boss': typeof GameLocalePveRaidsRaidBossesBossRoute
   '/$game/$locale/pvp/character/$region/$realm/$name': typeof GameLocalePvpCharacterRegionRealmNameRoute
   '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec': typeof GameLocalePvpLeaderboardsBracketClassSpecRoute
+  '/$game/$locale/pve/raids/$raid/bosses/': typeof GameLocalePveRaidsRaidBossesIndexRoute
   '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role': typeof GameLocalePveMythicPlusArchivesRolesClassRoleRoute
   '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec': typeof GameLocalePveMythicPlusArchivesSpecsClassSpecRoute
 }
@@ -499,6 +509,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/pve/raids/$raid/bosses/$boss'
     | '/$game/$locale/pvp/character/$region/$realm/$name'
     | '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec'
+    | '/$game/$locale/pve/raids/$raid/bosses/'
     | '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role'
     | '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec'
   fileRoutesByTo: FileRoutesByTo
@@ -545,6 +556,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/pve/raids/$raid/bosses/$boss'
     | '/$game/$locale/pvp/character/$region/$realm/$name'
     | '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec'
+    | '/$game/$locale/pve/raids/$raid/bosses'
     | '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role'
     | '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec'
   id:
@@ -592,6 +604,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/pve/raids/$raid/bosses/$boss'
     | '/$game/$locale/pvp/character/$region/$realm/$name'
     | '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec'
+    | '/$game/$locale/pve/raids/$raid/bosses/'
     | '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role'
     | '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec'
   fileRoutesById: FileRoutesById
@@ -883,6 +896,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameLocalePveMythicPlusSpecsClassSpecRouteImport
       parentRoute: typeof GameLocaleRouteRoute
     }
+    '/$game/$locale/pve/raids/$raid/bosses/': {
+      id: '/$game/$locale/pve/raids/$raid/bosses/'
+      path: '/pve/raids/$raid/bosses'
+      fullPath: '/$game/$locale/pve/raids/$raid/bosses/'
+      preLoaderRoute: typeof GameLocalePveRaidsRaidBossesIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
     '/$game/$locale/pve/raids/$raid/bosses/$boss': {
       id: '/$game/$locale/pve/raids/$raid/bosses/$boss'
       path: '/pve/raids/$raid/bosses/$boss'
@@ -963,6 +983,7 @@ interface GameLocaleRouteRouteChildren {
   GameLocalePveRaidsRaidBossesBossRoute: typeof GameLocalePveRaidsRaidBossesBossRoute
   GameLocalePvpCharacterRegionRealmNameRoute: typeof GameLocalePvpCharacterRegionRealmNameRoute
   GameLocalePvpLeaderboardsBracketClassSpecRoute: typeof GameLocalePvpLeaderboardsBracketClassSpecRoute
+  GameLocalePveRaidsRaidBossesIndexRoute: typeof GameLocalePveRaidsRaidBossesIndexRoute
   GameLocalePveMythicPlusArchivesRolesClassRoleRoute: typeof GameLocalePveMythicPlusArchivesRolesClassRoleRoute
   GameLocalePveMythicPlusArchivesSpecsClassSpecRoute: typeof GameLocalePveMythicPlusArchivesSpecsClassSpecRoute
 }
@@ -1027,6 +1048,8 @@ const GameLocaleRouteRouteChildren: GameLocaleRouteRouteChildren = {
     GameLocalePvpCharacterRegionRealmNameRoute,
   GameLocalePvpLeaderboardsBracketClassSpecRoute:
     GameLocalePvpLeaderboardsBracketClassSpecRoute,
+  GameLocalePveRaidsRaidBossesIndexRoute:
+    GameLocalePveRaidsRaidBossesIndexRoute,
   GameLocalePveMythicPlusArchivesRolesClassRoleRoute:
     GameLocalePveMythicPlusArchivesRolesClassRoleRoute,
   GameLocalePveMythicPlusArchivesSpecsClassSpecRoute:

@@ -362,6 +362,11 @@ function raidsGroup(
               id: `raid-${raid.slug}-bosses`,
               label: 'nav.bossRankings',
               icon: PVE_ICONS.bossRankings,
+              // The row opens the raid's rankings; its arrow, the bosses (the user, 2026-11-30)
+              link: linkOptions({
+                to: '/$game/$locale/pve/raids/$raid/bosses',
+                params: { ...site, raid: raid.slug },
+              }),
               children: raid.encounters.map((boss) => ({
                 id: `raid-${raid.slug}-boss-${boss.slug}`,
                 label: { text: bossName(names, raid, boss) },

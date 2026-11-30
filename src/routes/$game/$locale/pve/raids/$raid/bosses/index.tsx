@@ -1,0 +1,29 @@
+import type { QueryClient } from '@tanstack/react-query';
+import { createFileRoute, notFound } from '@tanstack/react-router';
+import { raidsQuery } from '@/api/pve';
+import { RaidRankingsPage } from '@/components/pve/RaidRankingsPage';
+import { validateRaidRankingsSearch } from '@/lib/raids';
+
+/** A raid's guild rankings: `…/pve/raids/<raid slug>/bosses` (`?region&difficulty&page`) */
+export const Route = createFileRoute('/$game/$locale/pve/raids/$raid/bosses/')({
+  validateSearch: validateRaidRankingsSearch,
+  loader: ({ context, params }) => catalogueRaid(context.queryClient, params.raid),
+  component: function Page() {
+    const navigate = Route.useNavigate();
+    return (
+      <RaidRankingsPage
+        raid={Route.useLoaderData()}
+        search={Route.useSearch()}
+        onPage={(page) => void navigate({ search: (s) => ({ ...s, page }) })}
+      />
+    );
+  },
+});
+
+/** The raid in the catalogue (fetched once, shared with the menu), or a 404 */
+async function catalogueRaid(queryClient: QueryClient, slug: string) {
+  const { raids } = await queryClient.ensureQueryData(raidsQuery());
+  const raid = raids.find((r) => r.slug === slug);
+  if (!raid) throw notFound();
+  return raid;
+}

@@ -1,12 +1,10 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { bossName, raidName, raidsQuery } from '@/api/pve';
-import { ComingSoonPage } from '@/components/ComingSoonPage';
-import { PVE_ICONS } from '@/components/nav/pveNav';
-import { useI18n } from '@/i18n/useI18n';
+import { raidsQuery } from '@/api/pve';
+import { RaidBossPage } from '@/components/pve/RaidBossPage';
 import { validateRaidSearch } from '@/lib/raids';
 
-/** One boss's first kills: `…/pve/raids/<raid slug>/bosses/<boss slug>` (`?region&difficulty`) */
+/** One boss's rankings: `…/pve/raids/<raid slug>/bosses/<boss slug>` (`?region&difficulty`) */
 export const Route = createFileRoute('/$game/$locale/pve/raids/$raid/bosses/$boss')({
   validateSearch: validateRaidSearch,
   loader: async ({ context, params }) => {
@@ -15,7 +13,10 @@ export const Route = createFileRoute('/$game/$locale/pve/raids/$raid/bosses/$bos
     if (!boss) throw notFound();
     return { raid, boss };
   },
-  component: BossPage,
+  component: function Page() {
+    const { raid, boss } = Route.useLoaderData();
+    return <RaidBossPage raid={raid} boss={boss} search={Route.useSearch()} />;
+  },
 });
 
 /** The raid in the catalogue (fetched once, shared with the menu), or a 404 */
@@ -24,16 +25,4 @@ async function catalogueRaid(queryClient: QueryClient, slug: string) {
   const raid = raids.find((r) => r.slug === slug);
   if (!raid) throw notFound();
   return raid;
-}
-
-function BossPage() {
-  const { raid, boss } = Route.useLoaderData();
-  const { t, names } = useI18n();
-  return (
-    <ComingSoonPage
-      title={bossName(names, raid, boss)}
-      subtitle={`${raidName(names, raid)} · ${t('nav.bossRankings')}`}
-      icon={PVE_ICONS.bossRankings}
-    />
-  );
 }

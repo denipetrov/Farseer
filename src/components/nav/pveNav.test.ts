@@ -97,6 +97,8 @@ describe('PvE menu', () => {
     const abyss = midnight.children[0] as NavGroup;
     expect(navLinks(abyss.children).map((l) => l.id)).toEqual([
       'raid-venomous-abyss-hall-of-fame',
+      // Boss Rankings opens the raid's rankings, its arrow the bosses
+      'raid-venomous-abyss-bosses',
       'raid-venomous-abyss-boss-a',
       'raid-venomous-abyss-boss-b',
     ]);

@@ -528,12 +528,23 @@ export interface RaidBoardResponse {
     guild: PveGuildRef;
     /** The bosses the guild has killed, by encounter */
     encountersDefeated?: { slug: string; firstDefeated: string | null }[];
+    /** The bosses it has pulled: how often, the best health left (%) */
+    encountersPulled?: {
+      slug: string;
+      numPulls: number | null;
+      bestPercent: number | null;
+      isDefeated: boolean;
+    }[];
   }[];
 }
 
 /** A guild's place on a boss's board (`GET /pve/bosses`) */
 export interface RaidBossKill {
   rank: number;
+  /** The raiders' average item level when known */
+  itemLevelAvg?: number | null;
+  /** Pulls before the kill; often null or 0 (Raider.io's) */
+  attempts?: number | null;
   guild: PveGuildRef;
   /** Null for a guild ranked for progress, without a kill */
   firstDefeated: string | null;
@@ -552,14 +563,24 @@ export interface RaidBossesResponse {
  */
 export const raidBossesQuery = ({
   raidSlug,
+  bossSlug,
   region = 'world',
   difficulty,
   top = 50,
-}: RaidBoardParams & { top?: number }) =>
+}: RaidBoardParams & {
+  /** One boss of the raid; absent: all of them */
+  bossSlug?: string;
+  /** The first guilds a boss, 1–50 */
+  top?: number;
+}) =>
   queryOptions({
-    queryKey: ['pve', 'bosses', raidSlug, region, difficulty, top],
+    queryKey: ['pve', 'bosses', raidSlug, bossSlug, region, difficulty, top],
     queryFn: ({ signal }) =>
-      api.get<RaidBossesResponse>('/pve/bosses', { raidSlug, region, difficulty, top }, signal),
+      api.get<RaidBossesResponse>(
+        '/pve/bosses',
+        { raidSlug, bossSlug, region, difficulty, top },
+        signal,
+      ),
     staleTime: 5 * 60_000,
   });
 

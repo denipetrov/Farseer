@@ -4,7 +4,7 @@
  * boss) follow the same shape: `{ id, label, icon, children? }`.
  */
 import type { GameNamesResponse } from '@/api/gameNames';
-import { raidIconUrl, raidName, type Raid } from '@/api/pve';
+import { bossIconUrl, bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import { ClassIcon } from '@/components/ClassIcon';
 import { GameIcon } from '@/components/GameIcon';
 import { RoleIcon } from '@/components/RoleIcon';
@@ -68,13 +68,16 @@ export function classSpecRoleTree(name: GameName, t: Translate): FilterOption[] 
 }
 
 /**
- * Expansion → its raids (the raid pages; the user, 2026-11-29), newest first as the
+ * Expansion → its raids (→ their bosses, `withBosses`; the raid pages; the user, 2026-11-29),
+ * newest first as the
  * catalogue and the menu list them. An expansion shows its logo (its name without one).
  */
 export function raidTree(
   raids: readonly Raid[],
   names: GameNamesResponse | undefined,
   t: Translate,
+  /** A third row: the picked raid's bosses (a boss's page) */
+  withBosses = false,
 ): FilterOption[] {
   const byExpansion = new Map<number, Raid[]>();
   for (const raid of raids)
@@ -97,6 +100,17 @@ export function raidTree(
           // Raid icons alone don't say which raid (and re-releases share theirs)
           caption: true,
           icon: src ? <GameIcon src={src} label="" size="md" /> : <UnknownIcon label="" />,
+          ...(withBosses && {
+            children: raid.encounters.map((boss) => {
+              const art = bossIconUrl(raid, boss);
+              return {
+                id: boss.slug,
+                label: bossName(names, raid, boss),
+                caption: true,
+                icon: art ? <GameIcon src={art} label="" size="md" /> : <UnknownIcon label="" />,
+              };
+            }),
+          }),
         };
       }),
     };

@@ -3,7 +3,9 @@
  * dungeons column of tiles. Fixed layout: the place, dungeons, score and faction keep their
  * widths and the player takes the rest.
  */
+/* A positioned box: what is placed absolutely inside (screen-reader text) scrolls with it */
 .scroll {
+  position: relative;
   overflow-x: auto;
 }
 

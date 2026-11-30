@@ -549,8 +549,7 @@ below).
   where a place is empty. Places are the user's badges (`places/place-1…3`, number drawn in); difficulty tabs show
   `difficulty/<d>.png` (the PNG art, not the faction-welled SVGs);
   guilds as `GuildLine`, linking to the guild page;
-  each boss links to `raids/$raid/bosses/$boss` (still Coming soon) keeping region and
-  difficulty (`validateRaidSearch` there too). Regions without China. No difficulty in
+  each boss links to its rankings keeping region and difficulty. Regions without China. No difficulty in
   the URL: Soulseeker picks the hardest with guilds, and the leaders follow it. Not in the
   data, so not shown: how many guilds defeated a boss, videos. Rules in `src/lib/raids.ts`.
   Above: an expansion → raid `IconFilter` (`raidTree`; expansion logos are `wide` options,
@@ -559,6 +558,30 @@ below).
   in English). The open
   expansion is page state, a raid pick navigates keeping
   region and difficulty.
+- **Raid rankings** (the user, 2026-11-30; `raids/$raid/bosses?region&difficulty&page`, the
+  index route under `bosses/`, `RaidRankingsPage`; the menu's Boss Rankings row links to it,
+  its arrow opens the bosses). The raid's `RaidHallWidget` on top (props `raid`, `region`,
+  `difficulty`: the page's tabs replace its dropdown), then `/pve/raid`'s 100 guilds, 50 a
+  page (`Pagination unit="guilds"`): place, guild, "8/8 M" (`difficulty.short.*`), a tile a
+  boss (`bossStates`: icon when killed, best % when pulled, – when not reached). In `to`,
+  the index route is `…/bosses` (no trailing slash). `RaidPicker page="rankings"`.
+- **Trap: a scrolling table's screen-reader text** (`sr-only`, absolutely placed) escapes
+  `overflow-x: auto` unless the scroll box is positioned: every board's `.scroll` has
+  `position: relative` (the raid rankings page was 314px too wide on a phone).
+- **Raid rankings widget** (the user, 2026-11-30; `RaidRankingsWidget`, laid out by
+  `RaidRankingsGroup`: a flex row, 3 / 2 / 1 a row (a third each, at least 22rem), and a
+  last row's widgets grow to share its whole width, which WidgetGrid's spans can't do): a raid's top 10, place, guild, "8/8 M",
+  a difficulty and a region dropdown (widget state; until a difficulty is picked,
+  Soulseeker's pick via `raidBossesQuery({ top: 1 })`), footer to the full rankings with the
+  picks. On the PvE home under the RWF Tracker, one a raid of the current expansion
+  (`currentExpansionRaids`: the newest opened raid's expansion, opened raids only).
+- **Raid boss rankings** (the user, 2026-11-30; `raids/$raid/bosses/$boss?region&difficulty`,
+  `RaidBossPage`): `/pve/bosses?bossSlug&top=50` (`raidBossesQuery` takes `bossSlug`); the
+  first 3 kills (`Podium`), then the board: place (badges for 1–3), guild in faction colour
+  (`GuildLine factionColored`), item level, pulls (– when null/0), kill time or "In
+  progress". Only 50 guilds a board (Soulseeker's cap, noted under it), no paging; no
+  rosters or videos. Shared with the Hall of Fame (`raidParts.tsx`: `RaidTabs`, `Place`,
+  `RaidGuild`, `Podium`; `RaidPicker`: expansion → raid (→ boss, `raidTree(…, withBosses)`)).
 - **Mythic+ Runs board** (`mythic-plus/runs?region&dungeon&page`, `MplusRunsPage.tsx` +
   `MplusRunsBoard.tsx`; the user's design of 2026-11-28, was Coming soon).
   `/pve/mplus-runs` (`mplusRunsQuery`): the season's best timed runs by score, 50 a page

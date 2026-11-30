@@ -1,0 +1,179 @@
+/* A raid's top ten, compact: place, guild, progress; the footer pinned under them */
+
+/*
+ * The widgets together: a third of the row each (at least 22rem, so two or one where three
+ * don't fit), growing to fill a last row that has fewer
+ */
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+}
+
+.group > * {
+  flex: 1 1 max(22rem, calc((100% - 2 * var(--space-6)) / 3));
+  min-width: 0;
+}
+
+.frame > footer {
+  margin-top: auto;
+}
+
+.header {
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The raid's art, as given */
+.title > img {
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+
+/* The difficulty's art and the two dropdowns, under the title */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-trim-muted);
+}
+
+/* The difficulty's art, as given, a little smaller here */
+.controls > img {
+  width: 26px;
+  height: 26px;
+}
+
+/* As the widgets' region selects */
+.select {
+  padding: var(--space-1) var(--space-6) var(--space-1) var(--space-2);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-md);
+  /* A small chevron, drawn in the background (the native arrow is hidden) */
+  background: var(--color-bg-sunken)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a3a3a3' stroke-width='1.6'/%3E%3C/svg%3E")
+    no-repeat right var(--space-2) center / 10px 6px;
+  color: var(--color-text-highlight);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select:hover {
+  border-color: var(--color-trim);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity var(--transition-fast);
+}
+
+/* The previous board, faded, while the next region's or difficulty's loads */
+.list[data-stale] {
+  opacity: 0.55;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 46px;
+  padding: 2px var(--space-3);
+  border-bottom: 1px solid var(--color-trim-muted);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+/* The guild takes the row's middle, so every faction emblem lines up before the progress */
+.row > :nth-child(2) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.rank {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A badge fills the place's slot; the row's height does not move */
+.rank > img {
+  margin: -6px 0;
+}
+
+/* "8/8 M": framed, brighter once every boss is down */
+.progress {
+  flex: none;
+  margin-left: auto;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.progress[data-full] {
+  color: var(--color-text-highlight);
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.skeleton {
+  height: 460px;
+  margin: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.fullLink > a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.fullLink > a:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}

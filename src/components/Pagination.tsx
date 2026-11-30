@@ -12,7 +12,7 @@ interface PaginationProps {
   total: number;
   onChange: (page: number) => void;
   /** What is counted: players (the default), or runs (the Mythic+ runs board) */
-  unit?: 'players' | 'runs';
+  unit?: 'players' | 'runs' | 'guilds';
 }
 
 /**
@@ -60,11 +60,18 @@ export function Pagination({
   return (
     <nav className={styles.pagination} aria-label={t('pagination.aria')}>
       <span className={styles.range}>
-        {t(unit === 'runs' ? 'pagination.summaryRuns' : 'pagination.summary', {
-          page: fmt(page),
-          pages: fmt(last),
-          total: fmt(total),
-        })}
+        {t(
+          unit === 'runs'
+            ? 'pagination.summaryRuns'
+            : unit === 'guilds'
+              ? 'pagination.summaryGuilds'
+              : 'pagination.summary',
+          {
+            page: fmt(page),
+            pages: fmt(last),
+            total: fmt(total),
+          },
+        )}
       </span>
       <span className={styles.controls}>
         {arrow(1, t('pagination.first'), 'nav/page-first', page <= 1)}

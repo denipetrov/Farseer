@@ -9,6 +9,7 @@ import {
   raidName,
   raidsQuery,
   type PveGuildRef,
+  type Raid,
   type RaidBossKill,
 } from '@/api/pve';
 import { GameIcon } from '@/components/GameIcon';
@@ -17,7 +18,13 @@ import { WidgetFooter, WidgetFrame, WidgetHeader, WidgetTitle } from '@/componen
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets';
-import { RAID_DIFFICULTIES, firstKills, latestRaid, type RaidDifficulty } from '@/lib/raids';
+import {
+  RAID_DIFFICULTIES,
+  firstKills,
+  latestRaid,
+  type RaidDifficulty,
+  type RaidRegion,
+} from '@/lib/raids';
 import { useSite } from '@/lib/site';
 import { resolveFaction } from '@/lib/wow/factions';
 import { realmLabel } from '@/lib/wow/regions';
@@ -30,17 +37,31 @@ import styles from './RaidHallWidget.module.css';
  * in their faction colours, in the World at the hardest difficulty with kills (Soulseeker
  * picks it), or the one chosen in its dropdown (the user, 2026-11-29). A boss opens
  * its rankings, a guild its page, the footer the full Hall of Fame.
+ *
+ * Given a `raid` (the raid rankings page, the user, 2026-11-30), it shows that raid in the
+ * page's region and difficulty, and the page's tabs replace its dropdown.
  */
-export function RaidHallWidget() {
+export function RaidHallWidget({
+  raid: given,
+  region = 'world',
+  difficulty: pageDifficulty,
+}: {
+  raid?: Raid;
+  region?: RaidRegion;
+  /** The page's difficulty; absent there: the hardest with kills */
+  difficulty?: RaidDifficulty;
+} = {}) {
   const { t, names } = useI18n();
   const site = useSite();
   const catalogue = useQuery(raidsQuery());
-  const raid = catalogue.data ? latestRaid(catalogue.data.raids) : undefined;
+  const raid = given ?? (catalogue.data ? latestRaid(catalogue.data.raids) : undefined);
   const selectId = useId();
   // The difficulty chosen in the dropdown; none: Soulseeker's pick, the hardest with kills
-  const [picked, setPicked] = useState<RaidDifficulty>();
+  const [chosen, setPicked] = useState<RaidDifficulty>();
+  const picked = given ? pageDifficulty : chosen;
+  const regionSearch = region === 'world' ? undefined : region;
   const bosses = useQuery({
-    ...raidBossesQuery({ raidSlug: raid?.slug ?? '', difficulty: picked, top: 3 }),
+    ...raidBossesQuery({ raidSlug: raid?.slug ?? '', region, difficulty: picked, top: 3 }),
     enabled: !!raid,
     placeholderData: keepPreviousData,
   });
@@ -65,24 +86,30 @@ export function RaidHallWidget() {
         {raid && (
           <span className={styles.progress}>
             {difficultyArt && <img src={difficultyArt} alt="" draggable={false} />}
-            <label htmlFor={selectId} className="sr-only">
-              {t('difficulty.label')}
-            </label>
-            <select
-              id={selectId}
-              className={styles.select}
-              value={difficulty ?? 'mythic'}
-              onChange={(e) => setPicked(e.target.value as RaidDifficulty)}
-            >
-              {RAID_DIFFICULTIES.map((d) => (
-                <option key={d} value={d}>
-                  {t(`difficulty.${d}`)}
-                </option>
-              ))}
-            </select>
+            {given ? (
+              difficulty && <span>{t(`difficulty.${difficulty}`)}</span>
+            ) : (
+              <>
+                <label htmlFor={selectId} className="sr-only">
+                  {t('difficulty.label')}
+                </label>
+                <select
+                  id={selectId}
+                  className={styles.select}
+                  value={difficulty ?? 'mythic'}
+                  onChange={(e) => setPicked(e.target.value as RaidDifficulty)}
+                >
+                  {RAID_DIFFICULTIES.map((d) => (
+                    <option key={d} value={d}>
+                      {t(`difficulty.${d}`)}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
             <span>
               {[
-                regionLabel(t, 'world'),
+                regionLabel(t, region),
                 bosses.data && t('hof.progress', { done: killed, total: count }),
               ]
                 .filter(Boolean)
@@ -113,7 +140,7 @@ export function RaidHallWidget() {
                     <Link
                       to="/$game/$locale/pve/raids/$raid/bosses/$boss"
                       params={{ ...site, raid: raid.slug, boss: boss.slug }}
-                      search={{ difficulty: picked }}
+                      search={{ region: regionSearch, difficulty: picked }}
                     >
                       {icon ? <GameIcon src={icon} label="" size="md" /> : <UnknownIcon label="" />}
                       <span>{bossName(names, raid, boss)}</span>
@@ -136,7 +163,7 @@ export function RaidHallWidget() {
             <Link
               to="/$game/$locale/pve/raids/$raid/hall-of-fame"
               params={{ ...site, raid: raid.slug }}
-              search={{ difficulty: picked }}
+              search={{ region: regionSearch, difficulty: picked }}
             >
               {t('hof.viewFull')}
               <span aria-hidden>→</span>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { factionIconUrl, type FactionInput } from '@/lib/wow/factions';
+import { factionIconUrl, resolveFaction, type FactionInput } from '@/lib/wow/factions';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { realmLabel } from '@/lib/wow/regions';
@@ -25,6 +25,8 @@ export interface GuildLineProps {
    */
   faction?: FactionInput;
   size?: IconSize;
+  /** The name in its faction's colour (the raid boards) */
+  factionColored?: boolean;
 }
 
 /**
@@ -36,7 +38,15 @@ export interface GuildLineProps {
  * The logo is the URL the data gives; with none, or one that fails to load, it is
  * `info/unknown.png`. The faction slot is shown only when the source carries a faction.
  */
-export function GuildLine({ name, realm, region, logo, faction, size = 'sm' }: GuildLineProps) {
+export function GuildLine({
+  name,
+  realm,
+  region,
+  logo,
+  faction,
+  size = 'sm',
+  factionColored,
+}: GuildLineProps) {
   const { assetStyle: style } = usePreferences().preferences;
   const { t } = useI18n();
   const [failed, setFailed] = useState<string | null>(null);
@@ -58,7 +68,13 @@ export function GuildLine({ name, realm, region, logo, faction, size = 'sm' }: G
       </span>
       <span className={styles.text}>
         <span className={styles.first}>
-          <span className={styles.name}>{name}</span>
+          <span
+            className={styles.name}
+            // data-guild-faction, never data-faction: that one themes the page from the root
+            data-guild-faction={factionColored ? resolveFaction(faction)?.slug : undefined}
+          >
+            {name}
+          </span>
         </span>
         <span className={styles.second}>
           {realmLabel(realm)} · {regionLabel(t, region)}

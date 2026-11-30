@@ -50,6 +50,15 @@
   text-overflow: ellipsis;
 }
 
+/* A guild's name in its faction's colour (GuildLine factionColored) */
+.name[data-guild-faction='horde'] {
+  color: var(--color-horde-text);
+}
+
+.name[data-guild-faction='alliance'] {
+  color: var(--color-alliance-text);
+}
+
 .guild {
   overflow: hidden;
   color: var(--color-text-muted);

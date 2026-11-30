@@ -1,21 +1,28 @@
+import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
+import { raidsQuery } from '@/api/pve';
 import { HomeSection } from '@/components/HomeSection';
 import { ModeHome } from '@/components/ModeHome';
 import { MplusCompositionsWidget } from '@/components/pve/MplusCompositionsWidget';
 import { MplusTopRunsWidget } from '@/components/pve/MplusTopRunsWidget';
 import { PveHomeRole } from '@/components/pve/PveHomeRole';
 import { RaidHallWidget } from '@/components/pve/RaidHallWidget';
+import { RaidRankingsGroup } from '@/components/pve/RaidRankingsWidget';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid';
 import { useI18n } from '@/i18n/useI18n';
+import { currentExpansionRaids } from '@/lib/raids';
 
 /**
  * The PvE home, by content (the user, 2026-11-29). Mythic+: each role's tier list over its
  * top 10, two by two (the user, 2026-11-28): Melee DPS and Ranged DPS, then Healers and
- * Tanks. Raids: the newest raid's Hall of Fame.
+ * Tanks. Raids: the newest raid's RWF Tracker, then the rankings of every raid of the current
+ * expansion (the user, 2026-11-30), three, two or one a row as the width allows, a last row's
+ * sharing its whole width.
  */
 export const Route = createFileRoute('/$game/$locale/pve/')({
   component: function PveHome() {
     const { t } = useI18n();
+    const raids = useQuery(raidsQuery()).data?.raids;
     return (
       <ModeHome mode="pve">
         <HomeSection art="game-modes/mplus" title={t('nav.mythicPlus')}>
@@ -34,6 +41,7 @@ export const Route = createFileRoute('/$game/$locale/pve/')({
           <WidgetGrid>
             <RaidHallWidget />
           </WidgetGrid>
+          <RaidRankingsGroup raids={currentExpansionRaids(raids ?? [])} />
         </HomeSection>
       </ModeHome>
     );

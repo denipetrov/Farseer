@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Raid, RaidBossKill, RaidEncounter } from '@/api/pve';
-import { bossesDefeated, firstKills, latestRaid, validateRaidSearch } from './raids';
+import {
+  bossStates,
+  bossesDefeated,
+  firstKills,
+  currentExpansionRaids,
+  latestRaid,
+  openedRaids,
+  validateRaidRankingsSearch,
+  validateRaidSearch,
+} from './raids';
 
 const kill = (rank: number, firstDefeated: string | null) =>
   ({ rank, firstDefeated }) as RaidBossKill;
@@ -47,6 +56,61 @@ describe('latestRaid', () => {
   it('is the newest opened raid with three or more bosses', () => {
     expect(latestRaid(raids, new Date('2026-11-29'))?.slug).toBe('tier');
     expect(latestRaid([raids[0]!], new Date('2026-11-29'))).toBeUndefined();
+  });
+
+  it('lists the opened raids newest first, whatever their size', () => {
+    expect(openedRaids(raids, new Date('2026-11-29')).map((r) => r.slug)).toEqual([
+      'one-boss',
+      'tier',
+      'older',
+    ]);
+  });
+});
+
+describe('currentExpansionRaids', () => {
+  const raid = (slug: string, expansionId: number, start: string) =>
+    ({ slug, expansionId, encounters: [], starts: { eu: start } }) as unknown as Raid;
+
+  it('keeps the opened raids of the newest expansion, newest first', () => {
+    const raids = [
+      raid('next-tier', 11, '2027-03-01'),
+      raid('side', 11, '2026-10-14'),
+      raid('tier', 11, '2026-08-19'),
+      raid('old', 10, '2025-08-13'),
+    ];
+    expect(currentExpansionRaids(raids, new Date('2026-11-30')).map((r) => r.slug)).toEqual([
+      'side',
+      'tier',
+    ]);
+    expect(currentExpansionRaids([])).toEqual([]);
+  });
+});
+
+describe('validateRaidRankingsSearch', () => {
+  it('adds the page to the raid pages URL', () => {
+    expect(validateRaidRankingsSearch({ region: 'eu', page: '2' })).toEqual({
+      region: 'eu',
+      difficulty: undefined,
+      page: 2,
+    });
+    expect(validateRaidRankingsSearch({ page: 1 }).page).toBeUndefined();
+  });
+});
+
+describe('bossStates', () => {
+  it('says killed, pulled or not reached for each boss in order', () => {
+    const encounters = [{ slug: 'a' }, { slug: 'b' }, { slug: 'c' }] as RaidEncounter[];
+    expect(
+      bossStates(
+        encounters,
+        [{ slug: 'a', firstDefeated: '2026-08-21' }],
+        [{ slug: 'b', numPulls: 12, bestPercent: 4.2 }],
+      ),
+    ).toEqual([
+      { state: 'killed', at: '2026-08-21' },
+      { state: 'pulled', pulls: 12, bestPercent: 4.2 },
+      { state: 'none' },
+    ]);
   });
 });
 

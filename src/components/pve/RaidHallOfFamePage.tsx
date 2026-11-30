@@ -1,6 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import {
   bossIconUrl,
   bossName,
@@ -8,31 +7,18 @@ import {
   raidBossesQuery,
   raidIconUrl,
   raidName,
-  raidsQuery,
-  type PveGuildRef,
   type Raid,
 } from '@/api/pve';
 import { GameIcon } from '@/components/GameIcon';
-import { GuildLine } from '@/components/GuildLine';
 import { Page, PageTitle } from '@/components/Page';
-import { tabBar } from '@/components/tabBar';
 import { UnknownIcon } from '@/components/UnknownIcon';
-import { IconFilter } from '@/components/widgets/IconFilter';
-import { raidTree } from '@/components/widgets/filterTrees';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import {
-  PODIUM,
-  RAID_DIFFICULTIES,
-  RAID_REGIONS,
-  bossesDefeated,
-  firstKills,
-  type RaidDifficulty,
-  type RaidSearch,
-} from '@/lib/raids';
+import { bossesDefeated, firstKills, type RaidSearch } from '@/lib/raids';
 import { useSite } from '@/lib/site';
+import { RaidPicker } from './RaidPicker';
+import { Place, Podium, RaidGuild, RaidTabs } from './raidParts';
 import styles from './RaidHallOfFamePage.module.css';
 
 /**
@@ -40,34 +26,16 @@ import styles from './RaidHallOfFamePage.module.css';
  * difficulty, both in the URL:
  * - the raid's three leading guilds (`/pve/raid`), each with its bosses defeated;
  * - every boss in the raid's order with the first three guilds to kill it and when
- *   (`/pve/bosses?top=3`); a place nobody has taken says TBA.
- * Above them, the expansion → raid filter (the user, 2026-11-29): an expansion opens its
- * raids, a raid opens its Hall of Fame in the same region and difficulty.
+ *   (`/pve/bosses?top=3`); a place nobody has taken says TBA. A boss opens its rankings.
+ * Above them, the expansion → raid filter (RaidPicker): a raid opens its Hall of Fame in the
+ * same region and difficulty.
  * Without a difficulty in the URL, the hardest one any boss has guilds on (Soulseeker
  * picks it), and the leaders follow it.
  */
 export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidSearch }) {
   const { t, names, locale } = useI18n();
   const site = useSite();
-  const navigate = useNavigate();
   const region = search.region ?? 'world';
-  const catalogue = useQuery(raidsQuery()).data?.raids;
-  const tree = useMemo(() => raidTree(catalogue ?? [], names, t), [catalogue, names, t]);
-  // The expansion whose raids are open: this raid's, until another is clicked on this page
-  const [opened, setOpened] = useState<{ raid: string; expansion: string }>();
-  const expansion = opened?.raid === raid.slug ? opened.expansion : String(raid.expansionId);
-  const pick = ([id, slug]: string[]) => {
-    // A raid: its page. Picked again (no slug) or an expansion alone: only the open row
-    if (slug && slug !== raid.slug) {
-      void navigate({
-        to: '/$game/$locale/pve/raids/$raid/hall-of-fame',
-        params: { ...site, raid: slug },
-        search,
-      });
-      return;
-    }
-    setOpened({ raid: raid.slug, expansion: id ?? String(raid.expansionId) });
-  };
   const bosses = useQuery({
     ...raidBossesQuery({ raidSlug: raid.slug, region, difficulty: search.difficulty, top: 3 }),
     placeholderData: keepPreviousData,
@@ -87,7 +55,7 @@ export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidS
       new Date(iso),
     );
 
-  const to = (next: RaidSearch) => ({
+  const linkFor = (next: RaidSearch) => ({
     to: '/$game/$locale/pve/raids/$raid/hall-of-fame' as const,
     params: { ...site, raid: raid.slug },
     search: { region: search.region, difficulty: search.difficulty, ...next },
@@ -108,43 +76,8 @@ export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidS
         <span>{`${t('nav.hallOfFame')} · ${raidName(names, raid)}`}</span>
       </PageTitle>
 
-      <IconFilter
-        options={tree}
-        value={expansion === String(raid.expansionId) ? [expansion, raid.slug] : [expansion]}
-        levels={[t('filter.expansion'), t('filter.raid')]}
-        label={t('filter.raids')}
-        clearable={false}
-        onChange={pick}
-      />
-
-      <div className={tabBar.bar} data-dense>
-        <nav className={tabBar.group} aria-label={t('widget.region')}>
-          {RAID_REGIONS.map((r) => (
-            <Link
-              key={r}
-              className={tabBar.tab}
-              {...to({ region: r === 'world' ? undefined : r })}
-              aria-current={r === region ? 'page' : undefined}
-            >
-              {regionLabel(t, r)}
-            </Link>
-          ))}
-        </nav>
-        <nav className={tabBar.group} aria-label={t('difficulty.label')}>
-          {RAID_DIFFICULTIES.map((d) => (
-            <Link
-              key={d}
-              className={tabBar.tab}
-              {...to({ difficulty: d })}
-              aria-current={d === difficulty ? 'page' : undefined}
-            >
-              {/* The difficulty's art (icons/difficulty), beside its name */}
-              <DifficultyIcon difficulty={d} />
-              <span>{t(`difficulty.${d}`)}</span>
-            </Link>
-          ))}
-        </nav>
-      </div>
+      <RaidPicker raid={raid} search={search} />
+      <RaidTabs region={region} difficulty={difficulty} linkFor={linkFor} />
 
       <WidgetFrame size="large" aria-label={t('hof.leaders')}>
         <WidgetHeader className={styles.header}>
@@ -158,29 +91,23 @@ export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidS
         ) : !board.data ? (
           <div className={styles.skeleton} aria-busy />
         ) : (
-          <ol className={styles.podium} data-stale={board.isPlaceholderData || undefined}>
-            {PODIUM.map((place) => {
-              const entry = leaders[place - 1];
-              return (
-                <li key={place} className={styles.leader}>
-                  <Place place={place} />
-                  {entry ? (
-                    <>
-                      <Guild guild={entry.guild} size="md" />
-                      <span className={styles.progress}>
-                        {t('hof.progress', {
-                          done: bossesDefeated(raid.encounters, entry.encountersDefeated),
-                          total: raid.encounters.length,
-                        })}
-                      </span>
-                    </>
-                  ) : (
-                    <span className={styles.tba}>{t('hof.tba')}</span>
-                  )}
-                </li>
-              );
+          <Podium
+            stale={board.isPlaceholderData}
+            entries={[0, 1, 2].map((i) => {
+              const entry = leaders[i];
+              return entry ? (
+                <>
+                  <RaidGuild guild={entry.guild} size="md" />
+                  <span className={styles.progress}>
+                    {t('hof.progress', {
+                      done: bossesDefeated(raid.encounters, entry.encountersDefeated),
+                      total: raid.encounters.length,
+                    })}
+                  </span>
+                </>
+              ) : null;
             })}
-          </ol>
+          />
         )}
       </WidgetFrame>
 
@@ -220,7 +147,7 @@ export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidS
                         <Place place={i + 1} />
                         {kill ? (
                           <span className={styles.killer}>
-                            <Guild guild={kill.guild} />
+                            <RaidGuild guild={kill.guild} />
                             <time
                               className={styles.date}
                               dateTime={kill.firstDefeated!}
@@ -242,48 +169,5 @@ export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidS
         )}
       </WidgetFrame>
     </Page>
-  );
-}
-
-function DifficultyIcon({ difficulty }: { difficulty: RaidDifficulty }) {
-  const src = iconUrl(`difficulty/${difficulty}`);
-  return src ? <img className={styles.difficulty} src={src} alt="" draggable={false} /> : null;
-}
-
-/** A place's badge (`places/place-1…3`, its number drawn in), as given */
-function Place({ place }: { place: number }) {
-  const { t } = useI18n();
-  const src = iconUrl(`places/place-${place}`);
-  const label = t('hof.place', { place });
-  return src ? (
-    <img className={styles.place} src={src} alt={label} draggable={false} />
-  ) : (
-    <span className={styles.place}>{place}</span>
-  );
-}
-
-/** A guild as everywhere (logo, name, realm, faction), linking to its page when known */
-function Guild({ guild, size }: { guild: PveGuildRef; size?: 'sm' | 'md' }) {
-  const { t } = useI18n();
-  const site = useSite();
-  const line = (
-    <GuildLine
-      name={guild.name ?? t('hof.unknownGuild')}
-      realm={guild.realm ?? guild.realmSlug ?? ''}
-      region={guild.region ?? ''}
-      logo={guild.logo}
-      faction={guild.faction}
-      size={size}
-    />
-  );
-  if (!guild.name || !guild.realmSlug || !guild.region) return line;
-  return (
-    <Link
-      className={styles.guildLink}
-      to="/$game/$locale/pve/guild/$region/$realm/$name"
-      params={{ ...site, region: guild.region, realm: guild.realmSlug, name: guild.name }}
-    >
-      {line}
-    </Link>
   );
 }

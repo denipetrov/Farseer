@@ -4,7 +4,9 @@
  * names flowing on one or two lines.
  */
 /* The board's own width decides which columns fit (a container query, below) */
+/* A positioned box: what is placed absolutely inside (screen-reader text) scrolls with it */
 .scroll {
+  position: relative;
   container-type: inline-size;
   overflow-x: auto;
 }
