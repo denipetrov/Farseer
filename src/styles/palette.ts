@@ -128,6 +128,15 @@ export const palette = {
     horde: '#ff5f57',
     alliance: '#5ea1ff',
   },
+  /**
+   * Talent trees, as in game: a node picked with every rank (gold), with ranks left
+   * (green), not picked (grey); links take the colour of their state
+   */
+  talent: {
+    picked: '#ffd100',
+    partial: '#1eff00',
+    open: '#5a5a5a',
+  },
 } as const;
 
 export type Faction = 'horde' | 'alliance';

@@ -366,5 +366,14 @@
   "mplus.runScoreLine": "점수 {score}",
   "run.showRun": "{place}위 기록 상세 보기",
   "run.hideRun": "{place}위 기록 상세 숨기기",
-  "run.permalink": "기록 페이지"
+  "run.permalink": "기록 페이지",
+  "talents.view": "특성 보기",
+  "talents.compact": "간단히",
+  "talents.full": "전체 트리",
+  "talents.notPicked": "{name} (선택 안 함)",
+  "talents.unavailable": "이 전문화의 전체 특성 트리를 불러올 수 없습니다.",
+  "talents.copy": "복사",
+  "talents.copied": "복사됨",
+  "talents.copyFailed": "복사하지 못했습니다",
+  "talents.copyHint": "게임에 붙여 넣을 특성 코드 복사"
 }

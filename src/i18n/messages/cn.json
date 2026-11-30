@@ -366,5 +366,14 @@
   "mplus.runScoreLine": "分数 {score}",
   "run.showRun": "展开第 {place} 条记录的详情",
   "run.hideRun": "收起第 {place} 条记录的详情",
-  "run.permalink": "记录页面"
+  "run.permalink": "记录页面",
+  "talents.view": "天赋视图",
+  "talents.compact": "简洁",
+  "talents.full": "完整天赋树",
+  "talents.notPicked": "{name}（未选择）",
+  "talents.unavailable": "该专精的完整天赋树暂不可用。",
+  "talents.copy": "复制",
+  "talents.copied": "已复制",
+  "talents.copyFailed": "复制失败",
+  "talents.copyHint": "复制天赋代码以在游戏中导入"
 }

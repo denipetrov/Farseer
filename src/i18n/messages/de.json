@@ -366,5 +366,14 @@
   "mplus.runScoreLine": "Wertung {score}",
   "run.showRun": "Details zu Lauf {place} öffnen",
   "run.hideRun": "Details zu Lauf {place} schließen",
-  "run.permalink": "Seite des Laufs"
+  "run.permalink": "Seite des Laufs",
+  "talents.view": "Talentansicht",
+  "talents.compact": "Kompakt",
+  "talents.full": "Ganzer Baum",
+  "talents.notPicked": "{name} (nicht gewählt)",
+  "talents.unavailable": "Der vollständige Talentbaum ist für diese Spezialisierung nicht verfügbar.",
+  "talents.copy": "Kopieren",
+  "talents.copied": "Kopiert",
+  "talents.copyFailed": "Kopieren fehlgeschlagen",
+  "talents.copyHint": "Talentcode kopieren, um ihn im Spiel einzufügen"
 }

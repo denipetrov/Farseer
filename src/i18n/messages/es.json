@@ -366,5 +366,14 @@
   "mplus.runScoreLine": "Puntuación {score}",
   "run.showRun": "Ver los detalles de la partida {place}",
   "run.hideRun": "Ocultar los detalles de la partida {place}",
-  "run.permalink": "Página de la partida"
+  "run.permalink": "Página de la partida",
+  "talents.view": "Vista de talentos",
+  "talents.compact": "Compacto",
+  "talents.full": "Árbol completo",
+  "talents.notPicked": "{name} (no elegido)",
+  "talents.unavailable": "El árbol de talentos completo no está disponible para esta especialización.",
+  "talents.copy": "Copiar",
+  "talents.copied": "Copiado",
+  "talents.copyFailed": "No se pudo copiar",
+  "talents.copyHint": "Copiar el código de talentos para pegarlo en el juego"
 }

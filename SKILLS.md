@@ -586,8 +586,43 @@ below).
   `src/components/gear/GearCompact.tsx` (a titled row of `ItemIcon`s) and
   `src/components/talents/TalentTreeCompact.tsx` (a titled row of one tree's `TalentIcon`s),
   sharing `compactSection.module.css`; `HoverIcon` (`src/components/HoverIcon.tsx`) is the
-  icon with a delayed card both use. A detailed character gear widget and a full talent tree
-  builder are planned as separate components.
+  icon with a delayed card both use. A detailed character gear widget is planned.
+- **Full talent trees** (the user, 2026-11-30): `src/components/talents/TalentTreesFull.tsx`
+  draws the class, chosen hero and spec trees as in game; `TalentLoadout.tsx` switches
+  Compact / Full tree (the run widget holds one choice for the whole party). Beside the
+  switch, in both views, `CopyLoadoutButton` copies the loadout code (`exportLoadoutText`,
+  else `loadoutText`) with `navigator.clipboard.writeText`. It reads "Copied" (a green
+  line) or "Couldn't copy" for 2 s, announced through `aria-live`, and is disabled
+  without a code (the user, 2026-11-30).
+  - **Data:** Raider.io's loadout lists only the picked nodes (no unpicked nodes, no links).
+    The trees come from Raidbots' `https://www.raidbots.com/static/data/live/talents.json`
+    (CORS open, ~260 KB brotli, one query for every spec: `talentTreesQuery`,
+    `src/lib/wow/talentTree.ts`, tested). Node and entry ids are the game's and match
+    Raider.io's `node.id` / `entries[entryIndex].id` (a choice is found by entry id).
+    Positions are on a 600-unit grid (`col = (posX - min) / 600`); each hero tree sits
+    elsewhere on the canvas, so each tree is placed from its own top-left node. The hero
+    tree is `heroNodes` with `subTreeId === heroSubTreeId`; its name comes from
+    `subTreeNodes[].entries[].traitSubTreeId`. Checked 2026-11-30: 2 of 773 picks (older
+    nodes) aren't in the data, and are left out. No Soulseeker endpoint is involved; if
+    one is wanted, Blizzard's `talent-tree/{tree}/playable-specialization/{spec}` has the
+    same ids.
+  - **Drawing:** nodes are absolutely placed by `--col` / `--row` (custom properties only).
+    Links are an SVG in grid units (`preserveAspectRatio="none"` over an `aspect-ratio`
+    canvas, `vector-effect: non-scaling-stroke`). Shapes: square = active, round = passive,
+    octagon = choice (an unpicked choice shows both halves), a larger apex. States
+    (`--color-talent-picked` / `-partial` / `-open`, palette `talent`) colour the frame and
+    links. Unpicked art is `filter: grayscale(100%) brightness(0.75)` (the user's request,
+    2026-11-30: the one exception to "art is never filtered"), back in colour on hover or
+    focus. Rank text scales by `cqi`. The hero tree's title is its icon at `lg` (64px)
+    over its name in gold (the user, 2026-11-30).
+  - **Background** (the user's art, 2026-11-30, as Wowhead's calculator):
+    `src/assets/images/backgrounds/talent-tree/<class>/<spec>.jpg` (1614 × 776, already
+    dark). `talentBackgroundUrl(specId)` (`src/lib/wow/talentBackgrounds.ts`, tested: every
+    spec has one) matches the user's names by letters only ("deathknight",
+    "beast-mastery"). Shown unfiltered as `--art`, `cover`, anchored right (the figure).
+  - **Narrow:** the run widget's opened row (`.detailsBody`) is sticky at `left: 0` and
+    `100cqi` wide inside the table's sideways scroll, so on a phone the trees stack to the
+    screen's width.
 - **Runs board rows open to the run** (the user, 2026-11-30): the full board's first column
   is an opener; an opened row shows `MplusRunWidget` (with the board's archive season, and a
   "Run page" permalink: `permalink`) in a row across every column (`colSpan={12}`, hidden

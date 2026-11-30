@@ -10,7 +10,7 @@ import { NavGlyph } from '@/components/NavGlyph';
 import { RoleIcon } from '@/components/RoleIcon';
 import { SpecIcon } from '@/components/SpecIcon';
 import { TalentIcon } from '@/components/talents/TalentIcon';
-import { TalentTreeCompact } from '@/components/talents/TalentTreeCompact';
+import { TalentLoadout, type TalentView } from '@/components/talents/TalentLoadout';
 import { WidgetFrame } from '@/components/widgets/Widget';
 import { useI18n } from '@/i18n/useI18n';
 import {
@@ -45,7 +45,8 @@ const SCORE_ART = iconUrl('info/tier-set');
  *   talents (the important and choice nodes), their season score, and their loadout on
  *   Wowhead's talent calculator (a new tab; as on the PvP boards). A row opens to the player's gear
  *   and every talent of the three trees: the compact gear and talent tree components
- *   (GearCompact, TalentTreeCompact; detailed gear and a full tree builder are to come).
+ *   (GearCompact; detailed gear is to come). The talents switch between compact rows and
+ *   the full trees (TalentLoadout; one choice for the whole party).
  *   Every icon tells what it is on hover.
  */
 export function MplusRunWidget({
@@ -65,6 +66,7 @@ export function MplusRunWidget({
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
   });
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
+  const [talentView, setTalentView] = useState<TalentView>('compact');
   const data = run.data;
 
   if (run.isError) {
@@ -249,13 +251,21 @@ export function MplusRunWidget({
                   {isOpen && (
                     <tr className={styles.details}>
                       <td colSpan={11}>
-                        <GearCompact items={gear(m)} worn={worn} />
-                        <TalentTreeCompact
-                          talents={trees.classTree}
-                          title={t('run.classTalents')}
-                        />
-                        <TalentTreeCompact talents={trees.specTree} title={t('run.specTalents')} />
-                        <TalentTreeCompact talents={trees.heroTree} title={t('run.heroTalents')} />
+                        <div className={styles.detailsBody}>
+                          <GearCompact items={gear(m)} worn={worn} />
+                          <TalentLoadout
+                            trees={trees}
+                            specId={m.character.talentLoadout?.specId ?? m.character.spec?.id}
+                            loadout={m.character.talentLoadout?.loadout}
+                            heroSubTreeId={m.character.talentLoadout?.heroSubTreeId}
+                            code={
+                              m.character.talentLoadout?.exportLoadoutText ||
+                              m.character.talentLoadout?.loadoutText
+                            }
+                            view={talentView}
+                            onViewChange={setTalentView}
+                          />
+                        </div>
                       </td>
                     </tr>
                   )}

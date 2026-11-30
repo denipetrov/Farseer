@@ -45,6 +45,7 @@ const pick = (
   } = {},
 ): MplusTalentPick => ({
   node: {
+    id: posX * 10 + posY,
     posX,
     posY,
     subTreeId,
@@ -138,6 +139,7 @@ describe('talentTrees order', () => {
 describe('talent ranks', () => {
   const tiered = (rank: number, entryIndex: number): MplusTalentPick => ({
     node: {
+      id: 1,
       posX: 3000,
       subTreeId: 0,
       type: 1,

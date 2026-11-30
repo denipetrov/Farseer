@@ -366,5 +366,14 @@
   "mplus.runScoreLine": "Pontuação {score}",
   "run.showRun": "Ver os detalhes da corrida {place}",
   "run.hideRun": "Ocultar os detalhes da corrida {place}",
-  "run.permalink": "Página da corrida"
+  "run.permalink": "Página da corrida",
+  "talents.view": "Exibição de talentos",
+  "talents.compact": "Compacto",
+  "talents.full": "Árvore completa",
+  "talents.notPicked": "{name} (não escolhido)",
+  "talents.unavailable": "A árvore de talentos completa não está disponível para esta especialização.",
+  "talents.copy": "Copiar",
+  "talents.copied": "Copiado",
+  "talents.copyFailed": "Não foi possível copiar",
+  "talents.copyHint": "Copiar o código de talentos para colar no jogo"
 }

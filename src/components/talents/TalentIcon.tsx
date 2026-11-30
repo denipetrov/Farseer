@@ -17,7 +17,7 @@ export function TalentIcon({ talent }: { talent: Talent }) {
     <HoverIcon
       label={ranks ? `${talent.name} ${ranks}` : talent.name}
       className={styles.talent}
-      card={() => <TalentCard talent={talent} />}
+      card={() => <SpellCard spellId={talent.spellId} name={talent.name} />}
     >
       {src && <img src={src} alt="" loading="lazy" draggable={false} />}
       {ranks && <span className={styles.ranks}>{ranks}</span>}
@@ -25,14 +25,14 @@ export function TalentIcon({ talent }: { talent: Talent }) {
   );
 }
 
-/** Wowhead's tooltip for the talent's spell, its name until (or unless) it comes */
-function TalentCard({ talent }: { talent: Talent }) {
+/** Wowhead's tooltip for a talent's spell, its name until (or unless) it comes */
+export function SpellCard({ spellId, name }: { spellId: number | null; name: string }) {
   const { locale } = useI18n();
-  const tooltip = useSpellTooltip(talent.spellId, locale.slug).data;
+  const tooltip = useSpellTooltip(spellId, locale.slug).data;
   return tooltip?.html ? (
     // Rebuilt from an allow-list by wowheadTooltipHtml: no links, scripts or attributes
     <div className={tipStyles.tooltip} dangerouslySetInnerHTML={{ __html: tooltip.html }} />
   ) : (
-    <strong>{talent.name}</strong>
+    <strong>{name}</strong>
   );
 }

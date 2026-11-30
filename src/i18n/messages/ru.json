@@ -366,5 +366,14 @@
   "mplus.runScoreLine": "Рейтинг {score}",
   "run.showRun": "Показать подробности забега {place}",
   "run.hideRun": "Скрыть подробности забега {place}",
-  "run.permalink": "Страница забега"
+  "run.permalink": "Страница забега",
+  "talents.view": "Вид талантов",
+  "talents.compact": "Кратко",
+  "talents.full": "Всё дерево",
+  "talents.notPicked": "{name} (не выбран)",
+  "talents.unavailable": "Полное дерево талантов для этой специализации недоступно.",
+  "talents.copy": "Копировать",
+  "talents.copied": "Скопировано",
+  "talents.copyFailed": "Не удалось скопировать",
+  "talents.copyHint": "Скопировать код талантов, чтобы вставить в игре"
 }

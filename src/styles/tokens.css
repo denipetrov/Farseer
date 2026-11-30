@@ -58,6 +58,11 @@
   --color-ordinal-5: #3f82dc;
   --color-ordinal-6: #2c69bd;
 
+  /* Talent trees: --color-talent-picked, -partial, -open */
+  --color-talent-picked: #ffd100;
+  --color-talent-partial: #1eff00;
+  --color-talent-open: #5a5a5a;
+
   /* In-game tooltips: a spell's description (Wowhead's .q) */
   --color-tooltip-description: #ffd100;
 

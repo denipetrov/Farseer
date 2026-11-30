@@ -366,5 +366,14 @@
   "mplus.runScoreLine": "Score {score}",
   "run.showRun": "Open run {place}’s details",
   "run.hideRun": "Close run {place}’s details",
-  "run.permalink": "Run page"
+  "run.permalink": "Run page",
+  "talents.view": "Talents view",
+  "talents.compact": "Compact",
+  "talents.full": "Full tree",
+  "talents.notPicked": "{name} (not picked)",
+  "talents.unavailable": "The full talent tree is unavailable for this spec.",
+  "talents.copy": "Copy",
+  "talents.copied": "Copied",
+  "talents.copyFailed": "Couldn’t copy",
+  "talents.copyHint": "Copy the talent code to paste in game"
 }

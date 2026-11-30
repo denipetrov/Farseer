@@ -508,6 +508,8 @@ export const mplusCutoffsQuery = (region: PveBoard, season = 'current') =>
 /** A talent node of Raider.io's loadout, as the run page reads it */
 export interface MplusTalentPick {
   node: {
+    /** The game's node id (the full trees' too: talentTree.ts) */
+    id: number;
     posX: number;
     /** A hero talent's sub-tree; 0 in the class and spec trees */
     subTreeId: number;
@@ -520,6 +522,8 @@ export interface MplusTalentPick {
     row?: number;
     col?: number;
     entries: {
+      /** The game's entry id: which talent of a choice node was picked */
+      id?: number;
       maxRanks?: number;
       spell?: { id: number; name: string; icon: string | null } | null;
     }[];
@@ -559,6 +563,7 @@ export interface MplusRunMember {
     realm: { name: string; slug: string };
     region: { slug: string; short_name?: string };
     talentLoadout?: {
+      specId?: number;
       loadout?: MplusTalentPick[];
       heroSubTreeId?: number | null;
       /** The game's loadout code (as "export" in game): Wowhead's calculator takes it */
