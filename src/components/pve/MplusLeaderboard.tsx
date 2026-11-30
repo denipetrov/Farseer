@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   mplusLeaderboardQuery,
   type MplusDungeon,
@@ -11,6 +11,7 @@ import {
 } from '@/api/pve';
 import { ClassIcon } from '@/components/ClassIcon';
 import { FactionIcon } from '@/components/FactionIcon';
+import { HoverCard } from '@/components/HoverCard';
 import { Hint } from '@/components/Hint';
 import { Pagination } from '@/components/Pagination';
 import { RaceIcon } from '@/components/RaceIcon';
@@ -20,7 +21,6 @@ import { WidgetFrame } from '@/components/widgets/Widget';
 import { useI18n } from '@/i18n/useI18n';
 import { cx } from '@/lib/cx';
 import {
-  clock,
   runState,
   runsBySeasonDungeon,
   scoreTier,
@@ -29,6 +29,7 @@ import {
 } from '@/lib/mplusBoard';
 import { iconUrl } from '@/lib/assets';
 import { regionLabel } from '@/i18n/labels';
+import { preciseClock, runPace } from '@/lib/mplusRun';
 import { lastReachablePage } from '@/lib/pagination';
 import { useSite } from '@/lib/site';
 import { classColorKey, classIconUrl } from '@/lib/wow/classes';
@@ -298,7 +299,12 @@ function Row({
         <td>
           <span className={styles.tiles}>
             {runs.map((run, i) => (
-              <DungeonTile key={dungeons[i]!.id} dungeon={dungeons[i]!} run={run} />
+              <DungeonTile
+                key={dungeons[i]!.id}
+                dungeon={dungeons[i]!}
+                run={run}
+                season={season?.slug}
+              />
             ))}
           </span>
         </td>
@@ -373,10 +379,25 @@ function TierPlace({
 
 /**
  * A dungeon's tile: its art with the key level on it (timed bright, depleted muted), or a
- * dash where the character has no run; the run's details on hover and for screen readers
+ * dash where the character has no run. A run's tile opens the run's page (the user,
+ * 2026-11-30), and on hover or focus says "+24 Altar of Fangs", under or over the timer by
+ * how much (to the millisecond, and as a share of the timer), and the run's score.
  */
-function DungeonTile({ dungeon, run }: { dungeon: MplusDungeon; run: MplusDungeonRun | null }) {
+function DungeonTile({
+  dungeon,
+  run,
+  season,
+}: {
+  dungeon: MplusDungeon;
+  run: MplusDungeonRun | null;
+  /** The board's season (run ids are per season) */
+  season: string | undefined;
+}) {
   const { t, locale } = useI18n();
+  const site = useSite();
+  const anchor = useRef<HTMLAnchorElement>(null);
+  const cardId = useId();
+  const [open, setOpen] = useState(false);
   const name = dungeon.name ?? dungeon.shortName ?? '';
   if (!run) {
     const label = t('mplus.noRun', { dungeon: name });
@@ -388,22 +409,57 @@ function DungeonTile({ dungeon, run }: { dungeon: MplusDungeon; run: MplusDungeo
     );
   }
   const state = runState(run);
-  const label = [
-    `${name} +${run.mythicLevel}`,
-    state === 'timed'
-      ? t('mplus.timed', { chests: run.numChests, left: clock(run.timeRemainingMs) })
-      : t('mplus.depleted', { over: clock(run.timeRemainingMs) }),
-    t('mplus.runScore', {
+  const pace = runPace(
+    run.timeRemainingMs,
+    dungeon.keystoneTimerSeconds ? dungeon.keystoneTimerSeconds * 1000 : null,
+  );
+  const share = (n: number) =>
+    n.toLocaleString(locale.htmlLang, { style: 'percent', maximumFractionDigits: 1 });
+  const lines = [
+    `+${run.mythicLevel} ${name}`,
+    pace
+      ? t(pace.timed ? 'mplus.underBy' : 'mplus.overBy', {
+          time: preciseClock(pace.diffMs),
+          share: pace.share != null ? share(pace.share) : '–',
+        })
+      : null,
+    t('mplus.runScoreLine', {
       score: run.score.toLocaleString(locale.htmlLang, { maximumFractionDigits: 1 }),
     }),
-  ].join(' · ');
+  ];
   return (
-    <span className={styles.tile} data-state={state} title={label} aria-label={label} role="img">
+    <Link
+      ref={anchor}
+      className={styles.tile}
+      data-state={state}
+      to="/$game/$locale/pve/mythic-plus/run/$runId"
+      params={{ ...site, runId: String(run.keystoneRunId) }}
+      search={{ season }}
+      aria-label={lines.filter(Boolean).join(' · ')}
+      aria-describedby={open ? cardId : undefined}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
+    >
       {dungeon.iconUrl && <img src={dungeon.iconUrl} alt="" loading="lazy" draggable={false} />}
       <span className={styles.level} aria-hidden>
         {run.mythicLevel}
       </span>
-    </span>
+      {open && (
+        <HoverCard anchor={anchor} id={cardId}>
+          <span className={styles.runCard}>
+            <strong>{lines[0]}</strong>
+            {lines[1] && (
+              <span className={styles.runPace} data-timed={pace?.timed || undefined}>
+                {lines[1]}
+              </span>
+            )}
+            <span>{lines[2]}</span>
+          </span>
+        </HoverCard>
+      )}
+    </Link>
   );
 }
 

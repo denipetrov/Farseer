@@ -1,0 +1,88 @@
+/* A piece of gear: Raider.io's art, as given, framed in its quality's colour */
+.item {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  box-shadow: 0 0 0 2px var(--quality, var(--color-trim-muted));
+  cursor: help;
+}
+
+.item > img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.item[data-quality='poor'] {
+  --quality: var(--color-quality-poor);
+}
+
+.item[data-quality='uncommon'] {
+  --quality: var(--color-quality-uncommon);
+}
+
+.item[data-quality='rare'] {
+  --quality: var(--color-quality-rare);
+}
+
+.item[data-quality='epic'] {
+  --quality: var(--color-quality-epic);
+}
+
+.item[data-quality='legendary'] {
+  --quality: var(--color-quality-legendary);
+}
+
+.item[data-quality='artifact'] {
+  --quality: var(--color-quality-artifact);
+}
+
+.item[data-quality='heirloom'] {
+  --quality: var(--color-quality-heirloom);
+}
+
+/* Raider.io's facts, until Wowhead's tooltip comes */
+.itemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itemCard > strong[data-quality='epic'] {
+  color: var(--color-quality-epic);
+}
+
+.itemCard > strong[data-quality='rare'] {
+  color: var(--color-quality-rare);
+}
+
+.itemCard > strong[data-quality='legendary'] {
+  color: var(--color-quality-legendary);
+}
+
+.itemCard > strong[data-quality='uncommon'] {
+  color: var(--color-quality-uncommon);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Enchants in the game's green, gems in white */
+.enchant {
+  color: var(--color-quality-uncommon);
+}
+
+.gem {
+  color: var(--color-text);
+}

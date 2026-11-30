@@ -241,6 +241,35 @@ button.tile {
   cursor: help;
 }
 
+/* A run's tile is a link: framed on hover, to say so */
+a.tile:hover,
+a.tile:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* The run's card: its key, its pace (green under the timer, red over), its score */
+.runCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.runCard > strong {
+  color: var(--color-text-highlight);
+}
+
+.runPace {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.runPace[data-timed] {
+  color: var(--color-success);
+}
+
 .tile > img {
   position: absolute;
   inset: 0;

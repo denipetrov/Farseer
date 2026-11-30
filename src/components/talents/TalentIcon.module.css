@@ -1,0 +1,37 @@
+/* A picked talent: Raider.io's art, as given */
+.talent {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  cursor: help;
+}
+
+.talent > img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.talent:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* A talent of several ranks: "2/2" on its corner */
+.ranks {
+  position: absolute;
+  right: -2px;
+  bottom: -4px;
+  padding: 0 3px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-highlight);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}

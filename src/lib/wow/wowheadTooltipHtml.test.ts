@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { wowheadTooltipHtml } from './wowheadTooltipHtml';
+import { withWornSet, wowheadTooltipHtml } from './wowheadTooltipHtml';
 
 describe('wowheadTooltipHtml', () => {
   it("keeps Wowhead's layout and classes, unwraps links, drops comments", () => {
@@ -27,5 +27,26 @@ describe('wowheadTooltipHtml', () => {
   it('is null when nothing readable is left', () => {
     expect(wowheadTooltipHtml('<script>alert(1)</script>')).toBeNull();
     expect(wowheadTooltipHtml('')).toBeNull();
+  });
+});
+
+describe('withWornSet', () => {
+  const tooltip =
+    '<span class="q">Crucible (0/5)</span><div class="q0 indent"><span>Helm</span><br>' +
+    '<span>Chest</span><br><span>Gloves</span></div>' +
+    '<span class="q0"><span>(2) Set Blood: one</span><br><span>(4) Set Blood: two</span></span>';
+
+  it('counts the worn pieces, brightens them, and makes the bonuses reached green', () => {
+    const html = withWornSet(tooltip, ['Helm', 'Chest']);
+    expect(html).toContain('Crucible (2/5)');
+    expect(html).toContain('<span class="q1">Helm</span>');
+    expect(html).toContain('<span>Gloves</span>');
+    expect(html).toContain('<span class="q2">(2) Set Blood: one</span>');
+    expect(html).toContain('<span>(4) Set Blood: two</span>');
+  });
+
+  it('leaves a tooltip without a set, or a player without pieces, as it is', () => {
+    expect(withWornSet('<b>Ring</b>', ['Helm'])).toBe('<b>Ring</b>');
+    expect(withWornSet(tooltip, [])).toBe(tooltip);
   });
 });

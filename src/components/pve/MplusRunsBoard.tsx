@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   gameIconUrl,
   mplusRunsQuery,
@@ -16,6 +16,7 @@ import { Pagination } from '@/components/Pagination';
 import { RoleIcon } from '@/components/RoleIcon';
 import { SpecIcon } from '@/components/SpecIcon';
 import { WidgetFrame } from '@/components/widgets/Widget';
+import { MplusRunWidget } from './MplusRunWidget';
 import { useI18n } from '@/i18n/useI18n';
 import { rosterByRole, runClock } from '@/lib/mplusRuns';
 import { lastReachablePage } from '@/lib/pagination';
@@ -33,7 +34,8 @@ const ROWS = { large: 50, compact: 5 } as const;
  * - `large` (the Runs page): rank, dungeon (icon and short name), level with a ★ a chest,
  *   clear time, affixes (icons, named on hover), the tank, the healer, the three damage
  *   dealers (names in their class colours, linking to their Mythic+ pages), score; paged
- *   50 a page, controls above and below.
+ *   50 a page, controls above and below. A row opens (its arrow) to the run's details
+ *   under it: the run widget (MplusRunWidget; the user, 2026-11-30), several at once.
  * - `compact` (the PvE home): the top 5, rank, dungeon icon, level and the five names; its
  *   owner gives the header and footer.
  */
@@ -84,6 +86,14 @@ export function MplusRunsBoard({
   const runs = board.data?.runs;
   const lastPage = board.data ? Math.max(1, board.data.totalPages) : null;
   const offset = (page - 1) * pageSize;
+  // The runs opened to their details (the full board only)
+  const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
+  const toggle = (id: number) =>
+    setOpen((was) => {
+      const next = new Set(was);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   useEffect(() => {
     if (onPageChange && lastPage != null && page > lastPage) onPageChange(lastPage);
@@ -131,6 +141,11 @@ export function MplusRunsBoard({
             {/* Column titles: shown on the full board, for screen readers on the widget */}
             <thead className={large ? styles.head : 'sr-only'}>
               <tr>
+                {large && (
+                  <th scope="col" className={styles.colToggle}>
+                    <span className="sr-only">{t('run.details')}</span>
+                  </th>
+                )}
                 <th scope="col">{t('widget.rank')}</th>
                 <th scope="col" className={styles.thDungeon}>
                   {t('runs.dungeon')}
@@ -168,74 +183,104 @@ export function MplusRunsBoard({
             <tbody>
               {runs
                 ? runs.map((run, i) => (
-                    <tr key={run.keystoneRunId} className={styles.row}>
-                      <td className={styles.place}>
-                        {(offset + i + 1).toLocaleString(locale.htmlLang)}
-                      </td>
-                      <td className={styles.dungeonCell}>
-                        <span className={styles.dungeon} title={run.dungeon.name}>
-                          {art.get(run.dungeon.id) && (
-                            <img src={art.get(run.dungeon.id)!} alt="" loading="lazy" />
-                          )}
-                          {large && <span>{run.dungeon.shortName ?? run.dungeon.name}</span>}
-                          <span className="sr-only">{run.dungeon.name}</span>
-                        </span>
-                      </td>
-                      <td>
-                        <Level run={run} />
-                      </td>
-                      {large && (
-                        <td className={`${styles.time} ${styles.colTime}`}>
-                          {runClock(run.clearTimeMs)}
+                    <Fragment key={run.keystoneRunId}>
+                      <tr
+                        className={styles.row}
+                        data-open={open.has(run.keystoneRunId) || undefined}
+                      >
+                        {large && (
+                          <td className={styles.colToggle}>
+                            <button
+                              type="button"
+                              className={styles.toggle}
+                              aria-expanded={open.has(run.keystoneRunId)}
+                              aria-label={t(
+                                open.has(run.keystoneRunId) ? 'run.hideRun' : 'run.showRun',
+                                {
+                                  place: offset + i + 1,
+                                },
+                              )}
+                              onClick={() => toggle(run.keystoneRunId)}
+                            />
+                          </td>
+                        )}
+                        <td className={styles.place}>
+                          {(offset + i + 1).toLocaleString(locale.htmlLang)}
                         </td>
-                      )}
-                      {large && (
-                        <td className={styles.colAffixes}>
-                          <span className={styles.affixes}>
-                            {run.affixIds.map((id) => {
-                              const a = affixes.get(id);
-                              const src = gameIconUrl(a?.icon);
-                              const tip = a
-                                ? [a.name, a.description].filter(Boolean).join(': ')
-                                : String(id);
-                              return src ? (
-                                <img key={id} src={src} alt={a?.name ?? ''} title={tip} />
-                              ) : (
-                                <span key={id} title={tip}>
-                                  {a?.name ?? id}
-                                </span>
-                              );
-                            })}
+                        <td className={styles.dungeonCell}>
+                          <span className={styles.dungeon} title={run.dungeon.name}>
+                            {art.get(run.dungeon.id) && (
+                              <img src={art.get(run.dungeon.id)!} alt="" loading="lazy" />
+                            )}
+                            {large && <span>{run.dungeon.shortName ?? run.dungeon.name}</span>}
+                            <span className="sr-only">{run.dungeon.name}</span>
                           </span>
                         </td>
-                      )}
-                      {large ? (
-                        <RoleCells run={run} />
-                      ) : (
                         <td>
-                          <span className={styles.names}>
-                            {[
-                              ...rosterByRole(run.roster).tank,
-                              ...rosterByRole(run.roster).healer,
-                              ...rosterByRole(run.roster).dps,
-                            ].map((m) => (
-                              <Member key={m.rioCharacterId} member={m} />
-                            ))}
-                          </span>
+                          <Level run={run} />
                         </td>
+                        {large && (
+                          <td className={`${styles.time} ${styles.colTime}`}>
+                            {runClock(run.clearTimeMs)}
+                          </td>
+                        )}
+                        {large && (
+                          <td className={styles.colAffixes}>
+                            <span className={styles.affixes}>
+                              {run.affixIds.map((id) => {
+                                const a = affixes.get(id);
+                                const src = gameIconUrl(a?.icon);
+                                const tip = a
+                                  ? [a.name, a.description].filter(Boolean).join(': ')
+                                  : String(id);
+                                return src ? (
+                                  <img key={id} src={src} alt={a?.name ?? ''} title={tip} />
+                                ) : (
+                                  <span key={id} title={tip}>
+                                    {a?.name ?? id}
+                                  </span>
+                                );
+                              })}
+                            </span>
+                          </td>
+                        )}
+                        {large ? (
+                          <RoleCells run={run} />
+                        ) : (
+                          <td>
+                            <span className={styles.names}>
+                              {[
+                                ...rosterByRole(run.roster).tank,
+                                ...rosterByRole(run.roster).healer,
+                                ...rosterByRole(run.roster).dps,
+                              ].map((m) => (
+                                <Member key={m.rioCharacterId} member={m} />
+                              ))}
+                            </span>
+                          </td>
+                        )}
+                        {large && (
+                          <td className={styles.score}>
+                            {run.score.toLocaleString(locale.htmlLang, {
+                              minimumFractionDigits: 1,
+                              maximumFractionDigits: 1,
+                            })}
+                          </td>
+                        )}
+                      </tr>
+                      {large && open.has(run.keystoneRunId) && (
+                        <tr className={styles.details}>
+                          {/* Every column, hidden ones too: a colSpan counts them */}
+                          <td colSpan={12}>
+                            <MplusRunWidget runId={run.keystoneRunId} season={archive} permalink />
+                          </td>
+                        </tr>
                       )}
-                      {large && (
-                        <td className={styles.score}>
-                          {run.score.toLocaleString(locale.htmlLang, {
-                            minimumFractionDigits: 1,
-                            maximumFractionDigits: 1,
-                          })}
-                        </td>
-                      )}
-                    </tr>
+                    </Fragment>
                   ))
                 : Array.from({ length: Math.min(pageSize, 12) }, (_, i) => (
                     <tr key={i} className={styles.row} aria-hidden>
+                      {large && <td />}
                       <td className={styles.place}>
                         {(offset + i + 1).toLocaleString(locale.htmlLang)}
                       </td>

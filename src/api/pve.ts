@@ -505,6 +505,112 @@ export const mplusCutoffsQuery = (region: PveBoard, season = 'current') =>
     staleTime: 30 * 60_000,
   });
 
+/** A talent node of Raider.io's loadout, as the run page reads it */
+export interface MplusTalentPick {
+  node: {
+    posX: number;
+    /** A hero talent's sub-tree; 0 in the class and spec trees */
+    subTreeId: number;
+    /** 1: a tiered node (its entries are the tiers); 2: a choice node; 3: the hero tree's choice */
+    type: number;
+    /** Raider.io marks a node important (a defining talent of the tree) */
+    important?: boolean;
+    /** Top to bottom; `row` counts the other way (from the bottom) */
+    posY?: number;
+    row?: number;
+    col?: number;
+    entries: {
+      maxRanks?: number;
+      spell?: { id: number; name: string; icon: string | null } | null;
+    }[];
+  };
+  entryIndex: number;
+  rank: number;
+}
+
+/** A piece of gear on the run page */
+export interface MplusRunItem {
+  item_id?: number;
+  name: string;
+  icon?: string | null;
+  item_level?: number;
+  /** 0 poor … 5 legendary, 6 artifact, 7 heirloom */
+  item_quality?: number;
+  /** The tier set's number when it is a set piece */
+  tier?: string;
+  gems_detail?: { name: string; icon?: string }[];
+  /** For Wowhead's tooltip of the item as worn: its bonus ids, enchant id and gem ids */
+  bonuses?: number[];
+  enchant?: number;
+  gems?: number[];
+  enchants_detail?: { name: string; icon?: string }[];
+}
+
+/** One of a run's players, as Raider.io gives them (what the run page reads) */
+export interface MplusRunMember {
+  role: 'tank' | 'healer' | 'dps' | string;
+  character: {
+    id: number;
+    name: string;
+    class: { id: number; name: string; slug: string };
+    spec: { id: number; name: string; slug: string } | null;
+    race?: { id: number; name: string } | null;
+    faction?: string | null;
+    realm: { name: string; slug: string };
+    region: { slug: string; short_name?: string };
+    talentLoadout?: {
+      loadout?: MplusTalentPick[];
+      heroSubTreeId?: number | null;
+      /** The game's loadout code (as "export" in game): Wowhead's calculator takes it */
+      exportLoadoutText?: string | null;
+      loadoutText?: string | null;
+    } | null;
+  };
+  guild?: { name: string; realm?: { slug: string } } | null;
+  items?: {
+    item_level_equipped?: number;
+    items?: Partial<Record<string, MplusRunItem>>;
+  } | null;
+  ranks?: { score?: number } | null;
+}
+
+/** `GET /pve/mplus-run`: one run's details, in Raider.io's field names */
+export interface MplusRunDetails {
+  season: string;
+  keystone_run_id: number;
+  dungeon: {
+    id: number;
+    name: string;
+    short_name?: string;
+    slug: string;
+    icon_url?: string;
+    keystone_timer_ms?: number;
+  };
+  mythic_level: number;
+  score: number | null;
+  clear_time_ms: number | null;
+  keystone_time_ms: number | null;
+  time_remaining_ms: number | null;
+  num_chests: number | null;
+  completed_at: string | null;
+  faction: string | null;
+  weekly_modifiers: { id: number; name: string; icon?: string; description?: string }[];
+  roster: MplusRunMember[];
+}
+
+/**
+ * One run's details (the run page and widget). Run ids are per season: the run's season
+ * goes along when known (Soulseeker else finds it in Rankwarden's stores). Never changes:
+ * kept as long as the visit.
+ */
+export const mplusRunQuery = (runId: number, season?: string) =>
+  queryOptions({
+    queryKey: ['pve', 'mplus-run', runId, season],
+    queryFn: ({ signal }) =>
+      api.get<MplusRunDetails>('/pve/mplus-run', { keystoneRunId: runId, season }, signal),
+    staleTime: Infinity,
+  });
+
 /** A guild as the PvE boards name it. Fields other than `id` are null for a guild not stored. */
 export interface PveGuildRef {
   id: number;

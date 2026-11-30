@@ -1,0 +1,5 @@
+/* One run's page: the widget under the site's header */
+main.page {
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}

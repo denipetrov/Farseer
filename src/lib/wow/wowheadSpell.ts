@@ -46,13 +46,14 @@ export interface SpellTooltip {
   html: string | null;
 }
 
-async function fetchSpellTooltip(
-  spellId: number,
-  locale: LocaleSlug,
-  signal: AbortSignal,
-): Promise<SpellTooltip> {
+/**
+ * Not aborted when nobody waits any more (no `signal`): a tooltip asked for is small and
+ * kept for 7 days, so finishing it is cheaper than asking again. Aborting made every icon a
+ * pointer crossed (and React's development double mount) a cancelled request.
+ */
+async function fetchSpellTooltip(spellId: number, locale: LocaleSlug): Promise<SpellTooltip> {
   const url = `${TOOLTIP}/${spellId}?dataEnv=1&locale=${WOWHEAD_LOCALE[locale]}`;
-  const res = await fetch(url, { signal });
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`Wowhead tooltip ${spellId}: ${res.status}`);
   const { icon, name, tooltip } = (await res.json()) as {
     icon?: unknown;
@@ -72,7 +73,7 @@ async function fetchSpellTooltip(
 export function useSpellTooltip(spellId: number | null, locale: LocaleSlug) {
   return useQuery({
     queryKey: ['wowhead', 'spell', spellId, locale],
-    queryFn: ({ signal }) => fetchSpellTooltip(spellId!, locale, signal),
+    queryFn: () => fetchSpellTooltip(spellId!, locale),
     enabled: spellId != null,
     // Seen in the last 7 days: shown at once, and not asked for again (staleTime below)
     initialData: () => (spellId != null ? readSpell(locale, spellId) : undefined),

@@ -37,6 +37,7 @@ import { Route as GameLocaleGuildRegionRealmNameRouteImport } from './routes/$ga
 import { Route as GameLocalePveMythicPlusArchivesIndexRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/index'
 import { Route as GameLocalePveMythicPlusArchivesCharactersRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/characters'
 import { Route as GameLocalePveMythicPlusArchivesRunsRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/runs'
+import { Route as GameLocalePveMythicPlusRunRunIdRouteImport } from './routes/$game/$locale/pve/mythic-plus/run/$runId'
 import { Route as GameLocalePveRaidsRaidHallOfFameRouteImport } from './routes/$game/$locale/pve/raids/$raid/hall-of-fame'
 import { Route as GameLocalePveStatsMythicPlusCompositionsRouteImport } from './routes/$game/$locale/pve/stats/mythic-plus/compositions'
 import { Route as GameLocalePveStatsMythicPlusCutoffsRouteImport } from './routes/$game/$locale/pve/stats/mythic-plus/cutoffs'
@@ -210,6 +211,12 @@ const GameLocalePveMythicPlusArchivesRunsRoute =
     path: '/pve/mythic-plus/archives/runs',
     getParentRoute: () => GameLocaleRouteRoute,
   } as any)
+const GameLocalePveMythicPlusRunRunIdRoute =
+  GameLocalePveMythicPlusRunRunIdRouteImport.update({
+    id: '/pve/mythic-plus/run/$runId',
+    path: '/pve/mythic-plus/run/$runId',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
 const GameLocalePveRaidsRaidHallOfFameRoute =
   GameLocalePveRaidsRaidHallOfFameRouteImport.update({
     id: '/pve/raids/$raid/hall-of-fame',
@@ -347,6 +354,7 @@ export interface FileRoutesByFullPath {
   '/$game/$locale/guild/$region/$realm/$name': typeof GameLocaleGuildRegionRealmNameRoute
   '/$game/$locale/pve/mythic-plus/archives/characters': typeof GameLocalePveMythicPlusArchivesCharactersRoute
   '/$game/$locale/pve/mythic-plus/archives/runs': typeof GameLocalePveMythicPlusArchivesRunsRoute
+  '/$game/$locale/pve/mythic-plus/run/$runId': typeof GameLocalePveMythicPlusRunRunIdRoute
   '/$game/$locale/pve/raids/$raid/hall-of-fame': typeof GameLocalePveRaidsRaidHallOfFameRoute
   '/$game/$locale/pve/stats/mythic-plus/compositions': typeof GameLocalePveStatsMythicPlusCompositionsRoute
   '/$game/$locale/pve/stats/mythic-plus/cutoffs': typeof GameLocalePveStatsMythicPlusCutoffsRoute
@@ -394,6 +402,7 @@ export interface FileRoutesByTo {
   '/$game/$locale/guild/$region/$realm/$name': typeof GameLocaleGuildRegionRealmNameRoute
   '/$game/$locale/pve/mythic-plus/archives/characters': typeof GameLocalePveMythicPlusArchivesCharactersRoute
   '/$game/$locale/pve/mythic-plus/archives/runs': typeof GameLocalePveMythicPlusArchivesRunsRoute
+  '/$game/$locale/pve/mythic-plus/run/$runId': typeof GameLocalePveMythicPlusRunRunIdRoute
   '/$game/$locale/pve/raids/$raid/hall-of-fame': typeof GameLocalePveRaidsRaidHallOfFameRoute
   '/$game/$locale/pve/stats/mythic-plus/compositions': typeof GameLocalePveStatsMythicPlusCompositionsRoute
   '/$game/$locale/pve/stats/mythic-plus/cutoffs': typeof GameLocalePveStatsMythicPlusCutoffsRoute
@@ -443,6 +452,7 @@ export interface FileRoutesById {
   '/$game/$locale/guild/$region/$realm/$name': typeof GameLocaleGuildRegionRealmNameRoute
   '/$game/$locale/pve/mythic-plus/archives/characters': typeof GameLocalePveMythicPlusArchivesCharactersRoute
   '/$game/$locale/pve/mythic-plus/archives/runs': typeof GameLocalePveMythicPlusArchivesRunsRoute
+  '/$game/$locale/pve/mythic-plus/run/$runId': typeof GameLocalePveMythicPlusRunRunIdRoute
   '/$game/$locale/pve/raids/$raid/hall-of-fame': typeof GameLocalePveRaidsRaidHallOfFameRoute
   '/$game/$locale/pve/stats/mythic-plus/compositions': typeof GameLocalePveStatsMythicPlusCompositionsRoute
   '/$game/$locale/pve/stats/mythic-plus/cutoffs': typeof GameLocalePveStatsMythicPlusCutoffsRoute
@@ -493,6 +503,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/guild/$region/$realm/$name'
     | '/$game/$locale/pve/mythic-plus/archives/characters'
     | '/$game/$locale/pve/mythic-plus/archives/runs'
+    | '/$game/$locale/pve/mythic-plus/run/$runId'
     | '/$game/$locale/pve/raids/$raid/hall-of-fame'
     | '/$game/$locale/pve/stats/mythic-plus/compositions'
     | '/$game/$locale/pve/stats/mythic-plus/cutoffs'
@@ -540,6 +551,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/guild/$region/$realm/$name'
     | '/$game/$locale/pve/mythic-plus/archives/characters'
     | '/$game/$locale/pve/mythic-plus/archives/runs'
+    | '/$game/$locale/pve/mythic-plus/run/$runId'
     | '/$game/$locale/pve/raids/$raid/hall-of-fame'
     | '/$game/$locale/pve/stats/mythic-plus/compositions'
     | '/$game/$locale/pve/stats/mythic-plus/cutoffs'
@@ -588,6 +600,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/guild/$region/$realm/$name'
     | '/$game/$locale/pve/mythic-plus/archives/characters'
     | '/$game/$locale/pve/mythic-plus/archives/runs'
+    | '/$game/$locale/pve/mythic-plus/run/$runId'
     | '/$game/$locale/pve/raids/$raid/hall-of-fame'
     | '/$game/$locale/pve/stats/mythic-plus/compositions'
     | '/$game/$locale/pve/stats/mythic-plus/cutoffs'
@@ -812,6 +825,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameLocalePveMythicPlusArchivesRunsRouteImport
       parentRoute: typeof GameLocaleRouteRoute
     }
+    '/$game/$locale/pve/mythic-plus/run/$runId': {
+      id: '/$game/$locale/pve/mythic-plus/run/$runId'
+      path: '/pve/mythic-plus/run/$runId'
+      fullPath: '/$game/$locale/pve/mythic-plus/run/$runId'
+      preLoaderRoute: typeof GameLocalePveMythicPlusRunRunIdRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
     '/$game/$locale/pve/raids/$raid/hall-of-fame': {
       id: '/$game/$locale/pve/raids/$raid/hall-of-fame'
       path: '/pve/raids/$raid/hall-of-fame'
@@ -967,6 +987,7 @@ interface GameLocaleRouteRouteChildren {
   GameLocaleGuildRegionRealmNameRoute: typeof GameLocaleGuildRegionRealmNameRoute
   GameLocalePveMythicPlusArchivesCharactersRoute: typeof GameLocalePveMythicPlusArchivesCharactersRoute
   GameLocalePveMythicPlusArchivesRunsRoute: typeof GameLocalePveMythicPlusArchivesRunsRoute
+  GameLocalePveMythicPlusRunRunIdRoute: typeof GameLocalePveMythicPlusRunRunIdRoute
   GameLocalePveRaidsRaidHallOfFameRoute: typeof GameLocalePveRaidsRaidHallOfFameRoute
   GameLocalePveStatsMythicPlusCompositionsRoute: typeof GameLocalePveStatsMythicPlusCompositionsRoute
   GameLocalePveStatsMythicPlusCutoffsRoute: typeof GameLocalePveStatsMythicPlusCutoffsRoute
@@ -1018,6 +1039,7 @@ const GameLocaleRouteRouteChildren: GameLocaleRouteRouteChildren = {
     GameLocalePveMythicPlusArchivesCharactersRoute,
   GameLocalePveMythicPlusArchivesRunsRoute:
     GameLocalePveMythicPlusArchivesRunsRoute,
+  GameLocalePveMythicPlusRunRunIdRoute: GameLocalePveMythicPlusRunRunIdRoute,
   GameLocalePveRaidsRaidHallOfFameRoute: GameLocalePveRaidsRaidHallOfFameRoute,
   GameLocalePveStatsMythicPlusCompositionsRoute:
     GameLocalePveStatsMythicPlusCompositionsRoute,

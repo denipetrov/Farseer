@@ -36,6 +36,54 @@
   color: var(--color-quality-poor);
 }
 
+/* Item tooltips: the qualities' colours (q1 common … q7 heirloom), q9 a spell named in a text */
+.tooltip :global(.q1) {
+  color: var(--color-text-highlight);
+}
+
+.tooltip :global(.q2) {
+  color: var(--color-quality-uncommon);
+}
+
+.tooltip :global(.q3) {
+  color: var(--color-quality-rare);
+}
+
+.tooltip :global(.q4) {
+  color: var(--color-quality-epic);
+}
+
+.tooltip :global(.q5) {
+  color: var(--color-quality-legendary);
+}
+
+.tooltip :global(.q6) {
+  color: var(--color-quality-artifact);
+}
+
+.tooltip :global(.q7) {
+  color: var(--color-quality-heirloom);
+}
+
+.tooltip :global(.q9) {
+  color: var(--color-info);
+}
+
+/* An item's name, as a spell's */
+.tooltip > :global(table:first-child b:first-child) {
+  font-size: var(--font-size-md);
+}
+
+/* A set's pieces, under its name */
+.tooltip :global(.indent) {
+  padding-left: var(--space-3);
+}
+
+/* The sell price says nothing here */
+.tooltip :global(.whtt-sellprice) {
+  display: none;
+}
+
 .tooltip :global(.q) {
   margin-top: var(--space-2);
   color: var(--color-tooltip-description);

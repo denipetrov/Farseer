@@ -582,6 +582,46 @@ below).
   progress". Only 50 guilds a board (Soulseeker's cap, noted under it), no paging; no
   rosters or videos. Shared with the Hall of Fame (`raidParts.tsx`: `RaidTabs`, `Place`,
   `RaidGuild`, `Podium`; `RaidPicker`: expansion → raid (→ boss, `raidTree(…, withBosses)`)).
+- **Gear and talents, compact** (the user, 2026-11-30; reusable, apart from the run widget):
+  `src/components/gear/GearCompact.tsx` (a titled row of `ItemIcon`s) and
+  `src/components/talents/TalentTreeCompact.tsx` (a titled row of one tree's `TalentIcon`s),
+  sharing `compactSection.module.css`; `HoverIcon` (`src/components/HoverIcon.tsx`) is the
+  icon with a delayed card both use. A detailed character gear widget and a full talent tree
+  builder are planned as separate components.
+- **Runs board rows open to the run** (the user, 2026-11-30): the full board's first column
+  is an opener; an opened row shows `MplusRunWidget` (with the board's archive season, and a
+  "Run page" permalink: `permalink`) in a row across every column (`colSpan={12}`, hidden
+  ones count). Several can be open. The opener's column shifted the widths (`th:nth-child`
+  2–4) and the container thresholds by 2.5rem (74.5 / 68rem).
+- **Mythic+ run page and widget** (the user's design, 2026-11-30;
+  `mythic-plus/run/$runId?season`, `MplusRunPage` around `MplusRunWidget`, meant for other
+  places too). `/pve/mplus-run` (`mplusRunQuery`; the season goes along: run ids are per
+  season). The key ("+24 Altar of Fangs", cleared when and in what time, under/over the timer
+  to the millisecond and as a share), affixes, party item level, run score; then a row a
+  player: role, spec + name (class colour, link), item level, trinkets, tier pieces, class /
+  a last column opening the player's loadout on Wowhead's calculator
+  (`exportLoadoutText`, `wowheadTalentUrl`, the PvP boards' button); spec / hero talent
+  summaries (the user's rule, 2026-11-30: a talent shows when
+  `node.important` or `node.entries.length > 1`; at most 4, the deepest in the tree), season score; the party in
+  tank, healer, damage order; a row opens to gear and
+  the three full trees. Icons are Raider.io's (`ItemIcon`, `TalentIcon`, around `HoverIcon`): a talent's card is Wowhead's
+  tooltip, asked for on hover only (after the pointer rests 250 ms, so crossing the icons
+  asks nothing; and `useSpellTooltip` no longer aborts a request once sent: aborting
+  filled the network panel with cancelled requests); an item's is Wowhead's item tooltip as worn (`useItemTooltip`,
+  `src/lib/wow/wowheadItem.ts`: `bonus`, `ilvl`, `ench`, `gems` from Raider.io's item; the
+  sanitizer now keeps `indent`, `whtt-sellprice`; quality colours `q1`–`q7`, `q9`), with
+  Raider.io's name, level, enchants and gems until it comes. Wowhead ignores worn set pieces
+  (`pcs` had no effect: the set line read 0/5), so `withWornSet` fills them in from the
+  player's gear: the count, worn pieces bright (`q1`), the bonuses reached green (`q2`).
+  - **Talent trees** (`talentTrees`, `src/lib/mplusRun.ts`, tested): Raider.io sends one tree.
+    Ranks: a tiered node (type 1, the apex talents) has its tiers as entries,
+    so its most ranks are their sum (1+2+1 = 4) and the pick's `rank` the total ("3/4").
+    Reading order is `posY` then `posX` (`row` counts from the bottom: the
+    first talents have the highest row). Hero talents have `subTreeId > 0`; class and spec
+    split by `posX` at the hero choice node
+    (type 3), else the widest gap. No pace ("World Pace") or logs: not in the data.
+  - **The boards' tiles** (`MplusLeaderboard` `DungeonTile`) link to the run (with the board's
+    season) and show a hover card: key, under/over by `preciseClock` and share, score.
 - **Mythic+ Runs board** (`mythic-plus/runs?region&dungeon&page`, `MplusRunsPage.tsx` +
   `MplusRunsBoard.tsx`; the user's design of 2026-11-28, was Coming soon).
   `/pve/mplus-runs` (`mplusRunsQuery`): the season's best timed runs by score, 50 a page
