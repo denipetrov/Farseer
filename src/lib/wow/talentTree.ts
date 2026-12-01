@@ -150,9 +150,13 @@ export function playerTrees(
  * on the game's canvas), the links between its nodes, each node's pick
  */
 export function layTree(
-  nodes: readonly TreeNode[],
+  all: readonly TreeNode[],
   picks: ReadonlyMap<number, MplusTalentPick>,
 ): LaidTree {
+  // Nodes that offer no talent are left out: Raidbots' Evoker and Demon Hunter spec trees
+  // hold a nameless one far off the tree (16640, -320), which stretched the grid and stood
+  // apart as an empty icon (the user saw it, 2026-12-01)
+  const nodes = all.filter((n) => n.entries.some((e) => e.id || e.spellId));
   if (!nodes.length) return { cols: 0, rows: 0, nodes: [], edges: [] };
   const minX = Math.min(...nodes.map((n) => n.posX));
   const minY = Math.min(...nodes.map((n) => n.posY));

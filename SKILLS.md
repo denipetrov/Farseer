@@ -587,6 +587,61 @@ below).
   `src/components/talents/TalentTreeCompact.tsx` (a titled row of one tree's `TalentIcon`s),
   sharing `compactSection.module.css`; `HoverIcon` (`src/components/HoverIcon.tsx`) is the
   icon with a delayed card both use.
+- **Character comparison** (the user's design, 2026-12-01): `/pvp/compare?a=…&b=…`
+  (`src/routes/$game/$locale/pvp/compare.tsx`, `src/components/pvp/compare/ComparePage.tsx`).
+  It took Character's place in the PvP menu (`nav/compare`); the character pages stay, and
+  PvE keeps its Character entry.
+  - **Refs:** each side is `region/realm/name` (`parseCompareRef` / `formatCompareRef`,
+    `src/lib/wow/compare.ts`, tested), kept in the URL so a comparison can be shared.
+  - **Pickers:** a `SearchBar` per side in picking mode (`onCharacter`, `mode="pvp"`,
+    characters only); a chosen side shows its name and a Change button.
+  - **Layout:** one tab bar for both (`PvpCharacterTabs`, now its own file), then two
+    columns of `PvpCharacterView` with `tab` and `compare`. In that mode the view has no tab
+    bar and no PvP / PvE switch, and its header is compact and sticky under the site header
+    (`top: var(--header-height)`). On a phone the columns stack.
+  - **Marks:** `compareSets(other)` collects the other character's item ids, enchantment
+    ids, gem ids, embellishment spells (Blizzard's `spells` on "Embellished" pieces, the same
+    ids as Wowhead's) and talents. Talents are kept per spec as `node:spell` plus `node:*`;
+    the other side's same spec is used, else its active spec. `CompareContext` gives them to
+    `GearDetailed` (pieces, tier chips, enchants, gems, embellishments: `data-compare` from
+    `mark()`) and `TalentTreesFull` (picked nodes; an apex compares by node, since Blizzard
+    sends it once per tier with each tier's spell). Same is `--color-success`, different
+    `--color-danger`: a frame and inner edge on pieces, a tint and underline on card entries,
+    a ring around talent nodes (never on the art).
+  - **Aligned sections** (the user, 2026-12-01: each section starts and ends level on both
+    sides): above 820px, `.columns` (ComparePage) defines shared rows with named lines.
+    - **Rows:** `header`; `ratings` (6: the title, then Shuffle, 3v3, 2v2, Blitz, RBG);
+      `talents`; `gear` (8: the head, stats, minor stats, four card rows, the doll);
+      `experience` (3: titles, counts, history).
+    - **Placement:** each `.column` and its `PvpCharacterView` are subgrids. Each part
+      (`data-part` ratings / talents / gear / experience) takes its named rows and is a
+      subgrid, and its pieces go into numbered rows from the components' own CSS under
+      `:global([data-comparing])`: `.stats` / `.gear` / `.experience` become
+      `display: contents`, brackets go by `data-kind`, experience parts by `data-row`, and
+      `.cards` is a subgrid of rows 4–7. A row empty on both sides takes no room.
+    - **Containment trap:** `container-type` (layout containment) stops an element from
+      being a subgrid; its rows came out "none". So the comparing view drops
+      `container-type`, and GearDetailed applies its narrow doll rules there by itself.
+      Cards are one column under a 1600px window.
+    - **Gear slots:** the gear part spans 26 rows: the head, stats, minor stats, four
+      card rows, then the doll as a subgrid of 19 (the render, then one row per slot,
+      `li[data-slot]`: Head … Trinket 2, Main Hand, Off Hand; empty slots carry
+      `data-slot` too). So a piece with an extra enchant, gem or embellishment line grows
+      its row on both sides (the user, 2026-12-01).
+    - **Season Stats:** a row's facts (Rank, Win - Loss, Highest) stay on one line
+      (`white-space: nowrap`). They go under the rating below a 44rem container, and on
+      the comparison under a 1600px window (the views there are no size containers).
+    - **Spec tabs:** in spec id order on every page, so both sides' tabs line up.
+    - **PvP talents** (the user, 2026-12-01): compared by talent id, not by slot
+      (`CompareSets.pvpTalents`, per spec; `pvpTalentsFor` falls back to the other's
+      active spec). Each chip is tinted green or red with an inner edge.
+    - **Placeholders:** a bracket only the other side played shows its title and "Not rated
+      this season" (`CompareSets.bracketKinds`). Rank One Titles shows "No Rank One titles
+      yet." rather than leaving a hole.
+  - **Leaderboard column:** the large live board's last column, Compare (`compare` in
+    `COLUMNS.large`, `CompareCell`). The first mark stays pressed; the second opens the
+    comparison with both. Only players with a character page (not China) can be marked.
+    The column adds 3.5rem: the table is 63.5rem, 55.5rem with Wins and Losses gone.
 - **PvP character** (the user's design, 2026-12-01): `src/components/pvp/character/`.
   - **Data:** `/pvp/character` (`pvpCharacterQuery`, `src/api/pvp.ts`), in Blizzard's
     language (`locale.code`). Refresh asks it again with `forceRefresh` and puts the
@@ -594,11 +649,16 @@ below).
   - **Where it shows:** `PvpCharacterView` is used by the page
     (`/pvp/character/$region/$realm/$name`, h1) and by the overlay (h2).
     `PvpCharacterOverlayProvider`, in AppLayout, keeps one `<dialog>` (showModal: Escape
-    and a backdrop click close it). It remembers the page it was opened on, so any
-    navigation closes it; don't close it in the effect's cleanup, because development's
-    double effect run would fire `close` and shut it at once. `PvpCharacterLink` (the
-    boards' names) opens it above 820px; on phones, or with ctrl/cmd/shift/middle click, it
-    is the page's link.
+    and a backdrop click close it). Any navigation closes it
+    (`router.subscribe('onBeforeNavigate')`), so "Open page" and then Back does not reopen it
+    (it used to be kept for the page it was opened on). Don't close it in the effect's
+    cleanup, because development's double effect run would fire `close` and shut it at
+    once.
+  - **Desktop or phone:** `PvpCharacterLink` (the boards' names) opens the overlay with a
+    mouse or trackpad (`(hover: hover) and (pointer: fine)`), at any window width; on a
+    touch screen, or with ctrl/cmd/shift/middle click, it is the page's link. It used to
+    test the width (over 820px), so a desktop window narrowed by docked DevTools or zoom
+    opened the page, and the user took it for the overlay gone (2026-12-01).
   - **Layout:** a header (render in the class scene, title from `activeTitle.displayString`
     in the class colour, Refresh, Armory, "Updated …" from `fetchedAt`, race / class / spec /
     hero icons, realm (REGION), guild in the faction colour).
@@ -752,7 +812,10 @@ previousRating` beside the rating, as a green triangle up or a red one down with
     elsewhere on the canvas, so each tree is placed from its own top-left node. The hero
     tree is `heroNodes` with `subTreeId === heroSubTreeId`; its name comes from
     `subTreeNodes[].entries[].traitSubTreeId`. Checked 2026-11-30: 2 of 773 picks (older
-    nodes) aren't in the data, and are left out. No Soulseeker endpoint is involved; if
+    nodes) aren't in the data, and are left out. Nodes that offer no talent (no entry with an
+    id or a `spellId`) are dropped by `layTree`: the Evoker (93196) and Demon Hunter (90912) spec
+    trees have a nameless one at (16640, -320) that stretched the grid (the user saw it,
+    2026-12-01). No Soulseeker endpoint is involved; if
     one is wanted, Blizzard's `talent-tree/{tree}/playable-specialization/{spec}` has the
     same ids.
   - **Drawing:** nodes are absolutely placed by `--col` / `--row` (custom properties only).
@@ -1276,6 +1339,13 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
       the last page. Soulseeker could cap `totalPages` itself, as its Mythic+ boards do. The table is `table-layout: fixed` with widths in a `<colgroup>` (the
       header row is screen-reader only, so a fixed layout would otherwise split the columns
       evenly), so long names shorten with "…".
+  - **Narrow large board** (the user, 2026-12-01): the scroll box is a size container.
+    Under 60rem, Wins and Losses go (their `col`, `th` and `td`), and the table's minimum
+    drops to 52rem, which still leaves the name about 130px beside its four icons; at 49rem
+    12-letter names were cut. The name and realm share one line (`.who`, wrapping, one line
+    high, overflow hidden). The realm never shrinks: when it doesn't fit beside the whole
+    name it wraps out of sight, so the name is never cut for it. Checked on the EU, US and
+    KR boards at 1366 and 1100px: no names cut.
 - **Region dropdown remembered** per bracket (preference `pvpBoardRegions`): kept after
   navigating or reloading, shared by every widget of that bracket. The bracket and region
   lists live in `src/lib/pvpBoards.ts` (no API code, so the preferences can validate them;

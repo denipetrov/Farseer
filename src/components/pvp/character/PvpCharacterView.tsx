@@ -23,23 +23,13 @@ import { characterBackgroundUrl } from '@/lib/wow/characterBackgrounds';
 import { classColorKey } from '@/lib/wow/classes';
 import { pvpGearStats, pvpMinorStats } from '@/lib/wow/gear';
 import { blizzardGear } from '@/lib/wow/pvpCharacter';
+import { CompareContext } from '@/components/pvp/compare/compareContext';
+import type { CompareSets } from '@/lib/wow/compare';
+import { PvpCharacterTabs, type Tab } from './PvpCharacterTabs';
 import { PvpExperience } from './PvpExperience';
 import { PvpSeasonStats } from './PvpSeasonStats';
 import { PvpTalents } from './PvpTalents';
 import styles from './PvpCharacterView.module.css';
-
-const TABS = ['summary', 'ratings', 'talents', 'gear', 'experience'] as const;
-
-/** Each tab's glyph (the user, 2026-12-01): the same as its section's title */
-const TAB_GLYPH: Record<(typeof TABS)[number], string> = {
-  summary: 'nav/character',
-  ratings: 'nav/rating',
-  talents: 'nav/talents',
-  gear: 'nav/gear',
-  experience: 'nav/leaderboards',
-};
-
-type Tab = (typeof TABS)[number];
 
 /** How long Refresh waits after a refresh (the user, 2026-12-01: 3 seconds, no spamming) */
 const REFRESH_COOLDOWN_MS = 3_000;
@@ -56,27 +46,40 @@ const MODE_OPTIONS = GAME_MODES.map((mode) => ({
  * site's language): the header (render, title and name in the class colour, Refresh, the
  * Armory, when it was read, race / class / spec / hero talent, realm and guild), tabs
  * (Summary: everything, one under another, the experience last; Ratings, Talents, Gear,
- * Experience: one part each) and the header's PvP / PvE switch (its art: game-modes). Shown by the character page (phones) and the character overlay (desktop).
+ * Experience: one part each) and the header's PvP / PvE switch (its art: game-modes). Shown
+ * by the character page (phones) and the character overlay (desktop).
+ *
+ * In a comparison (`compare`, ComparePage): the tab comes from the page (one bar for both
+ * sides), there is no PvP / PvE switch, the header is compact and stays at the top while the
+ * column scrolls, and the gear and talents are marked against the other side's sets.
  */
 export function PvpCharacterView({
   region,
   realm,
   name,
   heading = 'h1',
+  tab: givenTab,
+  compare,
 }: {
   region: string;
   realm: string;
   name: string;
-  /** The name's heading: h1 on its page, h2 in the overlay */
+  /** The name's heading: h1 on its page, h2 in the overlay and the comparison */
   heading?: 'h1' | 'h2';
+  /** The tab, when the page chooses it (the comparison) */
+  tab?: Tab;
+  /** In a comparison: the other character's sets (null while they load) */
+  compare?: CompareSets | null;
 }) {
+  const comparing = compare !== undefined;
   const { t, locale } = useI18n();
   const query = pvpCharacterQuery(region, realm, name, locale.code);
   const character = useQuery({
     ...query,
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
   });
-  const [tab, setTab] = useState<Tab>('summary');
+  const [ownTab, setTab] = useState<Tab>('summary');
+  const tab = givenTab ?? ownTab;
   const data = character.data;
 
   if (character.isError) {
@@ -91,56 +94,51 @@ export function PvpCharacterView({
 
   const show = (part: Tab) => tab === 'summary' || tab === part;
   return (
-    <div className={styles.view}>
-      <Header data={data} queryKey={query.queryKey} heading={heading} region={region} />
+    <CompareContext.Provider value={compare ?? null}>
+      <div className={styles.view} data-comparing={comparing || undefined}>
+        <Header data={data} queryKey={query.queryKey} heading={heading} region={region} />
 
-      <div className={styles.tabs}>
-        <div className={tabBar.group} role="group" aria-label={t('pvpChar.sections')}>
-          {TABS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              className={tabBar.tab}
-              aria-pressed={tab === k}
-              onClick={() => setTab(k)}
-            >
-              <NavGlyph icon={TAB_GLYPH[k]} />
-              {t(`pvpChar.tab.${k}`)}
-            </button>
-          ))}
+        {!comparing && (
+          <div className={styles.tabs}>
+            <PvpCharacterTabs tab={tab} onChange={setTab} />
+            <ModeSwitch region={region} realm={realm} name={data.character.name} />
+          </div>
+        )}
+
+        <div className={styles.body} data-tab={tab}>
+          {show('ratings') && (
+            <div className={styles.panel} data-part="ratings">
+              <PvpSeasonStats data={data} />
+            </div>
+          )}
+          {show('talents') && (
+            <div className={styles.panel} data-part="talents">
+              <PvpTalents data={data} />
+            </div>
+          )}
+          {show('gear') && (
+            <div className={styles.panel} data-part="gear">
+              <GearDetailed
+                region={region}
+                realm={realm}
+                name={data.character.name}
+                items={blizzardGear(data.equipment?.items)}
+                itemLevel={data.character.equippedItemLevel}
+                stats={pvpGearStats(data.statistics)}
+                minorStats={pvpMinorStats(data.statistics)}
+                render={data.media?.mainRaw ?? null}
+                classId={data.character.class.id}
+              />
+            </div>
+          )}
+          {show('experience') && (
+            <div className={styles.part} data-part="experience">
+              <PvpExperience data={data} />
+            </div>
+          )}
         </div>
-        <ModeSwitch region={region} realm={realm} name={data.character.name} />
       </div>
-
-      <div className={styles.body} data-tab={tab}>
-        {show('ratings') && (
-          <div className={styles.panel}>
-            <PvpSeasonStats data={data} />
-          </div>
-        )}
-        {show('talents') && (
-          <div className={styles.panel}>
-            <PvpTalents data={data} />
-          </div>
-        )}
-        {show('gear') && (
-          <div className={styles.panel}>
-            <GearDetailed
-              region={region}
-              realm={realm}
-              name={data.character.name}
-              items={blizzardGear(data.equipment?.items)}
-              itemLevel={data.character.equippedItemLevel}
-              stats={pvpGearStats(data.statistics)}
-              minorStats={pvpMinorStats(data.statistics)}
-              render={data.media?.mainRaw ?? null}
-              classId={data.character.class.id}
-            />
-          </div>
-        )}
-        {show('experience') && <PvpExperience data={data} />}
-      </div>
-    </div>
+    </CompareContext.Provider>
   );
 }
 

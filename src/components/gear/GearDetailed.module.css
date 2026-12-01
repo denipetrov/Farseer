@@ -563,3 +563,217 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
+
+/*
+ * A comparison (the user, 2026-12-01): what the other character shares, green; what differs,
+ * red. A piece gets its frame and an inner edge; a card's entry a tint and a line under it.
+ */
+.gear [data-compare='same'] {
+  --compare: var(--color-success);
+}
+
+.gear [data-compare='diff'] {
+  --compare: var(--color-danger);
+}
+
+.piece[data-compare] {
+  border-color: color-mix(in srgb, var(--compare) 70%, transparent);
+  box-shadow: inset 3px 0 0 var(--compare);
+}
+
+.column[data-side='right'] > .piece[data-compare],
+.piece[data-side='right'][data-compare] {
+  box-shadow: inset -3px 0 0 var(--compare);
+}
+
+.chip[data-compare],
+.gemRow[data-compare],
+.enchantEntry[data-compare],
+.embellishment[data-compare] {
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--compare) 14%, transparent);
+  box-shadow: inset 0 -2px 0 var(--compare);
+}
+
+.enchantEntry[data-compare],
+.embellishment[data-compare] {
+  padding: 1px var(--space-1);
+}
+
+/*
+ * A comparison, side by side (the part is a subgrid of the page's rows): the title, the stats,
+ * the smaller stats, the cards (their own rows: two or four, as wide as they fit) and the
+ * paper doll each in their rows, level with the other side's
+ */
+@media (min-width: 821px) {
+  :global([data-comparing]) .gear {
+    display: contents;
+  }
+
+  :global([data-comparing]) .head {
+    grid-row: 1;
+    margin-bottom: var(--space-4);
+  }
+
+  :global([data-comparing]) .stats {
+    grid-row: 2;
+    margin-bottom: var(--space-4);
+  }
+
+  :global([data-comparing]) .minorStats {
+    grid-row: 3;
+    margin: 0 0 var(--space-4);
+  }
+
+  :global([data-comparing]) .cards {
+    grid-row: 4 / 8;
+    grid-template-rows: subgrid;
+    margin-bottom: var(--space-4);
+  }
+
+  /*
+   * The paper doll: the render, then a row per slot, level with the other side's (one piece
+   * has an enchant, a gem or an embellishment the other's lacks: the user, 2026-12-01)
+   */
+  :global([data-comparing]) .doll {
+    grid-row: 8 / 27;
+    grid-template-areas: none;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-2);
+  }
+
+  :global([data-comparing]) .doll .column,
+  :global([data-comparing]) .weapons {
+    display: contents;
+  }
+
+  :global([data-comparing]) .renderBox {
+    grid-row: 1;
+  }
+
+  :global([data-comparing]) .doll .piece {
+    grid-area: auto;
+    grid-column: 1;
+  }
+
+  /*
+   * The comparison's views are no size containers (a subgrid cannot be one), so the narrow
+   * layout is chosen here: each side is a half of the page, too narrow for the doll's three
+   * columns. The render on top, the pieces in one column, icons on the left.
+   */
+  :global([data-comparing]) .doll {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global([data-comparing]) .renderBox {
+    position: relative;
+    height: 18rem;
+    grid-column: 1;
+  }
+
+  :global([data-comparing]) .render {
+    height: 150%;
+  }
+
+  :global([data-comparing]) .column[data-side='right'] > .piece,
+  :global([data-comparing]) .piece[data-side='right'] {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  :global([data-comparing]) .column[data-side='right'] > .piece[data-compare],
+  :global([data-comparing]) .piece[data-side='right'][data-compare] {
+    box-shadow: inset 3px 0 0 var(--compare);
+  }
+
+  :global([data-comparing]) .weapons {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  :global([data-comparing]) .weapons > .piece {
+    flex: none;
+  }
+}
+
+/* A comparison on a page under 1600px: each half too narrow for two cards a row */
+@media (min-width: 821px) and (max-width: 1599px) {
+  :global([data-comparing]) .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A comparison: each slot's row in the doll (the render is row 1), the game's order */
+@media (min-width: 821px) {
+  :global([data-comparing]) .piece[data-slot='head'] {
+    grid-row: 2;
+  }
+
+  :global([data-comparing]) .piece[data-slot='neck'] {
+    grid-row: 3;
+  }
+
+  :global([data-comparing]) .piece[data-slot='shoulder'] {
+    grid-row: 4;
+  }
+
+  :global([data-comparing]) .piece[data-slot='back'] {
+    grid-row: 5;
+  }
+
+  :global([data-comparing]) .piece[data-slot='chest'] {
+    grid-row: 6;
+  }
+
+  :global([data-comparing]) .piece[data-slot='shirt'] {
+    grid-row: 7;
+  }
+
+  :global([data-comparing]) .piece[data-slot='tabard'] {
+    grid-row: 8;
+  }
+
+  :global([data-comparing]) .piece[data-slot='wrist'] {
+    grid-row: 9;
+  }
+
+  :global([data-comparing]) .piece[data-slot='hands'] {
+    grid-row: 10;
+  }
+
+  :global([data-comparing]) .piece[data-slot='waist'] {
+    grid-row: 11;
+  }
+
+  :global([data-comparing]) .piece[data-slot='legs'] {
+    grid-row: 12;
+  }
+
+  :global([data-comparing]) .piece[data-slot='feet'] {
+    grid-row: 13;
+  }
+
+  :global([data-comparing]) .piece[data-slot='finger1'] {
+    grid-row: 14;
+  }
+
+  :global([data-comparing]) .piece[data-slot='finger2'] {
+    grid-row: 15;
+  }
+
+  :global([data-comparing]) .piece[data-slot='trinket1'] {
+    grid-row: 16;
+  }
+
+  :global([data-comparing]) .piece[data-slot='trinket2'] {
+    grid-row: 17;
+  }
+
+  :global([data-comparing]) .piece[data-slot='mainhand'] {
+    grid-row: 18;
+  }
+
+  :global([data-comparing]) .piece[data-slot='offhand'] {
+    grid-row: 19;
+  }
+}

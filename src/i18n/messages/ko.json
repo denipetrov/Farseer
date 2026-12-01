@@ -465,5 +465,19 @@
   "stat.avoidance": "광역회피",
   "pvpChar.honorLevel": "명예 레벨 {level}",
   "pvpChar.honorableKills": "명예 승수 {count}",
-  "pvpChar.refreshWait": "{seconds}초 후에 다시 새로고침할 수 있습니다"
+  "pvpChar.refreshWait": "{seconds}초 후에 다시 새로고침할 수 있습니다",
+  "nav.compare": "비교",
+  "compare.title": "캐릭터 비교",
+  "compare.intro": "PvP 캐릭터 두 명을 골라 나란히 비교하세요. 같은 점은 초록색, 다른 점은 빨간색으로 표시됩니다.",
+  "compare.first": "첫 번째 캐릭터",
+  "compare.second": "두 번째 캐릭터",
+  "compare.change": "변경",
+  "compare.search": "PvP 캐릭터 검색",
+  "compare.pickOther": "비교할 캐릭터를 고르세요.",
+  "widget.compare": "비교",
+  "widget.compareAdd": "{name} 비교",
+  "widget.compareRemove": "비교에서 {name} 빼기",
+  "widget.comparePickOther": "{name} 선택됨: 비교할 플레이어를 하나 더 선택하세요",
+  "pvpChar.notRated": "이번 시즌 평점 없음",
+  "pvpChar.noRankOne": "아직 1위 칭호가 없습니다."
 }

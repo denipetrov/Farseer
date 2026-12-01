@@ -10,6 +10,7 @@ import {
 } from '@/api/pvp';
 import { ClassIcon } from '@/components/ClassIcon';
 import { Hint } from '@/components/Hint';
+import { useCompare } from '@/components/pvp/compare/compareContext';
 import { PvpRankIcon } from '@/components/PvpRankIcon';
 import { SectionTitle } from '@/components/SectionTitle';
 import { SpecIcon } from '@/components/SpecIcon';
@@ -46,6 +47,12 @@ export function PvpSeasonStats({ data }: { data: PvpCharacter }) {
   const cutoffs = new Map<string, PvpCutoffs | undefined>(
     titled.map((kind, i) => [kind, answers[i]?.data]),
   );
+  // In a comparison: the brackets only the other side played, titled and empty here, so each
+  // bracket's rows stay level with the other side's
+  const other = useCompare();
+  const missing = other
+    ? [...other.bracketKinds].filter((k) => !groups.some((g) => g.kind === k))
+    : [];
   return (
     <section className={styles.stats}>
       <SectionTitle icon="nav/rating">{t('pvpChar.seasonStats')}</SectionTitle>
@@ -53,7 +60,7 @@ export function PvpSeasonStats({ data }: { data: PvpCharacter }) {
       {groups.map((g) => {
         const art = iconUrl(`pvp/brackets/${g.kind}`);
         return (
-          <div key={g.kind} className={styles.group}>
+          <div key={g.kind} className={styles.group} data-kind={g.kind}>
             <h4 className={styles.groupTitle}>
               {art && <img src={art} alt="" draggable={false} />}
               {t(`bracket.${g.kind}`)}
@@ -68,6 +75,18 @@ export function PvpSeasonStats({ data }: { data: PvpCharacter }) {
                 />
               ))}
             </ul>
+          </div>
+        );
+      })}
+      {missing.map((kind) => {
+        const art = iconUrl(`pvp/brackets/${kind}`);
+        return (
+          <div key={kind} className={styles.group} data-kind={kind}>
+            <h4 className={styles.groupTitle}>
+              {art && <img src={art} alt="" draggable={false} />}
+              {t(`bracket.${kind}`)}
+            </h4>
+            <p className={styles.notRated}>{t('pvpChar.notRated')}</p>
           </div>
         );
       })}

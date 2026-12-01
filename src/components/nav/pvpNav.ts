@@ -8,7 +8,8 @@ import type { NavGroup, NavItem } from './navTypes';
 
 /**
  * The PvP menu, top to bottom, as the user designed it:
- * Home, Character, Leaderboards (one page per bracket; inside each, every class A–Z, each a
+ * Home, Compare (the character comparison; it took Character's place, the user 2026-12-01:
+ * the character pages stay), Leaderboards (one page per bracket; inside each, every class A–Z, each a
  * page with its specs inside), Stats (Spec Representation, Hero Talents, Cutoffs), FOTM, Tier List,
  * Archives. `name` gives class and spec names in the page's language.
  */
@@ -22,10 +23,10 @@ export function pvpNav(site: SiteParams, name: GameName): NavItem[] {
       exact: true,
     },
     {
-      id: 'character',
-      label: 'nav.character',
-      icon: 'nav/character',
-      link: linkOptions({ to: '/$game/$locale/pvp/character', params: site }),
+      id: 'compare',
+      label: 'nav.compare',
+      icon: 'nav/compare',
+      link: linkOptions({ to: '/$game/$locale/pvp/compare', params: site }),
     },
     {
       id: 'leaderboards',

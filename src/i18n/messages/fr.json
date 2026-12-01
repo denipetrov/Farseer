@@ -465,5 +465,19 @@
   "stat.avoidance": "Évitement",
   "pvpChar.honorLevel": "Niveau d’honneur {level}",
   "pvpChar.honorableKills": "{count} victoires honorables",
-  "pvpChar.refreshWait": "Actualisation possible dans {seconds} secondes"
+  "pvpChar.refreshWait": "Actualisation possible dans {seconds} secondes",
+  "nav.compare": "Comparer",
+  "compare.title": "Comparaison de personnages",
+  "compare.intro": "Choisissez deux personnages JcJ pour les voir côte à côte : ce qu’ils ont en commun est en vert, les différences en rouge.",
+  "compare.first": "Premier personnage",
+  "compare.second": "Second personnage",
+  "compare.change": "Changer",
+  "compare.search": "Rechercher un personnage JcJ",
+  "compare.pickOther": "Choisissez un personnage à comparer.",
+  "widget.compare": "Comparer",
+  "widget.compareAdd": "Comparer {name}",
+  "widget.compareRemove": "Retirer {name} de la comparaison",
+  "widget.comparePickOther": "{name} est sélectionné : sélectionnez un autre joueur pour les comparer",
+  "pvpChar.notRated": "Pas de cote cette saison",
+  "pvpChar.noRankOne": "Aucun titre de rang 1 pour l’instant."
 }

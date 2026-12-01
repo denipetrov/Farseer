@@ -2,6 +2,7 @@ import type { PvpCharacter, PvpHistoryEntry } from '@/api/pvp';
 import { Hint } from '@/components/Hint';
 import { HoverIcon } from '@/components/HoverIcon';
 import { SectionTitle } from '@/components/SectionTitle';
+import { useCompare } from '@/components/pvp/compare/compareContext';
 import { useI18n } from '@/i18n/useI18n';
 import {
   experienceCounts,
@@ -75,15 +76,18 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
   const { t } = useI18n();
   const history = data.pvpHistory;
   const titles = rankOneTitles(history);
+  // In a comparison the section is shown even without titles, level with the other side's
+  const comparing = useCompare() !== null;
   const counts = experienceCounts(history);
   const seasons = seasonHistory(history);
   if (!history.length) return <p className={styles.muted}>{t('pvpChar.noHistory')}</p>;
 
   return (
     <div className={styles.experience}>
-      {titles.length > 0 && (
-        <section className={styles.part}>
+      {(titles.length > 0 || comparing) && (
+        <section className={styles.part} data-row="titles">
           <SectionTitle icon="nav/hall-of-fame">{t('pvpChar.rankOneTitles')}</SectionTitle>
+          {!titles.length && <p className={styles.muted}>{t('pvpChar.noRankOne')}</p>}
           {titles.map((g) => (
             <div key={g.family}>
               <h4 className={styles.subTitle}>
@@ -102,7 +106,7 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
       )}
 
       {counts.length > 0 && (
-        <section className={styles.part}>
+        <section className={styles.part} data-row="counts">
           <SectionTitle icon="nav/leaderboards">{t('pvpChar.experience')}</SectionTitle>
           <ul className={styles.counts}>
             {counts.map(({ key, count }) => {
@@ -126,7 +130,7 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
       )}
 
       {seasons.length > 0 && (
-        <section className={styles.part}>
+        <section className={styles.part} data-row="history">
           <SectionTitle icon="nav/archives">{t('pvpChar.seasonHistory')}</SectionTitle>
           {seasons.map((x) => (
             <div key={x.expansion ?? ''} className={styles.expansion}>

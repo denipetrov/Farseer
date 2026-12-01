@@ -465,5 +465,19 @@
   "stat.avoidance": "Evasiva",
   "pvpChar.honorLevel": "Nível de honra {level}",
   "pvpChar.honorableKills": "{count} vitórias honrosas",
-  "pvpChar.refreshWait": "Você poderá atualizar de novo em {seconds} segundos"
+  "pvpChar.refreshWait": "Você poderá atualizar de novo em {seconds} segundos",
+  "nav.compare": "Comparar",
+  "compare.title": "Comparação de personagens",
+  "compare.intro": "Escolha dois personagens JxJ para vê-los lado a lado: o que têm em comum fica em verde, as diferenças em vermelho.",
+  "compare.first": "Primeiro personagem",
+  "compare.second": "Segundo personagem",
+  "compare.change": "Trocar",
+  "compare.search": "Buscar um personagem JxJ",
+  "compare.pickOther": "Escolha um personagem para comparar.",
+  "widget.compare": "Comparar",
+  "widget.compareAdd": "Comparar {name}",
+  "widget.compareRemove": "Tirar {name} da comparação",
+  "widget.comparePickOther": "{name} está marcado: marque outro jogador para compará-los",
+  "pvpChar.notRated": "Sem pontuação nesta temporada",
+  "pvpChar.noRankOne": "Ainda sem títulos de Rank 1."
 }

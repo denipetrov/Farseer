@@ -1,4 +1,4 @@
-import { Link, useRouterState } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 import {
   createContext,
   useCallback,
@@ -22,8 +22,13 @@ export interface CharacterRef {
   name: string;
 }
 
-/** Wider than this, a character opens over the page; narrower, on its own page (the user) */
-const DESKTOP = '(min-width: 821px)';
+/**
+ * A desktop (the user: the overlay there, the character's page on phones): a mouse or a
+ * trackpad, whatever the window's width. By width (over 820px) a desktop window narrowed by
+ * docked developer tools or a high zoom counted as a phone, and its names opened the page
+ * (the user took it for the overlay gone, 2026-12-01).
+ */
+const DESKTOP = '(hover: hover) and (pointer: fine)';
 
 const OverlayContext = createContext<((who: CharacterRef) => void) | null>(null);
 
@@ -34,15 +39,16 @@ const OverlayContext = createContext<((who: CharacterRef) => void) | null>(null)
  * any navigation; "Open page" goes to the character's page.
  */
 export function PvpCharacterOverlayProvider({ children }: { children: ReactNode }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // Opened on this page: leaving it (PvE, a link inside, the browser's back) closes it
-  const [shown, setShown] = useState<{ who: CharacterRef; on: string } | null>(null);
-  const open = useCallback((who: CharacterRef) => setShown({ who, on: pathname }), [pathname]);
-  const who = shown?.on === pathname ? shown.who : null;
+  const router = useRouter();
+  const [who, setWho] = useState<CharacterRef | null>(null);
+  const open = useCallback((next: CharacterRef) => setWho(next), []);
+  // Any navigation closes it (PvE, "Open page", the browser's back): the overlay is not
+  // kept for the page it was opened on, so coming back does not open it again
+  useEffect(() => router.subscribe('onBeforeNavigate', () => setWho(null)), [router]);
   return (
     <OverlayContext.Provider value={open}>
       {children}
-      {who && <Overlay who={who} onClose={() => setShown(null)} />}
+      {who && <Overlay who={who} onClose={() => setWho(null)} />}
     </OverlayContext.Provider>
   );
 }

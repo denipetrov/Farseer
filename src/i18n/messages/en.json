@@ -465,5 +465,19 @@
   "stat.avoidance": "Avoidance",
   "pvpChar.honorLevel": "Honor level {level}",
   "pvpChar.honorableKills": "{count} honorable kills",
-  "pvpChar.refreshWait": "You can refresh again in {seconds} seconds"
+  "pvpChar.refreshWait": "You can refresh again in {seconds} seconds",
+  "nav.compare": "Compare",
+  "compare.title": "Character Comparison",
+  "compare.intro": "Pick two PvP characters to see them side by side: what they share is marked green, what differs red.",
+  "compare.first": "First character",
+  "compare.second": "Second character",
+  "compare.change": "Change",
+  "compare.search": "Search a PvP character",
+  "compare.pickOther": "Pick a character to compare with.",
+  "widget.compare": "Compare",
+  "widget.compareAdd": "Compare {name}",
+  "widget.compareRemove": "Take {name} out of the comparison",
+  "widget.comparePickOther": "{name} is marked: mark another player to compare them",
+  "pvpChar.notRated": "Not rated this season",
+  "pvpChar.noRankOne": "No Rank One titles yet."
 }

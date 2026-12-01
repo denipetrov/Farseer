@@ -4,6 +4,7 @@ import { gameIconUrl, pveCharacterQuery, type MplusRunItem } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets';
 import { characterBackgroundUrl } from '@/lib/wow/characterBackgrounds';
+import { mark } from '@/lib/wow/compare';
 import {
   gameText,
   enchantShortName,
@@ -23,6 +24,7 @@ import { enchantmentsQuery } from '@/lib/wow/enchantments';
 import { itemTooltipOptions, useItemTooltip } from '@/lib/wow/wowheadItem';
 import { useSpellTooltip } from '@/lib/wow/wowheadSpell';
 import { HoverIcon } from '@/components/HoverIcon';
+import { useCompare } from '@/components/pvp/compare/compareContext';
 import { SectionTitle } from '@/components/SectionTitle';
 import { SpellCard } from '@/components/talents/TalentIcon';
 import { ItemCard, ItemIcon } from './ItemIcon';
@@ -80,6 +82,8 @@ export function GearDetailed({
   classId?: number | null;
 }) {
   const { t, locale } = useI18n();
+  // In a comparison: the other character's gear, to mark this side's against
+  const other = useCompare();
   const character = useQuery({
     ...pveCharacterQuery(region, realm, name),
     enabled: givenRender === undefined,
@@ -195,6 +199,10 @@ export function GearDetailed({
                   <HoverIcon
                     label={`${slotName(slot)}: ${item.name}`}
                     className={styles.chip}
+                    data={{
+                      'data-compare':
+                        other && item.item_id ? mark(other.items, item.item_id) : undefined,
+                    }}
                     card={() => <ItemCard item={item} worn={worn} />}
                   >
                     <ItemArt item={item} />
@@ -359,9 +367,10 @@ function Piece({
   side?: 'left' | 'right';
 }) {
   const { t } = useI18n();
+  const other = useCompare();
   if (!item)
     return (
-      <li className={styles.piece} data-side={side} data-empty>
+      <li className={styles.piece} data-side={side} data-slot={slot} data-empty>
         <span className={styles.emptyIcon} aria-hidden>
           ?
         </span>
@@ -372,7 +381,12 @@ function Piece({
     );
   const quality = QUALITY[item.item_quality ?? 1];
   return (
-    <li className={styles.piece} data-side={side} data-slot={slot}>
+    <li
+      className={styles.piece}
+      data-side={side}
+      data-slot={slot}
+      data-compare={other && item.item_id ? mark(other.items, item.item_id) : undefined}
+    >
       <ItemIcon item={item} worn={worn} />
       <span className={styles.lines}>
         <span className={styles.line} title={item.name}>
@@ -429,11 +443,13 @@ function SpellName({
 /** An embellishment: its name, and Wowhead's tooltip of its spell on hover */
 function Embellishment({ spellId }: { spellId: number }) {
   const { locale } = useI18n();
+  const other = useCompare();
   const name = useSpellTooltip(spellId, locale.slug).data?.name ?? '…';
   return (
     <HoverIcon
       label={name}
       className={styles.embellishment}
+      data={{ 'data-compare': other ? mark(other.embellishments, spellId) : undefined }}
       card={() => <SpellCard spellId={spellId} name={name} />}
     >
       {name}
@@ -450,6 +466,7 @@ function Embellishment({ spellId }: { spellId: number }) {
  */
 function Enchant({ enchant: e }: { enchant: SlotEnchant }) {
   const { locale } = useI18n();
+  const other = useCompare();
   const known = useQuery({
     ...enchantmentsQuery(),
     enabled: !e.id && e.enchantmentId != null,
@@ -463,6 +480,11 @@ function Enchant({ enchant: e }: { enchant: SlotEnchant }) {
     <HoverIcon
       label={name}
       className={styles.enchantEntry}
+      // Compared by Blizzard's enchantment (the comparison is of PvP characters)
+      data={{
+        'data-compare':
+          other && e.enchantmentId != null ? mark(other.enchants, e.enchantmentId) : undefined,
+      }}
       card={() => <ItemCard item={item ?? e.piece} />}
     >
       {src && <img src={src} alt="" draggable={false} />}
@@ -484,11 +506,13 @@ function GemRow({
   children: ReactNode;
 }) {
   const { locale } = useI18n();
+  const other = useCompare();
   const name = useItemTooltip({ item_id: id, name: stats }, locale.slug).data?.name ?? stats;
   return (
     <HoverIcon
       label={`${count}× ${name} (${stats})`}
       className={styles.gemRow}
+      data={{ 'data-compare': other ? mark(other.gems, id) : undefined }}
       card={() => <ItemCard item={{ item_id: id, name, item_quality: 3 }} />}
     >
       {children}

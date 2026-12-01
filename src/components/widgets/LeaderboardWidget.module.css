@@ -91,6 +91,11 @@
   width: 8.5rem;
 }
 
+/* Compare: a mark per player (the user, 2026-12-01) */
+.col-compare {
+  width: 3.5rem;
+}
+
 /* Large: room for deep places (page 4,000 reaches 200,000) */
 .table[data-size='large'] .col-place {
   width: 5.25rem;
@@ -115,10 +120,11 @@
 /* The large table keeps its columns and scrolls sideways when the page is narrower */
 .scroll[data-size='large'] {
   overflow-x: auto;
+  container-type: inline-size;
 }
 
 .table[data-size='large'] {
-  min-width: 60rem;
+  min-width: 63.5rem;
 }
 
 /*
@@ -341,14 +347,34 @@
   text-decoration: underline;
 }
 
+/*
+ * The name and the realm on one line (the user, 2026-12-01: the name is what matters). The
+ * realm never shrinks: when it does not fit beside the whole name it wraps onto a second
+ * line, cut off out of sight, so it goes rather than the name being shortened. The name
+ * shortens (an ellipsis) only when it does not fit on its own.
+ */
+.who {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-width: 0;
+  height: 1.5em;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+.who > .nameLink,
+.who > .name {
+  flex: 0 1 auto;
+}
+
 /* The realm beside the name (large size) */
 .realm {
   flex: none;
-  max-width: 45%;
-  overflow: hidden;
   color: var(--color-text-subtle);
   font-size: var(--font-size-sm);
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -452,4 +478,64 @@ a.talentButton:hover {
   color: var(--color-text-subtle);
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+/*
+ * Narrower than the large table (the user, 2026-12-01): Wins and Losses go first (the win %
+ * stays). The table then needs 55.5rem (52rem before the Compare column) before it scrolls sideways: the player's column keeps
+ * ~130px for the name beside its four icons, room for any 12-letter name (Wanderwaffle,
+ * the widest seen, is 101px; at 49rem the names were cut)
+ */
+@container (max-width: 63.5rem) {
+  .table[data-size='large'] .col-won,
+  .table[data-size='large'] .col-lost,
+  .table[data-size='large'] .th-won,
+  .table[data-size='large'] .th-lost,
+  .table[data-size='large'] .row > td.won,
+  .table[data-size='large'] .row > td.lost {
+    display: none;
+  }
+
+  .table[data-size='large'] {
+    min-width: 55.5rem;
+  }
+}
+
+/* The Compare column: its glyph for a title; a mark per player, pressed while waiting */
+.compareHead {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.compare {
+  text-align: center;
+}
+
+.compareToggle {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.compareToggle:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-highlight);
+}
+
+.compareToggle[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-strong);
+}
+
+.compareToggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }

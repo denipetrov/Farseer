@@ -31,9 +31,22 @@ type Item =
  *
  * An ARIA combobox: arrow keys move through the list, Enter opens the highlighted
  * entry (the first when none is), Escape closes the list, then clears the box.
+ *
+ * Picking (`onCharacter`, the character comparison's boxes): characters only, in `mode`, and
+ * choosing one hands it over instead of opening its page.
  */
-export function SearchBar() {
-  const [mode] = useGameMode();
+export function SearchBar({
+  onCharacter,
+  mode: fixedMode,
+  label,
+}: {
+  onCharacter?: (character: CharacterSuggestion) => void;
+  mode?: GameMode;
+  /** The box's placeholder and name; the mode's own by default */
+  label?: string;
+} = {}) {
+  const [siteMode] = useGameMode();
+  const mode = fixedMode ?? siteMode;
   const { t } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
@@ -62,13 +75,13 @@ export function SearchBar() {
         id: key('c', c.region, c.realmSlug, c.characterName),
         data: c,
       })),
-      ...current.guilds.slice(0, MAX_SHOWN).map((g): Item => ({
+      ...(onCharacter ? [] : current.guilds).slice(0, MAX_SHOWN).map((g): Item => ({
         kind: 'guild',
         id: key('g', g.region, g.realmSlug, g.name),
         data: g,
       })),
     ];
-  }, [current]);
+  }, [current, onCharacter]);
 
   const characters = items.filter((i) => i.kind === 'character');
   const guilds = items.filter((i) => i.kind === 'guild');
@@ -81,7 +94,9 @@ export function SearchBar() {
     setActive(-1);
     (document.activeElement as HTMLElement | null)?.blur();
     const { region, realmSlug } = item.data;
-    if (item.kind === 'character') {
+    if (item.kind === 'character' && onCharacter) {
+      onCharacter(item.data);
+    } else if (item.kind === 'character') {
       const params = {
         ...site,
         region,
@@ -180,12 +195,12 @@ export function SearchBar() {
           className={styles.input}
           type="search"
           role="combobox"
-          aria-label={t(`search.placeholder.${mode}`)}
+          aria-label={label ?? t(`search.placeholder.${mode}`)}
           aria-expanded={expanded}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-          placeholder={t(`search.placeholder.${mode}`)}
+          placeholder={label ?? t(`search.placeholder.${mode}`)}
           autoComplete="off"
           spellCheck={false}
           maxLength={64}

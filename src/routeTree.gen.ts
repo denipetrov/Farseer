@@ -18,6 +18,7 @@ import { Route as GameLocalePveIndexRouteImport } from './routes/$game/$locale/p
 import { Route as GameLocalePveTierListRouteImport } from './routes/$game/$locale/pve/tier-list'
 import { Route as GameLocalePvpIndexRouteImport } from './routes/$game/$locale/pvp/index'
 import { Route as GameLocalePvpArchivesRouteImport } from './routes/$game/$locale/pvp/archives'
+import { Route as GameLocalePvpCompareRouteImport } from './routes/$game/$locale/pvp/compare'
 import { Route as GameLocalePvpFotmRouteImport } from './routes/$game/$locale/pvp/fotm'
 import { Route as GameLocalePvpTierListRouteImport } from './routes/$game/$locale/pvp/tier-list'
 import { Route as GameLocalePveCharacterIndexRouteImport } from './routes/$game/$locale/pve/character/index'
@@ -100,6 +101,11 @@ const GameLocalePvpIndexRoute = GameLocalePvpIndexRouteImport.update({
 const GameLocalePvpArchivesRoute = GameLocalePvpArchivesRouteImport.update({
   id: '/pvp/archives',
   path: '/pvp/archives',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpCompareRoute = GameLocalePvpCompareRouteImport.update({
+  id: '/pvp/compare',
+  path: '/pvp/compare',
   getParentRoute: () => GameLocaleRouteRoute,
 } as any)
 const GameLocalePvpFotmRoute = GameLocalePvpFotmRouteImport.update({
@@ -334,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/$game/$locale/': typeof GameLocaleIndexRoute
   '/$game/$locale/pve/tier-list': typeof GameLocalePveTierListRoute
   '/$game/$locale/pvp/archives': typeof GameLocalePvpArchivesRoute
+  '/$game/$locale/pvp/compare': typeof GameLocalePvpCompareRoute
   '/$game/$locale/pvp/fotm': typeof GameLocalePvpFotmRoute
   '/$game/$locale/pvp/tier-list': typeof GameLocalePvpTierListRoute
   '/$game/$locale/pve/': typeof GameLocalePveIndexRoute
@@ -382,6 +389,7 @@ export interface FileRoutesByTo {
   '/$game/$locale': typeof GameLocaleIndexRoute
   '/$game/$locale/pve/tier-list': typeof GameLocalePveTierListRoute
   '/$game/$locale/pvp/archives': typeof GameLocalePvpArchivesRoute
+  '/$game/$locale/pvp/compare': typeof GameLocalePvpCompareRoute
   '/$game/$locale/pvp/fotm': typeof GameLocalePvpFotmRoute
   '/$game/$locale/pvp/tier-list': typeof GameLocalePvpTierListRoute
   '/$game/$locale/pve': typeof GameLocalePveIndexRoute
@@ -432,6 +440,7 @@ export interface FileRoutesById {
   '/$game/$locale/': typeof GameLocaleIndexRoute
   '/$game/$locale/pve/tier-list': typeof GameLocalePveTierListRoute
   '/$game/$locale/pvp/archives': typeof GameLocalePvpArchivesRoute
+  '/$game/$locale/pvp/compare': typeof GameLocalePvpCompareRoute
   '/$game/$locale/pvp/fotm': typeof GameLocalePvpFotmRoute
   '/$game/$locale/pvp/tier-list': typeof GameLocalePvpTierListRoute
   '/$game/$locale/pve/': typeof GameLocalePveIndexRoute
@@ -483,6 +492,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/'
     | '/$game/$locale/pve/tier-list'
     | '/$game/$locale/pvp/archives'
+    | '/$game/$locale/pvp/compare'
     | '/$game/$locale/pvp/fotm'
     | '/$game/$locale/pvp/tier-list'
     | '/$game/$locale/pve/'
@@ -531,6 +541,7 @@ export interface FileRouteTypes {
     | '/$game/$locale'
     | '/$game/$locale/pve/tier-list'
     | '/$game/$locale/pvp/archives'
+    | '/$game/$locale/pvp/compare'
     | '/$game/$locale/pvp/fotm'
     | '/$game/$locale/pvp/tier-list'
     | '/$game/$locale/pve'
@@ -580,6 +591,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/'
     | '/$game/$locale/pve/tier-list'
     | '/$game/$locale/pvp/archives'
+    | '/$game/$locale/pvp/compare'
     | '/$game/$locale/pvp/fotm'
     | '/$game/$locale/pvp/tier-list'
     | '/$game/$locale/pve/'
@@ -690,6 +702,13 @@ declare module '@tanstack/react-router' {
       path: '/pvp/archives'
       fullPath: '/$game/$locale/pvp/archives'
       preLoaderRoute: typeof GameLocalePvpArchivesRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/compare': {
+      id: '/$game/$locale/pvp/compare'
+      path: '/pvp/compare'
+      fullPath: '/$game/$locale/pvp/compare'
+      preLoaderRoute: typeof GameLocalePvpCompareRouteImport
       parentRoute: typeof GameLocaleRouteRoute
     }
     '/$game/$locale/pvp/fotm': {
@@ -967,6 +986,7 @@ interface GameLocaleRouteRouteChildren {
   GameLocaleIndexRoute: typeof GameLocaleIndexRoute
   GameLocalePveTierListRoute: typeof GameLocalePveTierListRoute
   GameLocalePvpArchivesRoute: typeof GameLocalePvpArchivesRoute
+  GameLocalePvpCompareRoute: typeof GameLocalePvpCompareRoute
   GameLocalePvpFotmRoute: typeof GameLocalePvpFotmRoute
   GameLocalePvpTierListRoute: typeof GameLocalePvpTierListRoute
   GameLocalePveIndexRoute: typeof GameLocalePveIndexRoute
@@ -1015,6 +1035,7 @@ const GameLocaleRouteRouteChildren: GameLocaleRouteRouteChildren = {
   GameLocaleIndexRoute: GameLocaleIndexRoute,
   GameLocalePveTierListRoute: GameLocalePveTierListRoute,
   GameLocalePvpArchivesRoute: GameLocalePvpArchivesRoute,
+  GameLocalePvpCompareRoute: GameLocalePvpCompareRoute,
   GameLocalePvpFotmRoute: GameLocalePvpFotmRoute,
   GameLocalePvpTierListRoute: GameLocalePvpTierListRoute,
   GameLocalePveIndexRoute: GameLocalePveIndexRoute,

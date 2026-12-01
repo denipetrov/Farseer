@@ -3,6 +3,8 @@ import type { PvpCharacter } from '@/api/pvp';
 import { NavGlyph } from '@/components/NavGlyph';
 import { PvpTalentSlot } from '@/components/PvpTalentSlot';
 import { SectionTitle } from '@/components/SectionTitle';
+import { useCompare } from '@/components/pvp/compare/compareContext';
+import { mark, pvpTalentsFor } from '@/lib/wow/compare';
 import { SpecIcon } from '@/components/SpecIcon';
 import { tabBar } from '@/components/tabBar';
 import { CopyLoadoutButton } from '@/components/talents/CopyLoadoutButton';
@@ -21,7 +23,11 @@ import styles from './PvpTalents.module.css';
  */
 export function PvpTalents({ data }: { data: PvpCharacter }) {
   const { t, name, locale } = useI18n();
-  const specs = (data.specializations?.specializations ?? []).filter((s) => s.loadout);
+  const other = useCompare();
+  // In the game's order (by spec id), so two characters' tabs line up in a comparison
+  const specs = (data.specializations?.specializations ?? [])
+    .filter((s) => s.loadout)
+    .sort((a, b) => a.specialization.id - b.specialization.id);
   const active = data.specializations?.activeSpecialization?.id ?? data.character.activeSpec?.id;
   const [chosen, setChosen] = useState<number | undefined>(undefined);
   const spec = specs.find((s) => s.specialization.id === (chosen ?? active)) ?? specs[0] ?? null;
@@ -34,6 +40,8 @@ export function PvpTalents({ data }: { data: PvpCharacter }) {
     ...loadout.heroTalents,
   ]);
   const code = loadout.talentLoadoutCode;
+  // In a comparison: the other character's PvP talents for this spec, by id
+  const comparedPvp = other ? pvpTalentsFor(other, spec.specialization.id) : null;
   const classColor = classColorKey(data.character.class.id);
   const pvpTalents = spec.pvpTalentSlots
     .slice()
@@ -97,7 +105,12 @@ export function PvpTalents({ data }: { data: PvpCharacter }) {
           <h4 className={styles.pvpTitle}>{t('pvpChar.pvpTalents')}</h4>
           <ul className={styles.pvpList}>
             {pvpTalents.map((talent, i) => (
-              <li key={i} className={styles.pvpTalent}>
+              <li
+                key={i}
+                className={styles.pvpTalent}
+                // Compared by the talent, not its slot (the user, 2026-12-01)
+                data-compare={comparedPvp && talent ? mark(comparedPvp, talent.id) : undefined}
+              >
                 <PvpTalentSlot talent={talent} classColor={classColor} />
                 {talent && <PvpTalentName spellId={talent.spellId} fallback={talent.name} />}
               </li>

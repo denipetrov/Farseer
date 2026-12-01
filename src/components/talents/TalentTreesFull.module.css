@@ -247,3 +247,25 @@ path.off {
   background: var(--color-surface-raised);
   opacity: 0.5;
 }
+
+/*
+ * A comparison (the user, 2026-12-01): a picked talent the other character picked too, a green
+ * ring; one it did not, red. Beside the node, never on its art.
+ */
+.node[data-compare] {
+  border-radius: 50%;
+  outline: 3px solid var(--compare);
+  outline-offset: 3px;
+}
+
+.node[data-shape='square'][data-compare] {
+  border-radius: var(--radius-sm);
+}
+
+.node[data-compare='same'] {
+  --compare: var(--color-success);
+}
+
+.node[data-compare='diff'] {
+  --compare: var(--color-danger);
+}

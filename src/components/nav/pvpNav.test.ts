@@ -14,7 +14,7 @@ describe('PvP menu', () => {
   it('has every entry in the designed order', () => {
     expect(items.map((i) => i.id)).toEqual([
       'home',
-      'character',
+      'compare',
       'leaderboards',
       'stats',
       'fotm',

@@ -465,5 +465,19 @@
   "stat.avoidance": "Vermeidung",
   "pvpChar.honorLevel": "Ehrenstufe {level}",
   "pvpChar.honorableKills": "{count} ehrenhafte Siege",
-  "pvpChar.refreshWait": "In {seconds} Sekunden erneut aktualisierbar"
+  "pvpChar.refreshWait": "In {seconds} Sekunden erneut aktualisierbar",
+  "nav.compare": "Vergleich",
+  "compare.title": "Charaktervergleich",
+  "compare.intro": "Wähle zwei PvP-Charaktere, um sie nebeneinander zu sehen: Gemeinsames ist grün markiert, Unterschiede rot.",
+  "compare.first": "Erster Charakter",
+  "compare.second": "Zweiter Charakter",
+  "compare.change": "Ändern",
+  "compare.search": "PvP-Charakter suchen",
+  "compare.pickOther": "Wähle einen Charakter zum Vergleichen.",
+  "widget.compare": "Vergleich",
+  "widget.compareAdd": "{name} vergleichen",
+  "widget.compareRemove": "{name} aus dem Vergleich nehmen",
+  "widget.comparePickOther": "{name} ist markiert: Markiere einen weiteren Spieler zum Vergleichen",
+  "pvpChar.notRated": "Diese Saison ohne Wertung",
+  "pvpChar.noRankOne": "Noch keine Rang-1-Titel."
 }

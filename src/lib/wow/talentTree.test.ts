@@ -66,6 +66,13 @@ describe('layTree', () => {
     expect(laid).toMatchObject({ apex: true, rank: 3, maxRanks: 4, state: 'partial' });
   });
 
+  it('leaves out a node that offers no talent (it stretched the grid)', () => {
+    const phantom = { ...node(9, 16640, -320), entries: [{ id: 0 }] };
+    const tree = layTree([node(1, 1500, 1500), node(2, 2100, 1500), phantom], new Map());
+    expect(tree.nodes.map((n) => n.id)).toEqual([1, 2]);
+    expect([tree.cols, tree.rows]).toEqual([2, 1]);
+  });
+
   it('shapes abilities square and passives round', () => {
     const active = node(1, 0, 0, { entries: [{ id: 1, type: 'active' }] });
     expect(layTree([active, node(2, 600, 0)], new Map()).nodes.map((n) => n.shape)).toEqual([

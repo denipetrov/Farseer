@@ -465,5 +465,19 @@
   "stat.avoidance": "Elusión",
   "pvpChar.honorLevel": "Nivel de honor {level}",
   "pvpChar.honorableKills": "{count} muertes con honor",
-  "pvpChar.refreshWait": "Podrás actualizar de nuevo en {seconds} segundos"
+  "pvpChar.refreshWait": "Podrás actualizar de nuevo en {seconds} segundos",
+  "nav.compare": "Comparar",
+  "compare.title": "Comparación de personajes",
+  "compare.intro": "Elige dos personajes JcJ para verlos lado a lado: lo que comparten se marca en verde y lo que difiere en rojo.",
+  "compare.first": "Primer personaje",
+  "compare.second": "Segundo personaje",
+  "compare.change": "Cambiar",
+  "compare.search": "Buscar un personaje JcJ",
+  "compare.pickOther": "Elige un personaje para comparar.",
+  "widget.compare": "Comparar",
+  "widget.compareAdd": "Comparar a {name}",
+  "widget.compareRemove": "Quitar a {name} de la comparación",
+  "widget.comparePickOther": "{name} está marcado: marca otro jugador para compararlos",
+  "pvpChar.notRated": "Sin índice esta temporada",
+  "pvpChar.noRankOne": "Aún no hay títulos de rango 1."
 }

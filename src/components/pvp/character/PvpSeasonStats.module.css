@@ -114,12 +114,16 @@
   line-height: 1;
 }
 
+/*
+ * Rank, wins - losses and the highest on one line (the user, 2026-12-01: "144 - 116 (55.4%)"
+ * had wrapped the highest below in a comparison's half page)
+ */
 .facts {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--space-2) var(--space-6);
+  gap: var(--space-2) var(--space-4);
   margin: 0;
+  white-space: nowrap;
 }
 
 .facts > div {
@@ -177,12 +181,28 @@
 }
 
 /* Narrow: the facts under the rating */
-@container (max-width: 36rem) {
+/* Narrow: the facts (one line) under the rating, from where one row no longer holds them all */
+@container (max-width: 44rem) {
   .row {
     grid-template-columns: auto 1fr auto;
   }
 
   .facts {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/*
+ * A comparison under 1600px: each half too narrow for one row (the views are no size
+ * containers there, so the query above cannot see it)
+ */
+@media (min-width: 821px) and (max-width: 1599px) {
+  :global([data-comparing]) .row {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  :global([data-comparing]) .facts {
     grid-column: 1 / -1;
     justify-content: flex-start;
   }
@@ -216,4 +236,52 @@
 .rankOneInfo:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* A bracket only the other character played (a comparison): its title, and this */
+.notRated {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border-muted);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/*
+ * A comparison, side by side: the title in the first row, each bracket in its own (the left
+ * menu's order), so a bracket's rows sit level on both sides
+ */
+@media (min-width: 821px) {
+  :global([data-comparing]) .stats {
+    display: contents;
+  }
+
+  :global([data-comparing]) .stats > :first-child {
+    grid-row: 1;
+  }
+
+  :global([data-comparing]) .group {
+    align-self: start;
+  }
+
+  :global([data-comparing]) .group[data-kind='shuffle'] {
+    grid-row: 2;
+  }
+
+  :global([data-comparing]) .group[data-kind='3v3'] {
+    grid-row: 3;
+  }
+
+  :global([data-comparing]) .group[data-kind='2v2'] {
+    grid-row: 4;
+  }
+
+  :global([data-comparing]) .group[data-kind='blitz'] {
+    grid-row: 5;
+  }
+
+  :global([data-comparing]) .group[data-kind='rbg'] {
+    grid-row: 6;
+  }
 }

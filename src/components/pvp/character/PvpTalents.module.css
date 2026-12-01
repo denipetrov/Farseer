@@ -81,3 +81,18 @@
 .muted {
   color: var(--color-text-muted);
 }
+
+/* A comparison: the other character chose this PvP talent too (green), or not (red) */
+.pvpTalent[data-compare='same'] {
+  --compare: var(--color-success);
+}
+
+.pvpTalent[data-compare='diff'] {
+  --compare: var(--color-danger);
+}
+
+.pvpTalent[data-compare] {
+  border-color: color-mix(in srgb, var(--compare) 70%, transparent);
+  background: color-mix(in srgb, var(--compare) 12%, var(--color-surface));
+  box-shadow: inset 3px 0 0 var(--compare);
+}

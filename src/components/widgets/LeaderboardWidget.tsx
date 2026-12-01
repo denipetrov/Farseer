@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
-import { useEffect, useId, useRef } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import {
   currentSeasonQuery,
   leaderboardQuery,
@@ -28,6 +28,7 @@ import { cx } from '@/lib/cx';
 import { lastReachablePage } from '@/lib/pagination';
 import { useSite } from '@/lib/site';
 import { classColorKey, classIconUrl } from '@/lib/wow/classes';
+import { formatCompareRef, type CompareRef } from '@/lib/wow/compare';
 import { factionIconUrl } from '@/lib/wow/factions';
 import { heroTreeIconUrl } from '@/lib/wow/heroTalents';
 import { PVP_RANKS, pvpRankIconUrl, rankOfLadderRow } from '@/lib/wow/pvpRank';
@@ -46,7 +47,16 @@ import styles from './LeaderboardWidget.module.css';
 const CHARACTER_REGIONS = new Set(['us', 'eu', 'kr', 'tw']);
 
 type Column =
-  'place' | 'player' | 'rating' | 'won' | 'lost' | 'winRate' | 'faction' | 'pvpTalents' | 'talents';
+  | 'place'
+  | 'player'
+  | 'rating'
+  | 'won'
+  | 'lost'
+  | 'winRate'
+  | 'faction'
+  | 'pvpTalents'
+  | 'talents'
+  | 'compare';
 
 /**
  * The columns of each size, in order (the user's design, 2026-11-26):
@@ -55,7 +65,8 @@ type Column =
  * - large: the faction last, as on the other sizes (the user, 2026-11-27); adds the realm beside the
  *   name, a trend arrow before the rating (against the previous rating, which is on hover:
  *   its own column went, 2026-11-27), wins and losses before the win %, the PvP talents and
- *   a talent loadout button at the end; its column titles are shown.
+ *   a talent loadout button at the end; its column titles are shown. Last, Compare (the
+ *   user, 2026-12-01): mark two players and the character comparison opens with both.
  */
 const COLUMNS: Record<WidgetSize, readonly Column[]> = {
   small: ['place', 'player', 'rating', 'faction'],
@@ -70,6 +81,7 @@ const COLUMNS: Record<WidgetSize, readonly Column[]> = {
     'pvpTalents',
     'talents',
     'faction',
+    'compare',
   ],
 };
 
@@ -98,6 +110,7 @@ const HEADINGS: Record<Column, MessageKey> = {
   faction: 'widget.faction',
   pvpTalents: 'widget.pvpTalents',
   talents: 'widget.talents',
+  compare: 'widget.compare',
 };
 
 /** Brackets whose full name is too long for a small widget (the user, 2026-11-26) */
@@ -178,6 +191,30 @@ export function LeaderboardWidget({
   };
   const selectId = useId();
   const frameRef = useRef<HTMLElement>(null);
+  // Players marked for the comparison: the second mark opens it with both
+  const navigate = useNavigate();
+  const [picked, setPicked] = useState<CompareRef[]>([]);
+  const marks = {
+    picked,
+    toggle: (who: CompareRef) => {
+      const key = formatCompareRef(who);
+      if (picked.some((p) => formatCompareRef(p) === key)) {
+        setPicked(picked.filter((p) => formatCompareRef(p) !== key));
+        return;
+      }
+      const first = picked[0];
+      if (!first) {
+        setPicked([who]);
+        return;
+      }
+      setPicked([]);
+      void navigate({
+        to: '/$game/$locale/pvp/compare',
+        params: site,
+        search: { a: formatCompareRef(first), b: key },
+      });
+    },
+  };
 
   // Season ids are global: the World board's current season is every region's
   const season = useQuery({ ...currentSeasonQuery('world'), enabled: archiveSeason == null });
@@ -293,6 +330,12 @@ export function LeaderboardWidget({
                         <span aria-hidden>#</span>
                         <span className="sr-only">{t(HEADINGS[c])}</span>
                       </>
+                    ) : c === 'compare' ? (
+                      // Its glyph (nav/compare) for a title, its name on hover and for readers
+                      <span className={styles.compareHead} title={t(HEADINGS[c])}>
+                        <NavGlyph icon="nav/compare" />
+                        <span className="sr-only">{t(HEADINGS[c])}</span>
+                      </span>
                     ) : (
                       t(HEADINGS[c])
                     )}
@@ -300,36 +343,38 @@ export function LeaderboardWidget({
                 ))}
               </tr>
             </thead>
-            <tbody>
-              {entries
-                ? entries.map((entry, i) => (
-                    <tr
-                      key={`${entry.region}-${entry.characterId}-${entry.bracket}`}
-                      className={styles.row}
-                    >
-                      {columns.map((c) => (
-                        <Cell
-                          key={c}
-                          column={c}
-                          entry={entry}
-                          place={offset + i + 1}
-                          size={size}
-                          archived={archived}
-                        />
-                      ))}
-                    </tr>
-                  ))
-                : Array.from({ length: ROWS[size] }, (_, i) => (
-                    <tr key={i} className={styles.row} aria-hidden>
-                      <td className={styles.place}>
-                        {(offset + i + 1).toLocaleString(locale.htmlLang)}
-                      </td>
-                      <td colSpan={columns.length - 1}>
-                        <span className={styles.skeleton} />
-                      </td>
-                    </tr>
-                  ))}
-            </tbody>
+            <CompareMarks.Provider value={marks}>
+              <tbody>
+                {entries
+                  ? entries.map((entry, i) => (
+                      <tr
+                        key={`${entry.region}-${entry.characterId}-${entry.bracket}`}
+                        className={styles.row}
+                      >
+                        {columns.map((c) => (
+                          <Cell
+                            key={c}
+                            column={c}
+                            entry={entry}
+                            place={offset + i + 1}
+                            size={size}
+                            archived={archived}
+                          />
+                        ))}
+                      </tr>
+                    ))
+                  : Array.from({ length: ROWS[size] }, (_, i) => (
+                      <tr key={i} className={styles.row} aria-hidden>
+                        <td className={styles.place}>
+                          {(offset + i + 1).toLocaleString(locale.htmlLang)}
+                        </td>
+                        <td colSpan={columns.length - 1}>
+                          <span className={styles.skeleton} />
+                        </td>
+                      </tr>
+                    ))}
+              </tbody>
+            </CompareMarks.Provider>
           </table>
         </div>
       )}
@@ -431,7 +476,48 @@ function Cell({
       return <PvpTalentsCell entry={entry} />;
     case 'talents':
       return <TalentsCell entry={entry} />;
+    case 'compare':
+      return <CompareCell entry={entry} />;
   }
+}
+
+/** The players marked for comparison on this board, and the way to mark one */
+const CompareMarks = createContext<{
+  picked: readonly CompareRef[];
+  toggle: (who: CompareRef) => void;
+} | null>(null);
+
+/**
+ * Marks a player for the character comparison (the user, 2026-12-01): the first mark waits
+ * (pressed, its note on hover), the second opens the comparison with both. Only a player
+ * whose PvP character page exists can be marked.
+ */
+function CompareCell({ entry }: { entry: LeaderboardEntry }) {
+  const { t } = useI18n();
+  const marks = useContext(CompareMarks);
+  if (!marks || !entry.characterName || !entry.realmSlug || !CHARACTER_REGIONS.has(entry.region))
+    return <td className={styles.compare} />;
+  const who: CompareRef = {
+    region: entry.region,
+    realm: entry.realmSlug,
+    name: entry.characterName,
+  };
+  const picked = marks.picked.some((p) => formatCompareRef(p) === formatCompareRef(who));
+  const label = t(picked ? 'widget.compareRemove' : 'widget.compareAdd', { name: who.name });
+  return (
+    <td className={styles.compare}>
+      <button
+        type="button"
+        className={styles.compareToggle}
+        aria-pressed={picked}
+        aria-label={label}
+        title={picked ? t('widget.comparePickOther', { name: who.name }) : label}
+        onClick={() => marks.toggle(who)}
+      >
+        <NavGlyph icon="nav/compare" />
+      </button>
+    </td>
+  );
 }
 
 /**
@@ -491,23 +577,26 @@ function PlayerCell({
             )}
           </span>
         )}
-        {linkable ? (
-          <span className={styles.nameLink}>
-            <PvpCharacterLink
-              region={entry.region}
-              realm={entry.realmSlug!}
-              name={entry.characterName!}
-              data-class-color={classColor}
-            >
+        {/* One line: the realm drops out of sight when it does not fit beside the name */}
+        <span className={styles.who}>
+          {linkable ? (
+            <span className={styles.nameLink}>
+              <PvpCharacterLink
+                region={entry.region}
+                realm={entry.realmSlug!}
+                name={entry.characterName!}
+                data-class-color={classColor}
+              >
+                {name}
+              </PvpCharacterLink>
+            </span>
+          ) : (
+            <span className={styles.name} data-class-color={classColor}>
               {name}
-            </PvpCharacterLink>
-          </span>
-        ) : (
-          <span className={styles.name} data-class-color={classColor}>
-            {name}
-          </span>
-        )}
-        {withRealm && realm && <span className={styles.realm}>{realm}</span>}
+            </span>
+          )}
+          {withRealm && realm && <span className={styles.realm}>{realm}</span>}
+        </span>
       </span>
     </td>
   );

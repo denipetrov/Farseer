@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import type { PvpCharacter } from '@/api/pvp';
+import {
+  compareSets,
+  formatCompareRef,
+  mark,
+  nodeKey,
+  parseCompareRef,
+  pvpTalentsFor,
+  talentKey,
+  talentsFor,
+} from './compare';
+
+describe('compare refs', () => {
+  it('reads and writes region/realm/name', () => {
+    const ref = parseCompareRef('US/Demon-Soul/Manongauz');
+    expect(ref).toEqual({ region: 'us', realm: 'demon-soul', name: 'Manongauz' });
+    expect(formatCompareRef(ref!)).toBe('us/demon-soul/Manongauz');
+  });
+
+  it('refuses anything else', () => {
+    for (const v of [undefined, '', 'us/demon-soul', 'us/demon soul/x', 'usa/x/y', 'a/b/c/d'])
+      expect(parseCompareRef(v)).toBeNull();
+  });
+});
+
+const character = {
+  character: { activeSpec: { id: 65, name: 'Holy' } },
+  brackets: [{ bracket: '3v3' }, { bracket: 'shuffle-paladin-holy' }, { bracket: 'other' }],
+  specializations: {
+    activeSpecialization: { id: 65, name: 'Holy' },
+    activeHeroTalentTree: null,
+    specializations: [
+      {
+        specialization: { id: 65, name: 'Holy' },
+        pvpTalentSlots: [
+          { slotNumber: 2, selected: { talent: { id: 640, name: 'Divine Vision' } } },
+          { slotNumber: 3, selected: null },
+        ],
+        loadout: {
+          talentLoadoutCode: null,
+          heroTalentTree: null,
+          classTalents: [
+            { id: 1, rank: 1, tooltip: { spell_tooltip: { spell: { id: 10, name: 'A' } } } },
+          ],
+          specTalents: [],
+          heroTalents: [],
+        },
+      },
+    ],
+  },
+  equipment: {
+    items: [
+      {
+        item: { id: 100 },
+        slot: { type: 'HEAD', name: 'Head' },
+        name: 'Helm',
+        enchantments: [{ enchantment_id: 7991 }],
+        sockets: [{ item: { id: 240902, name: 'Gem' } }],
+      },
+      {
+        item: { id: 200 },
+        slot: { type: 'WAIST', name: 'Waist' },
+        name: 'Belt',
+        limit_category: 'Unique-Equipped: Embellished (2)',
+        spells: [{ spell: { id: 1283697, name: 'Arcanoweave Lining' } }],
+      },
+      {
+        item: { id: 300 },
+        slot: { type: 'TRINKET_1', name: 'Trinket' },
+        name: 'Badge',
+        // An equip effect, not an embellishment
+        spells: [{ spell: { id: 345228, name: "Gladiator's Badge" } }],
+      },
+    ],
+  },
+} as unknown as PvpCharacter;
+
+describe('compareSets', () => {
+  const sets = compareSets(character);
+
+  it('collects gear, enchants, gems and embellishments', () => {
+    expect([...sets.items]).toEqual([100, 200, 300]);
+    expect([...sets.enchants]).toEqual([7991]);
+    expect([...sets.gems]).toEqual([240902]);
+    expect([...sets.embellishments]).toEqual([1283697]);
+  });
+
+  it('keys talents by node and spell, per spec, falling back to the active spec', () => {
+    expect([...talentsFor(sets, 65)]).toEqual([talentKey(1, 10), nodeKey(1)]);
+    expect([...talentsFor(sets, 70)]).toEqual([talentKey(1, 10), nodeKey(1)]);
+  });
+
+  it('keys PvP talents by talent id, whatever the slot', () => {
+    expect([...pvpTalentsFor(sets, 65)]).toEqual([640]);
+    expect([...pvpTalentsFor(sets, 70)]).toEqual([640]);
+  });
+
+  it('lists the brackets rated, by kind', () => {
+    expect([...sets.bracketKinds]).toEqual(['3v3', 'shuffle']);
+  });
+
+  it('marks what the other has green, the rest red', () => {
+    expect(mark(sets.items, 100)).toBe('same');
+    expect(mark(sets.items, 999)).toBe('diff');
+  });
+});

@@ -465,5 +465,19 @@
   "stat.avoidance": "Избегание",
   "pvpChar.honorLevel": "Уровень чести {level}",
   "pvpChar.honorableKills": "Почетных побед: {count}",
-  "pvpChar.refreshWait": "Обновить снова можно через {seconds} с"
+  "pvpChar.refreshWait": "Обновить снова можно через {seconds} с",
+  "nav.compare": "Сравнение",
+  "compare.title": "Сравнение персонажей",
+  "compare.intro": "Выберите двух PvP-персонажей, чтобы увидеть их рядом: общее отмечено зелёным, различия — красным.",
+  "compare.first": "Первый персонаж",
+  "compare.second": "Второй персонаж",
+  "compare.change": "Изменить",
+  "compare.search": "Найти PvP-персонажа",
+  "compare.pickOther": "Выберите персонажа для сравнения.",
+  "widget.compare": "Сравнить",
+  "widget.compareAdd": "Сравнить {name}",
+  "widget.compareRemove": "Убрать {name} из сравнения",
+  "widget.comparePickOther": "{name} отмечен: отметьте ещё одного игрока, чтобы сравнить",
+  "pvpChar.notRated": "Нет рейтинга в этом сезоне",
+  "pvpChar.noRankOne": "Пока нет званий первого места."
 }

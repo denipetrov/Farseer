@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useId, type CSSProperties, type ReactNode } from 'react';
 import { gameIconUrl, type MplusTalentPick } from '@/api/pve';
 import { HeroTalentIcon } from '@/components/HeroTalentIcon';
 import { HoverIcon } from '@/components/HoverIcon';
+import { useCompare } from '@/components/pvp/compare/compareContext';
+import { nodeKey, talentKey, talentsFor } from '@/lib/wow/compare';
 import { useI18n } from '@/i18n/useI18n';
 import {
   playerTrees,
@@ -41,6 +43,9 @@ export function TalentTreesFull({
 }) {
   const { t, name } = useI18n();
   const trees = useQuery(talentTreesQuery());
+  // In a comparison: the other character's picks for this spec (compare.ts)
+  const other = useCompare();
+  const compareWith = other && specId ? talentsFor(other, specId) : null;
   if (trees.isPending) return <div className={styles.skeleton} aria-busy />;
   const laid = playerTrees(trees.data, specId, loadout, heroSubTreeId);
   if (!laid) return <p className={styles.message}>{t('talents.unavailable')}</p>;
@@ -49,24 +54,26 @@ export function TalentTreesFull({
   // The spec's art: a data value, so a custom property (read by the CSS)
   const backdrop = art ? ({ '--art': `url("${art}")` } as CSSProperties) : undefined;
   return (
-    <div className={styles.wrap} data-art={art ? '' : undefined} style={backdrop}>
-      <div className={styles.trees}>
-        <Tree tree={laid.classTree} title={t('run.classTalents')} />
-        {hero && (
-          <Tree
-            tree={hero}
-            hero
-            title={
-              <>
-                <HeroTalentIcon tree={{ id: hero.id, name: hero.name }} size="lg" />
-                {name('heroTalents', hero.id, hero.name)}
-              </>
-            }
-          />
-        )}
-        <Tree tree={laid.specTree} title={t('run.specTalents')} />
+    <ComparedTalents.Provider value={compareWith}>
+      <div className={styles.wrap} data-art={art ? '' : undefined} style={backdrop}>
+        <div className={styles.trees}>
+          <Tree tree={laid.classTree} title={t('run.classTalents')} />
+          {hero && (
+            <Tree
+              tree={hero}
+              hero
+              title={
+                <>
+                  <HeroTalentIcon tree={{ id: hero.id, name: hero.name }} size="lg" />
+                  {name('heroTalents', hero.id, hero.name)}
+                </>
+              }
+            />
+          )}
+          <Tree tree={laid.specTree} title={t('run.specTalents')} />
+        </div>
       </div>
-    </div>
+    </ComparedTalents.Provider>
   );
 }
 
@@ -137,7 +144,24 @@ function shorten(
   return [ax + dx, ay + dy, bx - dx, by - dy];
 }
 
+/** The other character's picks in a comparison (null outside one): each picked node is marked */
+const ComparedTalents = createContext<ReadonlySet<string> | null>(null);
+
 function Node({ node }: { node: LaidNode }) {
+  const compareWith = useContext(ComparedTalents);
+  // Same (green) when the other picked this node and the same talent on it; an apex talent,
+  // or a pick whose talent Blizzard did not name (`node:`), counts by its node
+  const compared =
+    compareWith && node.state !== 'open'
+      ? (
+          node.apex
+            ? compareWith.has(nodeKey(node.id))
+            : compareWith.has(talentKey(node.id, node.picked?.spellId)) ||
+              compareWith.has(talentKey(node.id, null))
+        )
+        ? 'same'
+        : 'diff'
+      : undefined;
   const { t } = useI18n();
   const names = node.shown.map((e) => e.name ?? '').join(' / ');
   const ranks = node.state !== 'open' ? `${node.rank}/${node.maxRanks}` : null;
@@ -147,7 +171,7 @@ function Node({ node }: { node: LaidNode }) {
       <HoverIcon
         label={ranks ? `${names} ${ranks}` : t('talents.notPicked', { name: names })}
         className={styles.node}
-        data={{ 'data-shape': node.shape, 'data-state': node.state }}
+        data={{ 'data-shape': node.shape, 'data-state': node.state, 'data-compare': compared }}
         card={() => <NodeCard entries={node.shown} />}
       >
         <span className={styles.frame} />

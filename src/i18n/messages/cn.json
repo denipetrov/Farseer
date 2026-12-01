@@ -465,5 +465,19 @@
   "stat.avoidance": "闪避",
   "pvpChar.honorLevel": "荣誉等级 {level}",
   "pvpChar.honorableKills": "{count} 次荣誉击杀",
-  "pvpChar.refreshWait": "{seconds}秒后可再次刷新"
+  "pvpChar.refreshWait": "{seconds}秒后可再次刷新",
+  "nav.compare": "对比",
+  "compare.title": "角色对比",
+  "compare.intro": "选择两个PvP角色并排查看：相同之处标为绿色，不同之处标为红色。",
+  "compare.first": "第一个角色",
+  "compare.second": "第二个角色",
+  "compare.change": "更换",
+  "compare.search": "搜索PvP角色",
+  "compare.pickOther": "选择一个角色进行对比。",
+  "widget.compare": "对比",
+  "widget.compareAdd": "对比 {name}",
+  "widget.compareRemove": "将 {name} 移出对比",
+  "widget.comparePickOther": "已选择 {name}：再选择一名玩家进行对比",
+  "pvpChar.notRated": "本赛季无评级",
+  "pvpChar.noRankOne": "暂无第一名头衔。"
 }

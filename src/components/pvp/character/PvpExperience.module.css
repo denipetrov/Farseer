@@ -213,3 +213,30 @@
   height: 40px;
   object-fit: contain;
 }
+
+/*
+ * A comparison, side by side: Rank One Titles, Experience and Season History each in their
+ * row of the page, level with the other side's (one may hold more titles or seasons)
+ */
+@media (min-width: 821px) {
+  :global([data-comparing]) .experience {
+    display: contents;
+  }
+
+  :global([data-comparing]) .part {
+    align-self: stretch;
+    margin-bottom: var(--space-4);
+  }
+
+  :global([data-comparing]) .part[data-row='titles'] {
+    grid-row: 1;
+  }
+
+  :global([data-comparing]) .part[data-row='counts'] {
+    grid-row: 2;
+  }
+
+  :global([data-comparing]) .part[data-row='history'] {
+    grid-row: 3;
+  }
+}
