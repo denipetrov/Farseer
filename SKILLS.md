@@ -587,6 +587,108 @@ below).
   `src/components/talents/TalentTreeCompact.tsx` (a titled row of one tree's `TalentIcon`s),
   sharing `compactSection.module.css`; `HoverIcon` (`src/components/HoverIcon.tsx`) is the
   icon with a delayed card both use.
+- **PvP character** (the user's design, 2026-12-01): `src/components/pvp/character/`.
+  - **Data:** `/pvp/character` (`pvpCharacterQuery`, `src/api/pvp.ts`), in Blizzard's
+    language (`locale.code`). Refresh asks it again with `forceRefresh` and puts the
+    answer in the query's cache.
+  - **Where it shows:** `PvpCharacterView` is used by the page
+    (`/pvp/character/$region/$realm/$name`, h1) and by the overlay (h2).
+    `PvpCharacterOverlayProvider`, in AppLayout, keeps one `<dialog>` (showModal: Escape
+    and a backdrop click close it). It remembers the page it was opened on, so any
+    navigation closes it; don't close it in the effect's cleanup, because development's
+    double effect run would fire `close` and shut it at once. `PvpCharacterLink` (the
+    boards' names) opens it above 820px; on phones, or with ctrl/cmd/shift/middle click, it
+    is the page's link.
+  - **Layout:** a header (render in the class scene, title from `activeTitle.displayString`
+    in the class colour, Refresh, Armory, "Updated …" from `fetchedAt`, race / class / spec /
+    hero icons, realm (REGION), guild in the faction colour).
+    - **Tabs:** Summary, Ratings, Talents, Gear and Experience, then the header's own PvP /
+      PvE switch (`IconToggle` with `game-modes/pvp` and `pve` art; PvE navigates to the
+      PvE character page). No Alts tab: the API has no alts.
+    - **Summary** (the user, 2026-12-01: no side column): everything one under another,
+      full width. Season Stats, Talents, Gear & Stats, then the Experience parts (Rank One
+      Titles, Experience, Season History, whose seasons sit in a grid).
+    - **Section titles:** `SectionTitle` (`src/components/SectionTitle.tsx`) puts a nav
+      glyph before the name: Season Stats `nav/rating`, Talents `nav/talents`, Gear
+      `nav/gear` (GearDetailed too), Rank One Titles `nav/hall-of-fame`, Experience
+      `nav/leaderboards`, Season History `nav/archives`.
+    - **Season Stats:** a group per bracket (`bracketGroups` → `kind`: shuffle, 3v3,
+      2v2, blitz, rbg), each titled with its `icons/pvp/brackets/<kind>.png` and
+      `bracket.<kind>` name.
+  - **Row icons** (the user, 2026-12-01): every row shows two icons, then the rank's
+    emblem: the spec's icon on Shuffle and Blitz, the class's on 2v2, 3v3 and RBG. Rank 1
+    keeps its "i".
+  - **Refresh lockout** (the user, 2026-12-01: 3 seconds): Refresh stays disabled until 3 s
+    after the later of the last refresh asked here and the answer's `fetchedAt` (so it holds
+    across the overlay and reloads), with the seconds on hover (`pvpChar.refreshWait`).
+    `useCooldown` (`src/lib/useCooldown.ts`, tested `secondsLeft`) ticks only while
+    counting down.
+  - **Win %** (the user, 2026-12-01): Season Stats colour it as the leaderboards do
+    (`winRateTier`): red under 50%, grey from 50% to 55%, green above 55%.
+  - **Rating change** (the user, 2026-12-01): each Season Stats row shows `rating -
+previousRating` beside the rating, as a green triangle up or a red one down with "+12";
+    nothing when it is unchanged or unknown.
+  - **Season History:** each expansion shows its logo (`icons/expansions`), looked up by
+    the English name Blizzard's titles use ("Warlords" is wod). "Earned on another
+    character" is a `Hint` (an "i" in a ring) that shows the note on hover, focus or tap.
+  - **Rank 1 range** (the user, 2026-12-01): Season Stats asks `/pvp/cutoffs` (the
+    character's region; one query per title ladder played) and passes `rankOneCutoff` to
+    `rankForRating`. 3v3 takes the ladder's cutoff; RBG and Blitz take the faction's where
+    they differ; Shuffle and Blitz take the spec's; 2v2 has none. A row in range shows the
+    Rank 1 emblem with a `Hint` "i" on its corner ("Within Rank 1 range").
+  - **Rank 1 titles without a bracket:** some seasons have no Rankwarden rewards, so the
+    titles there come with no bracket. `rankOneFamily(bracket, name)` reads them by name:
+    "… Gladiator:" is arena, "… Legend:" is Shuffle, "Hero of the …" is RBG. The user
+    asked what the lone "Rank 1 (1)" group was: it was Dread Gladiator, BfA S1.
+  - **Header honor:** `HonorBadge` (the level's `icons/pvp/honor` badge), "Honor level N"
+    and "N honorable kills".
+  - **Experience counts** (the user, 2026-12-01: "group the highest ranks"):
+    - Rank 1 (by ladder), Gladiator, Legend, Strategist and Battle Mender count per title.
+    - Elite, Duelist, Rival, Challenger and Combatant count each season once, at its
+      highest. The character's own titles come first, else the account's, the same rule as
+      the season history, so the tiles match it (Lesauceboss: Duelist 9, Rival 3,
+      Combatant 1). Tier names reuse `pvpTier.*`.
+  - **Bracket order:** the left menu's (Solo Shuffle, 3v3, 2v2, Blitz, RBG) for Season
+    Stats (`KIND_ORDER`) and for the Rank 1 counts.
+  - **Tertiary stats:** `pvpMinorStats` (Speed, Leech, Avoidance; the API calls Leech
+    `lifesteal`) shows as a smaller row under the secondary stats (`minorStats`).
+  - **Enchant cards** (the user, 2026-12-01): Blizzard names an enchant only by its
+    `enchantment_id`, which Wowhead has no tooltip for. Raidbots'
+    `static/data/live/enchantments.json` (`enchantmentsQuery`, `src/lib/wow/enchantments.ts`,
+    tested; CORS open, ~35 KB compressed) maps it to the enchant's item: 7991 → 243981,
+    with its icon. That item is the same one Raider.io names for PvE, so the card is the
+    enchant's own tooltip ("Use: Permanently enchants…"). Only an enchant found in
+    neither falls back to the enchanted piece's card (`SlotEnchant.piece`).
+  - **Overlay motion** (the user, 2026-12-01): it slides in from the left (12vw, 280ms)
+    and out to the right (220ms), and the backdrop fades with it; none under
+    `prefers-reduced-motion`. Closing (×, Escape through `cancel`, a backdrop click) sets
+    `data-leaving` and calls `onClose` on the dialog's own `animationend`. The × is two CSS
+    lines (the font's glyph sat off centre).
+  - **Tab glyphs:** each tab has its section's glyph. Summary `character`, Ratings `rating`,
+    Talents `talents`, Gear `gear`, Experience `leaderboards`. Experience (tab and section)
+    moved off `stats`, which looked the same as `rating`.
+  - **Cards in the overlay:** `HoverCard` portals into the anchor's open `<dialog>`, not
+    `document.body`. A modal sits on the top layer, so cards drawn at the end of the page
+    stayed behind it (the user: talent and gear cards didn't show on desktop).
+  - **Rules** (`src/lib/wow/pvpCharacter.ts`, tested):
+    - **Gear:** `blizzardGear` turns Blizzard's equipment into the gear widgets' shape.
+      Slots go `FINGER_1` → `finger1`; enchant text drops "Enchanted: " and `|A…|a`; gems
+      come from sockets; a five-piece set with a 4-piece bonus is the tier set. Blizzard
+      names no icons, so `ItemIcon` / `ItemArt` fall back to the icon of Wowhead's tooltip
+      (`ItemTooltip.icon`).
+    - **Talents:** `blizzardPicks` turns Blizzard talents into picks. `id` is the tree's
+      node; a choice is named by its spell (`layNode` matches entries by id or `spellId`);
+      a tiered apex node comes once per tier, with ranks added up.
+    - **Season stats:** `bracketGroups` / `bracketRecord` lay out the season's ladders
+      (Shuffle counts rounds). `ladderHistory` lets a season title lift only its own
+      ladder's Elite (Gladiator: arena; Legend: Shuffle; Strategist and Battle Mender:
+      Blitz). Without it, a Battle Mender showed 3v3 as Gladiator.
+    - **Experience:** `rankOneTitles`, `experienceCounts` and `seasonHistory` read the
+      account-wide titles; a season's best is the character's own, else the account's,
+      marked "earned on another character". Rank 1 emblems carry the season id, as on the
+      user's reference.
+  - **Detailed gear:** GearDetailed takes `render` and `classId` from this answer, so it
+    skips `/pve/character`. Stats are sorted by percent, and those at 0 are left out.
 - **Detailed gear** (the user's design, 2026-11-30): `src/components/gear/GearDetailed.tsx`.
   `GearLoadout.tsx` switches Compact / Detailed in the run widget (one choice for the party,
   as the talents; both switches use `src/components/ViewSwitch.tsx`). The rules live in

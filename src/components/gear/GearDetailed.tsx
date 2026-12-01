@@ -16,11 +16,14 @@ import {
   type GearBySlot,
   type GearSlot,
   type GearStat,
+  type MinorStat,
   type SlotEnchant,
 } from '@/lib/wow/gear';
+import { enchantmentsQuery } from '@/lib/wow/enchantments';
 import { itemTooltipOptions, useItemTooltip } from '@/lib/wow/wowheadItem';
 import { useSpellTooltip } from '@/lib/wow/wowheadSpell';
 import { HoverIcon } from '@/components/HoverIcon';
+import { SectionTitle } from '@/components/SectionTitle';
 import { SpellCard } from '@/components/talents/TalentIcon';
 import { ItemCard, ItemIcon } from './ItemIcon';
 import styles from './GearDetailed.module.css';
@@ -45,8 +48,10 @@ const QUALITY = ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'art
  *   tooltip on hover), name in its quality's colour, item level, enchant, gems and
  *   embellishment.
  *
- * `/pve/character` is always asked for (the render); its gear is shown unless `items` is
- * given (a run's gear as worn in it). On a narrow page the render sits above one column.
+ * `/pve/character` is asked for the render and class, unless they are given (`render`,
+ * `classId`: the PvP character has its own); its gear is shown unless `items` is given (a
+ * run's gear as worn in it, or Blizzard's: pvpCharacter.ts). Stats show the highest first,
+ * those at nothing left out. On a narrow page the render sits above one column.
  */
 export function GearDetailed({
   region,
@@ -54,7 +59,10 @@ export function GearDetailed({
   name,
   items: given,
   itemLevel,
-  stats = [],
+  stats: allStats = [],
+  minorStats = [],
+  render: givenRender,
+  classId,
 }: {
   region: string;
   realm: string;
@@ -64,13 +72,24 @@ export function GearDetailed({
   itemLevel?: number | null;
   /** The secondary stats (`pvpGearStats`); none on PvE */
   stats?: readonly GearStat[];
+  /** Speed, Leech and Avoidance (`pvpMinorStats`), smaller under the stats; none on PvE */
+  minorStats?: readonly MinorStat[];
+  /** The full-body render, when the caller has it (null: none); else `/pve/character`'s */
+  render?: string | null;
+  /** The character's class (its scene), with `render` */
+  classId?: number | null;
 }) {
   const { t, locale } = useI18n();
-  const character = useQuery(pveCharacterQuery(region, realm, name));
+  const character = useQuery({
+    ...pveCharacterQuery(region, realm, name),
+    enabled: givenRender === undefined,
+  });
   const items = given ?? withGemIds(character.data?.gear?.items ?? {});
   const level = itemLevel ?? character.data?.gear?.itemLevelEquipped ?? null;
-  const render = character.data?.character.media?.mainRaw ?? null;
-  const scene = characterBackgroundUrl(character.data?.character.classId);
+  const render =
+    givenRender !== undefined ? givenRender : (character.data?.character.media?.mainRaw ?? null);
+  const scene = characterBackgroundUrl(classId ?? character.data?.character.classId);
+  const stats = allStats.filter((s) => s.rating > 0).sort((a, b) => b.percent - a.percent);
 
   // Every piece's tooltip, for its embellishment (each card on hover reuses it)
   const slots = Object.keys(items).filter((s) => items[s]);
@@ -83,7 +102,8 @@ export function GearDetailed({
     if (spell) embellished.set(s, spell);
   });
 
-  if (!given && character.isPending) return <div className={styles.skeleton} aria-busy />;
+  if (!given && givenRender === undefined && character.isPending)
+    return <div className={styles.skeleton} aria-busy />;
   if (!slots.length)
     return (
       <p className={styles.message}>{t(character.isError ? 'widget.unavailable' : 'gear.none')}</p>
@@ -101,7 +121,9 @@ export function GearDetailed({
       aria-label={t(stats.length ? 'gear.titleStats' : 'gear.title')}
     >
       <header className={styles.head}>
-        <h3 className={styles.title}>{t(stats.length ? 'gear.titleStats' : 'gear.title')}</h3>
+        <SectionTitle icon="nav/gear">
+          {t(stats.length ? 'gear.titleStats' : 'gear.title')}
+        </SectionTitle>
         {level != null && (
           <span className={styles.level}>
             {t('gear.itemLevel')} <strong>{level}</strong>
@@ -122,6 +144,23 @@ export function GearDetailed({
                   maximumFractionDigits: 2,
                 })}
               </strong>
+            </li>
+          ))}
+        </ul>
+      )}
+      {minorStats.length > 0 && (
+        <ul className={styles.minorStats}>
+          {minorStats.map((s) => (
+            <li key={s.key} className={styles.minorStat}>
+              <span className={styles.muted}>{t(`stat.${s.key}`)}</span>
+              <strong>
+                {(s.percent / 100).toLocaleString(locale.htmlLang, {
+                  style: 'percent',
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </strong>
+              <span className={styles.rating}>{s.rating.toLocaleString(locale.htmlLang)}</span>
             </li>
           ))}
         </ul>
@@ -151,21 +190,18 @@ export function GearDetailed({
         >
           {tier.length ? (
             <ul className={styles.chips}>
-              {tier.map(({ slot, item }) => {
-                const src = gameIconUrl(item.icon);
-                return (
-                  <li key={slot}>
-                    <HoverIcon
-                      label={`${slotName(slot)}: ${item.name}`}
-                      className={styles.chip}
-                      card={() => <ItemCard item={item} worn={worn} />}
-                    >
-                      {src && <img src={src} alt="" draggable={false} />}
-                      {slotName(slot)}
-                    </HoverIcon>
-                  </li>
-                );
-              })}
+              {tier.map(({ slot, item }) => (
+                <li key={slot}>
+                  <HoverIcon
+                    label={`${slotName(slot)}: ${item.name}`}
+                    className={styles.chip}
+                    card={() => <ItemCard item={item} worn={worn} />}
+                  >
+                    <ItemArt item={item} />
+                    {slotName(slot)}
+                  </HoverIcon>
+                </li>
+              ))}
             </ul>
           ) : (
             <p className={styles.muted}>{t('gear.none')}</p>
@@ -191,10 +227,9 @@ export function GearDetailed({
           {gems.length ? (
             <ul className={styles.gems}>
               {gems.map((g) => {
-                const src = gameIconUrl(g.icon);
                 const row = (
                   <>
-                    {src ? <img src={src} alt="" draggable={false} /> : <span />}
+                    <ItemArt item={{ item_id: g.id ?? 0, name: g.stats, icon: g.icon }} />
                     <span className={styles.count}>{t('gear.count', { count: g.count })}</span>
                     <span className={styles.gemText}>
                       <GemName id={g.id} fallback={g.stats} />
@@ -408,25 +443,31 @@ function Embellishment({ spellId }: { spellId: number }) {
 
 /**
  * An enchant: its icon and own name (the site's language, from Wowhead, without the "Enchant
- * Helm - " the slot beside it already says), Wowhead's tooltip of its item on hover
+ * Helm - " the slot beside it already says), Wowhead's tooltip of its item on hover. Raider.io
+ * names the item; Blizzard (the PvP character) only the enchantment, whose item Raidbots'
+ * enchantments name (enchantments.ts). Only an enchant found in neither shows the enchanted
+ * piece's card instead (it lists the enchant).
  */
 function Enchant({ enchant: e }: { enchant: SlotEnchant }) {
   const { locale } = useI18n();
-  const item = e.id ? { item_id: e.id, name: e.name, icon: e.icon, item_quality: 3 } : null;
+  const known = useQuery({
+    ...enchantmentsQuery(),
+    enabled: !e.id && e.enchantmentId != null,
+  }).data?.get(e.enchantmentId ?? -1);
+  const itemId = e.id ?? known?.itemId ?? null;
+  const icon = e.icon ?? known?.itemIcon ?? null;
+  const item = itemId ? { item_id: itemId, name: e.name, icon, item_quality: 3 } : null;
   const name = enchantShortName(useItemTooltip(item, locale.slug).data?.name ?? e.name);
-  const src = gameIconUrl(e.icon);
-  const content = (
-    <>
+  const src = gameIconUrl(icon);
+  return (
+    <HoverIcon
+      label={name}
+      className={styles.enchantEntry}
+      card={() => <ItemCard item={item ?? e.piece} />}
+    >
       {src && <img src={src} alt="" draggable={false} />}
       <span>{name}</span>
-    </>
-  );
-  return item ? (
-    <HoverIcon label={name} className={styles.enchantEntry} card={() => <ItemCard item={item} />}>
-      {content}
     </HoverIcon>
-  ) : (
-    <span className={styles.enchantEntry}>{content}</span>
   );
 }
 
@@ -453,6 +494,14 @@ function GemRow({
       {children}
     </HoverIcon>
   );
+}
+
+/** An item's picture: Raider.io's icon, else Wowhead's (Blizzard's gear names none) */
+function ItemArt({ item }: { item: MplusRunItem }) {
+  const { locale } = useI18n();
+  const fallback = useItemTooltip(item.icon || !item.item_id ? null : item, locale.slug).data?.icon;
+  const src = gameIconUrl(item.icon) ?? fallback;
+  return src ? <img src={src} alt="" draggable={false} /> : <span />;
 }
 
 /** A gem's name in the site's language (Wowhead's), else Raider.io's stats */

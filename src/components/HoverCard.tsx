@@ -8,7 +8,9 @@ const GAP = 8;
  * A card shown over an element (`anchor`) while it is hovered or focused: above it, or
  * below when there is no room above, kept inside the window. It is drawn at the end of the
  * page (a portal), so a scrolling or clipping parent (the large leaderboard scrolls
- * sideways) can't cut it. Its place is set on two custom properties, `--card-x` and
+ * sideways) can't cut it. Inside an open modal dialog (the PvP character overlay) it is
+ * drawn in the dialog instead: a modal sits on the browser's top layer, above anything at
+ * the end of the page (the user found the talent and gear cards hidden behind it). Its place is set on two custom properties, `--card-x` and
  * `--card-y`: values only known once the card and the anchor are measured.
  */
 export function HoverCard({
@@ -38,10 +40,11 @@ export function HoverCard({
     el.dataset.placed = '';
   });
 
+  const host = anchor.current?.closest('dialog') ?? document.body;
   return createPortal(
     <div ref={card} id={id} role="tooltip" className={styles.card}>
       {children}
     </div>,
-    document.body,
+    host,
   );
 }

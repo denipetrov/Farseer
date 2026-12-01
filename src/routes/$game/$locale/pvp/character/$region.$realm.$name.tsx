@@ -1,14 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { Muted, Page, PageTitle, Panel } from '@/components/Page';
-import { regionLabel } from '@/i18n/labels';
-import { useI18n } from '@/i18n/useI18n';
-import { realmLabel } from '@/lib/wow/regions';
+import { Page } from '@/components/Page';
+import { PvpCharacterView } from '@/components/pvp/character/PvpCharacterView';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 
 /**
- * A PvP character: `/<lang>/pvp/character/<region>/<realm slug>/<name>`. Opening one makes
- * it the menu Character link's target (preference `lastPvpCharacter`).
+ * A PvP character: `/<lang>/pvp/character/<region>/<realm slug>/<name>` (PvpCharacterView;
+ * on desktop a name on the boards opens the same view over the page instead). Opening one
+ * makes it the menu Character link's target (preference `lastPvpCharacter`).
  */
 export const Route = createFileRoute('/$game/$locale/pvp/character/$region/$realm/$name')({
   component: CharacterPage,
@@ -16,7 +15,6 @@ export const Route = createFileRoute('/$game/$locale/pvp/character/$region/$real
 
 function CharacterPage() {
   const { region, realm, name } = Route.useParams();
-  const { t } = useI18n();
   const { setPreference } = usePreferences();
 
   useEffect(() => {
@@ -25,13 +23,12 @@ function CharacterPage() {
 
   return (
     <Page>
-      <PageTitle>{name}</PageTitle>
-      <Muted>
-        {realmLabel(realm)} · {regionLabel(t, region)}
-      </Muted>
-      <Panel>
-        <Muted>{t('character.placeholder')}</Muted>
-      </Panel>
+      <PvpCharacterView
+        key={`${region}/${realm}/${name}`}
+        region={region}
+        realm={realm}
+        name={name}
+      />
     </Page>
   );
 }

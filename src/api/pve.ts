@@ -555,7 +555,13 @@ export interface MplusRunItem {
   enchant?: number;
   gems?: number[];
   /** `id`: the enchant's item (its scroll or kit): Wowhead names it and has its tooltip */
-  enchants_detail?: { id?: number; name: string; icon?: string }[];
+  enchants_detail?: {
+    id?: number;
+    name: string;
+    icon?: string;
+    /** Blizzard's enchantment id (the PvP character's): enchantments.ts names its item */
+    enchantmentId?: number;
+  }[];
 }
 
 /** One of a run's players, as Raider.io gives them (what the run page reads) */

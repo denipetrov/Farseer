@@ -4,6 +4,7 @@
  */
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { PvpBoard, PvpBracket } from '@/lib/pvpBoards';
+import type { PvpStatistics } from '@/lib/wow/gear';
 import { api } from '.';
 
 export {
@@ -415,3 +416,170 @@ export const leaderboardQuery = ({
       ),
     staleTime: 60_000,
   });
+
+/** A name with Blizzard's id */
+export interface NamedRef {
+  id: number;
+  name: string;
+}
+
+/** One of the character's ladders this season (`/pvp/character` `brackets`) */
+export interface PvpCharacterBracket {
+  /** As Blizzard names the ladder: `3v3`, `shuffle-paladin-holy`, `blitz-paladin-holy` */
+  bracket: string;
+  rating: number;
+  played: number;
+  won: number;
+  lost: number;
+  /** Shuffle and Blitz: the spec the ladder is for */
+  specialization: NamedRef | null;
+  /** Solo Shuffle: the rounds behind the match record */
+  rounds: { played: number; won: number; lost: number } | null;
+  /** The place on the ladder (Rankwarden's last sweep); null when not tracked */
+  rank: number | null;
+  previousRating: number | null;
+}
+
+/** A selected talent: `id` is the talent tree's node; a tiered node comes once per tier */
+export interface BlizzardTalent {
+  id: number;
+  rank: number;
+  tooltip?: {
+    talent?: { id: number; name: string };
+    spell_tooltip?: { spell?: { id: number; name: string } };
+  };
+  /** Given for free (a tree's starting talent) */
+  default_points?: number;
+}
+
+export interface BlizzardPvpTalentSlot {
+  slotNumber: number;
+  selected: {
+    talent?: { id: number; name: string };
+    spell_tooltip?: { spell?: { id: number; name: string } };
+  } | null;
+}
+
+/** One equipped item, as Blizzard gives it (only what Farseer reads) */
+export interface BlizzardItem {
+  item: { id: number };
+  /** `HEAD`, `FINGER_1`, `MAIN_HAND`, … */
+  slot: { type: string; name: string };
+  name: string;
+  bonus_list?: number[];
+  enchantments?: { display_string?: string; enchantment_id?: number }[];
+  sockets?: { item?: { id: number; name: string }; display_string?: string }[];
+  set?: {
+    item_set?: { id: number; name: string };
+    items?: { item: { id: number; name: string }; is_equipped?: boolean }[];
+    effects?: { required_count?: number }[];
+  };
+  level?: { value: number };
+  /** `POOR` … `EPIC`, `LEGENDARY`, `ARTIFACT`, `HEIRLOOM` */
+  quality?: { type: string };
+  /** "Unique-Equipped: Embellished (2)" on an embellished piece */
+  limit_category?: string;
+  spells?: { spell?: { id: number; name: string } }[];
+}
+
+/** A PvP title the account earned (`pvpHistory`), newest first */
+export interface PvpHistoryEntry {
+  achievementId: number;
+  /** In English: `Duelist: Midnight Season 2` */
+  name: string;
+  /** combatant … elite, gladiator, legend, strategist, battle-mender, rank-one */
+  tier: string;
+  division: 1 | 2 | null;
+  expansion: string | null;
+  seasonNumber: number | null;
+  seasonId: number | null;
+  /** A Rank 1 title's ladder: `3v3`, `2v2`, `rbg`, `shuffle`, `blitz` */
+  bracket: string | null;
+  completedAt: string;
+  /** Achievements are account-wide: false when another character of the account earned it */
+  earnedByThisCharacter: boolean;
+}
+
+/** `GET /pvp/character` (Blizzard's, in the language asked) */
+export interface PvpCharacter {
+  region: string;
+  locale: string;
+  seasonId: number | null;
+  character: {
+    id: number;
+    name: string;
+    realm: { id: number; name: string; slug: string };
+    faction: 'alliance' | 'horde' | null;
+    level: number;
+    gender: { type: string; name: string } | null;
+    race: NamedRef;
+    class: NamedRef;
+    activeSpec: NamedRef | null;
+    /** `displayString` holds `{name}` where the name goes */
+    activeTitle: { id: number; name: string; displayString: string } | null;
+    guild: NamedRef | null;
+    averageItemLevel: number | null;
+    equippedItemLevel: number | null;
+    lastLoginAt: string | null;
+  };
+  media: { avatar: string | null; mainRaw: string | null } | null;
+  brackets: PvpCharacterBracket[];
+  honor: { level: number | null; honorableKills: number | null } | null;
+  specializations: {
+    activeSpecialization: NamedRef | null;
+    activeHeroTalentTree: NamedRef | null;
+    specializations: {
+      specialization: NamedRef;
+      pvpTalentSlots: BlizzardPvpTalentSlot[];
+      loadout: {
+        talentLoadoutCode: string | null;
+        heroTalentTree: NamedRef | null;
+        classTalents: BlizzardTalent[];
+        specTalents: BlizzardTalent[];
+        heroTalents: BlizzardTalent[];
+      } | null;
+    }[];
+  } | null;
+  statistics: PvpStatistics | null;
+  highestRatings: { '2v2': number | null; '3v3': number | null; '5v5': number | null } | null;
+  equipment: { items: BlizzardItem[] } | null;
+  pvpHistory: PvpHistoryEntry[];
+  /** When Blizzard was last asked */
+  fetchedAt: string;
+  /** Served past its freshness (Blizzard could not be asked) */
+  stale: boolean;
+}
+
+export const pvpCharacterQuery = (
+  region: string,
+  realm: string,
+  name: string,
+  /** Blizzard's language code: `en_US` (`Locale.code`) */
+  locale: string,
+) =>
+  queryOptions({
+    queryKey: ['pvp', 'character', region, realm, name.toLowerCase(), locale],
+    queryFn: ({ signal }) => fetchPvpCharacter(region, realm, name, locale, false, signal),
+    staleTime: 5 * 60_000,
+  });
+
+/** The character, from Blizzard now (`forceRefresh`) or from Soulseeker's cache */
+export const fetchPvpCharacter = (
+  region: string,
+  realm: string,
+  name: string,
+  locale: string,
+  forceRefresh: boolean,
+  signal?: AbortSignal,
+) =>
+  api.get<PvpCharacter>(
+    '/pvp/character',
+    {
+      region,
+      realmSlug: realm,
+      characterName: name,
+      locale,
+      forceRefresh: forceRefresh || undefined,
+    },
+    signal,
+  );

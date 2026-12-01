@@ -27,6 +27,7 @@ import {
   type Talent,
 } from '@/lib/mplusRun';
 import { iconUrl } from '@/lib/assets';
+import { relativeTime } from '@/lib/relativeTime';
 import { useSite } from '@/lib/site';
 import { classColorKey } from '@/lib/wow/classes';
 import { wowheadTalentUrl } from '@/lib/wow/talents';
@@ -123,7 +124,7 @@ export function MplusRunWidget({
           {data.completed_at && data.clear_time_ms != null && (
             <span>
               {t('run.cleared', {
-                when: relative(data.completed_at, locale.htmlLang),
+                when: relativeTime(data.completed_at, locale.htmlLang),
                 // The timer's seconds, never rounded up
                 time: preciseClock(data.clear_time_ms).slice(0, 8),
               })}
@@ -324,23 +325,6 @@ function LoadoutLink({ member: m }: { member: MplusRunMember }) {
       <NavGlyph icon="nav/external" />
     </span>
   );
-}
-
-/** "3 weeks ago", in the page's language */
-function relative(iso: string, lang: string): string {
-  const seconds = (Date.parse(iso) - Date.now()) / 1000;
-  const steps: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['year', 31_536_000],
-    ['month', 2_592_000],
-    ['week', 604_800],
-    ['day', 86_400],
-    ['hour', 3_600],
-    ['minute', 60],
-  ];
-  const fmt = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
-  for (const [unit, size] of steps)
-    if (Math.abs(seconds) >= size) return fmt.format(Math.round(seconds / size), unit);
-  return fmt.format(Math.round(seconds), 'second');
 }
 
 /** The player: spec icon, the name in the class colour linking to their Mythic+ page */

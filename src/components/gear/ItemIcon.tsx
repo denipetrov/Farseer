@@ -22,7 +22,10 @@ export function ItemIcon({
   /** The names of the set pieces the player wears: the card's set line counts them */
   worn?: readonly string[];
 }) {
-  const src = gameIconUrl(item.icon);
+  const { locale } = useI18n();
+  // Blizzard's gear names no icon: Wowhead's (the same tooltip the card shows)
+  const fallback = useItemTooltip(item.icon ? null : item, locale.slug).data?.icon;
+  const src = gameIconUrl(item.icon) ?? fallback;
   const quality = QUALITY[item.item_quality ?? 1];
   return (
     <HoverIcon

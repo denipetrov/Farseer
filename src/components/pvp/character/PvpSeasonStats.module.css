@@ -1,0 +1,219 @@
+/* The season's ladders: a row each, tinted with its rank's colour (data-rank, gameColors.css) */
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  container-type: inline-size;
+}
+
+/* A bracket's title: its picture (icons/pvp/brackets, as it is) and name */
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.groupTitle > img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The row takes its rank's colour (currentColor) for its edge, tint, name and rating */
+.row {
+  display: grid;
+  grid-template-columns: auto 7rem auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, currentColor 35%, var(--color-border-muted));
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, currentColor 14%, var(--color-surface)),
+    var(--color-surface) 60%
+  );
+}
+
+/* The spec's (Shuffle, Blitz) or class's icon and the rank's emblem, side by side */
+.icon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.tier {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The rating, its change beside it */
+.ratingCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend[data-direction='up'] {
+  color: var(--color-success);
+}
+
+.trend[data-direction='down'] {
+  color: var(--color-danger);
+}
+
+/* A triangle up (green) or down (red), as the leaderboards' trend */
+.arrow {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.trend[data-direction='down'] .arrow {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.rating {
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts dd[data-rank] {
+  color: currentColor;
+}
+
+.place {
+  color: var(--color-rank-challenger);
+}
+
+.won {
+  color: var(--color-success);
+}
+
+.lost {
+  color: var(--color-danger);
+}
+
+/* The win rate as the leaderboards colour it (winRateTier): under 50% red, to 55% grey, above green */
+.share {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+}
+
+.share[data-tier='low'] {
+  color: var(--color-danger);
+}
+
+.share[data-tier='high'] {
+  color: var(--color-success);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Narrow: the facts under the rating */
+@container (max-width: 36rem) {
+  .row {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .facts {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/* Within Rank 1 range: the emblem as it is, an "i" on its corner with the note on hover */
+.rankOne {
+  position: relative;
+  display: inline-block;
+}
+
+.rankOneInfo {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--color-rank-rank-one);
+  border-radius: 50%;
+  background: var(--color-bg-sunken);
+  color: var(--color-rank-rank-one);
+  font-family: Georgia, serif;
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.rankOneInfo:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

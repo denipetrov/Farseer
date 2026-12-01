@@ -192,12 +192,18 @@ function layNode(
     ? node.entries.reduce((sum, e) => sum + (e.maxRanks ?? 1), 0)
     : (node.maxRanks ?? node.entries[0]?.maxRanks ?? 1);
   // Raider.io names the picked talent by its entry's id (its own list's order may differ)
-  const pickedId = pick?.node.entries[pick.entryIndex]?.id;
+  // Or by its spell (Blizzard's loadouts name the talent picked, not the entry: pvpCharacter.ts)
+  const pickedEntry = pick?.node.entries[pick.entryIndex];
+  const pickedId = pickedEntry?.id;
+  const pickedSpell = pickedEntry?.spell?.id;
   const picked = !pick
     ? null
     : tiered
       ? (node.entries[0] ?? null)
-      : (node.entries.find((e) => e.id === pickedId) ??
+      : (node.entries.find(
+          (e) =>
+            (pickedId != null && e.id === pickedId) || (!!pickedSpell && e.spellId === pickedSpell),
+        ) ??
         node.entries[pick.entryIndex] ??
         node.entries[0] ??
         null);

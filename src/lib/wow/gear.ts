@@ -95,13 +95,39 @@ interface RatedStat {
   value?: number | null;
 }
 
+/** The tertiary stats, shown smaller under the secondary ones (the user, 2026-12-01) */
+export const MINOR_STAT_KEYS = ['speed', 'lifesteal', 'avoidance'] as const;
+export type MinorStatKey = (typeof MINOR_STAT_KEYS)[number];
+
+export interface MinorStat {
+  key: MinorStatKey;
+  rating: number;
+  percent: number;
+}
+
 /** `/pvp/character`'s `statistics`, the part the stats read */
 export interface PvpStatistics {
+  speed?: RatedStat | null;
+  lifesteal?: RatedStat | null;
+  avoidance?: RatedStat | null;
   meleeCrit?: RatedStat | null;
   meleeHaste?: RatedStat | null;
   mastery?: RatedStat | null;
   versatility?: number | null;
   versatilityDamageDoneBonus?: number | null;
+}
+
+/**
+ * Blizzard's tertiary stats (Speed, Leech, Avoidance), all three always, nothing as 0: the
+ * smaller row under the secondary stats
+ */
+export function pvpMinorStats(stats: PvpStatistics | null | undefined): MinorStat[] {
+  if (!stats) return [];
+  return MINOR_STAT_KEYS.map((key) => ({
+    key,
+    rating: stats[key]?.rating ?? 0,
+    percent: stats[key]?.value ?? 0,
+  }));
 }
 
 /**
@@ -147,6 +173,10 @@ export interface SlotEnchant {
   /** Raider.io's English name ("Enchant Helm - Empowered Hex of Leeching") */
   name: string;
   icon: string | null;
+  /** Blizzard's enchantment id, when there is no `id` (enchantments.ts finds the item) */
+  enchantmentId: number | null;
+  /** The enchanted piece: its tooltip (which lists the enchant) when there is no `id` */
+  piece: MplusRunItem;
 }
 
 /** Every enchant worn, in paper doll order (a piece may have more than one) */
@@ -157,6 +187,8 @@ export const slotEnchants = (items: GearBySlot): SlotEnchant[] =>
       id: e.id ?? null,
       name: gameText(e.name),
       icon: e.icon ?? null,
+      enchantmentId: e.enchantmentId ?? null,
+      piece: items[slot]!,
     })),
   );
 

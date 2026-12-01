@@ -39,6 +39,7 @@ import { winRateTier } from '@/lib/wow/winRate';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { WidgetFooter, WidgetFrame, WidgetHeader, WidgetTitle } from './Widget';
 import type { WidgetSize } from './WidgetGrid';
+import { PvpCharacterLink } from '@/components/pvp/character/PvpCharacterOverlay';
 import styles from './LeaderboardWidget.module.css';
 
 /** PvP character pages exist for these regions only (Blizzard's PvP API has no China) */
@@ -450,7 +451,6 @@ function PlayerCell({
   withRealm: boolean;
 }) {
   const { t } = useI18n();
-  const site = useSite();
   const { assetStyle: style } = usePreferences().preferences;
   const race = entry.raceId ?? entry.race;
   const gender = entry.gender ?? undefined;
@@ -493,18 +493,14 @@ function PlayerCell({
         )}
         {linkable ? (
           <span className={styles.nameLink}>
-            <Link
-              to="/$game/$locale/pvp/character/$region/$realm/$name"
-              params={{
-                ...site,
-                region: entry.region,
-                realm: entry.realmSlug!,
-                name: entry.characterName!,
-              }}
+            <PvpCharacterLink
+              region={entry.region}
+              realm={entry.realmSlug!}
+              name={entry.characterName!}
               data-class-color={classColor}
             >
               {name}
-            </Link>
+            </PvpCharacterLink>
           </span>
         ) : (
           <span className={styles.name} data-class-color={classColor}>

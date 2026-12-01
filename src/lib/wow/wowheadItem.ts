@@ -11,7 +11,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { MplusRunItem } from '@/api/pve';
 import type { LocaleSlug } from '@/i18n/locales';
-import { WOWHEAD_LOCALE } from './wowheadSpell';
+import { WOWHEAD_LOCALE, wowheadIconUrl } from './wowheadSpell';
 import { wowheadTooltipHtml } from './wowheadTooltipHtml';
 
 const TOOLTIP = 'https://nether.wowhead.com/tooltip/item';
@@ -31,6 +31,8 @@ export interface ItemTooltip {
   html: string | null;
   /** The item's name in the site's language */
   name: string | null;
+  /** The item's icon on Wowhead (Blizzard's gear names none: the PvP character's) */
+  icon: string | null;
   /** The embellishment's spell, when the item is embellished (`embellishmentSpell`) */
   embellishment: number | null;
 }
@@ -56,11 +58,16 @@ export const itemTooltipOptions = (item: MplusRunItem | null, locale: LocaleSlug
       const url = `${TOOLTIP}/${item!.item_id}?dataEnv=1&locale=${WOWHEAD_LOCALE[locale]}${params ? `&${params}` : ''}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`Wowhead item ${item!.item_id}: ${res.status}`);
-      const { tooltip, name } = (await res.json()) as { tooltip?: unknown; name?: unknown };
+      const { tooltip, name, icon } = (await res.json()) as {
+        tooltip?: unknown;
+        name?: unknown;
+        icon?: unknown;
+      };
       const raw = typeof tooltip === 'string' ? tooltip : '';
       return {
         html: raw ? wowheadTooltipHtml(raw) : null,
         name: typeof name === 'string' && name.trim() ? name : null,
+        icon: typeof icon === 'string' ? (wowheadIconUrl(icon) ?? null) : null,
         embellishment: embellishmentSpell(raw),
       };
     },

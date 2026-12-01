@@ -5,6 +5,7 @@ import {
   gameText,
   gemCounts,
   pvpGearStats,
+  pvpMinorStats,
   slotEnchants,
   tierPieces,
   withGemIds,
@@ -106,9 +107,12 @@ describe('slotEnchants', () => {
       feet: item('Boots', { enchants_detail: [{ id: 3, name: 'Enchant Boots - Lynx' }] }),
       head: item('Helm', { enchants_detail: [{ id: 1, name: '|cnIQ4:Hex|r', icon: 'x' }] }),
     });
-    expect(enchants).toEqual([
-      { slot: 'head', id: 1, name: 'Hex', icon: 'x' },
-      { slot: 'feet', id: 3, name: 'Enchant Boots - Lynx', icon: null },
+    expect(enchants.map(({ piece, ...rest }) => [rest, piece.name])).toEqual([
+      [{ slot: 'head', id: 1, name: 'Hex', icon: 'x', enchantmentId: null }, 'Helm'],
+      [
+        { slot: 'feet', id: 3, name: 'Enchant Boots - Lynx', icon: null, enchantmentId: null },
+        'Boots',
+      ],
     ]);
   });
 });
@@ -119,5 +123,22 @@ describe('enchantShortName', () => {
       'Empowered Hex of Leeching',
     );
     expect(enchantShortName("Rite of the Hash'ey")).toBe("Rite of the Hash'ey");
+  });
+});
+
+describe('pvpMinorStats', () => {
+  it('reads Speed, Leech and Avoidance, a missing one as 0', () => {
+    expect(
+      pvpMinorStats({
+        speed: { rating: 98, value: 8.52 },
+        lifesteal: null,
+        avoidance: { rating: 0, value: 0 },
+      }),
+    ).toEqual([
+      { key: 'speed', rating: 98, percent: 8.52 },
+      { key: 'lifesteal', rating: 0, percent: 0 },
+      { key: 'avoidance', rating: 0, percent: 0 },
+    ]);
+    expect(pvpMinorStats(null)).toEqual([]);
   });
 });
