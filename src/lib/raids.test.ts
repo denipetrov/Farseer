@@ -6,6 +6,7 @@ import {
   firstKills,
   currentExpansionRaids,
   latestRaid,
+  liveRaids,
   openedRaids,
   validateRaidRankingsSearch,
   validateRaidSearch,
@@ -83,6 +84,31 @@ describe('currentExpansionRaids', () => {
       'tier',
     ]);
     expect(currentExpansionRaids([])).toEqual([]);
+  });
+});
+
+describe('liveRaids', () => {
+  const raid = (slug: string, bosses: number, start: string, end: string) =>
+    ({
+      slug,
+      encounters: Array.from({ length: bosses }),
+      starts: { eu: start },
+      ends: { eu: end },
+    }) as unknown as Raid;
+
+  it('keeps the raids on now, newest first, a tier’s main raid before its small ones', () => {
+    const raids = [
+      raid('tier-mn-1', 9, '2026-03-18', '2026-08-19'),
+      raid('the-tidebound-grotto', 1, '2026-08-19', '2030-01-01'),
+      raid('the-unbinding-of-kithix', 1, '2026-10-14', '2030-01-01'),
+      raid('the-venomous-abyss', 8, '2026-08-19', '2030-01-01'),
+      raid('next', 8, '2027-03-01', '2030-01-01'),
+    ];
+    expect(liveRaids(raids, new Date('2026-12-02')).map((r) => r.slug)).toEqual([
+      'the-unbinding-of-kithix',
+      'the-venomous-abyss',
+      'the-tidebound-grotto',
+    ]);
   });
 });
 

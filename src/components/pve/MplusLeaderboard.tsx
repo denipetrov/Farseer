@@ -38,6 +38,7 @@ import { raceIconUrl } from '@/lib/wow/races';
 import { scoreColor } from '@/lib/wow/mplusScoreColor';
 import { specIconUrl } from '@/lib/wow/specs';
 import { usePreferences } from '@/preferences/PreferencesProvider';
+import { PveCharacterLink } from '@/components/character/characterLinks';
 import styles from './MplusLeaderboard.module.css';
 
 /** Rows a page: the full board's 50, a home widget's 10 */
@@ -245,7 +246,6 @@ function Row({
   top: number | undefined;
 }) {
   const { t, locale } = useI18n();
-  const site = useSite();
   const { assetStyle: style } = usePreferences().preferences;
   const p = entry.profile;
   const cls = p?.classId ?? p?.className;
@@ -279,18 +279,14 @@ function Row({
             )}
           </span>
           <span className={styles.nameLink}>
-            <Link
-              to="/$game/$locale/pve/character/$region/$realm/$name"
-              params={{
-                ...site,
-                region: entry.region,
-                realm: entry.realmSlug,
-                name: entry.characterName,
-              }}
+            <PveCharacterLink
+              region={entry.region}
+              realm={entry.realmSlug}
+              name={entry.characterName}
               data-class-color={classColorKey(cls)}
             >
               {entry.characterName}
-            </Link>
+            </PveCharacterLink>
           </span>
           {!compact && <span className={styles.realm}>{entry.realmName}</span>}
         </span>

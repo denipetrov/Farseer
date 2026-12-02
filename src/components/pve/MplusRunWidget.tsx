@@ -31,6 +31,7 @@ import { relativeTime } from '@/lib/relativeTime';
 import { useSite } from '@/lib/site';
 import { classColorKey } from '@/lib/wow/classes';
 import { wowheadTalentUrl } from '@/lib/wow/talents';
+import { PveCharacterLink } from '@/components/character/characterLinks';
 import styles from './MplusRunWidget.module.css';
 
 const ITEM_LEVEL_ART = iconUrl('info/item-level');
@@ -329,19 +330,19 @@ function LoadoutLink({ member: m }: { member: MplusRunMember }) {
 
 /** The player: spec icon, the name in the class colour linking to their Mythic+ page */
 function Player({ member: m }: { member: MplusRunMember }) {
-  const site = useSite();
   const c = m.character;
   return (
     <span className={styles.player}>
       {c.spec && <SpecIcon spec={c.spec.id} cls={c.class.id} size="sm" />}
-      <Link
+      <PveCharacterLink
         className={styles.name}
         data-class-color={classColorKey(c.class.id)}
-        to="/$game/$locale/pve/character/$region/$realm/$name"
-        params={{ ...site, region: c.region.slug, realm: c.realm.slug, name: c.name }}
+        region={c.region.slug}
+        realm={c.realm.slug}
+        name={c.name}
       >
         {c.name}
-      </Link>
+      </PveCharacterLink>
     </span>
   );
 }

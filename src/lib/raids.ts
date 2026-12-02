@@ -118,3 +118,18 @@ export const bossesDefeated = (
   const slugs = new Set((defeated ?? []).map((d) => d.slug));
   return encounters.filter((e) => slugs.has(e.slug)).length;
 };
+
+/**
+ * The raids on now: opened and not yet ended, the newest first, a tier's main raid before
+ * the small ones that opened with it (more bosses first). The PvE character's header shows
+ * these until a raid is chosen (the user, 2026-12-02: Kith'ix, The Venomous Abyss, The
+ * Tidebound Grotto).
+ */
+export function liveRaids(raids: readonly Raid[], now: Date = new Date()): Raid[] {
+  // An end not set yet: the raid is on
+  const endsAt = (raid: Raid) =>
+    Math.max(...Object.values(raid.ends).map((e) => (e ? Date.parse(e) : Infinity)), -Infinity);
+  return openedRaids(raids, now)
+    .filter((r) => endsAt(r) > now.getTime())
+    .sort((a, b) => openedAt(b) - openedAt(a) || b.encounters.length - a.encounters.length);
+}

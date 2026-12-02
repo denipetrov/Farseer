@@ -635,35 +635,150 @@ export const mplusRunQuery = (runId: number, season?: string) =>
  * gear equipped now. Only what Farseer reads is typed; the run lists, raids and scores are
  * there too.
  */
+/** A Mythic+ run as the character's lists give it (`/pve/character`, Raider.io's names) */
+export interface PveRun {
+  dungeon: string;
+  mythic_level: number;
+  completed_at: string;
+  clear_time_ms: number;
+  par_time_ms: number | null;
+  /** 0: over the timer; 1 to 3: timed, by how much */
+  num_keystone_upgrades: number | null;
+  score: number;
+  icon_url: string | null;
+  background_image_url: string | null;
+  /** Raider.io's page of the run: its id is in it (`pveRunId`) */
+  url: string | null;
+  affixes: { id: number; icon_url: string | null; wowhead_url: string | null }[];
+  spec: { id: number } | null;
+  role: 'tank' | 'healer' | 'dps' | string | null;
+}
+
+/** A season's scores: `all`, `tank`, `healer`, `dps`, `spec_0`…; Raider.io's colour for each */
+export interface PveSeasonScores {
+  season: string;
+  scores: Partial<Record<string, number>>;
+  colors: Partial<Record<string, string>>;
+  /** Within the top 0.1% or 1% of the region; null below, or without cutoffs */
+  topPercent: { percent: number; minScore: number } | null;
+}
+
+/** World, region and realm ranks: 0 when unranked */
+export interface PveRank {
+  world: number;
+  region: number;
+  realm: number;
+}
+
+/**
+ * `GET /pve/character` (the whole page): Raider.io's profile with Blizzard's renders, the gear
+ * and talents equipped now, the Mythic+ scores, ranks and runs. Only what Farseer reads is
+ * typed; the raids are there too.
+ */
 export interface PveCharacter {
   region: string;
   realmSlug: string;
   character: {
     name: string;
+    race?: string | null;
+    raceId?: number | null;
+    class?: string | null;
     classId?: number | null;
+    activeSpecName?: string | null;
     activeSpecId?: number | null;
+    gender?: string | null;
     faction: string | null;
+    /** The realm's display name */
+    realm?: string;
+    achievementPoints?: number | null;
     /** `mainRaw`: the full-body render (1600 × 1200, transparent, the figure centred) */
     media?: { avatar: string; mainRaw: string | null } | null;
   };
+  guild?: { name: string; realm: string | null } | null;
   gear?: {
     itemLevelEquipped: number | null;
     /** Keyed by slot; enchants and gems as details only (no `enchant` / `gems` ids) */
     items: Partial<Record<string, MplusRunItem>>;
   } | null;
+  /** The active loadout: the trees' picks in Raider.io's shape, and its code */
+  talentLoadout?: {
+    loadout_spec_id?: number;
+    loadout_text?: string | null;
+    class_talents?: MplusTalentPick[];
+    spec_talents?: MplusTalentPick[];
+    hero_talents?: MplusTalentPick[];
+  } | null;
+  heroTalents?: string | null;
+  heroTalentId?: number | null;
+  /** The current expansion's raids by slug: "8/8 M", and the bosses killed per difficulty */
+  raidProgression?: Partial<
+    Record<
+      string,
+      {
+        summary: string;
+        total_bosses: number;
+        normal_bosses_killed: number;
+        heroic_bosses_killed: number;
+        mythic_bosses_killed: number;
+      }
+    >
+  >;
+  /** Ahead of the Curve and Cutting Edge, when earned (dates), by raid */
+  raidAchievementCurve?: { raid: string; aotc?: string | null; cutting_edge?: string | null }[];
+  /** The current season, then the previous one (or only the season asked for) */
+  mythicPlusScores?: PveSeasonScores[];
+  /** `overall`, `class`, `tank`, `healer`, `dps`, `class_tank`…, `spec_<id>` (current season) */
+  mythicPlusRanks?: Partial<Record<string, PveRank>> | null;
+  mythicPlusBestRuns?: PveRun[];
+  mythicPlusRecentRuns?: PveRun[];
+  mythicPlusHighestLevelRuns?: PveRun[];
+  mythicPlusWeeklyHighestLevelRuns?: PveRun[];
+  /** When the oldest Raider.io part was fetched */
+  fetchedAt?: string;
+  stale?: boolean;
 }
+
+/** The character, the whole page, from Soulseeker's cache or Raider.io now (`forceRefresh`) */
+export const fetchPveCharacter = (
+  region: string,
+  realm: string,
+  name: string,
+  forceRefresh = false,
+  signal?: AbortSignal,
+) =>
+  api.get<PveCharacter>(
+    '/pve/character',
+    { region, realmSlug: realm, characterName: name, forceRefresh: forceRefresh || undefined },
+    signal,
+  );
 
 export const pveCharacterQuery = (region: string, realm: string, name: string) =>
   queryOptions({
     queryKey: ['pve', 'character', region, realm, name.toLowerCase()],
-    queryFn: ({ signal }) =>
-      api.get<PveCharacter>(
-        '/pve/character',
-        { region, realmSlug: realm, characterName: name },
-        signal,
-      ),
+    queryFn: ({ signal }) => fetchPveCharacter(region, realm, name, false, signal),
     // Soulseeker keeps it a while; a visit needs it once
     staleTime: 10 * 60_000,
+  });
+
+/**
+ * One Mythic+ season's scores of the character (`mplusSeasonScore`): only the scores, the
+ * runs and ranks being the whole page's (the current season's)
+ */
+export const pveCharacterSeasonQuery = (
+  region: string,
+  realm: string,
+  name: string,
+  season: string,
+) =>
+  queryOptions({
+    queryKey: ['pve', 'character', region, realm, name.toLowerCase(), 'season', season],
+    queryFn: ({ signal }) =>
+      api.get<Pick<PveCharacter, 'mythicPlusScores'>>(
+        '/pve/character',
+        { region, realmSlug: realm, characterName: name, mplusSeasonScore: season },
+        signal,
+      ),
+    staleTime: 30 * 60_000,
   });
 
 /** A guild as the PvE boards name it. Fields other than `id` are null for a guild not stored. */

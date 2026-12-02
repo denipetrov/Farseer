@@ -587,6 +587,64 @@ below).
   `src/components/talents/TalentTreeCompact.tsx` (a titled row of one tree's `TalentIcon`s),
   sharing `compactSection.module.css`; `HoverIcon` (`src/components/HoverIcon.tsx`) is the
   icon with a delayed card both use.
+- **PvE character** (the user's design, 2026-12-02): `src/components/pve/character/`.
+  - **One overlay for both sides:** `PvpCharacterOverlayProvider` holds `{ who, mode }`.
+    `PvpCharacterLink` and `PveCharacterLink` (`src/components/character/characterLinks.tsx`)
+    open its PvP or PvE side on desktop (mouse or trackpad); on a touch screen they go to
+    the page. PvE names on the Mythic+ characters board, the runs board and the run
+    widget's players use `PveCharacterLink`.
+    - **Switch:** `CharacterModeSwitch` (the header's art) flips the side in place in the
+      overlay (`OverlaySwitchContext`) and goes to the other page elsewhere. Contexts
+      live in `characterOverlayContext.ts`, and the links have their own file, so the run
+      widget does not import the overlay (which imports the PvE view, which imports the
+      run widget: a cycle).
+  - **View:** `PveCharacterView` (page `/pve/character/...`, overlay h2) uses
+    `PvpCharacterView.module.css` for its header, tabs and panels, so the two views look
+    alike. Header: render in the class scene, the name in the class colour, Refresh
+    (`fetchPveCharacter(..., forceRefresh)`, the same 3 s lockout), Armory, Updated (from
+    `fetchedAt`), race / class / spec / hero icons, realm (REGION), guild. Tabs: Summary,
+    Mythic+, Gear, Talents. Sections in the user's order: Mythic+ Progression, (raids:
+    next), GearDetailed (`withGemIds`, render and class given), TalentTreesFull
+    (`talentLoadout` class + spec + hero picks, Copy `loadout_text`, Wowhead).
+  - **Header lines** (the user, 2026-12-02; PvP and PvE alike): beside the render, top to
+    bottom: the name; realm and guild; the icons; Refresh and Armory; "Updated …". The
+    render (`.portrait`) is square and stretches to the header's height, never under 9rem
+    (the user saw it fall shorter than the lines, 2026-12-02); on a phone it is full width,
+    14rem tall. Both modes have stats boxes on the right, level with its middle
+    (`.stats { flex: 1 }`); they go under the name under a 48rem view
+    (`.header:has(.stats)` wraps). The stat styles live in the shared
+    `PvpCharacterView.module.css`.
+  - **Header stats** (the user's reference, Raider.io's, 2026-12-02): on the header's
+    right, the selected season's best score (`scores.all`, its colour, its season and
+    shield), then a box per raid shown: "8/8 M" (`raidProgress`), the raid name, and [CE]
+    or [AOTC] with its date on hover.
+    - **Season:** the view holds the Mythic+ season (`useSeasonScores`), so the header
+      follows the widget's dropdown.
+    - **Raids:** the raids shown are `liveRaids` (opened and not ended: Kith'ix, The
+      Venomous Abyss, The Tidebound Grotto) until the raid widget, next, picks one.
+  - **Mythic+ Progression** (`MplusProgression.tsx`; rules in `src/lib/wow/pveCharacter.ts`,
+    tested):
+    - **Season:** a `SeasonSelect` of the Mythic+ seasons. Another season asks
+      `pveCharacterSeasonQuery` (`mplusSeasonScore`), which gives only that season's
+      scores; ranks and runs are the current season's only, so another season shows a
+      note.
+    - **Scores:** a card per role played (`roleScores`), in Raider.io's colour (`--score`).
+      The top-% shield (`TopPercentBadge`: the leaderboards' `pve/ranks/zeropointonepercent`
+      / `onepercent`) sits in the card of the role the season's best score was set in, with
+      its text ("Top 0.1% in Europe: 4,132.2+") as a `Hint` (the user, 2026-12-02). The
+      percent ("0.1%", "1%", localised) is written on the shield like the leaderboard's place
+      number (40px in the card; 32px in the header, the smallest size where it can be read).
+      The season-info and cutoffs-page shields (20 and 28px, next to their "Top N%" text)
+      stay plain.
+    - **Ranks:** Overall / Class / Spec (`rankRows`, only rows with a world rank),
+      showing world, region and realm; first place is in the Rank 1 colour.
+    - **Runs:** Best / Highest keys / Recent / This week (`runsOf`), with role tabs when
+      more than one role played (`runRoles`). Each row shows the dungeon (named by its
+      background picture's slug), "+25" and a star per upgrade, score, time (green timed,
+      red over) and affix icons. A row opens to `MplusRunWidget` (id and season from the
+      run's Raider.io URL: `pveRunId`).
+    - **Not in the data:** the endpoint has no counts of timed keys (the user's reference
+      shows 25+ / 20+ / 15+) and no rank percentages, so those are left out.
 - **Character comparison** (the user's design, 2026-12-01): `/pvp/compare?a=…&b=…`
   (`src/routes/$game/$locale/pvp/compare.tsx`, `src/components/pvp/compare/ComparePage.tsx`).
   It took Character's place in the PvP menu (`nav/compare`); the character pages stay, and
@@ -700,8 +758,9 @@ previousRating` beside the rating, as a green triangle up or a red one down with
     titles there come with no bracket. `rankOneFamily(bracket, name)` reads them by name:
     "… Gladiator:" is arena, "… Legend:" is Shuffle, "Hero of the …" is RBG. The user
     asked what the lone "Rank 1 (1)" group was: it was Dread Gladiator, BfA S1.
-  - **Header honor:** `HonorBadge` (the level's `icons/pvp/honor` badge), "Honor level N"
-    and "N honorable kills".
+  - **Header honor:** two stats boxes on the header's right, mirroring PvE's Mythic+ score
+    (the user, 2026-12-02, for symmetry): the honor level (`HonorBadge` as its note) and
+    honorable kills (`pvpChar.honorLevelName`, `pvpChar.honorableKillsName`).
   - **Experience counts** (the user, 2026-12-01: "group the highest ranks"):
     - Rank 1 (by ladder), Gladiator, Legend, Strategist and Battle Mender count per title.
     - Elite, Duelist, Rival, Challenger and Combatant count each season once, at its

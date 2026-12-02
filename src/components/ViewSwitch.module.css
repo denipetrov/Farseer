@@ -1,5 +1,7 @@
+/* Onto a second line when the row runs out (a phone: the run lists' four tabs) */
 .switch {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
 }
 

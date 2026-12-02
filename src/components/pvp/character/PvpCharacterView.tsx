@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
 import { useState, type CSSProperties } from 'react';
 import { ApiError } from '@/api/errors';
 import { fetchPvpCharacter, pvpCharacterQuery, type PvpCharacter } from '@/api/pvp';
 import { ClassIcon } from '@/components/ClassIcon';
 import { GearDetailed } from '@/components/gear/GearDetailed';
-import { IconToggle } from '@/components/header/IconToggle';
+import { CharacterModeSwitch } from '@/components/character/CharacterModeSwitch';
 import { HeroTalentIcon } from '@/components/HeroTalentIcon';
 import { HonorBadge } from '@/components/HonorBadge';
 import { NavGlyph } from '@/components/NavGlyph';
@@ -13,11 +12,8 @@ import { RaceIcon } from '@/components/RaceIcon';
 import { SpecIcon } from '@/components/SpecIcon';
 import { tabBar } from '@/components/tabBar';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { GAME_MODES, GAME_MODE_LABELS } from '@/lib/gameMode';
 import { relativeTime } from '@/lib/relativeTime';
 import { useCooldown } from '@/lib/useCooldown';
-import { useSite } from '@/lib/site';
 import { armoryUrl } from '@/lib/wow/armory';
 import { characterBackgroundUrl } from '@/lib/wow/characterBackgrounds';
 import { classColorKey } from '@/lib/wow/classes';
@@ -33,13 +29,6 @@ import styles from './PvpCharacterView.module.css';
 
 /** How long Refresh waits after a refresh (the user, 2026-12-01: 3 seconds, no spamming) */
 const REFRESH_COOLDOWN_MS = 3_000;
-
-/** The header's PvP / PvE art (GameModeToggle's) */
-const MODE_OPTIONS = GAME_MODES.map((mode) => ({
-  value: mode,
-  label: GAME_MODE_LABELS[mode],
-  icon: iconUrl(`game-modes/${mode}`),
-}));
 
 /**
  * A PvP character (the user's design, 2026-12-01), from `/pvp/character` (Blizzard's, in the
@@ -101,7 +90,7 @@ export function PvpCharacterView({
         {!comparing && (
           <div className={styles.tabs}>
             <PvpCharacterTabs tab={tab} onChange={setTab} />
-            <ModeSwitch region={region} realm={realm} name={data.character.name} />
+            <CharacterModeSwitch mode="pvp" who={{ region, realm, name: data.character.name }} />
           </div>
         )}
 
@@ -194,6 +183,26 @@ function Header({
         <Heading className={styles.name} data-class-color={classColorKey(c.class.id)}>
           {title}
         </Heading>
+        {/* Realm and guild, then the icons, then the buttons and when it was read (the
+            user, 2026-12-02: the lines fill the render's height) */}
+        <div className={styles.line}>
+          <span>
+            {c.realm.name} ({region.toUpperCase()})
+          </span>
+          {c.guild && (
+            <span className={styles.guild} data-guild-faction={c.faction ?? undefined}>
+              &lt;{c.guild.name}&gt;
+            </span>
+          )}
+        </div>
+        <div className={styles.line}>
+          <span className={styles.icons}>
+            <RaceIcon race={c.race.id} gender={c.gender?.type} faction={c.faction} />
+            <ClassIcon cls={c.class.id} />
+            {c.activeSpec && <SpecIcon spec={c.activeSpec.id} cls={c.class.id} />}
+            {hero && <HeroTalentIcon tree={hero} />}
+          </span>
+        </div>
         <div className={styles.actions}>
           <button
             type="button"
@@ -218,77 +227,39 @@ function Header({
               <NavGlyph icon="nav/external" />
             </a>
           )}
-          <span
-            className={styles.updated}
-            title={new Date(data.fetchedAt).toLocaleString(locale.htmlLang)}
-          >
-            {t('pvpChar.updated', { when: relativeTime(data.fetchedAt, locale.htmlLang) })}
-          </span>
         </div>
-        <div className={styles.line}>
-          <span className={styles.icons}>
-            <RaceIcon race={c.race.id} gender={c.gender?.type} faction={c.faction} />
-            <ClassIcon cls={c.class.id} />
-            {c.activeSpec && <SpecIcon spec={c.activeSpec.id} cls={c.class.id} />}
-            {hero && <HeroTalentIcon tree={hero} />}
-          </span>
-          <span>
-            {c.realm.name} ({region.toUpperCase()})
-          </span>
-          {c.guild && (
-            <span className={styles.guild} data-guild-faction={c.faction ?? undefined}>
-              &lt;{c.guild.name}&gt;
-            </span>
-          )}
-        </div>
-        {data.honor && (data.honor.level != null || data.honor.honorableKills != null) && (
-          // Honor (the user, 2026-12-01): the level's badge (icons/pvp/honor), level and kills
-          <div className={styles.honor}>
-            {data.honor.level != null && (
-              <>
-                <HonorBadge honor={data.honor} size="sm" />
-                <span>
-                  {t('pvpChar.honorLevel', {
-                    level: data.honor.level.toLocaleString(locale.htmlLang),
-                  })}
-                </span>
-              </>
-            )}
-            {data.honor.honorableKills != null && (
-              <span className={styles.kills}>
-                {t('pvpChar.honorableKills', {
-                  count: data.honor.honorableKills.toLocaleString(locale.htmlLang),
-                })}
-              </span>
-            )}
-          </div>
-        )}
+        <span
+          className={styles.updated}
+          title={new Date(data.fetchedAt).toLocaleString(locale.htmlLang)}
+        >
+          {t('pvpChar.updated', { when: relativeTime(data.fetchedAt, locale.htmlLang) })}
+        </span>
       </div>
+      {data.honor && (data.honor.level != null || data.honor.honorableKills != null) && (
+        // Honor on the header's right (the user, 2026-12-02: as the PvE character's best
+        // Mythic+ score), the level's badge (icons/pvp/honor) by its level
+        <ul className={styles.stats}>
+          {data.honor.level != null && (
+            <li className={styles.stat}>
+              <strong className={styles.statValue}>
+                {data.honor.level.toLocaleString(locale.htmlLang)}
+              </strong>
+              <span className={styles.statName}>{t('pvpChar.honorLevelName')}</span>
+              <span className={styles.statNote}>
+                <HonorBadge honor={data.honor} size="sm" />
+              </span>
+            </li>
+          )}
+          {data.honor.honorableKills != null && (
+            <li className={styles.stat}>
+              <strong className={styles.statValue}>
+                {data.honor.honorableKills.toLocaleString(locale.htmlLang)}
+              </strong>
+              <span className={styles.statName}>{t('pvpChar.honorableKillsName')}</span>
+            </li>
+          )}
+        </ul>
+      )}
     </header>
-  );
-}
-
-/**
- * PvP (here) or the same character's PvE page: the header's switch, its art and look
- * (IconToggle, game-modes/pvp and pve)
- */
-function ModeSwitch({ region, realm, name }: { region: string; realm: string; name: string }) {
-  const site = useSite();
-  const { t } = useI18n();
-  const navigate = useNavigate();
-  return (
-    <IconToggle
-      label={t('header.gameMode')}
-      value="pvp"
-      options={MODE_OPTIONS}
-      onChange={(mode) =>
-        mode === 'pve' &&
-        navigate({
-          to: '/$game/$locale/pve/character/$region/$realm/$name',
-          params: { ...site, region, realm, name },
-        })
-      }
-      size="md"
-    />
   );
 }

@@ -40,7 +40,7 @@ import { winRateTier } from '@/lib/wow/winRate';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { WidgetFooter, WidgetFrame, WidgetHeader, WidgetTitle } from './Widget';
 import type { WidgetSize } from './WidgetGrid';
-import { PvpCharacterLink } from '@/components/pvp/character/PvpCharacterOverlay';
+import { PvpCharacterLink } from '@/components/character/characterLinks';
 import styles from './LeaderboardWidget.module.css';
 
 /** PvP character pages exist for these regions only (Blizzard's PvP API has no China) */

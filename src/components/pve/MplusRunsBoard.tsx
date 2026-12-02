@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   gameIconUrl,
@@ -20,8 +19,8 @@ import { MplusRunWidget } from './MplusRunWidget';
 import { useI18n } from '@/i18n/useI18n';
 import { rosterByRole, runClock } from '@/lib/mplusRuns';
 import { lastReachablePage } from '@/lib/pagination';
-import { useSite } from '@/lib/site';
 import { classColorKey } from '@/lib/wow/classes';
+import { PveCharacterLink } from '@/components/character/characterLinks';
 import styles from './MplusRunsBoard.module.css';
 
 /** Rows a page: the full board's 50, the home widget's 5 (the user's example) */
@@ -354,7 +353,6 @@ function PlayerIcons({ member: m }: { member: MplusRosterMember }) {
 
 /** A player: the name in the class colour, a link to the Mythic+ page unless hidden */
 function Member({ member: m }: { member: MplusRosterMember }) {
-  const site = useSite();
   const color = classColorKey(m.classId ?? m.className);
   const title = [m.specName, m.className].filter(Boolean).join(' ');
   if (m.anonymized)
@@ -364,14 +362,15 @@ function Member({ member: m }: { member: MplusRosterMember }) {
       </span>
     );
   return (
-    <Link
-      to="/$game/$locale/pve/character/$region/$realm/$name"
-      params={{ ...site, region: m.region, realm: m.realmSlug, name: m.characterName }}
+    <PveCharacterLink
+      region={m.region}
+      realm={m.realmSlug}
+      name={m.characterName}
       className={styles.name}
       data-class-color={color}
       title={title}
     >
       {m.characterName}
-    </Link>
+    </PveCharacterLink>
   );
 }

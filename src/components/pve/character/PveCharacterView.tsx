@@ -1,0 +1,382 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState, type CSSProperties } from 'react';
+import { ApiError } from '@/api/errors';
+import {
+  fetchPveCharacter,
+  mplusSeasonsQuery,
+  pveCharacterQuery,
+  raidName,
+  raidsQuery,
+  type PveCharacter,
+  type Raid,
+} from '@/api/pve';
+import { CharacterModeSwitch } from '@/components/character/CharacterModeSwitch';
+import { ClassIcon } from '@/components/ClassIcon';
+import { GearDetailed } from '@/components/gear/GearDetailed';
+import { HeroTalentIcon } from '@/components/HeroTalentIcon';
+import { NavGlyph } from '@/components/NavGlyph';
+import { RaceIcon } from '@/components/RaceIcon';
+import { SectionTitle } from '@/components/SectionTitle';
+import { SpecIcon } from '@/components/SpecIcon';
+import { tabBar } from '@/components/tabBar';
+import { CopyLoadoutButton } from '@/components/talents/CopyLoadoutButton';
+import { TalentTreesFull } from '@/components/talents/TalentTreesFull';
+import { useI18n } from '@/i18n/useI18n';
+import { relativeTime } from '@/lib/relativeTime';
+import { useCooldown } from '@/lib/useCooldown';
+import { armoryUrl } from '@/lib/wow/armory';
+import { characterBackgroundUrl } from '@/lib/wow/characterBackgrounds';
+import { classColorKey } from '@/lib/wow/classes';
+import { withGemIds } from '@/lib/wow/gear';
+import { wowheadTalentUrl } from '@/lib/wow/talents';
+import { mplusSeasonName } from '@/lib/mplusBoard';
+import { liveRaids } from '@/lib/raids';
+import { raidProgress } from '@/lib/wow/pveCharacter';
+import { MplusProgression } from './MplusProgression';
+import { TopPercentBadge } from './TopPercentBadge';
+import { useSeasonScores } from './useSeasonScores';
+// The PvP character's header, tabs and panels: the two views look alike
+import styles from '@/components/pvp/character/PvpCharacterView.module.css';
+import own from './PveCharacterView.module.css';
+
+const TABS = ['summary', 'mplus', 'gear', 'talents'] as const;
+type Tab = (typeof TABS)[number];
+
+/** Each tab's glyph: the same as its section's title */
+const TAB_GLYPH: Record<Tab, string> = {
+  summary: 'nav/character',
+  mplus: 'nav/mplus-runs',
+  gear: 'nav/gear',
+  talents: 'nav/talents',
+};
+
+/** How long Refresh waits after a refresh (as the PvP character's: no spamming) */
+const REFRESH_COOLDOWN_MS = 3_000;
+
+/**
+ * A PvE character (the user's design, 2026-12-02), from `/pve/character` (Raider.io's): the
+ * header as the PvP character's (render in the class's scene, the name in the class colour,
+ * Refresh, the Armory, when it was read, race / class / spec / hero talent, realm, guild),
+ * tabs and the PvP / PvE switch, then, in the user's order: Mythic+ Progression, the raids (to
+ * come), the gear (GearDetailed) and the talents (TalentTreesFull). Shown by the character
+ * page (phones) and the character overlay's PvE side (desktop).
+ */
+export function PveCharacterView({
+  region,
+  realm,
+  name,
+  heading = 'h1',
+}: {
+  region: string;
+  realm: string;
+  name: string;
+  /** The name's heading: h1 on its page, h2 in the overlay */
+  heading?: 'h1' | 'h2';
+}) {
+  const { t } = useI18n();
+  const query = pveCharacterQuery(region, realm, name);
+  const character = useQuery({
+    ...query,
+    retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
+  });
+  const [tab, setTab] = useState<Tab>('summary');
+  // The Mythic+ season shown (null: the current one): the widget's dropdown sets it, the
+  // header shows its score (the user, 2026-12-02)
+  const [season, setSeason] = useState<string | null>(null);
+  // The raids shown in the header: the ones on now, until the raid widget (next) picks one
+  const allRaids = useQuery(raidsQuery()).data;
+  const raids = liveRaids(allRaids?.raids ?? []);
+  const data = character.data;
+
+  if (character.isError) {
+    const missing = character.error instanceof ApiError && character.error.status === 404;
+    return (
+      <p className={styles.message} role={missing ? undefined : 'alert'}>
+        {t(missing ? 'pvpChar.notFound' : 'widget.unavailable')}
+      </p>
+    );
+  }
+  if (!data) return <div className={styles.skeleton} aria-busy />;
+
+  const show = (part: Tab) => tab === 'summary' || tab === part;
+  const loadout = data.talentLoadout;
+  const picks = [
+    ...(loadout?.class_talents ?? []),
+    ...(loadout?.spec_talents ?? []),
+    ...(loadout?.hero_talents ?? []),
+  ];
+  return (
+    <div className={styles.view}>
+      <Header
+        data={data}
+        queryKey={query.queryKey}
+        heading={heading}
+        region={region}
+        season={season}
+        raids={raids}
+      />
+
+      <div className={styles.tabs}>
+        <div className={tabBar.group} role="group" aria-label={t('pvpChar.sections')}>
+          {TABS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={tabBar.tab}
+              aria-pressed={tab === k}
+              onClick={() => setTab(k)}
+            >
+              <NavGlyph icon={TAB_GLYPH[k]} />
+              {t(`pveChar.tab.${k}`)}
+            </button>
+          ))}
+        </div>
+        <CharacterModeSwitch mode="pve" who={{ region, realm, name: data.character.name }} />
+      </div>
+
+      <div className={styles.body}>
+        {show('mplus') && (
+          <div className={styles.panel}>
+            <MplusProgression data={data} season={season} onSeason={setSeason} />
+          </div>
+        )}
+        {show('gear') && (
+          <div className={styles.panel}>
+            <GearDetailed
+              region={region}
+              realm={realm}
+              name={data.character.name}
+              items={withGemIds(data.gear?.items ?? {})}
+              itemLevel={data.gear?.itemLevelEquipped}
+              render={data.character.media?.mainRaw ?? null}
+              classId={data.character.classId}
+            />
+          </div>
+        )}
+        {show('talents') && (
+          <div className={styles.panel}>
+            <section className={own.talents}>
+              <SectionTitle icon="nav/talents">{t('widget.talents')}</SectionTitle>
+              {picks.length ? (
+                <>
+                  <Actions code={loadout?.loadout_text} name={data.character.name} />
+                  <TalentTreesFull
+                    specId={loadout?.loadout_spec_id ?? data.character.activeSpecId}
+                    loadout={picks}
+                    heroSubTreeId={data.heroTalentId}
+                  />
+                </>
+              ) : (
+                <p className={own.muted}>{t('pvpChar.noTalents')}</p>
+              )}
+            </section>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Copy (the loadout code) and Wowhead's calculator, as the PvP character's */
+function Actions({ code, name }: { code: string | null | undefined; name: string }) {
+  const { t, locale } = useI18n();
+  return (
+    <div className={own.actions}>
+      <CopyLoadoutButton code={code} />
+      {code && (
+        <a
+          className={tabBar.tab}
+          href={wowheadTalentUrl(code, locale.slug)}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t('widget.loadoutLink', { name })}
+        >
+          <NavGlyph icon="nav/external" />
+          Wowhead
+        </a>
+      )}
+    </div>
+  );
+}
+
+function Header({
+  data,
+  queryKey,
+  heading: Heading,
+  region,
+  season,
+  raids,
+}: {
+  data: PveCharacter;
+  queryKey: readonly unknown[];
+  heading: 'h1' | 'h2';
+  region: string;
+  season: string | null;
+  raids: readonly Raid[];
+}) {
+  const { t, locale } = useI18n();
+  const queryClient = useQueryClient();
+  const c = data.character;
+  // A refresh asked of the browser here (failed ones too: they spend Raider.io's budget)
+  const [askedAt, setAskedAt] = useState(0);
+  const refresh = useMutation({
+    mutationFn: () => {
+      setAskedAt(Date.now());
+      return fetchPveCharacter(region, data.realmSlug, c.name, true);
+    },
+    onSuccess: (fresh) => queryClient.setQueryData(queryKey, fresh),
+  });
+  const fetchedAt = data.fetchedAt ? Date.parse(data.fetchedAt) : 0;
+  const wait = useCooldown(Math.max(fetchedAt || 0, askedAt) + REFRESH_COOLDOWN_MS);
+  const armory = armoryUrl(region, data.realmSlug, c.name, locale.slug);
+  const render = c.media?.mainRaw ?? c.media?.avatar ?? null;
+  const scene = characterBackgroundUrl(c.classId);
+  const [renderFailed, setRenderFailed] = useState(false);
+  const hero = data.heroTalentId
+    ? { id: data.heroTalentId, name: data.heroTalents ?? '' }
+    : data.heroTalents;
+
+  return (
+    <header className={styles.header}>
+      <div
+        className={styles.portrait}
+        data-scene={scene ? '' : undefined}
+        // The class's scene: a data value, so a custom property (read by the CSS)
+        style={scene ? ({ '--scene': `url("${scene}")` } as CSSProperties) : undefined}
+      >
+        {render && !renderFailed && (
+          <img src={render} alt="" draggable={false} onError={() => setRenderFailed(true)} />
+        )}
+      </div>
+      <div className={styles.identity}>
+        <Heading className={styles.name} data-class-color={classColorKey(c.classId)}>
+          {c.name}
+        </Heading>
+        {/* Realm and guild, then the icons, then the buttons and when it was read (the
+            user, 2026-12-02: the lines fill the render's height) */}
+        <div className={styles.line}>
+          <span>
+            {c.realm ?? data.realmSlug} ({region.toUpperCase()})
+          </span>
+          {data.guild && (
+            <span className={styles.guild} data-guild-faction={c.faction ?? undefined}>
+              &lt;{data.guild.name}&gt;
+            </span>
+          )}
+        </div>
+        <div className={styles.line}>
+          <span className={styles.icons}>
+            <RaceIcon race={c.raceId ?? c.race} gender={c.gender} faction={c.faction} />
+            <ClassIcon cls={c.classId ?? c.class} />
+            {c.activeSpecId && <SpecIcon spec={c.activeSpecId} cls={c.classId} />}
+            {hero && <HeroTalentIcon tree={hero} />}
+          </span>
+        </div>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={tabBar.tab}
+            onClick={() => refresh.mutate()}
+            disabled={refresh.isPending || wait > 0}
+            data-state={refresh.isError ? 'failed' : undefined}
+            title={wait > 0 ? t('pvpChar.refreshWait', { seconds: wait }) : undefined}
+          >
+            <NavGlyph icon="nav/refresh" />
+            {t(refresh.isPending ? 'pvpChar.refreshing' : 'pvpChar.refresh')}
+          </button>
+          {armory && (
+            <a
+              className={tabBar.tab}
+              href={armory}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t('gear.armoryHint', { name: c.name })}
+            >
+              {t('gear.armory')}
+              <NavGlyph icon="nav/external" />
+            </a>
+          )}
+        </div>
+        {data.fetchedAt && (
+          <span
+            className={styles.updated}
+            title={new Date(data.fetchedAt).toLocaleString(locale.htmlLang)}
+          >
+            {t('pvpChar.updated', { when: relativeTime(data.fetchedAt, locale.htmlLang) })}
+          </span>
+        )}
+      </div>
+      <HeaderStats data={data} region={region} season={season} raids={raids} />
+    </header>
+  );
+}
+
+/**
+ * The header's right side (the user's reference, Raider.io's): the season's best Mythic+
+ * score in its colour, its season and top-% shield; then each raid shown, "8/8 M", its name,
+ * and Cutting Edge or Ahead of the Curve when earned (its date on hover)
+ */
+function HeaderStats({
+  data,
+  region,
+  season,
+  raids,
+}: {
+  data: PveCharacter;
+  region: string;
+  season: string | null;
+  raids: readonly Raid[];
+}) {
+  const { t, locale, names } = useI18n();
+  const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
+  const { season: slug, scores } = useSeasonScores(data, season);
+  const best = scores?.scores.all ?? 0;
+  const color = scores?.colors.all;
+  const seasonInfo = seasons?.find((s) => s.slug === slug);
+  const date = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale.htmlLang, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  return (
+    <ul className={styles.stats}>
+      <li className={styles.stat}>
+        <strong
+          className={styles.statValue}
+          // Raider.io's colour for the score: a data value, so a custom property
+          style={color ? ({ '--score': color } as CSSProperties) : undefined}
+        >
+          {best.toLocaleString(locale.htmlLang, { maximumFractionDigits: 0 })}
+        </strong>
+        <span className={styles.statName}>{t('pveChar.bestScore')}</span>
+        <span className={styles.statNote}>
+          {seasonInfo ? mplusSeasonName(seasonInfo) : slug}
+          {scores?.topPercent && (
+            <TopPercentBadge topPercent={scores.topPercent} region={region} size="sm" />
+          )}
+        </span>
+      </li>
+      {raids.map((raid) => {
+        const progress = raidProgress(data, raid.slug, raid.encounters.length);
+        return (
+          <li key={raid.slug} className={styles.stat}>
+            <strong className={styles.statValue}>{progress.summary}</strong>
+            <span className={styles.statName}>{raidName(names, raid)}</span>
+            {progress.curve && (
+              <span
+                className={styles.curve}
+                data-kind={progress.curve.kind}
+                title={t(progress.curve.kind === 'ce' ? 'pveChar.ceHint' : 'pveChar.aotcHint', {
+                  date: date(progress.curve.at),
+                })}
+              >
+                [{t(progress.curve.kind === 'ce' ? 'pveChar.ce' : 'pveChar.aotc')}]
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

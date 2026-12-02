@@ -12,11 +12,17 @@
   gap: var(--space-6);
 }
 
+/*
+ * The render: square, as tall as the header (the lines beside it grew taller than its 9rem:
+ * the user saw it fall short, 2026-12-02), never under 9rem
+ */
 .portrait {
   position: relative;
   flex: none;
-  width: 9rem;
-  height: 9rem;
+  align-self: stretch;
+  min-width: 9rem;
+  min-height: 9rem;
+  aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid var(--color-border-muted);
   border-radius: var(--radius-lg);
@@ -30,7 +36,7 @@
 /* The figure is the middle of Blizzard's 1600 × 1200 render, 60% of its height */
 .portrait > img {
   position: absolute;
-  top: 50%;
+  top: 45%;
   left: 50%;
   height: 150%;
   transform: translate(-50%, -48%);
@@ -88,20 +94,6 @@
   color: var(--color-text);
 }
 
-/* Honor: the level's badge, the level, the honorable kills */
-.honor {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-}
-
-.kills {
-  color: var(--color-text-muted);
-}
-
 .icons {
   display: inline-flex;
   gap: var(--space-1);
@@ -148,8 +140,10 @@
   }
 
   .portrait {
+    align-self: stretch;
     width: 100%;
     height: 14rem;
+    aspect-ratio: auto;
   }
 
   .name {
@@ -247,5 +241,88 @@
   .view[data-comparing] [data-part='experience'] {
     grid-row: experience;
     margin-bottom: 0;
+  }
+}
+
+/*
+ * The header's right side (the user's reference, both modes): a value in a framed box over
+ * its name and note. PvE: the best Mythic+ score and each raid shown; PvP: honor level and
+ * honorable kills.
+ */
+.stats {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 6rem;
+  text-align: center;
+}
+
+.statValue {
+  padding: 2px var(--space-3);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  color: var(--score, var(--color-text-highlight));
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.statName {
+  max-width: 8.5rem;
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.statNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* Cutting Edge in the Rank 1 orange, Ahead of the Curve in the rank gold */
+.curve {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  cursor: help;
+}
+
+.curve[data-kind='ce'] {
+  color: var(--color-rank-rank-one);
+}
+
+.curve[data-kind='aotc'] {
+  color: var(--color-rank-gladiator);
+}
+
+/*
+ * The stats on the header's right, level with the middle of the render and the lines beside
+ * it (the user, 2026-12-02); under a phone's width, a row of their own under the name
+ */
+
+@container (max-width: 48rem) {
+  .header:has(.stats) {
+    flex-wrap: wrap;
+  }
+
+  .stats {
+    flex-basis: 100%;
+    justify-content: flex-start;
   }
 }

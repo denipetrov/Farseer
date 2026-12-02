@@ -1,59 +1,59 @@
 import { Link, useRouter } from '@tanstack/react-router';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+  OverlayContext,
+  OverlaySwitchContext,
+  type CharacterMode,
+  type CharacterRef,
+} from '@/components/character/characterOverlayContext';
+import { PveCharacterView } from '@/components/pve/character/PveCharacterView';
 import { useI18n } from '@/i18n/useI18n';
 import { useSite } from '@/lib/site';
 import { PvpCharacterView } from './PvpCharacterView';
 import styles from './PvpCharacterOverlay.module.css';
 
-/** Who the overlay shows */
-export interface CharacterRef {
-  region: string;
-  realm: string;
-  name: string;
-}
+export type { CharacterRef } from '@/components/character/characterOverlayContext';
 
 /**
- * A desktop (the user: the overlay there, the character's page on phones): a mouse or a
- * trackpad, whatever the window's width. By width (over 820px) a desktop window narrowed by
- * docked developer tools or a high zoom counted as a phone, and its names opened the page
- * (the user took it for the overlay gone, 2026-12-01).
- */
-const DESKTOP = '(hover: hover) and (pointer: fine)';
-
-const OverlayContext = createContext<((who: CharacterRef) => void) | null>(null);
-
-/**
- * The PvP character over the page (the user, 2026-12-01: an overlay on desktop, the
- * character's page on phones). One for the site, in the layout: `PvpCharacterLink` opens it.
- * A modal dialog (focus kept inside, Escape closes), closed by a click outside it and on
- * any navigation; "Open page" goes to the character's page.
+ * A character over the page (the user: an overlay on desktop, the character's page on
+ * phones), its PvP side (2026-12-01) or its PvE side (2026-12-02). One for the site, in the
+ * layout: `PvpCharacterLink` and `PveCharacterLink` (characterLinks.tsx) open it. A modal dialog (focus kept
+ * inside, Escape closes), closed by a click outside it and on any navigation; "Open page"
+ * goes to the side's page; the views' PvP / PvE switch flips the side in place.
  */
 export function PvpCharacterOverlayProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [who, setWho] = useState<CharacterRef | null>(null);
-  const open = useCallback((next: CharacterRef) => setWho(next), []);
-  // Any navigation closes it (PvE, "Open page", the browser's back): the overlay is not
-  // kept for the page it was opened on, so coming back does not open it again
-  useEffect(() => router.subscribe('onBeforeNavigate', () => setWho(null)), [router]);
+  const [shown, setShown] = useState<{ who: CharacterRef; mode: CharacterMode } | null>(null);
+  const open = useCallback((who: CharacterRef, mode: CharacterMode) => setShown({ who, mode }), []);
+  // Any navigation closes it (the PvE page, "Open page", the browser's back): coming back
+  // does not open it again
+  useEffect(() => router.subscribe('onBeforeNavigate', () => setShown(null)), [router]);
   return (
     <OverlayContext.Provider value={open}>
       {children}
-      {who && <Overlay who={who} onClose={() => setWho(null)} />}
+      {shown && (
+        <Overlay
+          who={shown.who}
+          mode={shown.mode}
+          onMode={(mode) => setShown({ who: shown.who, mode })}
+          onClose={() => setShown(null)}
+        />
+      )}
     </OverlayContext.Provider>
   );
 }
 
-function Overlay({ who, onClose }: { who: CharacterRef; onClose: () => void }) {
+function Overlay({
+  who,
+  mode,
+  onMode,
+  onClose,
+}: {
+  who: CharacterRef;
+  mode: CharacterMode;
+  onMode: (mode: CharacterMode) => void;
+  onClose: () => void;
+}) {
   const { t } = useI18n();
   const site = useSite();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -76,6 +76,7 @@ function Overlay({ who, onClose }: { who: CharacterRef; onClose: () => void }) {
       delete document.documentElement.dataset.overlay;
     };
   }, []);
+  const key = `${mode}/${who.region}/${who.realm}/${who.name}`;
   return (
     <dialog
       ref={dialog}
@@ -94,56 +95,37 @@ function Overlay({ who, onClose }: { who: CharacterRef; onClose: () => void }) {
     >
       <div className={styles.content}>
         <div className={styles.bar}>
-          <Link
-            className={styles.page}
-            to="/$game/$locale/pvp/character/$region/$realm/$name"
-            params={{ ...site, ...who }}
-          >
-            {t('pvpChar.openPage')}
-            <span aria-hidden>→</span>
-          </Link>
+          {mode === 'pvp' ? (
+            <Link
+              className={styles.page}
+              to="/$game/$locale/pvp/character/$region/$realm/$name"
+              params={{ ...site, ...who }}
+            >
+              {t('pvpChar.openPage')}
+              <span aria-hidden>→</span>
+            </Link>
+          ) : (
+            <Link
+              className={styles.page}
+              to="/$game/$locale/pve/character/$region/$realm/$name"
+              params={{ ...site, ...who }}
+            >
+              {t('pvpChar.openPage')}
+              <span aria-hidden>→</span>
+            </Link>
+          )}
           <button type="button" className={styles.close} onClick={close}>
             <span className="sr-only">{t('pvpChar.close')}</span>
           </button>
         </div>
-        <PvpCharacterView key={`${who.region}/${who.realm}/${who.name}`} {...who} heading="h2" />
+        <OverlaySwitchContext.Provider value={onMode}>
+          {mode === 'pvp' ? (
+            <PvpCharacterView key={key} {...who} heading="h2" />
+          ) : (
+            <PveCharacterView key={key} {...who} heading="h2" />
+          )}
+        </OverlaySwitchContext.Provider>
       </div>
     </dialog>
-  );
-}
-
-/**
- * A link to a PvP character: on desktop it opens the overlay; on a phone, or with a modifier
- * key (a new tab), it is the page's link as usual
- */
-export function PvpCharacterLink({
-  region,
-  realm,
-  name,
-  children,
-  ...rest
-}: CharacterRef & {
-  children: ReactNode;
-  className?: string;
-  'data-class-color'?: string;
-}) {
-  const site = useSite();
-  const open = useContext(OverlayContext);
-  const params = useMemo(() => ({ ...site, region, realm, name }), [site, region, realm, name]);
-  const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!open || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (!window.matchMedia(DESKTOP).matches) return;
-    e.preventDefault();
-    open({ region, realm, name });
-  };
-  return (
-    <Link
-      to="/$game/$locale/pvp/character/$region/$realm/$name"
-      params={params}
-      onClick={onClick}
-      {...rest}
-    >
-      {children}
-    </Link>
   );
 }
