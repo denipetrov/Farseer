@@ -606,6 +606,11 @@ below).
     Mythic+, Gear, Talents. Sections in the user's order: Mythic+ Progression, (raids:
     next), GearDetailed (`withGemIds`, render and class given), TalentTreesFull
     (`talentLoadout` class + spec + hero picks, Copy `loadout_text`, Wowhead).
+  - **Loading** (the user, 2026-12-03; PvP and PvE, page, overlay and comparison columns):
+    `LoadingDots` (`src/components/LoadingDots.tsx`), a ring of 8 accent dots brightening
+    clockwise with "Loading…" (`common.loading`) under it, `role="status"`, still under
+    `prefers-reduced-motion`. It replaced the grey `.skeleton` box; other widgets keep
+    their skeletons. Pass `label` for other text.
   - **Header lines** (the user, 2026-12-02; PvP and PvE alike): beside the render, top to
     bottom: the name; realm and guild; the icons; Refresh and Armory; "Updated …". The
     render (`.portrait`) is square and stretches to the header's height, never under 9rem

@@ -512,5 +512,6 @@
   "pveChar.ceHint": "Gume Afiado: {date}",
   "pveChar.aotcHint": "À Frente da Curva: {date}",
   "pvpChar.honorLevelName": "Nível de honra",
-  "pvpChar.honorableKillsName": "Vitórias honrosas"
+  "pvpChar.honorableKillsName": "Vitórias honrosas",
+  "common.loading": "Carregando…"
 }

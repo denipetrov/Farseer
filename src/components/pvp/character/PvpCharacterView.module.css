@@ -157,13 +157,6 @@
   text-align: center;
 }
 
-.skeleton {
-  height: 40rem;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-raised);
-  opacity: 0.5;
-}
-
 /*
  * In a comparison: the header stays under the site's header while the column scrolls (the
  * user, 2026-12-01), compact, on the page's background so what scrolls under it is hidden

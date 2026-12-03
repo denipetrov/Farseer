@@ -512,5 +512,6 @@
   "pveChar.ceHint": "Tranchant : {date}",
   "pveChar.aotcHint": "Une longueur d’avance : {date}",
   "pvpChar.honorLevelName": "Niveau d’honneur",
-  "pvpChar.honorableKillsName": "Victoires honorables"
+  "pvpChar.honorableKillsName": "Victoires honorables",
+  "common.loading": "Chargement…"
 }

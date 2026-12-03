@@ -512,5 +512,6 @@
   "pveChar.ceHint": "Острие: {date}",
   "pveChar.aotcHint": "Впереди планеты всей: {date}",
   "pvpChar.honorLevelName": "Уровень чести",
-  "pvpChar.honorableKillsName": "Почетные победы"
+  "pvpChar.honorableKillsName": "Почетные победы",
+  "common.loading": "Загрузка…"
 }

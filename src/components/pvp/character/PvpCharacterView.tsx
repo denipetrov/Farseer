@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type CSSProperties } from 'react';
 import { ApiError } from '@/api/errors';
+import { LoadingDots } from '@/components/LoadingDots';
 import { fetchPvpCharacter, pvpCharacterQuery, type PvpCharacter } from '@/api/pvp';
 import { ClassIcon } from '@/components/ClassIcon';
 import { GearDetailed } from '@/components/gear/GearDetailed';
@@ -79,7 +80,7 @@ export function PvpCharacterView({
       </p>
     );
   }
-  if (!data) return <div className={styles.skeleton} aria-busy />;
+  if (!data) return <LoadingDots />;
 
   const show = (part: Tab) => tab === 'summary' || tab === part;
   return (

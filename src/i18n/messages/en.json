@@ -512,5 +512,6 @@
   "pveChar.ceHint": "Cutting Edge: {date}",
   "pveChar.aotcHint": "Ahead of the Curve: {date}",
   "pvpChar.honorLevelName": "Honor Level",
-  "pvpChar.honorableKillsName": "Honorable Kills"
+  "pvpChar.honorableKillsName": "Honorable Kills",
+  "common.loading": "Loading…"
 }

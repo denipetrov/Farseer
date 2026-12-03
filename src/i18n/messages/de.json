@@ -512,5 +512,6 @@
   "pveChar.ceHint": "Messerschneide: {date}",
   "pveChar.aotcHint": "Dem Feind einen Schritt voraus: {date}",
   "pvpChar.honorLevelName": "Ehrenstufe",
-  "pvpChar.honorableKillsName": "Ehrenhafte Siege"
+  "pvpChar.honorableKillsName": "Ehrenhafte Siege",
+  "common.loading": "Wird geladen…"
 }

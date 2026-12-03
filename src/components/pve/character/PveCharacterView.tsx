@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type CSSProperties } from 'react';
 import { ApiError } from '@/api/errors';
+import { LoadingDots } from '@/components/LoadingDots';
 import {
   fetchPveCharacter,
   mplusSeasonsQuery,
@@ -96,7 +97,7 @@ export function PveCharacterView({
       </p>
     );
   }
-  if (!data) return <div className={styles.skeleton} aria-busy />;
+  if (!data) return <LoadingDots />;
 
   const show = (part: Tab) => tab === 'summary' || tab === part;
   const loadout = data.talentLoadout;

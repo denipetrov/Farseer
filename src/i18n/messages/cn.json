@@ -512,5 +512,6 @@
   "pveChar.ceHint": "尖端：{date}",
   "pveChar.aotcHint": "引领潮流：{date}",
   "pvpChar.honorLevelName": "荣誉等级",
-  "pvpChar.honorableKillsName": "荣誉击杀"
+  "pvpChar.honorableKillsName": "荣誉击杀",
+  "common.loading": "加载中…"
 }
