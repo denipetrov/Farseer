@@ -98,6 +98,8 @@ export interface LaidNode {
   rank: number;
   maxRanks: number;
   state: NodeState;
+  /** Given to every character of the spec (`freeNode`): taken, but never compared */
+  given: boolean;
 }
 
 export interface LaidEdge {
@@ -235,5 +237,6 @@ function layNode(
     rank,
     maxRanks: Math.max(maxRanks, rank),
     state: !pick && !given ? 'open' : rank >= maxRanks ? 'full' : 'partial',
+    given,
   };
 }

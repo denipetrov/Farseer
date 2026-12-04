@@ -60,8 +60,9 @@ export interface PveNavInput {
 
 /**
  * The PvE menu, as the user restructured it (2026-11-26): three sections at the top.
- * - Home.
- * - Mythic+: Character (the last one opened, else the World Mythic+ #1), Leaderboards (All
+ * - Home, then Compare (the PvE character comparison; it took Character's place, the user
+ *   2026-12-04: the character pages stay).
+ * - Mythic+: Leaderboards (All
  *   Characters, Runs, Specs: each class, its specs inside; Classes & Roles: each class, the
  *   roles it plays inside), Stats (Spec Representation, Compositions, Cutoffs), Tier List,
  *   Archives (past seasons: the same Leaderboards and Stats; every season in
@@ -80,6 +81,12 @@ export function pveNav({ site, faction, name, names, raids }: PveNavInput): NavI
       link: linkOptions({ to: '/$game/$locale/pve', params: site }),
       exact: true,
     },
+    {
+      id: 'compare',
+      label: 'nav.compare',
+      icon: 'nav/compare',
+      link: linkOptions({ to: '/$game/$locale/pve/compare', params: site }),
+    },
     mythicPlusGroup(site, name),
     raidsGroup(site, faction, names, raids),
   ];
@@ -91,12 +98,6 @@ function mythicPlusGroup(site: SiteParams, name: GameName): NavGroup {
     label: 'nav.mythicPlus',
     icon: PVE_ART.mythicPlus,
     children: [
-      {
-        id: 'character',
-        label: 'nav.character',
-        icon: PVE_ICONS.character,
-        link: linkOptions({ to: '/$game/$locale/pve/character', params: site }),
-      },
       leaderboardsGroup(site, name, false),
       {
         id: 'stats',

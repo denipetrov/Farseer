@@ -39,6 +39,8 @@ import { scoreColor } from '@/lib/wow/mplusScoreColor';
 import { specIconUrl } from '@/lib/wow/specs';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { PveCharacterLink } from '@/components/character/characterLinks';
+import { ComparePicksContext, useComparePicks } from '@/components/widgets/comparePicks';
+import { CompareHeading, CompareToggle } from '@/components/widgets/CompareToggle';
 import styles from './MplusLeaderboard.module.css';
 
 /** Rows a page: the full board's 50, a home widget's 10 */
@@ -51,8 +53,9 @@ const ROWS = { large: 50, medium: 10 } as const;
  *
  * Columns: place, player (race, class and spec icons, the name in the class colour linking
  * to the PvE character page, the realm), dungeons, score (its trend against the previous
- * one; coloured on the season's scale: mplusScoreColor.ts), faction. Paged 50 a page,
- * controls above and below.
+ * one; coloured on the season's scale: mplusScoreColor.ts), faction, and on the live board
+ * Compare (the user, 2026-12-04, as the PvP board's: mark two players and the PvE character
+ * comparison opens with both). Paged 50 a page, controls above and below.
  *
  * `size="medium"` is the home page's widget (the user, 2026-11-28): the top 10, no dungeon
  * tiles, realm or paging, the column titles for screen readers only; its owner gives the
@@ -96,6 +99,9 @@ export function MplusLeaderboard({
   const { t, locale } = useI18n();
   const frame = useRef<HTMLElement>(null);
   const large = size === 'large';
+  // Compare: the full live board's last column
+  const comparable = large && !archive;
+  const marks = useComparePicks('pve');
   const pageSize = ROWS[size];
   const board = useQuery({
     ...mplusLeaderboardQuery({
@@ -160,6 +166,7 @@ export function MplusLeaderboard({
               {large && <col className={styles.colDungeons} />}
               <col className={styles.colScore} />
               <col className={styles.colFaction} />
+              {comparable && <col className={styles.colCompare} />}
             </colgroup>
             {/* Column titles: shown on the full board, for screen readers on a widget */}
             <thead className={large ? styles.head : 'sr-only'}>
@@ -189,33 +196,41 @@ export function MplusLeaderboard({
                 )}
                 <th scope="col">{t('mplus.score')}</th>
                 <th scope="col">{t('widget.faction')}</th>
+                {comparable && (
+                  <th scope="col">
+                    <CompareHeading />
+                  </th>
+                )}
               </tr>
             </thead>
-            <tbody>
-              {entries
-                ? entries.map((entry, i) => (
-                    <Row
-                      key={`${entry.region}-${entry.realmSlug}-${entry.characterName}`}
-                      entry={entry}
-                      place={offset + i + 1}
-                      dungeons={dungeons}
-                      top={top}
-                      season={season}
-                      compact={!large}
-                      archived={!!archive}
-                    />
-                  ))
-                : Array.from({ length: large ? 12 : pageSize }, (_, i) => (
-                    <tr key={i} className={styles.row} aria-hidden>
-                      <td className={styles.place}>
-                        {(offset + i + 1).toLocaleString(locale.htmlLang)}
-                      </td>
-                      <td colSpan={large ? 4 : 3}>
-                        <span className={styles.skeleton} />
-                      </td>
-                    </tr>
-                  ))}
-            </tbody>
+            <ComparePicksContext.Provider value={marks}>
+              <tbody>
+                {entries
+                  ? entries.map((entry, i) => (
+                      <Row
+                        key={`${entry.region}-${entry.realmSlug}-${entry.characterName}`}
+                        entry={entry}
+                        place={offset + i + 1}
+                        dungeons={dungeons}
+                        top={top}
+                        season={season}
+                        compact={!large}
+                        archived={!!archive}
+                        comparable={comparable}
+                      />
+                    ))
+                  : Array.from({ length: large ? 12 : pageSize }, (_, i) => (
+                      <tr key={i} className={styles.row} aria-hidden>
+                        <td className={styles.place}>
+                          {(offset + i + 1).toLocaleString(locale.htmlLang)}
+                        </td>
+                        <td colSpan={(large ? 4 : 3) + (comparable ? 1 : 0)}>
+                          <span className={styles.skeleton} />
+                        </td>
+                      </tr>
+                    ))}
+              </tbody>
+            </ComparePicksContext.Provider>
           </table>
         </div>
       )}
@@ -233,8 +248,11 @@ function Row({
   season,
   compact,
   archived,
+  comparable,
 }: {
   entry: MplusLeaderboardEntry;
+  /** The Compare column's mark */
+  comparable: boolean;
   /** A finished season: no previous score, so no trend */
   archived: boolean;
   place: number;
@@ -330,6 +348,13 @@ function Row({
           <UnknownIcon label={t('unknown.faction')} />
         )}
       </td>
+      {comparable && (
+        <td className={styles.compare}>
+          <CompareToggle
+            who={{ region: entry.region, realm: entry.realmSlug, name: entry.characterName }}
+          />
+        </td>
+      )}
     </tr>
   );
 }

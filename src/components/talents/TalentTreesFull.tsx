@@ -152,7 +152,8 @@ function Node({ node }: { node: LaidNode }) {
   // Same (green) when the other picked this node and the same talent on it; an apex talent,
   // or a pick whose talent Blizzard did not name (`node:`), counts by its node
   const compared =
-    compareWith && node.state !== 'open'
+    // A talent every character of the spec is given is the same on both: not marked
+    compareWith && node.state !== 'open' && !node.given
       ? (
           node.apex
             ? compareWith.has(nodeKey(node.id))

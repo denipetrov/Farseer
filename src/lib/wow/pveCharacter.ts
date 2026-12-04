@@ -12,6 +12,14 @@ import type {
 } from '@/api/pve';
 import { RAID_DIFFICULTIES, type RaidDifficulty } from '@/lib/raids';
 
+/**
+ * The character's spec now: its talent loadout's (read with the gear on every refresh), else
+ * Raider.io's profile spec, which lags when the profile was last crawled before a respec
+ * (叶落初冬-World Tree, 2026-12-04: Assassination on the profile, Subtlety in the loadout)
+ */
+export const pveSpecId = (data: Pick<PveCharacter, 'character' | 'talentLoadout'>) =>
+  data.talentLoadout?.loadout_spec_id ?? data.character.activeSpecId ?? null;
+
 export type PveRole = 'tank' | 'healer' | 'dps';
 
 const ROLES: readonly PveRole[] = ['tank', 'healer', 'dps'];

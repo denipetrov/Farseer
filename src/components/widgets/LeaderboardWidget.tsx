@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { useEffect, useId, useRef } from 'react';
 import {
   currentSeasonQuery,
   leaderboardQuery,
@@ -28,7 +28,6 @@ import { cx } from '@/lib/cx';
 import { lastReachablePage } from '@/lib/pagination';
 import { useSite } from '@/lib/site';
 import { classColorKey, classIconUrl } from '@/lib/wow/classes';
-import { formatCompareRef, type CompareRef } from '@/lib/wow/compare';
 import { factionIconUrl } from '@/lib/wow/factions';
 import { heroTreeIconUrl } from '@/lib/wow/heroTalents';
 import { PVP_RANKS, pvpRankIconUrl, rankOfLadderRow } from '@/lib/wow/pvpRank';
@@ -38,6 +37,8 @@ import { specIconUrl } from '@/lib/wow/specs';
 import { rowLoadoutCode, rowPvpTalents, wowheadTalentUrl } from '@/lib/wow/talents';
 import { winRateTier } from '@/lib/wow/winRate';
 import { usePreferences } from '@/preferences/PreferencesProvider';
+import { useComparePicks, ComparePicksContext } from './comparePicks';
+import { CompareHeading, CompareToggle } from './CompareToggle';
 import { WidgetFooter, WidgetFrame, WidgetHeader, WidgetTitle } from './Widget';
 import type { WidgetSize } from './WidgetGrid';
 import { PvpCharacterLink } from '@/components/character/characterLinks';
@@ -192,29 +193,7 @@ export function LeaderboardWidget({
   const selectId = useId();
   const frameRef = useRef<HTMLElement>(null);
   // Players marked for the comparison: the second mark opens it with both
-  const navigate = useNavigate();
-  const [picked, setPicked] = useState<CompareRef[]>([]);
-  const marks = {
-    picked,
-    toggle: (who: CompareRef) => {
-      const key = formatCompareRef(who);
-      if (picked.some((p) => formatCompareRef(p) === key)) {
-        setPicked(picked.filter((p) => formatCompareRef(p) !== key));
-        return;
-      }
-      const first = picked[0];
-      if (!first) {
-        setPicked([who]);
-        return;
-      }
-      setPicked([]);
-      void navigate({
-        to: '/$game/$locale/pvp/compare',
-        params: site,
-        search: { a: formatCompareRef(first), b: key },
-      });
-    },
-  };
+  const marks = useComparePicks('pvp');
 
   // Season ids are global: the World board's current season is every region's
   const season = useQuery({ ...currentSeasonQuery('world'), enabled: archiveSeason == null });
@@ -332,10 +311,7 @@ export function LeaderboardWidget({
                       </>
                     ) : c === 'compare' ? (
                       // Its glyph (nav/compare) for a title, its name on hover and for readers
-                      <span className={styles.compareHead} title={t(HEADINGS[c])}>
-                        <NavGlyph icon="nav/compare" />
-                        <span className="sr-only">{t(HEADINGS[c])}</span>
-                      </span>
+                      <CompareHeading />
                     ) : (
                       t(HEADINGS[c])
                     )}
@@ -343,7 +319,7 @@ export function LeaderboardWidget({
                 ))}
               </tr>
             </thead>
-            <CompareMarks.Provider value={marks}>
+            <ComparePicksContext.Provider value={marks}>
               <tbody>
                 {entries
                   ? entries.map((entry, i) => (
@@ -374,7 +350,7 @@ export function LeaderboardWidget({
                       </tr>
                     ))}
               </tbody>
-            </CompareMarks.Provider>
+            </ComparePicksContext.Provider>
           </table>
         </div>
       )}
@@ -481,41 +457,19 @@ function Cell({
   }
 }
 
-/** The players marked for comparison on this board, and the way to mark one */
-const CompareMarks = createContext<{
-  picked: readonly CompareRef[];
-  toggle: (who: CompareRef) => void;
-} | null>(null);
-
 /**
- * Marks a player for the character comparison (the user, 2026-12-01): the first mark waits
- * (pressed, its note on hover), the second opens the comparison with both. Only a player
- * whose PvP character page exists can be marked.
+ * Marks a player for the character comparison (the user, 2026-12-01): the first mark waits,
+ * the second opens the comparison with both. Only a player whose PvP character page exists
+ * can be marked.
  */
 function CompareCell({ entry }: { entry: LeaderboardEntry }) {
-  const { t } = useI18n();
-  const marks = useContext(CompareMarks);
-  if (!marks || !entry.characterName || !entry.realmSlug || !CHARACTER_REGIONS.has(entry.region))
+  if (!entry.characterName || !entry.realmSlug || !CHARACTER_REGIONS.has(entry.region))
     return <td className={styles.compare} />;
-  const who: CompareRef = {
-    region: entry.region,
-    realm: entry.realmSlug,
-    name: entry.characterName,
-  };
-  const picked = marks.picked.some((p) => formatCompareRef(p) === formatCompareRef(who));
-  const label = t(picked ? 'widget.compareRemove' : 'widget.compareAdd', { name: who.name });
   return (
     <td className={styles.compare}>
-      <button
-        type="button"
-        className={styles.compareToggle}
-        aria-pressed={picked}
-        aria-label={label}
-        title={picked ? t('widget.comparePickOther', { name: who.name }) : label}
-        onClick={() => marks.toggle(who)}
-      >
-        <NavGlyph icon="nav/compare" />
-      </button>
+      <CompareToggle
+        who={{ region: entry.region, realm: entry.realmSlug, name: entry.characterName }}
+      />
     </td>
   );
 }

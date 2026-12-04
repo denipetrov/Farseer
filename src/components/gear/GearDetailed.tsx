@@ -4,7 +4,7 @@ import { gameIconUrl, pveCharacterQuery, type MplusRunItem } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets';
 import { characterBackgroundUrl } from '@/lib/wow/characterBackgrounds';
-import { mark } from '@/lib/wow/compare';
+import { enchantKey, mark } from '@/lib/wow/compare';
 import {
   gameText,
   enchantShortName,
@@ -472,6 +472,7 @@ function Enchant({ enchant: e }: { enchant: SlotEnchant }) {
     enabled: !e.id && e.enchantmentId != null,
   }).data?.get(e.enchantmentId ?? -1);
   const itemId = e.id ?? known?.itemId ?? null;
+  const key = enchantKey(e);
   const icon = e.icon ?? known?.itemIcon ?? null;
   const item = itemId ? { item_id: itemId, name: e.name, icon, item_quality: 3 } : null;
   const name = enchantShortName(useItemTooltip(item, locale.slug).data?.name ?? e.name);
@@ -480,10 +481,9 @@ function Enchant({ enchant: e }: { enchant: SlotEnchant }) {
     <HoverIcon
       label={name}
       className={styles.enchantEntry}
-      // Compared by Blizzard's enchantment (the comparison is of PvP characters)
+      // Compared by Blizzard's enchantment (PvP), else the enchant's item (PvE): enchantKey
       data={{
-        'data-compare':
-          other && e.enchantmentId != null ? mark(other.enchants, e.enchantmentId) : undefined,
+        'data-compare': other && key != null ? mark(other.enchants, key) : undefined,
       }}
       card={() => <ItemCard item={item ?? e.piece} />}
     >

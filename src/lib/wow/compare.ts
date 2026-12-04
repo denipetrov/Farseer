@@ -1,10 +1,14 @@
 /**
- * Character comparison (the user's design, 2026-12-01): two PvP characters side by side, what
- * they share marked green and what differs red. Each side is given the other's sets, built
- * from its `/pvp/character` answer: gear by item, enchants by enchantment, gems by item,
- * embellishments by spell, talents by node and the talent picked on it.
+ * Character comparison (the user's design, 2026-12-01; PvE too, 2026-12-04): two characters
+ * side by side, what they share marked green and what differs red. Each side is given the
+ * other's sets, built from its `/pvp/character` (or `/pve/character`) answer: gear by item,
+ * enchants by enchantment (PvE: by the enchant's item), gems by item, embellishments by
+ * spell, talents by node and the talent picked on it.
  */
+import type { PveCharacter } from '@/api/pve';
+import { pveSpecId } from './pveCharacter';
 import type { PvpCharacter } from '@/api/pvp';
+import { GEAR_SLOT_ORDER, type SlotEnchant } from './gear';
 import { blizzardPicks, bracketKind, type BracketKind } from './pvpCharacter';
 
 /** One character in the comparison's URL: `us/demon-soul/Manongauz` */
@@ -114,6 +118,66 @@ export function compareSets(data: PvpCharacter): CompareSets {
       data.specializations?.activeSpecialization?.id ?? data.character.activeSpec?.id ?? null,
   };
 }
+
+/**
+ * The PvE character's sets (Raider.io's gear and loadout). Its embellishments come from
+ * Wowhead's tooltips of its pieces (as GearDetailed reads them), so the page passes them in.
+ * No PvP talents or brackets.
+ */
+export function pveCompareSets(
+  data: PveCharacter,
+  embellishments: ReadonlySet<number>,
+): CompareSets {
+  const items = new Set<number>();
+  const enchants = new Set<number>();
+  const gems = new Set<number>();
+  for (const slot of GEAR_SLOT_ORDER) {
+    const it = data.gear?.items[slot];
+    if (!it) continue;
+    if (it.item_id) items.add(it.item_id);
+    for (const e of it.enchants_detail ?? []) {
+      const key = enchantKey({ id: e.id ?? null, enchantmentId: e.enchantmentId ?? null });
+      if (key != null) enchants.add(key);
+    }
+    for (const g of it.gems_detail ?? []) if (g.id) gems.add(g.id);
+  }
+  const l = data.talentLoadout;
+  const picks = [
+    ...(l?.class_talents ?? []),
+    ...(l?.spec_talents ?? []),
+    ...(l?.hero_talents ?? []),
+  ];
+  const specId = pveSpecId(data);
+  const talents = new Map<number, Set<string>>();
+  if (specId != null)
+    talents.set(
+      specId,
+      new Set(
+        picks.flatMap((p) => [
+          talentKey(p.node.id, p.node.entries[p.entryIndex]?.spell?.id),
+          nodeKey(p.node.id),
+        ]),
+      ),
+    );
+  return {
+    items,
+    enchants,
+    gems,
+    embellishments,
+    talents,
+    pvpTalents: new Map(),
+    bracketKinds: new Set(),
+    activeSpecId: specId,
+  };
+}
+
+/**
+ * An enchant's key in the sets: Blizzard's enchantment id (the PvP character's), else the
+ * enchant's item (Raider.io's, the PvE character's). One mode compares with itself, so the two
+ * sides always use the same kind.
+ */
+export const enchantKey = (e: Pick<SlotEnchant, 'id' | 'enchantmentId'>): number | null =>
+  e.enchantmentId ?? e.id;
 
 /** Same (green) or different (red) */
 export type CompareMark = 'same' | 'diff';

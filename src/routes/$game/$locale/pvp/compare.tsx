@@ -21,6 +21,6 @@ export const Route = createFileRoute('/$game/$locale/pvp/compare')({
   },
   component: function Page() {
     const { a, b } = Route.useSearch();
-    return <ComparePage a={parseCompareRef(a)} b={parseCompareRef(b)} />;
+    return <ComparePage mode="pvp" a={parseCompareRef(a)} b={parseCompareRef(b)} />;
   },
 });

@@ -403,7 +403,8 @@ below).
   `nav/cutoffs`), drawn as masks by `NavGlyph` so they follow the text, hover and accent
   colours. `pvpNav.test.ts` fails if an icon file is missing.
 - **The PvE menu** (`pveNav.ts`, restructured by the user 2026-11-26): three sections at the
-  top. Home · Mythic+ (Character, Leaderboards → All Characters, Runs, Specs → each class →
+  top. Home · Compare (`/pve/compare`; it took Character's place, the user 2026-12-04: the
+  character pages stay) · Mythic+ (Leaderboards → All Characters, Runs, Specs → each class →
   its specs, Classes & Roles → each class → the roles it plays: tank, healer, melee, ranged;
   Stats →
   Spec Representation, Compositions, Cutoffs, Tier List, Archives → the same Leaderboards
@@ -682,8 +683,28 @@ below).
       shows 25+ / 20+ / 15+) and no rank percentages, so those are left out.
 - **Character comparison** (the user's design, 2026-12-01): `/pvp/compare?a=…&b=…`
   (`src/routes/$game/$locale/pvp/compare.tsx`, `src/components/pvp/compare/ComparePage.tsx`).
-  It took Character's place in the PvP menu (`nav/compare`); the character pages stay, and
-  PvE keeps its Character entry.
+  It took Character's place in the PvP menu (`nav/compare`); the character pages stay.
+  - **PvE too** (the user, 2026-12-04: "exactly the same"): `/pve/compare`
+    (`src/routes/$game/$locale/pve/compare.tsx`), the same `ComparePage` with
+    `mode="pve"`: PvE search boxes (`compare.searchPve`, `compare.introPve`),
+    `PveCharacterTabs` (now its own file) as the shared bar, and two `PveCharacterView`s
+    given `tab` and `compare` (no own tabs or mode switch, `data-comparing`, CompareContext).
+    - **Sets:** `pveCompareSets(data, embellishments)`: Raider.io's item ids, enchant keys
+      (`enchantKey`: Blizzard's enchantment id when there is one (PvP), else the enchant's
+      item (PvE); GearDetailed marks with it), gem ids, and the active loadout's
+      `node:spell` + `node:*`. Embellishments come from Wowhead's tooltips of the pieces
+      (`usePveSets` runs GearDetailed's own `itemTooltipOptions` queries, so they are read
+      once). No PvP talents or brackets. The different-specs rule applies.
+    - **Rows** (`.columns[data-mode='pve']`): header · `mplus` · `raids` (one row each) ·
+      `gear` (26, as PvP) · `talents`. The view's parts are `data-part` mplus / raids /
+      gear / talents.
+    - **Granted talents** (`freeNode`, `LaidNode.given`) are never marked: they aren't in
+      the loadouts, so they had come out red on both sides (PvP too).
+  - **Leaderboards' Compare column** is shared: `useComparePicks(mode)` and
+    `ComparePicksContext` (`src/components/widgets/comparePicks.ts`), `CompareHeading` and
+    `CompareToggle` (`CompareToggle.tsx` + css). The PvP board and the Mythic+ character
+    board (full live board only, not archives; table min-width 67.5rem) use it; the second
+    mark opens that mode's comparison.
   - **Refs:** each side is `region/realm/name` (`parseCompareRef` / `formatCompareRef`,
     `src/lib/wow/compare.ts`, tested), kept in the URL so a comparison can be shared.
   - **Pickers:** a `SearchBar` per side in picking mode (`onCharacter`, `mode="pvp"`,
@@ -728,6 +749,15 @@ below).
       being a subgrid; its rows came out "none". So the comparing view drops
       `container-type`, and GearDetailed applies its narrow doll rules there by itself.
       Cards are one column under a 1600px window.
+    - **PvE rows** (`.columns[data-mode='pve']`): `header`; `mplus` (4: title, scores,
+      ranks, runs — so the runs start level when one side has more role rows in its
+      ranks); `raids` (8: title, then one per raid of the tier; tiers have 3 at most
+      today); `gear` (26, as PvP); `talents`. Both sections (`[data-part] > section`)
+      are subgrids with `grid-template-columns: minmax(0, 1fr)`. Without it the column
+      sizes to the tier select and the cards spill out. Spacing is `* + *` margins, not
+      `row-gap`, because a gap would still separate the rows neither side fills. Raid
+      Progression's size container is each `.raid`, not the widget, so the widget can be
+      a subgrid (the user, 2026-12-04).
     - **Gear slots:** the gear part spans 26 rows: the head, stats, minor stats, four
       card rows, then the doll as a subgrid of 19 (the render, then one row per slot,
       `li[data-slot]`: Head … Trinket 2, Main Hand, Off Hand; empty slots carry
@@ -1649,6 +1679,12 @@ README. `src/assets/README.md` has the rules. The key concept:
   hero talent tree also carries Blizzard's id: `classId`, `specId` (`activeSpecId` on
   the PvE character), `raceId`, `heroTalentId`. Pass the id to the mappers; names are
   the fallback for older shapes.
+- **PvE spec trap:** the PvE character's `character.activeSpecId` is Raider.io's profile
+  spec, which goes stale when the profile was last crawled before a respec. The talent
+  loadout's `loadout_spec_id` is current. Always read the spec with `pveSpecId(data)`
+  (`src/lib/wow/pveCharacter.ts`: loadout first, profile as fallback). The header icon,
+  the talent tree and the compare sets all use it. Example: 叶落初冬-World Tree showed
+  Assassination with Subtlety talents (2026-12-04).
 - **Specs:** `src/lib/wow/specs.ts` builds `SPECS` from spirit-link's `SPECIALIZATIONS`
   (ids, names, class ids, `role`, `subRole`). Never hand-maintain a spec table here. The
   slug is the name, letters only, as Soulseeker's ladders spell it. `resolveSpec(spec, cls?)` accepts:

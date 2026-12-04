@@ -501,41 +501,7 @@ a.talentButton:hover {
   }
 }
 
-/* The Compare column: its glyph for a title; a mark per player, pressed while waiting */
-.compareHead {
-  display: inline-flex;
-  justify-content: center;
-}
-
+/* The Compare column: a mark per player (CompareToggle) */
 .compare {
   text-align: center;
-}
-
-.compareToggle {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid var(--color-border-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-
-.compareToggle:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text-highlight);
-}
-
-.compareToggle[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-subtle);
-  color: var(--color-accent-strong);
-}
-
-.compareToggle:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }

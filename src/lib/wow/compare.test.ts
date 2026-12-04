@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { PveCharacter } from '@/api/pve';
 import type { PvpCharacter } from '@/api/pvp';
 import {
   compareSets,
@@ -6,6 +7,8 @@ import {
   mark,
   nodeKey,
   parseCompareRef,
+  pveCompareSets,
+  enchantKey,
   pvpTalentsFor,
   sameActiveSpec,
   talentKey,
@@ -114,5 +117,54 @@ describe('sameActiveSpec', () => {
     expect(sameActiveSpec(sets(70), sets(70))).toBe(true);
     expect(sameActiveSpec(sets(70), sets(65))).toBe(false);
     expect(sameActiveSpec(sets(null), sets(65))).toBe(true);
+  });
+});
+
+describe('pveCompareSets', () => {
+  const data = {
+    character: { activeSpecId: 65 },
+    gear: {
+      items: {
+        head: {
+          item_id: 100,
+          name: 'Helm',
+          enchants_detail: [{ id: 200, name: 'Enchant Helm - X' }],
+          gems_detail: [{ id: 300, name: '16 Crit' }, { name: 'no id' }],
+        },
+        trinket1: { name: 'No id' },
+      },
+    },
+    talentLoadout: {
+      loadout_spec_id: 65,
+      class_talents: [
+        {
+          node: { id: 1, entries: [{ spell: { id: 11 } }, { spell: { id: 12 } }] },
+          entryIndex: 1,
+          rank: 1,
+        },
+      ],
+    },
+  } as unknown as PveCharacter;
+
+  it('collects Raider.io’s gear and the active loadout, with the embellishments given', () => {
+    const sets = pveCompareSets(data, new Set([999]));
+    expect([...sets.items]).toEqual([100]);
+    expect([...sets.enchants]).toEqual([200]);
+    expect([...sets.gems]).toEqual([300]);
+    expect([...sets.embellishments]).toEqual([999]);
+    expect([...sets.talents.get(65)!]).toEqual(['1:12', '1:*']);
+    expect(sets.activeSpecId).toBe(65);
+  });
+
+  it('takes the loadout’s spec over a stale profile spec', () => {
+    const respecced = { ...data, character: { activeSpecId: 66 } } as PveCharacter;
+    const sets = pveCompareSets(respecced, new Set());
+    expect(sets.activeSpecId).toBe(65);
+    expect(sets.talents.has(65)).toBe(true);
+  });
+
+  it('keys an enchant by Blizzard’s enchantment, else its item', () => {
+    expect(enchantKey({ id: 5, enchantmentId: 7 })).toBe(7);
+    expect(enchantKey({ id: 5, enchantmentId: null })).toBe(5);
   });
 });

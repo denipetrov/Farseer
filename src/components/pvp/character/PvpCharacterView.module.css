@@ -255,6 +255,36 @@
     grid-row: ratings;
   }
 
+  /* The PvE character's (ComparePage's PvE rows) */
+  .view[data-comparing] [data-part='mplus'] {
+    grid-row: mplus;
+  }
+
+  /*
+   * Mythic+ Progression's title, scores, ranks and runs, and Raid Progression's title and each
+   * raid: a row each (ComparePage). Spaced by margins, not a gap: a row neither side fills (a
+   * tier of fewer raids) then takes no room at all.
+   */
+  .view[data-comparing] [data-part='mplus'] > section,
+  .view[data-comparing] [data-part='raids'] > section {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    /* One column, the section's width: never its widest content's (a raid's select) */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0;
+  }
+
+  .view[data-comparing] [data-part='mplus'] > section > * + *,
+  .view[data-comparing] [data-part='raids'] > section > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .view[data-comparing] [data-part='raids'] {
+    grid-row: raids;
+  }
+
   .view[data-comparing] [data-part='talents'] {
     grid-row: talents;
   }
