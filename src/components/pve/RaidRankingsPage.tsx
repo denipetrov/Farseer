@@ -19,7 +19,9 @@ import { bossStates, type BossState, type RaidRankingsSearch } from '@/lib/raids
 import { useSite } from '@/lib/site';
 import { RaidHallWidget } from './RaidHallWidget';
 import { RaidPicker } from './RaidPicker';
-import { Place, RaidGuild, RaidTabs } from './raidParts';
+import { GuildCompareToggle, Place, RaidGuild, RaidTabs } from './raidParts';
+import { ComparePicksContext, useComparePicks } from '@/components/widgets/comparePicks';
+import { CompareHeading } from '@/components/widgets/CompareToggle';
 import styles from './RaidRankingsPage.module.css';
 
 /** Guilds a page (Soulseeker answers the board's first 100) */
@@ -46,6 +48,8 @@ export function RaidRankingsPage({
   onPage: (page: number | undefined) => void;
 }) {
   const { t, names, locale } = useI18n();
+  // Compare: mark two guilds, the second opens the guild comparison
+  const marks = useComparePicks('pve', 'guild');
   const site = useSite();
   const frame = useRef<HTMLElement>(null);
   const region = search.region ?? 'world';
@@ -147,49 +151,60 @@ export function RaidRankingsPage({
                       })}
                     </span>
                   </th>
+                  <th scope="col" className={styles.colCompare}>
+                    <CompareHeading />
+                  </th>
                 </tr>
               </thead>
-              <tbody>
-                {shown.map((g) => {
-                  const states = bossStates(
-                    raid.encounters,
-                    g.encountersDefeated,
-                    g.encountersPulled,
-                  );
-                  const killed = states.filter((s) => s.state === 'killed').length;
-                  return (
-                    <tr key={`${g.rank}-${g.guild.id}`}>
-                      <td className={styles.colRank}>
-                        {g.rank <= 3 && killed > 0 ? (
-                          <Place place={g.rank} size="sm" />
-                        ) : (
-                          g.rank.toLocaleString(locale.htmlLang)
-                        )}
-                      </td>
-                      <td>
-                        <RaidGuild guild={g.guild} colored />
-                      </td>
-                      <td className={styles.colProgress}>
-                        <span className={styles.progress} data-full={killed === total || undefined}>
-                          {`${killed}/${total} ${short}`}
-                        </span>
-                      </td>
-                      <td className={styles.colBosses}>
-                        <span className={styles.tiles}>
-                          {states.map((s, i) => (
-                            <BossTile
-                              key={raid.encounters[i]!.slug}
-                              state={s}
-                              raid={raid}
-                              index={i}
-                            />
-                          ))}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
+              <ComparePicksContext.Provider value={marks}>
+                <tbody>
+                  {shown.map((g) => {
+                    const states = bossStates(
+                      raid.encounters,
+                      g.encountersDefeated,
+                      g.encountersPulled,
+                    );
+                    const killed = states.filter((s) => s.state === 'killed').length;
+                    return (
+                      <tr key={`${g.rank}-${g.guild.id}`}>
+                        <td className={styles.colRank}>
+                          {g.rank <= 3 && killed > 0 ? (
+                            <Place place={g.rank} size="sm" />
+                          ) : (
+                            g.rank.toLocaleString(locale.htmlLang)
+                          )}
+                        </td>
+                        <td>
+                          <RaidGuild guild={g.guild} colored />
+                        </td>
+                        <td className={styles.colProgress}>
+                          <span
+                            className={styles.progress}
+                            data-full={killed === total || undefined}
+                          >
+                            {`${killed}/${total} ${short}`}
+                          </span>
+                        </td>
+                        <td className={styles.colBosses}>
+                          <span className={styles.tiles}>
+                            {states.map((s, i) => (
+                              <BossTile
+                                key={raid.encounters[i]!.slug}
+                                state={s}
+                                raid={raid}
+                                index={i}
+                              />
+                            ))}
+                          </span>
+                        </td>
+                        <td className={styles.colCompare}>
+                          <GuildCompareToggle guild={g.guild} />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </ComparePicksContext.Provider>
             </table>
           </div>
         )}

@@ -12,6 +12,11 @@
   color: var(--color-text-muted);
 }
 
+/* PvE: Characters or Guilds, over the boxes */
+.kind {
+  margin-bottom: var(--space-3);
+}
+
 /* A box per side, side by side (stacked on a phone) */
 .pickers,
 .columns {
@@ -123,6 +128,20 @@
       [talents-end];
   }
 
+  /*
+   * The guild comparison's rows (the user, 2026-12-04): the header; Raid Progression's title
+   * and its expansion's raids, a row each (ten: an expansion has had at most nine), so each
+   * raid starts level on both sides; the roster's title, chart, table and pages. One tab
+   * shows at a time: the other's rows are empty and take no room.
+   */
+  .columns[data-mode='guild'] {
+    grid-template-rows:
+      [header-start] auto
+      [header-end raids-start] repeat(10, auto)
+      [raids-end roster-start] repeat(4, auto)
+      [roster-end];
+  }
+
   .column {
     display: grid;
     grid-row: 1 / -1;
@@ -136,6 +155,10 @@
 
   .columns[data-mode='pve'] .column > .empty {
     grid-row: header / talents;
+  }
+
+  .columns[data-mode='guild'] .column > .empty {
+    grid-row: header / roster;
   }
 }
 

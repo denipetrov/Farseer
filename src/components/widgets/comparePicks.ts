@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { createContext, useState } from 'react';
 import { useSite } from '@/lib/site';
-import { formatCompareRef, type CompareRef } from '@/lib/wow/compare';
+import { formatCompareRef, type CompareKind, type CompareRef } from '@/lib/wow/compare';
 
 export interface ComparePicks {
   picked: readonly CompareRef[];
@@ -14,9 +14,13 @@ export const ComparePicksContext = createContext<ComparePicks | null>(null);
 /**
  * A board's comparison marks (the user, 2026-12-01; the PvE boards too, 2026-12-04): the
  * first mark waits, a second opens that mode's comparison with both, a mark pressed again is
- * taken back.
+ * taken back. `kind`: the raid boards mark guilds (the user, 2026-12-04), opening the PvE
+ * guild comparison.
  */
-export function useComparePicks(mode: 'pvp' | 'pve'): ComparePicks {
+export function useComparePicks(
+  mode: 'pvp' | 'pve',
+  kind: CompareKind = 'character',
+): ComparePicks {
   const navigate = useNavigate();
   const site = useSite();
   const [picked, setPicked] = useState<CompareRef[]>([]);
@@ -37,7 +41,11 @@ export function useComparePicks(mode: 'pvp' | 'pve'): ComparePicks {
       void navigate({
         to: mode === 'pvp' ? '/$game/$locale/pvp/compare' : '/$game/$locale/pve/compare',
         params: site,
-        search: { a: formatCompareRef(first), b: key },
+        search: {
+          ...(kind === 'guild' && { kind: 'guild' as const }),
+          a: formatCompareRef(first),
+          b: key,
+        },
       });
     },
   };

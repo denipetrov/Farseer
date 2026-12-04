@@ -3,6 +3,7 @@ import { Link, type LinkOptions } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import type { PveGuildRef } from '@/api/pve';
 import { GuildLine } from '@/components/GuildLine';
+import { CompareToggle } from '@/components/widgets/CompareToggle';
 import { tabBar } from '@/components/tabBar';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
@@ -146,4 +147,13 @@ export function Podium({ entries, stale }: { entries: (ReactNode | null)[]; stal
       ))}
     </ol>
   );
+}
+
+/**
+ * A guild's mark for the guild comparison (the user, 2026-12-04: the raid and boss rankings'
+ * Compare column, as the Mythic+ board's for characters); nothing for a guild without an address
+ */
+export function GuildCompareToggle({ guild }: { guild: PveGuildRef }) {
+  if (!guild.name || !guild.realmSlug || !guild.region) return null;
+  return <CompareToggle who={{ region: guild.region, realm: guild.realmSlug, name: guild.name }} />;
 }

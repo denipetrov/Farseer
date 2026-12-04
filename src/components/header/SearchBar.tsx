@@ -33,14 +33,17 @@ type Item =
  * entry (the first when none is), Escape closes the list, then clears the box.
  *
  * Picking (`onCharacter`, the character comparison's boxes): characters only, in `mode`, and
- * choosing one hands it over instead of opening its page.
+ * choosing one hands it over instead of opening its page. `onGuild` (the guild comparison's
+ * boxes, 2026-12-04): the same with guilds only.
  */
 export function SearchBar({
   onCharacter,
+  onGuild,
   mode: fixedMode,
   label,
 }: {
   onCharacter?: (character: CharacterSuggestion) => void;
+  onGuild?: (guild: GuildSuggestion) => void;
   mode?: GameMode;
   /** The box's placeholder and name; the mode's own by default */
   label?: string;
@@ -70,7 +73,7 @@ export function SearchBar({
     if (!current) return [];
     const key = (...parts: string[]) => parts.join('/');
     return [
-      ...current.characters.slice(0, MAX_SHOWN).map((c): Item => ({
+      ...(onGuild ? [] : current.characters).slice(0, MAX_SHOWN).map((c): Item => ({
         kind: 'character',
         id: key('c', c.region, c.realmSlug, c.characterName),
         data: c,
@@ -81,7 +84,7 @@ export function SearchBar({
         data: g,
       })),
     ];
-  }, [current, onCharacter]);
+  }, [current, onCharacter, onGuild]);
 
   const characters = items.filter((i) => i.kind === 'character');
   const guilds = items.filter((i) => i.kind === 'guild');
@@ -96,6 +99,8 @@ export function SearchBar({
     const { region, realmSlug } = item.data;
     if (item.kind === 'character' && onCharacter) {
       onCharacter(item.data);
+    } else if (item.kind === 'guild' && onGuild) {
+      onGuild(item.data);
     } else if (item.kind === 'character') {
       const params = {
         ...site,

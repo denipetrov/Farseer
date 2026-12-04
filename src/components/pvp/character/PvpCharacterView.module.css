@@ -266,7 +266,8 @@
    * tier of fewer raids) then takes no room at all.
    */
   .view[data-comparing] [data-part='mplus'] > section,
-  .view[data-comparing] [data-part='raids'] > section {
+  .view[data-comparing] [data-part='raids'] > section,
+  .view[data-comparing] [data-part='roster'] > section {
     display: grid;
     grid-row: 1 / -1;
     grid-template-rows: subgrid;
@@ -277,12 +278,19 @@
   }
 
   .view[data-comparing] [data-part='mplus'] > section > * + *,
-  .view[data-comparing] [data-part='raids'] > section > * + * {
+  .view[data-comparing] [data-part='raids'] > section > * + *,
+  .view[data-comparing] [data-part='roster'] > section > * + * {
     margin-top: var(--space-4);
   }
 
   .view[data-comparing] [data-part='raids'] {
     grid-row: raids;
+  }
+
+  /* The guild's (ComparePage's guild rows): its roster's title, chart, table and pages */
+  .view[data-comparing] [data-part='roster'] {
+    grid-row: roster;
+    margin-bottom: 0;
   }
 
   .view[data-comparing] [data-part='talents'] {

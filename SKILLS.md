@@ -807,6 +807,24 @@ true`.
       gear / talents.
     - **Granted talents** (`freeNode`, `LaidNode.given`) are never marked: they aren't in
       the loadouts, so they had come out red on both sides (PvP too).
+  - **Guilds** (the user, 2026-12-04): `/pve/compare?kind=guild&a=…&b=…`. Never a
+    character against a guild: `kind` (`CompareKind`, `parseCompareKind`) is one for both
+    sides, and the Characters / Guilds switch (`ViewSwitch`, PvE only) empties both sides.
+    - Pickers: `SearchBar onGuild` (guilds only). Labels: `compare.titleGuild`,
+      `compare.firstGuild` / `secondGuild`, `compare.pickOtherGuild`, `compare.introGuild`,
+      `compare.searchGuild`; the switch reuses `search.characters` / `search.guilds`.
+    - Columns: two `GuildView`s given `tab` (no own tabs, `data-comparing`) under
+      `GuildTabs`, and one `expansion` for both (`GuildRaids` takes `expansion` /
+      `onExpansion`: picking on either side picks for both; null = each guild's current).
+    - Rows (`.columns[data-mode='guild']`): header · `raids` (the title and ten raid
+      rows: each raid card starts level) · `roster` (title, chart, table, pages). The
+      view's parts are `data-part` raids / roster (subgrid as mplus / raids).
+    - Header in a comparison: the crest spans both header rows (like the render), and the
+      header's raids stay on one line (`GuildView.module.css .raids`). Wrapped, they spilled
+      over the panel: the page's header row is sized before they wrap.
+    - Marks: `useComparePicks('pve', 'guild')`. The raid rankings and each boss's rankings
+      have a Compare column (`GuildCompareToggle`, raidParts.tsx; none for a guild without
+      an address).
   - **Leaderboards' Compare column** is shared: `useComparePicks(mode)` and
     `ComparePicksContext` (`src/components/widgets/comparePicks.ts`), `CompareHeading` and
     `CompareToggle` (`CompareToggle.tsx` + css). The PvP board and the Mythic+ character

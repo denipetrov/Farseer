@@ -16,7 +16,9 @@ import { useI18n } from '@/i18n/useI18n';
 import { firstKills, type RaidSearch } from '@/lib/raids';
 import { useSite } from '@/lib/site';
 import { RaidPicker } from './RaidPicker';
-import { Place, Podium, RaidGuild, RaidTabs } from './raidParts';
+import { GuildCompareToggle, Place, Podium, RaidGuild, RaidTabs } from './raidParts';
+import { ComparePicksContext, useComparePicks } from '@/components/widgets/comparePicks';
+import { CompareHeading } from '@/components/widgets/CompareToggle';
 import styles from './RaidBossPage.module.css';
 
 /** Soulseeker keeps a boss's first 50 guilds a board */
@@ -41,6 +43,8 @@ export function RaidBossPage({
   search: RaidSearch;
 }) {
   const { t, names, locale } = useI18n();
+  // Compare: mark two guilds, the second opens the guild comparison
+  const marks = useComparePicks('pve', 'guild');
   const site = useSite();
   const region = search.region ?? 'world';
   const board = useQuery({
@@ -149,36 +153,44 @@ export function RaidBossPage({
                       <th scope="col" className={styles.colStatus}>
                         {t('boss.status')}
                       </th>
+                      <th scope="col" className={styles.colCompare}>
+                        <CompareHeading />
+                      </th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {rankings.map((r) => (
-                      <tr key={`${r.rank}-${r.guild.id}`}>
-                        <td className={styles.colRank}>
-                          {/* The first three on their badges */}
-                          {r.firstDefeated && r.rank <= 3 ? (
-                            <Place place={r.rank} size="sm" />
-                          ) : (
-                            num(r.rank)
-                          )}
-                        </td>
-                        <td className={styles.colGuild}>
-                          <RaidGuild guild={r.guild} colored />
-                        </td>
-                        <td className={styles.colNumber}>
-                          {r.itemLevelAvg ? num(r.itemLevelAvg, 1) : '–'}
-                        </td>
-                        <td className={styles.colNumber}>{r.attempts ? num(r.attempts) : '–'}</td>
-                        <td className={styles.colStatus}>
-                          {r.firstDefeated ? (
-                            <time dateTime={r.firstDefeated}>{dateTime(r.firstDefeated)}</time>
-                          ) : (
-                            <span className={styles.progressing}>{t('boss.progressing')}</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
+                  <ComparePicksContext.Provider value={marks}>
+                    <tbody>
+                      {rankings.map((r) => (
+                        <tr key={`${r.rank}-${r.guild.id}`}>
+                          <td className={styles.colRank}>
+                            {/* The first three on their badges */}
+                            {r.firstDefeated && r.rank <= 3 ? (
+                              <Place place={r.rank} size="sm" />
+                            ) : (
+                              num(r.rank)
+                            )}
+                          </td>
+                          <td className={styles.colGuild}>
+                            <RaidGuild guild={r.guild} colored />
+                          </td>
+                          <td className={styles.colNumber}>
+                            {r.itemLevelAvg ? num(r.itemLevelAvg, 1) : '–'}
+                          </td>
+                          <td className={styles.colNumber}>{r.attempts ? num(r.attempts) : '–'}</td>
+                          <td className={styles.colStatus}>
+                            {r.firstDefeated ? (
+                              <time dateTime={r.firstDefeated}>{dateTime(r.firstDefeated)}</time>
+                            ) : (
+                              <span className={styles.progressing}>{t('boss.progressing')}</span>
+                            )}
+                          </td>
+                          <td className={styles.colCompare}>
+                            <GuildCompareToggle guild={r.guild} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </ComparePicksContext.Provider>
                 </table>
               </div>
             )}

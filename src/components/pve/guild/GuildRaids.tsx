@@ -45,13 +45,20 @@ export function GuildRaids({
   guild,
   summary,
   catalogue,
+  expansion: sharedExpansion,
+  onExpansion,
 }: {
   guild: GuildRef;
   summary: PveGuildSummary;
   catalogue: readonly Raid[] | undefined;
+  /** The comparison's expansion, both sides' (null: each guild's current one) */
+  expansion?: number | null;
+  onExpansion?: (id: number) => void;
 }) {
   const { t } = useI18n();
-  const [chosen, setChosen] = useState<number | null>(null);
+  const [ownChoice, setOwnChoice] = useState<number | null>(null);
+  const chosen = onExpansion ? (sharedExpansion ?? null) : ownChoice;
+  const setChosen = onExpansion ?? setOwnChoice;
   if (!catalogue) return <LoadingDots />;
   const expansions = guildExpansions(catalogue, summary.region);
   const shown = chosen ?? guildDefaultExpansion(expansions, summary);

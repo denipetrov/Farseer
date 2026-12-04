@@ -194,3 +194,9 @@ main.page {
   border-radius: var(--radius-md);
   background: var(--color-bg);
 }
+
+/* Compare (the user, 2026-12-04): mark two guilds for the guild comparison */
+.colCompare {
+  width: 3.5rem;
+  text-align: center !important;
+}

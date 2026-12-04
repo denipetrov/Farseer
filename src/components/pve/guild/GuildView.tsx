@@ -26,7 +26,7 @@ import own from './GuildView.module.css';
 const REFRESH_COOLDOWN_MS = 3_000;
 
 const TABS = ['raids', 'roster'] as const;
-type GuildTab = (typeof TABS)[number];
+export type GuildTab = (typeof TABS)[number];
 
 const TAB_GLYPH: Record<GuildTab, string> = {
   raids: 'nav/bosses',
@@ -41,21 +41,35 @@ const TAB_GLYPH: Record<GuildTab, string> = {
  * current expansion's raids, a row per difficulty (progress, world and region ranks)
  * opening to its bosses, each kill opening to its group (GuildBossKill). Roster: every member,
  * asked for only when opened.
+ *
+ * In the guild comparison (`tab` given; the user, 2026-12-04): no tabs of its own (the page has
+ * one bar for both), the expansion shared with the other side (`expansion`, `onExpansion`),
+ * and the view a subgrid of the page's rows, so each raid starts level on both sides.
  */
 export function GuildView({
   heading = 'h1',
+  tab: shownTab,
+  expansion,
+  onExpansion,
   ...guild
 }: GuildRef & {
   /** The name's heading: h1 on its page, h2 in the overlay */
   heading?: 'h1' | 'h2';
+  /** The comparison's tab (no tab bar of its own) */
+  tab?: GuildTab;
+  /** The expansion shown, shared by the comparison's sides (null: the guild's current one) */
+  expansion?: number | null;
+  onExpansion?: (id: number) => void;
 }) {
   const { t } = useI18n();
+  const comparing = shownTab !== undefined;
   const query = pveGuildQuery(guild);
   const summary = useQuery({
     ...query,
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
   });
-  const [tab, setTab] = useState<GuildTab>('raids');
+  const [ownTab, setTab] = useState<GuildTab>('raids');
+  const tab = shownTab ?? ownTab;
   const catalogue = useQuery(raidsQuery()).data?.raids;
   const data = summary.data;
 
@@ -71,7 +85,7 @@ export function GuildView({
 
   const headerRaids = catalogue ? guildHeaderRaids(catalogue, data) : [];
   return (
-    <div className={styles.view}>
+    <div className={styles.view} data-comparing={comparing || undefined}>
       <Header
         data={data}
         guild={guild}
@@ -80,30 +94,50 @@ export function GuildView({
         heading={heading}
       />
 
-      <div className={styles.tabs}>
-        <div className={tabBar.group} role="group" aria-label={t('guild.sections')}>
-          {TABS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              className={tabBar.tab}
-              aria-pressed={tab === k}
-              onClick={() => setTab(k)}
-            >
-              <NavGlyph icon={TAB_GLYPH[k]} />
-              {t(`guild.tab.${k}`)}
-            </button>
-          ))}
+      {!comparing && (
+        <div className={styles.tabs}>
+          <GuildTabs tab={tab} onChange={setTab} />
         </div>
-      </div>
+      )}
 
-      <div className={styles.panel}>
+      <div className={styles.body}>
         {tab === 'raids' ? (
-          <GuildRaids guild={guild} summary={data} catalogue={catalogue} />
+          <div className={styles.panel} data-part="raids">
+            <GuildRaids
+              guild={guild}
+              summary={data}
+              catalogue={catalogue}
+              expansion={expansion}
+              onExpansion={onExpansion}
+            />
+          </div>
         ) : (
-          <GuildRoster guild={guild} />
+          <div className={styles.panel} data-part="roster">
+            <GuildRoster guild={guild} />
+          </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** The guild's tabs: its page's, and the guild comparison's one bar for both sides */
+export function GuildTabs({ tab, onChange }: { tab: GuildTab; onChange: (tab: GuildTab) => void }) {
+  const { t } = useI18n();
+  return (
+    <div className={tabBar.group} role="group" aria-label={t('guild.sections')}>
+      {TABS.map((k) => (
+        <button
+          key={k}
+          type="button"
+          className={tabBar.tab}
+          aria-pressed={tab === k}
+          onClick={() => onChange(k)}
+        >
+          <NavGlyph icon={TAB_GLYPH[k]} />
+          {t(`guild.tab.${k}`)}
+        </button>
+      ))}
     </div>
   );
 }
@@ -209,7 +243,7 @@ function Header({
         )}
       </div>
       {raids.length > 0 && (
-        <ul className={styles.stats}>
+        <ul className={`${styles.stats} ${own.raids}`}>
           {raids.map((raid) => {
             const progress = data.raidProgression[raid.slug];
             const art = raidIconUrl(raid);

@@ -3,14 +3,16 @@ import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { pveCharacterQuery, type PveCharacter } from '@/api/pve';
 import { pvpCharacterQuery } from '@/api/pvp';
-import type { CharacterSuggestion } from '@/api/search';
+import type { CharacterSuggestion, GuildSuggestion } from '@/api/search';
 import { SearchBar } from '@/components/header/SearchBar';
 import { NavGlyph } from '@/components/NavGlyph';
 import { Page } from '@/components/Page';
 import { PveCharacterTabs, type PveTab } from '@/components/pve/character/PveCharacterTabs';
 import { PveCharacterView } from '@/components/pve/character/PveCharacterView';
+import { GuildTabs, GuildView, type GuildTab } from '@/components/pve/guild/GuildView';
 import { PvpCharacterTabs, type Tab } from '@/components/pvp/character/PvpCharacterTabs';
 import { PvpCharacterView } from '@/components/pvp/character/PvpCharacterView';
+import { ViewSwitch } from '@/components/ViewSwitch';
 import { useI18n } from '@/i18n/useI18n';
 import { useSite } from '@/lib/site';
 import {
@@ -18,6 +20,7 @@ import {
   formatCompareRef,
   pveCompareSets,
   sameActiveSpec,
+  type CompareKind,
   type CompareRef,
   type CompareSets,
 } from '@/lib/wow/compare';
@@ -36,13 +39,20 @@ export type CompareMode = 'pvp' | 'pve';
  * side's character view (PvpCharacterView / PveCharacterView), its header staying at the top
  * as the page scrolls. Each side is marked against the other: gear, enchants, gems,
  * embellishments and talents they share green, the rest red (not between two specs).
+ *
+ * PvE compares guilds too (the user, 2026-12-04): a Characters / Guilds switch over the boxes
+ * (`kind`; switching empties both sides, so a comparison is never a character and a guild),
+ * then each guild's view (GuildView) under one Raid Progression / Roster bar, both showing the
+ * same expansion, each raid starting level on both sides.
  */
 export function ComparePage({
   mode,
+  kind = 'character',
   a,
   b,
 }: {
   mode: CompareMode;
+  kind?: CompareKind;
   a: CompareRef | null;
   b: CompareRef | null;
 }) {
@@ -51,6 +61,8 @@ export function ComparePage({
   const site = useSite();
   const [pvpTab, setPvpTab] = useState<Tab>('summary');
   const [pveTab, setPveTab] = useState<PveTab>('summary');
+  const [guildTab, setGuildTab] = useState<GuildTab>('raids');
+  const guilds = mode === 'pve' && kind === 'guild';
 
   const choose = (side: Side, ref: CompareRef | null) =>
     void navigate({
@@ -61,18 +73,41 @@ export function ComparePage({
         [side]: ref ? formatCompareRef(ref) : undefined,
       }),
     });
+  // Characters or guilds: both sides emptied, never one of each
+  const switchKind = (next: CompareKind) =>
+    void navigate({
+      to: '/$game/$locale/pve/compare',
+      params: site,
+      search: next === 'guild' ? { kind: 'guild' } : {},
+    });
 
   return (
     <Page>
       <h1 className={styles.title}>
         <NavGlyph icon="nav/compare" size="lg" />
-        {t('compare.title')}
+        {t(guilds ? 'compare.titleGuild' : 'compare.title')}
       </h1>
-      <p className={styles.intro}>{t(mode === 'pvp' ? 'compare.intro' : 'compare.introPve')}</p>
+      <p className={styles.intro}>
+        {t(mode === 'pvp' ? 'compare.intro' : guilds ? 'compare.introGuild' : 'compare.introPve')}
+      </p>
+
+      {mode === 'pve' && (
+        <div className={styles.kind}>
+          <ViewSwitch
+            label={t('compare.kind')}
+            value={kind}
+            options={[
+              { value: 'character', label: t('search.characters') },
+              { value: 'guild', label: t('search.guilds') },
+            ]}
+            onChange={switchKind}
+          />
+        </div>
+      )}
 
       <div className={styles.pickers}>
-        <Picker mode={mode} who={a} side="a" onChoose={choose} />
-        <Picker mode={mode} who={b} side="b" onChoose={choose} />
+        <Picker mode={mode} kind={kind} who={a} side="a" onChoose={choose} />
+        <Picker mode={mode} kind={kind} who={b} side="b" onChoose={choose} />
       </div>
 
       {(a || b) && (
@@ -80,12 +115,16 @@ export function ComparePage({
           <div className={styles.tabs}>
             {mode === 'pvp' ? (
               <PvpCharacterTabs tab={pvpTab} onChange={setPvpTab} />
+            ) : guilds ? (
+              <GuildTabs tab={guildTab} onChange={setGuildTab} />
             ) : (
               <PveCharacterTabs tab={pveTab} onChange={setPveTab} />
             )}
           </div>
           {mode === 'pvp' ? (
             <PvpColumns a={a} b={b} tab={pvpTab} />
+          ) : guilds ? (
+            <GuildColumns a={a} b={b} tab={guildTab} />
           ) : (
             <PveColumns a={a} b={b} tab={pveTab} />
           )}
@@ -95,20 +134,28 @@ export function ComparePage({
   );
 }
 
-/** One side's box: search for a character, or the one chosen and a button to change it */
+/**
+ * One side's box: search for a character (or a guild: `kind`), or the one chosen and a button
+ * to change it
+ */
 function Picker({
   mode,
+  kind,
   who,
   side,
   onChoose,
 }: {
   mode: CompareMode;
+  kind: CompareKind;
   who: CompareRef | null;
   side: Side;
   onChoose: (side: Side, ref: CompareRef | null) => void;
 }) {
   const { t } = useI18n();
-  const label = t(side === 'a' ? 'compare.first' : 'compare.second');
+  const label =
+    kind === 'guild'
+      ? t(side === 'a' ? 'compare.firstGuild' : 'compare.secondGuild')
+      : t(side === 'a' ? 'compare.first' : 'compare.second');
   return (
     <div className={styles.picker} data-side={side}>
       <span className={styles.pickerLabel}>{label}</span>
@@ -122,6 +169,14 @@ function Picker({
             {t('compare.change')}
           </button>
         </div>
+      ) : kind === 'guild' ? (
+        <SearchBar
+          mode="pve"
+          label={t('compare.searchGuild')}
+          onGuild={(g: GuildSuggestion) =>
+            onChoose(side, { region: g.region, realm: g.realmSlug, name: g.name })
+          }
+        />
       ) : (
         <SearchBar
           mode={mode}
@@ -153,7 +208,8 @@ function Columns({
   b,
   view,
 }: {
-  mode: CompareMode;
+  /** The layout's rows: a mode's characters, or guilds */
+  mode: CompareMode | 'guild';
   a: CompareRef | null;
   b: CompareRef | null;
   /** A side's view, marked against the other side when it is chosen too */
@@ -165,7 +221,9 @@ function Columns({
       {who ? (
         view(who, otherChosen, side)
       ) : (
-        <p className={styles.empty}>{t('compare.pickOther')}</p>
+        <p className={styles.empty}>
+          {t(mode === 'guild' ? 'compare.pickOtherGuild' : 'compare.pickOther')}
+        </p>
       )}
     </div>
   );
@@ -231,6 +289,40 @@ function PveColumns({ a, b, tab }: { a: CompareRef | null; b: CompareRef | null;
           heading="h2"
           tab={tab}
           compare={otherChosen ? (side === 'a' ? rightSets : leftSets) : undefined}
+        />
+      )}
+    />
+  );
+}
+
+/**
+ * Two guilds (the user, 2026-12-04): each its view under the page's one tab bar, both on the
+ * same expansion (picking it on either side picks it for both; at first, each guild's
+ * current one)
+ */
+function GuildColumns({
+  a,
+  b,
+  tab,
+}: {
+  a: CompareRef | null;
+  b: CompareRef | null;
+  tab: GuildTab;
+}) {
+  const [expansion, setExpansion] = useState<number | null>(null);
+  return (
+    <Columns
+      mode="guild"
+      a={a}
+      b={b}
+      view={(who) => (
+        <GuildView
+          key={formatCompareRef(who)}
+          {...who}
+          heading="h2"
+          tab={tab}
+          expansion={expansion}
+          onExpansion={setExpansion}
         />
       )}
     />

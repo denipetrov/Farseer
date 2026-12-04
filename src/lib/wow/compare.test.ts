@@ -6,6 +6,7 @@ import {
   formatCompareRef,
   mark,
   nodeKey,
+  parseCompareKind,
   parseCompareRef,
   pveCompareSets,
   enchantKey,
@@ -166,5 +167,13 @@ describe('pveCompareSets', () => {
   it('keys an enchant by Blizzard’s enchantment, else its item', () => {
     expect(enchantKey({ id: 5, enchantmentId: 7 })).toBe(7);
     expect(enchantKey({ id: 5, enchantmentId: null })).toBe(5);
+  });
+});
+
+describe('parseCompareKind', () => {
+  it('compares guilds only when asked, characters otherwise', () => {
+    expect(parseCompareKind('guild')).toBe('guild');
+    expect(parseCompareKind(undefined)).toBe('character');
+    expect(parseCompareKind('both')).toBe('character');
   });
 });

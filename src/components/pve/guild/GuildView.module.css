@@ -23,6 +23,19 @@
   border-color: var(--color-alliance-trim);
 }
 
+/*
+ * In the guild comparison: beside both the name's lines and the raids under them, as the
+ * character's render there (PvpCharacterView .portrait); square, it left the header too short
+ * for its raids, which spilled over the panel below
+ */
+[data-comparing] .crest {
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  width: 9rem;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
 .crest > img {
   width: 70%;
   height: 70%;
@@ -41,4 +54,18 @@
 
 .master:hover {
   text-decoration: underline;
+}
+
+/*
+ * The header's raids in the guild comparison: on one line, sharing the column (their names
+ * wrap instead). Wrapped onto a second line, they spilled over the panel below: the page's
+ * header row is sized before they wrap.
+ */
+[data-comparing] .raids {
+  flex-wrap: nowrap;
+}
+
+[data-comparing] .raids > li {
+  flex: 1 1 0;
+  min-width: 0;
 }

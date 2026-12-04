@@ -11,7 +11,16 @@ import type { PvpCharacter } from '@/api/pvp';
 import { GEAR_SLOT_ORDER, type SlotEnchant } from './gear';
 import { blizzardPicks, bracketKind, type BracketKind } from './pvpCharacter';
 
-/** One character in the comparison's URL: `us/demon-soul/Manongauz` */
+/**
+ * What a PvE comparison compares (the user, 2026-12-04): two characters, or two guilds, never
+ * one of each. The URL's `kind`: absent for characters, `guild` for guilds.
+ */
+export type CompareKind = 'character' | 'guild';
+
+export const parseCompareKind = (value: unknown): CompareKind =>
+  value === 'guild' ? 'guild' : 'character';
+
+/** One character (or guild) in the comparison's URL: `us/demon-soul/Manongauz` */
 export interface CompareRef {
   region: string;
   realm: string;
