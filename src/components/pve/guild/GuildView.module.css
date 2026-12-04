@@ -1,0 +1,44 @@
+/*
+ * The guild's picture: the faction's emblem, whole, centred in the character render's box
+ * (square, as tall as the header's lines), framed in the faction's trim
+ */
+.crest {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  min-width: 9rem;
+  min-height: 9rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-sunken);
+}
+
+.crest[data-faction='horde'] {
+  border-color: var(--color-horde-trim);
+}
+
+.crest[data-faction='alliance'] {
+  border-color: var(--color-alliance-trim);
+}
+
+.crest > img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* The guild master's name, in their class colour */
+.master {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.master:hover {
+  text-decoration: underline;
+}

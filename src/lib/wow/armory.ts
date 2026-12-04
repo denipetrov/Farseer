@@ -42,3 +42,22 @@ export function armoryUrl(
   const path = [r, 'armory', 'character', realm.toLowerCase(), name].map(encodeURIComponent);
   return `${ARMORY}/${armoryLanguage(locale, r)}/worldsoul/${path.join('/')}`;
 }
+
+/**
+ * The guild's Armory page (the user's link, 2026-12-04):
+ * `https://worldofwarcraft.blizzard.com/en-gb/worldsoul/eu/armory/guild/tarren-mill/echo`,
+ * the name in lower case. Null for a region it has none in (China).
+ */
+export function armoryGuildUrl(
+  region: string,
+  realm: string,
+  name: string,
+  locale: LocaleSlug,
+): string | null {
+  const r = region.toLowerCase();
+  if (!REGIONS.has(r)) return null;
+  const path = [r, 'armory', 'guild', realm.toLowerCase(), name.toLowerCase()].map(
+    encodeURIComponent,
+  );
+  return `${ARMORY}/${armoryLanguage(locale, r)}/worldsoul/${path.join('/')}`;
+}

@@ -14,7 +14,8 @@ export function ViewSwitch<T extends string>({
   /** The group's accessible name ("Talents view") */
   label: string;
   value: T;
-  options: readonly { value: T; label: string }[];
+  /** `disabled`: shown but not chosen, `title` saying why */
+  options: readonly { value: T; label: string; disabled?: boolean; title?: string }[];
   onChange: (value: T) => void;
 }) {
   return (
@@ -25,6 +26,8 @@ export function ViewSwitch<T extends string>({
           type="button"
           className={tabBar.tab}
           aria-pressed={value === o.value}
+          disabled={o.disabled}
+          title={o.title}
           onClick={() => onChange(o.value)}
         >
           {o.label}

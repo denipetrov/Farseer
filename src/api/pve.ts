@@ -511,8 +511,11 @@ export interface MplusTalentPick {
     /** The game's node id (the full trees' too: talentTree.ts) */
     id: number;
     posX: number;
-    /** A hero talent's sub-tree; 0 in the class and spec trees */
-    subTreeId: number;
+    /**
+     * A hero talent's sub-tree; 0 in the class and spec trees. Absent before The War Within
+     * (no hero talents: a Dragonflight raid kill's loadout)
+     */
+    subTreeId?: number;
     /** 1: a tiered node (its entries are the tiers); 2: a choice node; 3: the hero tree's choice */
     type: number;
     /** Raider.io marks a node important (a defining talent of the tree) */

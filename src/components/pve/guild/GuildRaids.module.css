@@ -1,0 +1,96 @@
+/*
+ * The guild's raid cards: RaidProgression's (its classes, `rp`), with the guild's columns:
+ * name, progress, world, region (no realm: the user, 2026-12-04). Narrow, the region goes.
+ */
+.row.row,
+.bossRow {
+  --cols: minmax(0, 1fr) 6.5rem repeat(2, 5.5rem);
+}
+
+.rank[data-top] {
+  color: var(--color-rank-rank-one);
+  font-weight: 700;
+}
+
+/* A boss's row: its name, when it was killed, its world and region ranks (a boss not killed: a note across them) */
+.bossRow {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2) calc(var(--space-4) + var(--space-6));
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.bossRow:not([data-killed]) {
+  color: var(--color-text-muted);
+}
+
+.bossRow:not([data-killed]) > .when {
+  color: var(--color-text-muted);
+}
+
+.when {
+  grid-column: 2 / -1;
+}
+
+/* The chevron, then the boss's icon and name */
+.bossName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-left: calc(-1 * var(--space-4));
+}
+
+/* A kill opens to its group: its own chevron in place of the marker */
+.boss > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.boss > summary::-webkit-details-marker {
+  display: none;
+}
+
+.boss > summary:hover {
+  background: var(--color-surface-hover);
+}
+
+.boss > summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* Its own state only: the open difficulty around it turns every chevron inside (rp) */
+.boss > summary .bossName > :first-child {
+  transform: none;
+}
+
+.boss[open] > summary .bossName > :first-child {
+  transform: rotate(90deg);
+}
+
+/* The kill's group, under its boss, on the page's background */
+.kill {
+  border-top: 1px solid var(--color-border-muted);
+  background: var(--color-bg);
+}
+
+.pending {
+  height: 6rem;
+  background: var(--color-surface-raised);
+  opacity: 0.5;
+}
+
+@container (max-width: 34rem) {
+  .row.row,
+  .bossRow {
+    --cols: minmax(0, 1fr) 5.5rem 4.5rem;
+  }
+
+  .row [data-col='region'],
+  .bossRow [data-col='region'] {
+    display: none;
+  }
+}

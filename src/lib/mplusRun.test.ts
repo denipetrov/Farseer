@@ -63,6 +63,18 @@ const pick = (
 });
 
 describe('talentTrees', () => {
+  it('splits a loadout from before hero talents (no sub-tree ids)', () => {
+    const old = (posX: number, name: string) => {
+      const p = pick(posX, name);
+      delete p.node.subTreeId;
+      return p;
+    };
+    const trees = talentTrees([old(1200, 'Class'), old(9000, 'Spec')]);
+    expect(trees.classTree.map((t) => t.name)).toEqual(['Class']);
+    expect(trees.specTree.map((t) => t.name)).toEqual(['Spec']);
+    expect(trees.heroTree).toEqual([]);
+  });
+
   it('splits the class tree, the spec tree and the hero tree', () => {
     const loadout = [
       pick(12000, 'Spec A', { important: true }),

@@ -5,8 +5,10 @@ import {
   OverlaySwitchContext,
   type CharacterMode,
   type CharacterRef,
+  type OverlayMode,
 } from '@/components/character/characterOverlayContext';
 import { PveCharacterView } from '@/components/pve/character/PveCharacterView';
+import { GuildView } from '@/components/pve/guild/GuildView';
 import { useI18n } from '@/i18n/useI18n';
 import { useSite } from '@/lib/site';
 import { PvpCharacterView } from './PvpCharacterView';
@@ -16,15 +18,16 @@ export type { CharacterRef } from '@/components/character/characterOverlayContex
 
 /**
  * A character over the page (the user: an overlay on desktop, the character's page on
- * phones), its PvP side (2026-12-01) or its PvE side (2026-12-02). One for the site, in the
- * layout: `PvpCharacterLink` and `PveCharacterLink` (characterLinks.tsx) open it. A modal dialog (focus kept
+ * phones), its PvP side (2026-12-01) or its PvE side (2026-12-02), or a guild (2026-12-04).
+ * One for the site, in the layout: `PvpCharacterLink`, `PveCharacterLink` and `GuildLink`
+ * (characterLinks.tsx) open it; a name inside the guild opens its character in its place. A modal dialog (focus kept
  * inside, Escape closes), closed by a click outside it and on any navigation; "Open page"
  * goes to the side's page; the views' PvP / PvE switch flips the side in place.
  */
 export function PvpCharacterOverlayProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [shown, setShown] = useState<{ who: CharacterRef; mode: CharacterMode } | null>(null);
-  const open = useCallback((who: CharacterRef, mode: CharacterMode) => setShown({ who, mode }), []);
+  const [shown, setShown] = useState<{ who: CharacterRef; mode: OverlayMode } | null>(null);
+  const open = useCallback((who: CharacterRef, mode: OverlayMode) => setShown({ who, mode }), []);
   // Any navigation closes it (the PvE page, "Open page", the browser's back): coming back
   // does not open it again
   useEffect(() => router.subscribe('onBeforeNavigate', () => setShown(null)), [router]);
@@ -50,7 +53,7 @@ function Overlay({
   onClose,
 }: {
   who: CharacterRef;
-  mode: CharacterMode;
+  mode: OverlayMode;
   onMode: (mode: CharacterMode) => void;
   onClose: () => void;
 }) {
@@ -95,7 +98,16 @@ function Overlay({
     >
       <div className={styles.content}>
         <div className={styles.bar}>
-          {mode === 'pvp' ? (
+          {mode === 'guild' ? (
+            <Link
+              className={styles.page}
+              to="/$game/$locale/pve/guild/$region/$realm/$name"
+              params={{ ...site, ...who }}
+            >
+              {t('pvpChar.openPage')}
+              <span aria-hidden>→</span>
+            </Link>
+          ) : mode === 'pvp' ? (
             <Link
               className={styles.page}
               to="/$game/$locale/pvp/character/$region/$realm/$name"
@@ -119,7 +131,9 @@ function Overlay({
           </button>
         </div>
         <OverlaySwitchContext.Provider value={onMode}>
-          {mode === 'pvp' ? (
+          {mode === 'guild' ? (
+            <GuildView key={key} {...who} heading="h2" />
+          ) : mode === 'pvp' ? (
             <PvpCharacterView key={key} {...who} heading="h2" />
           ) : (
             <PveCharacterView key={key} {...who} heading="h2" />

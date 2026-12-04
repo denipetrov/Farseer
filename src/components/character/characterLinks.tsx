@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useContext, useMemo, type MouseEvent, type ReactNode } from 'react';
 import { useSite } from '@/lib/site';
-import { OverlayContext, type CharacterMode, type CharacterRef } from './characterOverlayContext';
+import { OverlayContext, type CharacterRef, type OverlayMode } from './characterOverlayContext';
 
 /**
  * A desktop (the user: the overlay there, the character's page on phones): a mouse or a
@@ -12,7 +12,7 @@ import { OverlayContext, type CharacterMode, type CharacterRef } from './charact
 const DESKTOP = '(hover: hover) and (pointer: fine)';
 
 /** Opens the overlay from a link's click on desktop; otherwise the link goes on as usual */
-function useOverlayClick(who: CharacterRef, mode: CharacterMode) {
+function useOverlayClick(who: CharacterRef, mode: OverlayMode) {
   const open = useContext(OverlayContext);
   return (e: MouseEvent<HTMLAnchorElement>) => {
     if (!open || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -27,6 +27,7 @@ type LinkProps = CharacterRef & {
   className?: string;
   title?: string;
   'data-class-color'?: string;
+  'data-guild-faction'?: string;
 };
 
 /**
@@ -57,6 +58,26 @@ export function PveCharacterLink({ region, realm, name, children, ...rest }: Lin
   return (
     <Link
       to="/$game/$locale/pve/character/$region/$realm/$name"
+      params={params}
+      onClick={onClick}
+      {...rest}
+    >
+      {children}
+    </Link>
+  );
+}
+
+/**
+ * A link to a guild, as a character's (the user, 2026-12-04): the overlay on desktop, the
+ * guild's page on a phone or with a modifier key
+ */
+export function GuildLink({ region, realm, name, children, ...rest }: LinkProps) {
+  const site = useSite();
+  const params = useMemo(() => ({ ...site, region, realm, name }), [site, region, realm, name]);
+  const onClick = useOverlayClick({ region, realm, name }, 'guild');
+  return (
+    <Link
+      to="/$game/$locale/pve/guild/$region/$realm/$name"
       params={params}
       onClick={onClick}
       {...rest}

@@ -3,16 +3,19 @@ import { createContext, useContext } from 'react';
 /** Which side of a character the overlay or page shows */
 export type CharacterMode = 'pvp' | 'pve';
 
-/** A character, by region, realm slug and name */
+/** What the overlay shows: a character's side, or a guild (the user, 2026-12-04) */
+export type OverlayMode = CharacterMode | 'guild';
+
+/** A character (or a guild), by region, realm slug and name */
 export interface CharacterRef {
   region: string;
   realm: string;
   name: string;
 }
 
-/** Opens the character overlay (the layout's provider); null outside it */
+/** Opens the overlay on a character or a guild (the layout's provider); null outside it */
 export const OverlayContext = createContext<
-  ((who: CharacterRef, mode: CharacterMode) => void) | null
+  ((who: CharacterRef, mode: OverlayMode) => void) | null
 >(null);
 
 /**

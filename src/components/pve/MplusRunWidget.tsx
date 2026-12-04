@@ -1,37 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Fragment, useState } from 'react';
 import { ApiError } from '@/api/errors';
-import { gameIconUrl, mplusRunQuery, type MplusRunMember } from '@/api/pve';
+import { gameIconUrl, mplusRunQuery } from '@/api/pve';
 import { GameIcon } from '@/components/GameIcon';
-import { GearLoadout, type GearView } from '@/components/gear/GearLoadout';
-import { ItemIcon } from '@/components/gear/ItemIcon';
-import { NavGlyph } from '@/components/NavGlyph';
-import { RoleIcon } from '@/components/RoleIcon';
-import { SpecIcon } from '@/components/SpecIcon';
-import { TalentIcon } from '@/components/talents/TalentIcon';
-import { TalentLoadout, type TalentView } from '@/components/talents/TalentLoadout';
 import { WidgetFrame } from '@/components/widgets/Widget';
 import { useI18n } from '@/i18n/useI18n';
-import {
-  gear,
-  partyItemLevel,
-  partyOrder,
-  preciseClock,
-  raiderIoImage,
-  runPace,
-  talentSummary,
-  talentTrees,
-  tierSet,
-  trinkets,
-  type Talent,
-} from '@/lib/mplusRun';
+import { partyItemLevel, preciseClock, raiderIoImage, runPace } from '@/lib/mplusRun';
 import { iconUrl } from '@/lib/assets';
 import { relativeTime } from '@/lib/relativeTime';
 import { useSite } from '@/lib/site';
-import { classColorKey } from '@/lib/wow/classes';
-import { wowheadTalentUrl } from '@/lib/wow/talents';
-import { PveCharacterLink } from '@/components/character/characterLinks';
+import { RunRoster } from './RunRoster';
 import styles from './MplusRunWidget.module.css';
 
 const ITEM_LEVEL_ART = iconUrl('info/item-level');
@@ -68,9 +46,6 @@ export function MplusRunWidget({
     ...mplusRunQuery(runId, season),
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
   });
-  const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
-  const [talentView, setTalentView] = useState<TalentView>('compact');
-  const [gearView, setGearView] = useState<GearView>('compact');
   const data = run.data;
 
   if (run.isError) {
@@ -96,12 +71,6 @@ export function MplusRunWidget({
     share.toLocaleString(locale.htmlLang, { style: 'percent', maximumFractionDigits: 1 });
   const dungeonArt = raiderIoImage(data.dungeon.icon_url);
   const title = `+${data.mythic_level} ${data.dungeon.name}`;
-  const toggle = (i: number) =>
-    setOpen((was) => {
-      const next = new Set(was);
-      if (!next.delete(i)) next.add(i);
-      return next;
-    });
 
   return (
     <WidgetFrame size="large" aria-label={title}>
@@ -174,185 +143,7 @@ export function MplusRunWidget({
         </ul>
       </header>
 
-      <div className={styles.scroll}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col" className={styles.colToggle}>
-                <span className="sr-only">{t('run.details')}</span>
-              </th>
-              <th scope="col">{t('run.role')}</th>
-              <th scope="col" className={styles.colPlayer}>
-                {t('widget.player')}
-              </th>
-              <th scope="col">{t('run.ilvl')}</th>
-              <th scope="col">{t('run.trinkets')}</th>
-              <th scope="col">{t('run.tier')}</th>
-              <th scope="col">{t('run.classTalents')}</th>
-              <th scope="col">{t('run.specTalents')}</th>
-              <th scope="col">{t('run.heroTalents')}</th>
-              <th scope="col">{t('mplus.score')}</th>
-              <th scope="col">{t('widget.talents')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {partyOrder(data.roster).map((m, i) => {
-              const trees = talentTrees(m.character.talentLoadout?.loadout);
-              const tier = tierSet(m);
-              // The set pieces worn: an item's card counts them
-              const worn = gear(m).flatMap((g) => (g.tier ? [g.name] : []));
-              const isOpen = open.has(i);
-              return (
-                <Fragment key={m.character.id}>
-                  <tr className={styles.row} data-open={isOpen || undefined}>
-                    <td className={styles.colToggle}>
-                      <button
-                        type="button"
-                        className={styles.toggle}
-                        aria-expanded={isOpen}
-                        aria-label={t(isOpen ? 'run.hide' : 'run.show', { name: m.character.name })}
-                        onClick={() => toggle(i)}
-                      />
-                    </td>
-                    <td className={styles.colRole}>
-                      <RoleIcon role={m.role} size="sm" />
-                    </td>
-                    <td className={styles.colPlayer}>
-                      <Player member={m} />
-                    </td>
-                    <td>{m.items?.item_level_equipped ?? '–'}</td>
-                    <td>
-                      <span className={styles.icons}>
-                        {trinkets(m).map((item, j) => (
-                          <ItemIcon key={j} item={item} worn={worn} />
-                        ))}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={styles.icons}>
-                        <span className={styles.pieces}>
-                          {t('run.pieces', { count: tier.pieces })}
-                        </span>
-                        {tier.item && <ItemIcon item={tier.item} worn={worn} />}
-                      </span>
-                    </td>
-                    <td className={styles.colTalents}>
-                      <Talents list={talentSummary(trees.classTree)} />
-                    </td>
-                    <td className={styles.colTalents}>
-                      <Talents list={talentSummary(trees.specTree)} />
-                    </td>
-                    <td className={styles.colTalents}>
-                      <Talents list={talentSummary(trees.heroTree)} />
-                    </td>
-                    <td className={styles.score}>
-                      {m.ranks?.score != null ? num(m.ranks.score, 1) : '–'}
-                    </td>
-                    <td>
-                      <LoadoutLink member={m} />
-                    </td>
-                  </tr>
-                  {isOpen && (
-                    <tr className={styles.details}>
-                      <td colSpan={11}>
-                        <div className={styles.detailsBody}>
-                          <GearLoadout
-                            character={{
-                              region: m.character.region.slug,
-                              realm: m.character.realm.slug,
-                              name: m.character.name,
-                            }}
-                            items={m.items?.items ?? {}}
-                            list={gear(m)}
-                            worn={worn}
-                            itemLevel={m.items?.item_level_equipped}
-                            view={gearView}
-                            onViewChange={setGearView}
-                          />
-                          <TalentLoadout
-                            trees={trees}
-                            specId={m.character.talentLoadout?.specId ?? m.character.spec?.id}
-                            loadout={m.character.talentLoadout?.loadout}
-                            heroSubTreeId={m.character.talentLoadout?.heroSubTreeId}
-                            code={
-                              m.character.talentLoadout?.exportLoadoutText ||
-                              m.character.talentLoadout?.loadoutText
-                            }
-                            view={talentView}
-                            onViewChange={setTalentView}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <RunRoster roster={data.roster} />
     </WidgetFrame>
-  );
-}
-
-/**
- * The player's talents on Wowhead's calculator, in a new tab (the PvP boards' button, the
- * user, 2026-11-30); dashed and inert when the run has no loadout code
- */
-function LoadoutLink({ member: m }: { member: MplusRunMember }) {
-  const { t, locale } = useI18n();
-  const code =
-    m.character.talentLoadout?.exportLoadoutText || m.character.talentLoadout?.loadoutText;
-  const label = t('widget.loadoutLink', { name: m.character.name });
-  return code ? (
-    <a
-      className={styles.loadout}
-      href={wowheadTalentUrl(code, locale.slug)}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={label}
-      title={label}
-    >
-      <NavGlyph icon="nav/external" />
-    </a>
-  ) : (
-    <span
-      className={styles.loadout}
-      role="img"
-      aria-disabled
-      aria-label={t('widget.noLoadout')}
-      title={t('widget.noLoadout')}
-    >
-      <NavGlyph icon="nav/external" />
-    </span>
-  );
-}
-
-/** The player: spec icon, the name in the class colour linking to their Mythic+ page */
-function Player({ member: m }: { member: MplusRunMember }) {
-  const c = m.character;
-  return (
-    <span className={styles.player}>
-      {c.spec && <SpecIcon spec={c.spec.id} cls={c.class.id} size="sm" />}
-      <PveCharacterLink
-        className={styles.name}
-        data-class-color={classColorKey(c.class.id)}
-        region={c.region.slug}
-        realm={c.realm.slug}
-        name={c.name}
-      >
-        {c.name}
-      </PveCharacterLink>
-    </span>
-  );
-}
-
-function Talents({ list }: { list: readonly Talent[] }) {
-  return (
-    <span className={styles.icons}>
-      {list.map((talent, i) => (
-        <TalentIcon key={i} talent={talent} />
-      ))}
-    </span>
   );
 }

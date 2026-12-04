@@ -1,3 +1,4 @@
+import { GuildLink } from '@/components/character/characterLinks';
 import { Link, type LinkOptions } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import type { PveGuildRef } from '@/api/pve';
@@ -14,7 +15,6 @@ import {
   type RaidRegion,
   type RaidSearch,
 } from '@/lib/raids';
-import { useSite } from '@/lib/site';
 import styles from './raidParts.module.css';
 
 /**
@@ -106,7 +106,6 @@ export function RaidGuild({
   colored?: boolean;
 }) {
   const { t } = useI18n();
-  const site = useSite();
   const line = (
     <GuildLine
       name={guild.name ?? t('hof.unknownGuild')}
@@ -120,13 +119,14 @@ export function RaidGuild({
   );
   if (!guild.name || !guild.realmSlug || !guild.region) return line;
   return (
-    <Link
+    <GuildLink
       className={styles.guildLink}
-      to="/$game/$locale/pve/guild/$region/$realm/$name"
-      params={{ ...site, region: guild.region, realm: guild.realmSlug, name: guild.name }}
+      region={guild.region}
+      realm={guild.realmSlug}
+      name={guild.name}
     >
       {line}
-    </Link>
+    </GuildLink>
   );
 }
 

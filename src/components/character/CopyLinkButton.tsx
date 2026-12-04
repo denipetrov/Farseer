@@ -10,7 +10,7 @@ import type { CharacterMode, CharacterRef } from './characterOverlayContext';
 const NOTICE_MS = 2000;
 
 /**
- * Copies the character page's full address (the user, 2026-12-04; PvP and PvE), the page's
+ * Copies the character page's full address (the user, 2026-12-04; PvP and PvE; a guild's too), the page's
  * even from the overlay, so the link opens it for anyone. A button of the header's row, after
  * Refresh and Armory (the user moved it there from beside the name): "Copy link", then "Link
  * copied" for a moment (announced too).
@@ -20,7 +20,10 @@ export function CopyLinkButton({
   region,
   realm,
   name,
-}: CharacterRef & { mode: CharacterMode }) {
+}: CharacterRef & {
+  /** A character's page (PvP / PvE), or a guild's (PvE) */
+  mode: CharacterMode | 'guild';
+}) {
   const { t } = useI18n();
   const site = useSite();
   const router = useRouter();
@@ -33,7 +36,9 @@ export function CopyLinkButton({
       to:
         mode === 'pvp'
           ? '/$game/$locale/pvp/character/$region/$realm/$name'
-          : '/$game/$locale/pve/character/$region/$realm/$name',
+          : mode === 'guild'
+            ? '/$game/$locale/pve/guild/$region/$realm/$name'
+            : '/$game/$locale/pve/character/$region/$realm/$name',
       params: { ...site, region, realm, name },
     });
     let next: 'copied' | 'failed' = 'copied';

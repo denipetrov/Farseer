@@ -1,0 +1,33 @@
+/* A group's spec representation (a guild's members, a kill's players): a small title over the chart */
+.chart {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+}
+
+.chartTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chartMeta {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* In a kill's card: off its edges, as its numbers above */
+.chart[data-inset] {
+  margin: var(--space-3) var(--space-4);
+}

@@ -447,8 +447,11 @@ below).
   - **Multi-colour icons** can't be masks, which flatten them to the text colour.
     `nav/bosses` (fel-green warglaives) is drawn inline by `NavGlyph`
     (`src/lib/inlineIcons.ts`, source bundled), so `currentColor` still follows the text and
-    the green stays. The guild icons also have colours (faction trim) but stay masks on
-    purpose (`MASKED_ON_PURPOSE`): inline, they stood out too much (the user, 2026-11-25).
+    the green stays. The guild icons are inline too (the user, 2026-12-04; masks before,
+    2026-11-25): the tabard's border and emblem in their own metal (Horde silver `#8f8986`,
+    Alliance gold `#b67b11`, literal, no `--color-trim`), the cloth (and Alliance's field) in `--color-accent`, the
+    underlines' darker accent, in every state (the user, 2026-12-04). `MASKED_ON_PURPOSE` is
+    empty now.
     `inlineIcons.test.ts` fails if a `nav/` SVG with its own colours is in neither list.
   - **Raid icons:** `https://cdn.raiderio.net/images/wow/icons/large/<icon>.jpg`
     (`raidIconUrl`); the catalogue's `icon` is a name or a numeric file id, both served
@@ -681,6 +684,108 @@ below).
       run's Raider.io URL: `pveRunId`).
     - **Not in the data:** the endpoint has no counts of timed keys (the user's reference
       shows 25+ / 20+ / 15+) and no rank percentages, so those are left out.
+- **Guild page** (the user's design, 2026-12-04; Raider.io's guild page as the reference):
+  `/pve/guild/<region>/<realm>/<name>` → `GuildView` (`src/components/pve/guild/`).
+  - **API** (`src/api/pveGuild.ts`): `GET /pve/guild` answers one widget per call:
+    - `pveGuildQuery`: the summary (guild, `raidProgression`, `raidRankings`, ranks 0–1
+      members). Refresh goes through `fetchPveGuild(g, true)`.
+    - `pveGuildRosterQuery`: `showFullRoster`, every member. Never cached upstream, so it
+      is asked for only when the Roster tab opens.
+    - `pveGuildRaidQuery`: `raidEncounters` + `difficulty`, the killed bosses with
+      `defeatedAt`. Asked for when a difficulty row opens.
+    - `pveGuildBossQuery`: `+ boss`, the kill and its roster (~1 MB). Asked for when a
+      boss opens; `staleTime: Infinity`.
+    - Types were checked against Echo-Tarren Mill on 2026-12-04.
+    - To sample the endpoint, call the app's own client in the page through Playwright
+      (`await import('/src/api/index.ts')` then `api.get`). Never take the token out of
+      the browser; writing it to disk is blocked.
+  - **Header** (character header styles, `PvpCharacterView.module.css`):
+    - The faction emblem in the render's box (`GuildView.module.css .crest`).
+    - The name in the faction colour.
+    - Realm (region), then the guild master in their class colour (a PvE character link;
+      realm slug from `profile_url`, `memberRealmSlug`).
+    - Refresh, Armory (`armoryGuildUrl`: `…/<lang>/worldsoul/<region>/armory/guild/<realm>/<name lower case>`,
+      the user's link, 2026-12-04; none for China), Copy link (`CopyLinkButton mode="guild"`).
+    - Updated, plus the stale note.
+    - On the right: the raids on now (`guildHeaderRaids`), each its art (`raidIconUrl`, md)
+      over "8/8 M" and [CE].
+  - **[CE] rule** (`guildCuttingEdge`): a full Mythic clear while the raid was on. For a
+    raid still on (`raidEnd` null) the summary's count is enough. For one over, the dates
+    of its Mythic kills are needed (the last one before the region's end); the card asks
+    `raidEncounters` for them only for a summary raid that is cleared on Mythic.
+  - **Tabs:**
+    - **Raid Progression** (`GuildRaids`): an expansion dropdown (`guildExpansions`:
+      the catalogue's raids opened in the guild's region, grouped by `raidTiers`, newest
+      first; the user, 2026-12-04), opening on the summary's expansion
+      (`guildDefaultExpansion`). The summary has only the current expansion's raids
+      (`tier-mn-1` included). Every other raid is built from `raidEncounters` on each
+      difficulty (3 calls a raid, the same cache keys the boss list reads), via
+      `guildKillRows`. Raider.io has no raid-level ranks there, so a cleared difficulty
+      takes its end boss's world / region rank, and a partial one shows none. It reuses RaidProgression's card classes
+      (`rp`) with 4 columns: Progress, World, Region (no Realm: the user, 2026-12-04); a
+      rank of 1 is in the Rank 1 colour. Narrow cards drop Region.
+      - Difficulty rows come from `guildDifficultyRows`. The first raid's hardest one
+        starts open.
+      - Bosses come in catalogue order. A kill shows when it happened (relative, in the
+        Progress column) and the guild's `worldRank` / `regionRank` on that boss, then
+        opens to `GuildBossKill`. Ranks come from Soulseeker 3d55bfd, which reads
+        Rankwarden's boss boards: the top 50, otherwise null (a dash). China has no
+        region rank. Bosses not killed are muted ("Not
+        killed").
+      - Gotcha: rp's `.difficulty[open] .chevron` rotates every chevron inside it, so the
+        boss chevron resets it.
+    - **Roster** (`GuildRoster`): `membersByRank`, a rank filter (`SeasonSelect`) and 50
+      a page (`Pagination`).
+      - Columns: rank ("Guild Master" / "Rank N"), race, class and spec icons, name and
+        realm, role (`memberRole`: Raider.io's TANK / HEALING / DPS), achievement points,
+        last updated.
+      - Above the table: the spec representation (`GuildSpecChart`, a titled
+        `SpecBarChart` shared with the boss kill) over the members shown (the rank filter
+        applies), from `rosterRepresentation` (class and active spec names →
+        `RepresentedSpec`). Bars open the spec's Mythic+ board.
+  - **Boss kill** (`GuildBossKill`):
+    - The header uses MplusRunWidget's classes: "<Echo> vs. Kith'ix", the difficulty,
+      "First defeated … after m:ss", item level (2 decimals), Melee DPS / Ranged DPS /
+      Healers / Tanks (`killRoles`, from `spec.is_melee`), Total Deaths and Vantus Runes.
+    - **Total Deaths** (the user's rule, 2026-12-04): `killDeaths(pulls)` = pulls − 1,
+      never below 0. Hidden when `pulls` is null (the guild is off Rankwarden's raid
+      boards, or hides its pulls). The total pull count shows on hover.
+    - **Vantus Runes:** Soulseeker's `vantusCount`, the roster players with `vantus:
+true`.
+    - Art: `info/deaths` and `info/vantus-rune`.
+    - Between the numbers and the group: the kill's spec representation
+      (`GuildSpecChart inset`, from `killRepresentation`: class and spec ids).
+    - The group is shown with `RunRoster`.
+  - **`RunRoster`** (`src/components/pve/RunRoster.tsx`): the run widget's party table,
+    extracted so both pages share it.
+    - Props: `score` (the season score column, off for kills).
+    - `RosterMember.auras` adds an "Interesting auras" row to the opened details (deduped
+      by id).
+    - `killPlayerAsMember` maps a kill player: the role from `spec.role`, items and auras
+      from `character`.
+    - Item level shows at most one decimal.
+    - **Renamed players:** Raider.io keeps a renamed or moved character in old groups as
+      "Name-<character id>" (`renamedCharacter`, `src/lib/wow/characterNames.ts`). It is
+      shown as "Name", not linked, with a hover note.
+    - **Auras** are `TalentIcon`s (spell id = aura id), so they get Wowhead's spell
+      tooltip like the talents.
+    - **`legacy`** (the user, 2026-12-04): a kill from an earlier expansion than the
+      current one (`GuildBossKill`: `raid.expansionId` against `currentExpansionRaids`).
+      The Full tree option is disabled (`ViewSwitch` options take `disabled` / `title`)
+      and the Wowhead link is inert (`talents.legacy` on hover). Today's trees and
+      Wowhead's calculator can't read old loadouts; Compact still works.
+    - **Trap: pre-hero-talent loadouts** (Dragonflight and older) have no
+      `node.subTreeId` at all. `talentTrees` treats it as 0 (it used to drop every
+      talent). An empty hero tree hides its heading.
+  - **Guild links open like characters' (the user, 2026-12-04):** `GuildLink`
+    (characterLinks.tsx) opens the site overlay in mode `'guild'` on desktop
+    (`OverlayMode = CharacterMode | 'guild'`; `GuildView heading="h2"`, "Open page" goes to
+    the guild's page). On a phone, or with a modifier key, it is the page. A character
+    name inside the guild replaces the guild in the overlay. The Hall of Fame and the
+    raid boards' guild names use it. The search bar still goes to the page, as it does
+    for characters.
+  - **Not in the data:** realm ranks per boss, the EU-language rank and guild crests.
+    Those are left out.
 - **Character comparison** (the user's design, 2026-12-01): `/pvp/compare?a=…&b=…`
   (`src/routes/$game/$locale/pvp/compare.tsx`, `src/components/pvp/compare/ComparePage.tsx`).
   It took Character's place in the PvP menu (`nav/compare`); the character pages stay.
@@ -1916,9 +2021,9 @@ cluster has been done.
     and `/guild/$region/$realm/$name`;
   - the complete auth flow and API client;
   - CI/CD and the chart.
-- **Placeholders:** the `/pvp` and `/pve` homes (`ModeHome`), every PvP and PvE menu page,
-  and the character and guild pages render their titles or parameters but don't fetch data
-  yet.
+- **Placeholders:** the `/pvp` and `/pve` homes (`ModeHome`) and every PvP and PvE menu
+  page not built yet render their titles but don't fetch data. The character and guild
+  pages are built.
 - **Routing decision (2026-11-25):** each mode's pages live under its prefix:
   `/<game>/<lang>/pvp/character/…`, `/<game>/<lang>/pve/character/…`, `/<game>/<lang>/pve/guild/…`. The old
   `/<game>/<lang>/character/…` and `/<game>/<lang>/guild/…` redirect to the PvE ones.

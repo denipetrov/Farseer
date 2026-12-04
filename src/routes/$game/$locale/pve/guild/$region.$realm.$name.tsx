@@ -1,14 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { Muted, Page, PageTitle, Panel } from '@/components/Page';
-import { regionLabel } from '@/i18n/labels';
-import { useI18n } from '@/i18n/useI18n';
-import { realmLabel } from '@/lib/wow/regions';
+import { Page } from '@/components/Page';
+import { GuildView } from '@/components/pve/guild/GuildView';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 
 /**
- * A guild: `/<lang>/pve/guild/<region>/<realm slug>/<name>`. Opening one makes it the menu
- * Guild link's target (preference `lastPveGuild`).
+ * A guild: `/<lang>/pve/guild/<region>/<realm slug>/<name>` (GuildView: its header, Raid
+ * Progression and Roster). Opening one makes it the menu Guild link's target (preference
+ * `lastPveGuild`).
  */
 export const Route = createFileRoute('/$game/$locale/pve/guild/$region/$realm/$name')({
   component: GuildPage,
@@ -16,7 +15,6 @@ export const Route = createFileRoute('/$game/$locale/pve/guild/$region/$realm/$n
 
 function GuildPage() {
   const { region, realm, name } = Route.useParams();
-  const { t } = useI18n();
   const { setPreference } = usePreferences();
 
   useEffect(() => {
@@ -25,13 +23,7 @@ function GuildPage() {
 
   return (
     <Page>
-      <PageTitle>&lt;{name}&gt;</PageTitle>
-      <Muted>
-        {realmLabel(realm)} · {regionLabel(t, region)}
-      </Muted>
-      <Panel>
-        <Muted>{t('guild.placeholder')}</Muted>
-      </Panel>
+      <GuildView key={`${region}/${realm}/${name}`} region={region} realm={realm} name={name} />
     </Page>
   );
 }

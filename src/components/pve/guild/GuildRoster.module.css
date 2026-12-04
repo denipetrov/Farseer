@@ -1,0 +1,88 @@
+/* The guild's members: a rank filter over a table, pages under it */
+.roster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border-muted);
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table .left {
+  text-align: left;
+}
+
+.rank {
+  color: var(--color-text-muted);
+}
+
+.rank[data-master] {
+  color: var(--color-text-highlight);
+  font-weight: 700;
+}
+
+/* Race, class, spec, then the name and its realm */
+.character {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.name {
+  margin-left: var(--space-1);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.name:hover {
+  text-decoration: underline;
+}
+
+.realm,
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.realm {
+  margin-left: var(--space-2);
+}
+
+.message {
+  margin: var(--space-6) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}

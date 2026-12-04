@@ -1,3 +1,4 @@
+import { GuildLink } from '@/components/character/characterLinks';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useId, useState, type CSSProperties } from 'react';
@@ -223,7 +224,6 @@ function GuildLogo({ guild }: { guild: PveGuildRef | undefined }) {
 /** A place: its badge and the guild's name (realm, region and date on hover), or TBA */
 function Kill({ place, kill }: { place: number; kill: RaidBossKill | null }) {
   const { t, locale } = useI18n();
-  const site = useSite();
   const badge = iconUrl(`places/place-${place}`);
   const guild = kill?.guild;
   const name = guild ? (guild.name ?? t('hof.unknownGuild')) : t('hof.tba');
@@ -247,15 +247,16 @@ function Kill({ place, kill }: { place: number; kill: RaidBossKill | null }) {
     <li className={styles.kill}>
       {badge && <img src={badge} alt={t('hof.place', { place })} draggable={false} />}
       {guild?.name && guild.realmSlug && guild.region ? (
-        <Link
+        <GuildLink
           className={styles.guild}
           data-guild-faction={faction}
-          to="/$game/$locale/pve/guild/$region/$realm/$name"
-          params={{ ...site, region: guild.region, realm: guild.realmSlug, name: guild.name }}
+          region={guild.region}
+          realm={guild.realmSlug}
+          name={guild.name}
           title={detail}
         >
           {name}
-        </Link>
+        </GuildLink>
       ) : (
         <span
           className={kill ? styles.guild : styles.tba}

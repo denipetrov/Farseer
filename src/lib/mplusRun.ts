@@ -89,8 +89,9 @@ export function talentTrees(loadout: readonly MplusTalentPick[] | undefined): Ta
   const picks = [...(loadout ?? [])].sort(
     (a, b) => (a.node.posY ?? 0) - (b.node.posY ?? 0) || a.node.posX - b.node.posX,
   );
-  const hero = picks.filter((p) => p.node.subTreeId > 0);
-  const main = picks.filter((p) => p.node.subTreeId === 0 && p.node.type !== 3);
+  // Loadouts from before hero talents (Dragonflight) have no sub-tree at all
+  const hero = picks.filter((p) => (p.node.subTreeId ?? 0) > 0);
+  const main = picks.filter((p) => !p.node.subTreeId && p.node.type !== 3);
   const divider = picks.find((p) => p.node.type === 3)?.node.posX ?? widestGap(main);
   const keep = (list: MplusTalentPick[]) =>
     list.flatMap((p) => (p.grantedNode ? [] : (asTalent(p) ?? [])));

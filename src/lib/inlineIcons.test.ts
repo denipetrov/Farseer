@@ -28,9 +28,10 @@ describe('multi-colour icons', () => {
     expect([...MULTI_COLOUR_ICONS, ...MASKED_ON_PURPOSE].sort()).toEqual(coloured);
   });
 
-  it('keeps the bosses icon green, and the guild icons in the text colour', () => {
+  it('keeps the bosses icon green, and the guild tabards’ border in their own metal', () => {
     expect(inlineSvg('nav/bosses')).toContain('#85bb6f');
-    expect(inlineSvg('nav/guild-horde')).toBeUndefined();
+    expect(inlineSvg('nav/guild-horde')).toContain('#8f8986');
+    expect(inlineSvg('nav/guild-alliance')).toContain('#b67b11');
     expect(inlineSvg('nav/home')).toBeUndefined();
   });
 });

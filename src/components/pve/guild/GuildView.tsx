@@ -1,0 +1,235 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { ApiError } from '@/api/errors';
+import { raidIconUrl, raidName, raidsQuery, type Raid } from '@/api/pve';
+import { fetchPveGuild, pveGuildQuery, type GuildRef, type PveGuildSummary } from '@/api/pveGuild';
+import { CopyLinkButton } from '@/components/character/CopyLinkButton';
+import { GameIcon } from '@/components/GameIcon';
+import { PveCharacterLink } from '@/components/character/characterLinks';
+import { LoadingDots } from '@/components/LoadingDots';
+import { NavGlyph } from '@/components/NavGlyph';
+import { tabBar } from '@/components/tabBar';
+import { useI18n } from '@/i18n/useI18n';
+import { relativeTime } from '@/lib/relativeTime';
+import { useCooldown } from '@/lib/useCooldown';
+import { armoryGuildUrl } from '@/lib/wow/armory';
+import { classColorKey } from '@/lib/wow/classes';
+import { factionIconUrl, resolveFaction } from '@/lib/wow/factions';
+import { guildCuttingEdge, guildHeaderRaids, memberRealmSlug } from '@/lib/wow/guild';
+import { usePreferences } from '@/preferences/PreferencesProvider';
+import { GuildRaids } from './GuildRaids';
+import { GuildRoster } from './GuildRoster';
+import styles from '@/components/pvp/character/PvpCharacterView.module.css';
+import own from './GuildView.module.css';
+
+/** How long Refresh waits after a refresh (as the character's) */
+const REFRESH_COOLDOWN_MS = 3_000;
+
+const TABS = ['raids', 'roster'] as const;
+type GuildTab = (typeof TABS)[number];
+
+const TAB_GLYPH: Record<GuildTab, string> = {
+  raids: 'nav/bosses',
+  roster: 'nav/character',
+};
+
+/**
+ * A guild (the user's design, 2026-12-04; Raider.io's guild page for a reference), from
+ * `/pve/guild`: a header as the PvE character's (the faction's emblem for a render, the name
+ * in the faction's colour, realm, guild master, Refresh, the Armory and Copy link, when it was read; on
+ * the right the raids on now, each its art over "8/8 M" and [CE]), then two tabs. Raid Progression: the
+ * current expansion's raids, a row per difficulty (progress, world and region ranks)
+ * opening to its bosses, each kill opening to its group (GuildBossKill). Roster: every member,
+ * asked for only when opened.
+ */
+export function GuildView({
+  heading = 'h1',
+  ...guild
+}: GuildRef & {
+  /** The name's heading: h1 on its page, h2 in the overlay */
+  heading?: 'h1' | 'h2';
+}) {
+  const { t } = useI18n();
+  const query = pveGuildQuery(guild);
+  const summary = useQuery({
+    ...query,
+    retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
+  });
+  const [tab, setTab] = useState<GuildTab>('raids');
+  const catalogue = useQuery(raidsQuery()).data?.raids;
+  const data = summary.data;
+
+  if (summary.isError) {
+    const missing = summary.error instanceof ApiError && summary.error.status === 404;
+    return (
+      <p className={styles.message} role={missing ? undefined : 'alert'}>
+        {t(missing ? 'guild.notFound' : 'widget.unavailable')}
+      </p>
+    );
+  }
+  if (!data) return <LoadingDots />;
+
+  const headerRaids = catalogue ? guildHeaderRaids(catalogue, data) : [];
+  return (
+    <div className={styles.view}>
+      <Header
+        data={data}
+        guild={guild}
+        queryKey={query.queryKey}
+        raids={headerRaids}
+        heading={heading}
+      />
+
+      <div className={styles.tabs}>
+        <div className={tabBar.group} role="group" aria-label={t('guild.sections')}>
+          {TABS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={tabBar.tab}
+              aria-pressed={tab === k}
+              onClick={() => setTab(k)}
+            >
+              <NavGlyph icon={TAB_GLYPH[k]} />
+              {t(`guild.tab.${k}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.panel}>
+        {tab === 'raids' ? (
+          <GuildRaids guild={guild} summary={data} catalogue={catalogue} />
+        ) : (
+          <GuildRoster guild={guild} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Header({
+  data,
+  guild,
+  queryKey,
+  raids,
+  heading: Heading,
+}: {
+  data: PveGuildSummary;
+  guild: GuildRef;
+  queryKey: readonly unknown[];
+  /** The raids on now that the guild has progress in */
+  raids: readonly Raid[];
+  heading: 'h1' | 'h2';
+}) {
+  const { t, locale, names } = useI18n();
+  const { preferences } = usePreferences();
+  const queryClient = useQueryClient();
+  const g = data.guild;
+  const faction = resolveFaction(g.faction)?.slug;
+  const emblem = factionIconUrl(g.faction, { style: preferences.assetStyle });
+  const master = data.members.find((m) => m.rank === 0);
+  const armory = armoryGuildUrl(data.region, guild.realm, g.name, locale.slug);
+  // A refresh asked of the browser here (failed ones too: they spend Raider.io's budget)
+  const [askedAt, setAskedAt] = useState(0);
+  const refresh = useMutation({
+    mutationFn: () => {
+      setAskedAt(Date.now());
+      return fetchPveGuild(guild, true);
+    },
+    onSuccess: (fresh) => queryClient.setQueryData(queryKey, fresh),
+  });
+  const fetchedAt = data.fetchedAt ? Date.parse(data.fetchedAt) : 0;
+  const wait = useCooldown(Math.max(fetchedAt, askedAt) + REFRESH_COOLDOWN_MS);
+
+  return (
+    <header className={styles.header}>
+      <div className={own.crest} data-faction={faction}>
+        {emblem && <img src={emblem} alt={faction ? t(`faction.${faction}`) : ''} />}
+      </div>
+      <div className={styles.identity}>
+        <Heading className={styles.name}>
+          <span className={styles.guild} data-guild-faction={faction}>
+            {g.name}
+          </span>
+        </Heading>
+        <div className={styles.line}>
+          <span>
+            {g.realm} ({data.region.toUpperCase()})
+          </span>
+        </div>
+        {master && (
+          <div className={styles.line}>
+            <span className={own.muted}>{t('guild.master')}</span>
+            <PveCharacterLink
+              className={own.master}
+              data-class-color={classColorKey(master.character.class ?? null)}
+              region={master.character.region}
+              realm={memberRealmSlug(master)}
+              name={master.character.name}
+            >
+              {master.character.name}
+            </PveCharacterLink>
+          </div>
+        )}
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={tabBar.tab}
+            onClick={() => refresh.mutate()}
+            disabled={refresh.isPending || wait > 0}
+            data-state={refresh.isError ? 'failed' : undefined}
+            title={wait > 0 ? t('pvpChar.refreshWait', { seconds: wait }) : undefined}
+          >
+            {t(refresh.isPending ? 'pvpChar.refreshing' : 'pvpChar.refresh')}
+            <NavGlyph icon="nav/refresh" />
+          </button>
+          {armory && (
+            <a
+              className={tabBar.tab}
+              href={armory}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t('guild.armoryHint', { name: g.name })}
+            >
+              {t('gear.armory')}
+              <NavGlyph icon="nav/external" />
+            </a>
+          )}
+          <CopyLinkButton mode="guild" region={guild.region} realm={guild.realm} name={g.name} />
+        </div>
+        {data.fetchedAt && (
+          <span
+            className={styles.updated}
+            title={new Date(data.fetchedAt).toLocaleString(locale.htmlLang)}
+          >
+            {t('pvpChar.updated', { when: relativeTime(data.fetchedAt, locale.htmlLang) })}
+            {data.stale && <> · {t('guild.stale')}</>}
+          </span>
+        )}
+      </div>
+      {raids.length > 0 && (
+        <ul className={styles.stats}>
+          {raids.map((raid) => {
+            const progress = data.raidProgression[raid.slug];
+            const art = raidIconUrl(raid);
+            return (
+              <li key={raid.slug} className={styles.stat}>
+                {/* The raid's art over its progress (the user, 2026-12-04: the header has room) */}
+                {art && <GameIcon src={art} label="" size="md" />}
+                <strong className={styles.statValue}>{progress?.summary ?? '–'}</strong>
+                <span className={styles.statName}>{raidName(names, raid)}</span>
+                {/* The header's raids are on now: a full Mythic clear is Cutting Edge */}
+                {guildCuttingEdge(raid, null, progress, undefined) && (
+                  <span className={styles.curve} data-kind="ce">
+                    [{t('pveChar.ce')}]
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </header>
+  );
+}
