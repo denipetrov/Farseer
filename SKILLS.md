@@ -449,8 +449,10 @@ below).
     (`src/lib/inlineIcons.ts`, source bundled), so `currentColor` still follows the text and
     the green stays. The guild icons are inline too (the user, 2026-12-04; masks before,
     2026-11-25): the tabard's border and emblem in their own metal (Horde silver `#8f8986`,
-    Alliance gold `#b67b11`, literal, no `--color-trim`), the cloth (and Alliance's field) in `--color-accent`, the
-    underlines' darker accent, in every state (the user, 2026-12-04). `MASKED_ON_PURPOSE` is
+    Alliance gold `#b67b11`, literal, no `--color-trim`), the cloth in `--color-accent`, the underlines' darker accent, in every
+    state (the user, 2026-12-04). The hover effect is the emblem's inside (Horde symbol,
+    Alliance crest field) in `currentColor`: muted, hover white, active accent. Both
+    factions must keep one. `MASKED_ON_PURPOSE` is
     empty now.
     `inlineIcons.test.ts` fails if a `nav/` SVG with its own colours is in neither list.
   - **Raid icons:** `https://cdn.raiderio.net/images/wow/icons/large/<icon>.jpg`
