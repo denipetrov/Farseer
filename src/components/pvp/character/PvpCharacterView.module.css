@@ -81,6 +81,12 @@
   color: var(--color-danger);
 }
 
+/* Copy link, a moment after a click: "Link copied", underlined green (as the talent Copy) */
+.actions > button[data-state='copied'] {
+  box-shadow: inset 0 -2px 0 var(--color-success);
+  color: var(--color-text-highlight);
+}
+
 .updated {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -174,9 +180,35 @@
   background: var(--color-bg);
 }
 
+/*
+ * The stats (honor, PvE's score and raids) under the name and its lines, from the left, and
+ * the render as tall as all of them (the user, 2026-12-04: beside the name they crammed a
+ * half page; not under the render). A grid: the render in the first column over both rows.
+ * The columns turn container sizing off for their subgrid, so the 48rem rule below never
+ * applies here.
+ */
+.view[data-comparing] .header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+/*
+ * A fixed width, as tall as the rows (a square would take its width from the rows' height,
+ * which the grid sizes from that width: it blew up); the figure scales with the height
+ */
 .view[data-comparing] .portrait {
-  width: 5rem;
-  height: 5rem;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  width: 12rem;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.view[data-comparing] .stats {
+  grid-column: 2;
+  justify-content: flex-start;
 }
 
 .view[data-comparing] .name {
@@ -272,6 +304,32 @@
   color: var(--score, var(--color-text-highlight));
   font-size: var(--font-size-lg);
   font-variant-numeric: tabular-nums;
+}
+
+/* The value and, beside it, its rise (PvE: the Mythic+ score since Rankwarden stored it) */
+.statLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+/* A triangle up, as the PvP ratings' and the leaderboards' trend */
+.gainArrow {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
 .statName {

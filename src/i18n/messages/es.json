@@ -513,5 +513,16 @@
   "pveChar.aotcHint": "Por delante de la curva: {date}",
   "pvpChar.honorLevelName": "Nivel de honor",
   "pvpChar.honorableKillsName": "Muertes con honor",
-  "common.loading": "Cargando…"
+  "common.loading": "Cargando…",
+  "pveChar.tab.raids": "Bandas",
+  "pveChar.raids": "Progreso de banda",
+  "pveChar.raidTier": "Tier de banda",
+  "pveChar.raid.progress": "Progreso",
+  "pveChar.raid.latestKill": "Última muerte",
+  "pveChar.raid.kills": "Muertes",
+  "pveChar.raid.noKills": "Ningún jefe derrotado.",
+  "pveChar.raid.none": "No hay bandas que mostrar.",
+  "character.copyLink": "Copiar el enlace de este personaje",
+  "character.copyLinkShort": "Copiar enlace",
+  "character.linkCopied": "Enlace copiado"
 }

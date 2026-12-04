@@ -17,6 +17,7 @@
  *   nav/flavour-of-the-month 0.69 × 0.84 → 1.14  nav/archives        0.69 × 0.92 → 1.09
  *   nav/talents          0.73 × 0.88  → 1.09   pvp/brackets/svg/blitz   0.93 × 0.71 → 1.07
  *   pvp/brackets/svg/2v2 0.96 × 0.72  → 1.05
+ *   nav/gear (Frostmourne, redrawn) 0.27 × 0.97 → 1.40 (the user saw it small, 2026-12-04)
  *
  * The PvE menu's game-mode banners (PNG art, game-modes/mplus, game-modes/raid) are
  * 0.65 × 1.0 of their square but read lighter than the solid glyphs; the user picked 1.4
@@ -30,6 +31,9 @@
   --optical-scale: 1.4;
 }
 [data-optical='pvp/brackets/svg/shuffle'] {
+  --optical-scale: 1.4;
+}
+[data-optical='nav/gear'] {
   --optical-scale: 1.4;
 }
 [data-optical='nav/flavour-of-the-month'] {

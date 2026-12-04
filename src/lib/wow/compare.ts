@@ -38,7 +38,16 @@ export interface CompareSets {
   activeSpecId: number | null;
   /** The brackets rated this season: a side shows each either played (rows aligned) */
   bracketKinds: ReadonlySet<BracketKind>;
+  /**
+   * False when the two sides play different specs (set by ComparePage): the columns stay
+   * side by side and aligned, but gear and talents are not marked (the user, 2026-12-04)
+   */
+  marks?: boolean;
 }
+
+/** Whether two characters play the same spec: unknown (either null) counts as the same */
+export const sameActiveSpec = (a: CompareSets, b: CompareSets): boolean =>
+  a.activeSpecId == null || b.activeSpecId == null || a.activeSpecId === b.activeSpecId;
 
 /** A picked talent's key: its node, and the talent picked on it (a choice node's matters) */
 export const talentKey = (nodeId: number, spellId: number | null | undefined): string =>

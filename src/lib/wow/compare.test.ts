@@ -7,8 +7,10 @@ import {
   nodeKey,
   parseCompareRef,
   pvpTalentsFor,
+  sameActiveSpec,
   talentKey,
   talentsFor,
+  type CompareSets,
 } from './compare';
 
 describe('compare refs', () => {
@@ -103,5 +105,14 @@ describe('compareSets', () => {
   it('marks what the other has green, the rest red', () => {
     expect(mark(sets.items, 100)).toBe('same');
     expect(mark(sets.items, 999)).toBe('diff');
+  });
+});
+
+describe('sameActiveSpec', () => {
+  const sets = (activeSpecId: number | null) => ({ activeSpecId }) as CompareSets;
+  it('marks only two characters of one spec; an unknown spec counts as the same', () => {
+    expect(sameActiveSpec(sets(70), sets(70))).toBe(true);
+    expect(sameActiveSpec(sets(70), sets(65))).toBe(false);
+    expect(sameActiveSpec(sets(null), sets(65))).toBe(true);
   });
 });

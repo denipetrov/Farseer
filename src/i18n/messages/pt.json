@@ -513,5 +513,16 @@
   "pveChar.aotcHint": "À Frente da Curva: {date}",
   "pvpChar.honorLevelName": "Nível de honra",
   "pvpChar.honorableKillsName": "Vitórias honrosas",
-  "common.loading": "Carregando…"
+  "common.loading": "Carregando…",
+  "pveChar.tab.raids": "Raides",
+  "pveChar.raids": "Progresso em raide",
+  "pveChar.raidTier": "Tier de raide",
+  "pveChar.raid.progress": "Progresso",
+  "pveChar.raid.latestKill": "Última vitória",
+  "pveChar.raid.kills": "Vitórias",
+  "pveChar.raid.noKills": "Nenhum chefe derrotado.",
+  "pveChar.raid.none": "Nenhuma raide para mostrar.",
+  "character.copyLink": "Copiar o link deste personagem",
+  "character.copyLinkShort": "Copiar link",
+  "character.linkCopied": "Link copiado"
 }

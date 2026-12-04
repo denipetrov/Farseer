@@ -513,5 +513,16 @@
   "pveChar.aotcHint": "Dem Feind einen Schritt voraus: {date}",
   "pvpChar.honorLevelName": "Ehrenstufe",
   "pvpChar.honorableKillsName": "Ehrenhafte Siege",
-  "common.loading": "Wird geladen…"
+  "common.loading": "Wird geladen…",
+  "pveChar.tab.raids": "Schlachtzüge",
+  "pveChar.raids": "Schlachtzugsfortschritt",
+  "pveChar.raidTier": "Schlachtzugsstufe",
+  "pveChar.raid.progress": "Fortschritt",
+  "pveChar.raid.latestKill": "Letzter Sieg",
+  "pveChar.raid.kills": "Siege",
+  "pveChar.raid.noKills": "Keine Bosse besiegt.",
+  "pveChar.raid.none": "Keine Schlachtzüge vorhanden.",
+  "character.copyLink": "Link zu diesem Charakter kopieren",
+  "character.copyLinkShort": "Link kopieren",
+  "character.linkCopied": "Link kopiert"
 }

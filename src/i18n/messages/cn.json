@@ -513,5 +513,16 @@
   "pveChar.aotcHint": "引领潮流：{date}",
   "pvpChar.honorLevelName": "荣誉等级",
   "pvpChar.honorableKillsName": "荣誉击杀",
-  "common.loading": "加载中…"
+  "common.loading": "加载中…",
+  "pveChar.tab.raids": "团队副本",
+  "pveChar.raids": "团队副本进度",
+  "pveChar.raidTier": "团队副本档次",
+  "pveChar.raid.progress": "进度",
+  "pveChar.raid.latestKill": "最近击杀",
+  "pveChar.raid.kills": "击杀",
+  "pveChar.raid.noKills": "尚未击杀首领。",
+  "pveChar.raid.none": "没有可显示的团队副本。",
+  "character.copyLink": "复制此角色的链接",
+  "character.copyLinkShort": "复制链接",
+  "character.linkCopied": "链接已复制"
 }

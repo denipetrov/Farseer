@@ -119,17 +119,47 @@ export const bossesDefeated = (
   return encounters.filter((e) => slugs.has(e.slug)).length;
 };
 
+/** A raid tier: the raids that closed together (or are all still on), as one choice */
+export interface RaidTier {
+  /** `<expansion>:<end>`, `open` for the raids on now */
+  key: string;
+  expansionId: number;
+  /** Newest first, a tier's main raid before the small ones that opened with it */
+  raids: Raid[];
+}
+
 /**
- * The raids on now: opened and not yet ended, the newest first, a tier's main raid before
- * the small ones that opened with it (more bosses first). The PvE character's header shows
- * these until a raid is chosen (the user, 2026-12-02: Kith'ix, The Venomous Abyss, The
- * Tidebound Grotto).
+ * The raid tiers of a region, newest first (the PvE character's raid widget; the user,
+ * 2026-12-04). Raider.io names no tiers, so a tier is the raids of an expansion that ended
+ * on the same day in the region (Kith'ix, The Venomous Abyss and The Tidebound Grotto while
+ * they are all on; Sporefall with MN Tier 1). Raids not opened there yet are left out.
  */
-export function liveRaids(raids: readonly Raid[], now: Date = new Date()): Raid[] {
-  // An end not set yet: the raid is on
-  const endsAt = (raid: Raid) =>
-    Math.max(...Object.values(raid.ends).map((e) => (e ? Date.parse(e) : Infinity)), -Infinity);
-  return openedRaids(raids, now)
-    .filter((r) => endsAt(r) > now.getTime())
-    .sort((a, b) => openedAt(b) - openedAt(a) || b.encounters.length - a.encounters.length);
+export function raidTiers(
+  raids: readonly Raid[],
+  region: string,
+  now: Date = new Date(),
+): RaidTier[] {
+  const r = region as PveRegion;
+  const startOf = (raid: Raid) => (raid.starts[r] ? Date.parse(raid.starts[r]) : openedAt(raid));
+  // A region it never ran in: the first region's end
+  const endOf = (raid: Raid) =>
+    (r in raid.ends ? raid.ends[r] : Object.values(raid.ends)[0]) ?? null;
+  const tiers = new Map<string, RaidTier>();
+  for (const raid of raids) {
+    if (startOf(raid) > now.getTime()) continue;
+    const end = endOf(raid);
+    const key = `${raid.expansionId}:${end && Date.parse(end) <= now.getTime() ? end : 'open'}`;
+    const tier = tiers.get(key) ?? { key, expansionId: raid.expansionId, raids: [] };
+    tier.raids.push(raid);
+    tiers.set(key, tier);
+  }
+  const latest = (tier: RaidTier) => Math.max(...tier.raids.map(startOf));
+  return [...tiers.values()]
+    .map((tier) => ({
+      ...tier,
+      raids: tier.raids.sort(
+        (a, b) => startOf(b) - startOf(a) || b.encounters.length - a.encounters.length,
+      ),
+    }))
+    .sort((a, b) => latest(b) - latest(a));
 }

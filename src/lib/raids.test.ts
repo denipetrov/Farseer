@@ -6,8 +6,8 @@ import {
   firstKills,
   currentExpansionRaids,
   latestRaid,
-  liveRaids,
   openedRaids,
+  raidTiers,
   validateRaidRankingsSearch,
   validateRaidSearch,
 } from './raids';
@@ -87,28 +87,47 @@ describe('currentExpansionRaids', () => {
   });
 });
 
-describe('liveRaids', () => {
-  const raid = (slug: string, bosses: number, start: string, end: string) =>
+describe('raidTiers', () => {
+  const raid = (
+    slug: string,
+    expansionId: number,
+    bosses: number,
+    start: string,
+    end: string | null,
+  ) =>
     ({
       slug,
+      expansionId,
       encounters: Array.from({ length: bosses }),
       starts: { eu: start },
       ends: { eu: end },
     }) as unknown as Raid;
+  const now = new Date('2026-12-04');
 
-  it('keeps the raids on now, newest first, a tier’s main raid before its small ones', () => {
+  it('groups the raids that ended together, the open ones first, newest raid first', () => {
     const raids = [
-      raid('tier-mn-1', 9, '2026-03-18', '2026-08-19'),
-      raid('the-tidebound-grotto', 1, '2026-08-19', '2030-01-01'),
-      raid('the-unbinding-of-kithix', 1, '2026-10-14', '2030-01-01'),
-      raid('the-venomous-abyss', 8, '2026-08-19', '2030-01-01'),
-      raid('next', 8, '2027-03-01', '2030-01-01'),
+      raid('the-unbinding-of-kithix', 11, 1, '2026-10-14', null),
+      raid('the-tidebound-grotto', 11, 1, '2026-08-19', null),
+      raid('the-venomous-abyss', 11, 8, '2026-08-19', '2030-01-01'),
+      raid('sporefall', 11, 1, '2026-06-17', '2026-08-19'),
+      raid('tier-mn-1', 11, 9, '2026-03-18', '2026-08-19'),
+      raid('manaforge-omega', 10, 8, '2025-08-13', '2026-03-02'),
+      raid('next-raid', 11, 8, '2027-01-01', null),
     ];
-    expect(liveRaids(raids, new Date('2026-12-02')).map((r) => r.slug)).toEqual([
-      'the-unbinding-of-kithix',
-      'the-venomous-abyss',
-      'the-tidebound-grotto',
+    expect(raidTiers(raids, 'eu', now).map((t) => [t.key, t.raids.map((r) => r.slug)])).toEqual([
+      ['11:open', ['the-unbinding-of-kithix', 'the-venomous-abyss', 'the-tidebound-grotto']],
+      ['11:2026-08-19', ['sporefall', 'tier-mn-1']],
+      ['10:2026-03-02', ['manaforge-omega']],
     ]);
+  });
+
+  it('takes another region’s dates for a region the raid never ran in', () => {
+    const r = {
+      ...raid('x', 9, 8, '2024-01-01', '2024-06-01'),
+      starts: { us: '2024-01-01' },
+      ends: { us: '2024-06-01' },
+    } as unknown as Raid;
+    expect(raidTiers([r], 'cn', now).map((t) => t.key)).toEqual(['9:2024-06-01']);
   });
 });
 

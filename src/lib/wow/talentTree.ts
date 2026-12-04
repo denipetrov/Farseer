@@ -200,18 +200,24 @@ function layNode(
   const pickedEntry = pick?.node.entries[pick.entryIndex];
   const pickedId = pickedEntry?.id;
   const pickedSpell = pickedEntry?.spell?.id;
-  const picked = !pick
-    ? null
-    : tiered
-      ? (node.entries[0] ?? null)
-      : (node.entries.find(
-          (e) =>
-            (pickedId != null && e.id === pickedId) || (!!pickedSpell && e.spellId === pickedSpell),
-        ) ??
-        node.entries[pick.entryIndex] ??
-        node.entries[0] ??
-        null);
-  const rank = pick ? Math.max(1, pick.rank) : 0;
+  // Given to every character of the spec (Raidbots' `freeNode`: Lay on Hands, Holy
+  // Armaments…): the loadouts leave it out, the game shows it taken (the user, 2026-12-04)
+  const given = !pick && !!node.freeNode;
+  const picked = given
+    ? (node.entries[0] ?? null)
+    : !pick
+      ? null
+      : tiered
+        ? (node.entries[0] ?? null)
+        : (node.entries.find(
+            (e) =>
+              (pickedId != null && e.id === pickedId) ||
+              (!!pickedSpell && e.spellId === pickedSpell),
+          ) ??
+          node.entries[pick.entryIndex] ??
+          node.entries[0] ??
+          null);
+  const rank = given ? maxRanks : pick ? Math.max(1, pick.rank) : 0;
   const first = node.entries[0];
   return {
     id: node.id,
@@ -228,6 +234,6 @@ function layNode(
     shown: picked ? [picked] : tiered ? node.entries.slice(0, 1) : node.entries,
     rank,
     maxRanks: Math.max(maxRanks, rank),
-    state: !pick ? 'open' : rank >= maxRanks ? 'full' : 'partial',
+    state: !pick && !given ? 'open' : rank >= maxRanks ? 'full' : 'partial',
   };
 }

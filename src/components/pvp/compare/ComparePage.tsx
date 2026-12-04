@@ -10,7 +10,7 @@ import { PvpCharacterTabs, type Tab } from '@/components/pvp/character/PvpCharac
 import { PvpCharacterView } from '@/components/pvp/character/PvpCharacterView';
 import { useI18n } from '@/i18n/useI18n';
 import { useSite } from '@/lib/site';
-import { compareSets, formatCompareRef, type CompareRef } from '@/lib/wow/compare';
+import { compareSets, formatCompareRef, sameActiveSpec, type CompareRef } from '@/lib/wow/compare';
 import styles from './ComparePage.module.css';
 
 type Side = 'a' | 'b';
@@ -113,8 +113,12 @@ function Columns({ a, b, tab }: { a: CompareRef | null; b: CompareRef | null; ta
     ...pvpCharacterQuery(b?.region ?? '', b?.realm ?? '', b?.name ?? '', locale.code),
     enabled: !!b,
   });
-  const leftSets = useMemo(() => (left.data ? compareSets(left.data) : null), [left.data]);
-  const rightSets = useMemo(() => (right.data ? compareSets(right.data) : null), [right.data]);
+  const leftData = useMemo(() => (left.data ? compareSets(left.data) : null), [left.data]);
+  const rightData = useMemo(() => (right.data ? compareSets(right.data) : null), [right.data]);
+  // Different specs: side by side and aligned, nothing marked (the user, 2026-12-04)
+  const marks = !leftData || !rightData || sameActiveSpec(leftData, rightData);
+  const leftSets = useMemo(() => leftData && { ...leftData, marks }, [leftData, marks]);
+  const rightSets = useMemo(() => rightData && { ...rightData, marks }, [rightData, marks]);
 
   const column = (who: CompareRef | null, other: typeof leftSets, otherKnown: boolean) => (
     <div className={styles.column}>

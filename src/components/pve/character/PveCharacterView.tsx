@@ -9,9 +9,11 @@ import {
   raidName,
   raidsQuery,
   type PveCharacter,
+  type PveRaidPart,
   type Raid,
 } from '@/api/pve';
 import { CharacterModeSwitch } from '@/components/character/CharacterModeSwitch';
+import { CopyLinkButton } from '@/components/character/CopyLinkButton';
 import { ClassIcon } from '@/components/ClassIcon';
 import { GearDetailed } from '@/components/gear/GearDetailed';
 import { HeroTalentIcon } from '@/components/HeroTalentIcon';
@@ -31,22 +33,24 @@ import { classColorKey } from '@/lib/wow/classes';
 import { withGemIds } from '@/lib/wow/gear';
 import { wowheadTalentUrl } from '@/lib/wow/talents';
 import { mplusSeasonName } from '@/lib/mplusBoard';
-import { liveRaids } from '@/lib/raids';
 import { raidProgress } from '@/lib/wow/pveCharacter';
 import { MplusProgression } from './MplusProgression';
+import { RaidProgression } from './RaidProgression';
 import { TopPercentBadge } from './TopPercentBadge';
+import { useRaidTier } from './useRaidTier';
 import { useSeasonScores } from './useSeasonScores';
 // The PvP character's header, tabs and panels: the two views look alike
 import styles from '@/components/pvp/character/PvpCharacterView.module.css';
 import own from './PveCharacterView.module.css';
 
-const TABS = ['summary', 'mplus', 'gear', 'talents'] as const;
+const TABS = ['summary', 'mplus', 'raids', 'gear', 'talents'] as const;
 type Tab = (typeof TABS)[number];
 
 /** Each tab's glyph: the same as its section's title */
 const TAB_GLYPH: Record<Tab, string> = {
   summary: 'nav/character',
   mplus: 'nav/mplus-runs',
+  raids: 'nav/bosses',
   gear: 'nav/gear',
   talents: 'nav/talents',
 };
@@ -58,8 +62,8 @@ const REFRESH_COOLDOWN_MS = 3_000;
  * A PvE character (the user's design, 2026-12-02), from `/pve/character` (Raider.io's): the
  * header as the PvP character's (render in the class's scene, the name in the class colour,
  * Refresh, the Armory, when it was read, race / class / spec / hero talent, realm, guild),
- * tabs and the PvP / PvE switch, then, in the user's order: Mythic+ Progression, the raids (to
- * come), the gear (GearDetailed) and the talents (TalentTreesFull). Shown by the character
+ * tabs and the PvP / PvE switch, then, in the user's order: Mythic+ Progression, Raid
+ * Progression, the gear (GearDetailed) and the talents (TalentTreesFull). Shown by the character
  * page (phones) and the character overlay's PvE side (desktop).
  */
 export function PveCharacterView({
@@ -84,10 +88,12 @@ export function PveCharacterView({
   // The Mythic+ season shown (null: the current one): the widget's dropdown sets it, the
   // header shows its score (the user, 2026-12-02)
   const [season, setSeason] = useState<string | null>(null);
-  // The raids shown in the header: the ones on now, until the raid widget (next) picks one
-  const allRaids = useQuery(raidsQuery()).data;
-  const raids = liveRaids(allRaids?.raids ?? []);
   const data = character.data;
+  // The raid tier shown (null: the newest): the raid widget's dropdown sets it, the header
+  // shows its raids (the user, 2026-12-04)
+  const [tierKey, setTier] = useState<string | null>(null);
+  const catalogue = useQuery(raidsQuery()).data?.raids;
+  const raidTier = useRaidTier(data, tierKey, catalogue);
 
   if (character.isError) {
     const missing = character.error instanceof ApiError && character.error.status === 404;
@@ -114,7 +120,8 @@ export function PveCharacterView({
         heading={heading}
         region={region}
         season={season}
-        raids={raids}
+        raids={raidTier.tier?.raids ?? []}
+        raidPart={raidTier.part}
       />
 
       <div className={styles.tabs}>
@@ -139,6 +146,11 @@ export function PveCharacterView({
         {show('mplus') && (
           <div className={styles.panel}>
             <MplusProgression data={data} season={season} onSeason={setSeason} />
+          </div>
+        )}
+        {show('raids') && (
+          <div className={styles.panel}>
+            <RaidProgression {...raidTier} onTier={setTier} />
           </div>
         )}
         {show('gear') && (
@@ -207,13 +219,17 @@ function Header({
   region,
   season,
   raids,
+  raidPart,
 }: {
   data: PveCharacter;
   queryKey: readonly unknown[];
   heading: 'h1' | 'h2';
   region: string;
   season: string | null;
+  /** The raid widget's tier */
   raids: readonly Raid[];
+  /** Their progress: the page's, or asked for on its own (an older tier) */
+  raidPart: PveRaidPart;
 }) {
   const { t, locale } = useI18n();
   const queryClient = useQueryClient();
@@ -282,8 +298,9 @@ function Header({
             data-state={refresh.isError ? 'failed' : undefined}
             title={wait > 0 ? t('pvpChar.refreshWait', { seconds: wait }) : undefined}
           >
-            <NavGlyph icon="nav/refresh" />
             {t(refresh.isPending ? 'pvpChar.refreshing' : 'pvpChar.refresh')}
+            {/* After the text, as Armory's and Copy link's (the user, 2026-12-04) */}
+            <NavGlyph icon="nav/refresh" />
           </button>
           {armory && (
             <a
@@ -297,6 +314,7 @@ function Header({
               <NavGlyph icon="nav/external" />
             </a>
           )}
+          <CopyLinkButton mode="pve" region={region} realm={data.realmSlug} name={c.name} />
         </div>
         {data.fetchedAt && (
           <span
@@ -307,7 +325,7 @@ function Header({
           </span>
         )}
       </div>
-      <HeaderStats data={data} region={region} season={season} raids={raids} />
+      <HeaderStats data={data} region={region} season={season} raids={raids} raidPart={raidPart} />
     </header>
   );
 }
@@ -322,16 +340,22 @@ function HeaderStats({
   region,
   season,
   raids,
+  raidPart,
 }: {
   data: PveCharacter;
   region: string;
   season: string | null;
   raids: readonly Raid[];
+  raidPart: PveRaidPart;
 }) {
   const { t, locale, names } = useI18n();
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
-  const { season: slug, scores } = useSeasonScores(data, season);
+  const { season: slug, isCurrent, scores } = useSeasonScores(data, season);
   const best = scores?.scores.all ?? 0;
+  // Up since Rankwarden last stored the character (the current season only; the user,
+  // 2026-12-04: a green arrow when it rose)
+  const previous = isCurrent ? data.previousMythicScore : null;
+  const gain = previous != null ? best - previous : 0;
   const color = scores?.colors.all;
   const seasonInfo = seasons?.find((s) => s.slug === slug);
   const date = (iso: string) =>
@@ -343,13 +367,16 @@ function HeaderStats({
   return (
     <ul className={styles.stats}>
       <li className={styles.stat}>
-        <strong
-          className={styles.statValue}
-          // Raider.io's colour for the score: a data value, so a custom property
-          style={color ? ({ '--score': color } as CSSProperties) : undefined}
-        >
-          {best.toLocaleString(locale.htmlLang, { maximumFractionDigits: 0 })}
-        </strong>
+        <span className={styles.statLine}>
+          <strong
+            className={styles.statValue}
+            // Raider.io's colour for the score: a data value, so a custom property
+            style={color ? ({ '--score': color } as CSSProperties) : undefined}
+          >
+            {best.toLocaleString(locale.htmlLang, { maximumFractionDigits: 0 })}
+          </strong>
+          {previous != null && gain > 0 && <ScoreGain gain={gain} previous={previous} />}
+        </span>
         <span className={styles.statName}>{t('pveChar.bestScore')}</span>
         <span className={styles.statNote}>
           {seasonInfo ? mplusSeasonName(seasonInfo) : slug}
@@ -359,7 +386,7 @@ function HeaderStats({
         </span>
       </li>
       {raids.map((raid) => {
-        const progress = raidProgress(data, raid.slug, raid.encounters.length);
+        const progress = raidProgress(raidPart, raid.slug, raid.encounters.length);
         return (
           <li key={raid.slug} className={styles.stat}>
             <strong className={styles.statValue}>{progress.summary}</strong>
@@ -379,5 +406,19 @@ function HeaderStats({
         );
       })}
     </ul>
+  );
+}
+
+/** The score's rise, as the PvP ratings' trend: a green triangle up and "+12.4" */
+function ScoreGain({ gain, previous }: { gain: number; previous: number }) {
+  const { t, locale } = useI18n();
+  const fmt = (n: number) => n.toLocaleString(locale.htmlLang, { maximumFractionDigits: 1 });
+  const label = t('widget.trendUp', { diff: fmt(gain), previous: fmt(previous) });
+  return (
+    <span className={styles.gain} title={label}>
+      <span className={styles.gainArrow} aria-hidden />
+      <span aria-hidden>+{fmt(gain)}</span>
+      <span className="sr-only">{label}</span>
+    </span>
   );
 }

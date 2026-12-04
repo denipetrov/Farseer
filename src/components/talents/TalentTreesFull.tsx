@@ -3,7 +3,7 @@ import { createContext, useContext, useId, type CSSProperties, type ReactNode } 
 import { gameIconUrl, type MplusTalentPick } from '@/api/pve';
 import { HeroTalentIcon } from '@/components/HeroTalentIcon';
 import { HoverIcon } from '@/components/HoverIcon';
-import { useCompare } from '@/components/pvp/compare/compareContext';
+import { useCompareMarks } from '@/components/pvp/compare/compareContext';
 import { nodeKey, talentKey, talentsFor } from '@/lib/wow/compare';
 import { useI18n } from '@/i18n/useI18n';
 import {
@@ -44,7 +44,7 @@ export function TalentTreesFull({
   const { t, name } = useI18n();
   const trees = useQuery(talentTreesQuery());
   // In a comparison: the other character's picks for this spec (compare.ts)
-  const other = useCompare();
+  const other = useCompareMarks();
   const compareWith = other && specId ? talentsFor(other, specId) : null;
   if (trees.isPending) return <div className={styles.skeleton} aria-busy />;
   const laid = playerTrees(trees.data, specId, loadout, heroSubTreeId);

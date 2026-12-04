@@ -513,5 +513,16 @@
   "pveChar.aotcHint": "Впереди планеты всей: {date}",
   "pvpChar.honorLevelName": "Уровень чести",
   "pvpChar.honorableKillsName": "Почетные победы",
-  "common.loading": "Загрузка…"
+  "common.loading": "Загрузка…",
+  "pveChar.tab.raids": "Рейды",
+  "pveChar.raids": "Прогресс в рейдах",
+  "pveChar.raidTier": "Рейдовый тир",
+  "pveChar.raid.progress": "Прогресс",
+  "pveChar.raid.latestKill": "Последнее убийство",
+  "pveChar.raid.kills": "Убийства",
+  "pveChar.raid.noKills": "Ни один босс не убит.",
+  "pveChar.raid.none": "Нет рейдов.",
+  "character.copyLink": "Скопировать ссылку на персонажа",
+  "character.copyLinkShort": "Копировать ссылку",
+  "character.linkCopied": "Ссылка скопирована"
 }

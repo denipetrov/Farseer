@@ -24,7 +24,7 @@ import { enchantmentsQuery } from '@/lib/wow/enchantments';
 import { itemTooltipOptions, useItemTooltip } from '@/lib/wow/wowheadItem';
 import { useSpellTooltip } from '@/lib/wow/wowheadSpell';
 import { HoverIcon } from '@/components/HoverIcon';
-import { useCompare } from '@/components/pvp/compare/compareContext';
+import { useCompareMarks } from '@/components/pvp/compare/compareContext';
 import { SectionTitle } from '@/components/SectionTitle';
 import { SpellCard } from '@/components/talents/TalentIcon';
 import { ItemCard, ItemIcon } from './ItemIcon';
@@ -83,7 +83,7 @@ export function GearDetailed({
 }) {
   const { t, locale } = useI18n();
   // In a comparison: the other character's gear, to mark this side's against
-  const other = useCompare();
+  const other = useCompareMarks();
   const character = useQuery({
     ...pveCharacterQuery(region, realm, name),
     enabled: givenRender === undefined,
@@ -367,7 +367,7 @@ function Piece({
   side?: 'left' | 'right';
 }) {
   const { t } = useI18n();
-  const other = useCompare();
+  const other = useCompareMarks();
   if (!item)
     return (
       <li className={styles.piece} data-side={side} data-slot={slot} data-empty>
@@ -443,7 +443,7 @@ function SpellName({
 /** An embellishment: its name, and Wowhead's tooltip of its spell on hover */
 function Embellishment({ spellId }: { spellId: number }) {
   const { locale } = useI18n();
-  const other = useCompare();
+  const other = useCompareMarks();
   const name = useSpellTooltip(spellId, locale.slug).data?.name ?? '…';
   return (
     <HoverIcon
@@ -466,7 +466,7 @@ function Embellishment({ spellId }: { spellId: number }) {
  */
 function Enchant({ enchant: e }: { enchant: SlotEnchant }) {
   const { locale } = useI18n();
-  const other = useCompare();
+  const other = useCompareMarks();
   const known = useQuery({
     ...enchantmentsQuery(),
     enabled: !e.id && e.enchantmentId != null,
@@ -506,7 +506,7 @@ function GemRow({
   children: ReactNode;
 }) {
   const { locale } = useI18n();
-  const other = useCompare();
+  const other = useCompareMarks();
   const name = useItemTooltip({ item_id: id, name: stats }, locale.slug).data?.name ?? stats;
   return (
     <HoverIcon

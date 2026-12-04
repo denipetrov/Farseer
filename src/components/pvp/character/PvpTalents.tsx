@@ -3,7 +3,7 @@ import type { PvpCharacter } from '@/api/pvp';
 import { NavGlyph } from '@/components/NavGlyph';
 import { PvpTalentSlot } from '@/components/PvpTalentSlot';
 import { SectionTitle } from '@/components/SectionTitle';
-import { useCompare } from '@/components/pvp/compare/compareContext';
+import { useCompareMarks } from '@/components/pvp/compare/compareContext';
 import { mark, pvpTalentsFor } from '@/lib/wow/compare';
 import { SpecIcon } from '@/components/SpecIcon';
 import { tabBar } from '@/components/tabBar';
@@ -23,7 +23,7 @@ import styles from './PvpTalents.module.css';
  */
 export function PvpTalents({ data }: { data: PvpCharacter }) {
   const { t, name, locale } = useI18n();
-  const other = useCompare();
+  const other = useCompareMarks();
   // In the game's order (by spec id), so two characters' tabs line up in a comparison
   const specs = (data.specializations?.specializations ?? [])
     .filter((s) => s.loadout)

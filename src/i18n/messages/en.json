@@ -513,5 +513,16 @@
   "pveChar.aotcHint": "Ahead of the Curve: {date}",
   "pvpChar.honorLevelName": "Honor Level",
   "pvpChar.honorableKillsName": "Honorable Kills",
-  "common.loading": "Loading…"
+  "common.loading": "Loading…",
+  "pveChar.tab.raids": "Raids",
+  "pveChar.raids": "Raid Progression",
+  "pveChar.raidTier": "Raid tier",
+  "pveChar.raid.progress": "Progress",
+  "pveChar.raid.latestKill": "Latest kill",
+  "pveChar.raid.kills": "Kills",
+  "pveChar.raid.noKills": "No bosses killed.",
+  "pveChar.raid.none": "No raids to show.",
+  "character.copyLink": "Copy a link to this character",
+  "character.copyLinkShort": "Copy link",
+  "character.linkCopied": "Link copied"
 }

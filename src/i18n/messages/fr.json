@@ -513,5 +513,16 @@
   "pveChar.aotcHint": "Une longueur d’avance : {date}",
   "pvpChar.honorLevelName": "Niveau d’honneur",
   "pvpChar.honorableKillsName": "Victoires honorables",
-  "common.loading": "Chargement…"
+  "common.loading": "Chargement…",
+  "pveChar.tab.raids": "Raids",
+  "pveChar.raids": "Progression en raid",
+  "pveChar.raidTier": "Palier de raid",
+  "pveChar.raid.progress": "Progression",
+  "pveChar.raid.latestKill": "Dernière victoire",
+  "pveChar.raid.kills": "Victoires",
+  "pveChar.raid.noKills": "Aucun boss vaincu.",
+  "pveChar.raid.none": "Aucun raid à afficher.",
+  "character.copyLink": "Copier le lien de ce personnage",
+  "character.copyLinkShort": "Copier le lien",
+  "character.linkCopied": "Lien copié"
 }

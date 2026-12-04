@@ -468,7 +468,9 @@ below).
   and height are the share of the 64px canvas the drawing covers (render the SVG at 256px,
   measure the alpha bounding box). **Re-measure when an icon is added or redrawn**, and add
   a rule if its factor is 1.02 or more (`iconOptics.test.ts` parses the file and checks
-  every entry names an existing icon, with 1 < factor ≤ 1.4).
+  every entry names an existing icon, with 1 < factor ≤ 1.4). Missed once: `nav/gear`,
+  redrawn as Frostmourne (0.27 × 0.97), had no rule and looked small in the tabs; it is 1.4
+  since 2026-12-04.
 - **Behaviour:** the current page has the accent bar (TanStack's `data-status='active'`;
   Home is exact). A section (Leaderboards, Stats) is a button with `aria-expanded`; it
   opens on click and by itself when its page is opened another way. A collapsed list uses
@@ -603,8 +605,8 @@ below).
     alike. Header: render in the class scene, the name in the class colour, Refresh
     (`fetchPveCharacter(..., forceRefresh)`, the same 3 s lockout), Armory, Updated (from
     `fetchedAt`), race / class / spec / hero icons, realm (REGION), guild. Tabs: Summary,
-    Mythic+, Gear, Talents. Sections in the user's order: Mythic+ Progression, (raids:
-    next), GearDetailed (`withGemIds`, render and class given), TalentTreesFull
+    Mythic+, Raids, Gear, Talents. Sections in the user's order: Mythic+ Progression, Raid
+    Progression, GearDetailed (`withGemIds`, render and class given), TalentTreesFull
     (`talentLoadout` class + spec + hero picks, Copy `loadout_text`, Wowhead).
   - **Loading** (the user, 2026-12-03; PvP and PvE, page, overlay and comparison columns):
     `LoadingDots` (`src/components/LoadingDots.tsx`), a ring of 8 accent dots brightening
@@ -622,11 +624,38 @@ below).
   - **Header stats** (the user's reference, Raider.io's, 2026-12-02): on the header's
     right, the selected season's best score (`scores.all`, its colour, its season and
     shield), then a box per raid shown: "8/8 M" (`raidProgress`), the raid name, and [CE]
-    or [AOTC] with its date on hover.
+    or [AOTC] with its date on hover. Beside the current season's score, a green triangle
+    and "+12.4" when it rose above `previousMythicScore` (Rankwarden's stored score before
+    this page's push; the user, 2026-12-04). Only up is shown; nothing for other seasons.
+  - **Copy link** (the user, 2026-12-04; PvP and PvE): `CopyLinkButton`
+    (`src/components/character/`, glyph `nav/copy-link`), a `tabBar.tab` button after
+    Refresh and Armory in `.actions` (first placed beside the name; the user moved it).
+    All three buttons put their glyph after the text, as Armory's (the user, 2026-12-04).
+    It copies the character page's full URL (`router.buildLocation`, the page's even from
+    the overlay) and reads "Link copied" with a green underline for 2 s (`aria-live`).
     - **Season:** the view holds the Mythic+ season (`useSeasonScores`), so the header
       follows the widget's dropdown.
-    - **Raids:** the raids shown are `liveRaids` (opened and not ended: Kith'ix, The
-      Venomous Abyss, The Tidebound Grotto) until the raid widget, next, picks one.
+    - **Raids:** the view holds the raid tier (`useRaidTier`), so the header shows the
+      raid widget's tier (the newest by default) and its progress, fetched ones included.
+  - **Raid Progression** (`RaidProgression.tsx`; the user's reference, Raider.io's,
+    2026-12-04):
+    - **Tiers:** `raidTiers` (`src/lib/raids.ts`, tested). Raider.io names no tiers, so a
+      tier is an expansion's raids that ended the same day in the character's region (the
+      open ones together: Kith'ix, The Venomous Abyss, The Tidebound Grotto; Sporefall with
+      MN Tier 1). Newest raid first, a main raid before small ones opened with it. Shown in
+      `SeasonSelect` (now with `group` → optgroups by expansion, and `label`), the option
+      being the raids' names; no invented "Tier N".
+    - **Data:** the whole page carries the current expansion's `raidProgression`,
+      `raidAchievementCurve` and `raidBosses` (Blizzard's kills per boss and difficulty:
+      `{ count, lastKillAt }`). Any other raid is fetched alone
+      (`pveCharacterRaidQuery`, `raidProgression=<slug>`) and merged into a `PveRaidPart`.
+    - **Rows:** `raidDifficultyRows` (tested): per raid its name, [CE] and [AOTC] (both
+      when earned), then Mythic / Heroic / Normal rows where anything was killed: "7/8 M"
+      (Raider.io's count, else Blizzard's), the latest kill (relative, date on hover) and
+      all kills. A row is a `<details>` opening to every boss in catalogue order (not
+      killed: muted text, art as it is). The first raid's hardest difficulty starts open.
+      No item level or first kill columns: neither source has them. No LFR (Raider.io has
+      none). Under a 34rem widget the latest kill goes.
   - **Mythic+ Progression** (`MplusProgression.tsx`; rules in `src/lib/wow/pveCharacter.ts`,
     tested):
     - **Season:** a `SeasonSelect` of the Mythic+ seasons. Another season asks
@@ -643,7 +672,8 @@ below).
       stay plain.
     - **Ranks:** Overall / Class / Spec (`rankRows`, only rows with a world rank),
       showing world, region and realm; first place is in the Rank 1 colour.
-    - **Runs:** Best / Highest keys / Recent / This week (`runsOf`), with role tabs when
+    - **Runs:** Best / Highest keys / Recent / This week (`runsOf`; Highest keys sorted by
+      key level, then score, the user, 2026-12-04; the others as Raider.io sends them), with role tabs when
       more than one role played (`runRoles`). Each row shows the dungeon (named by its
       background picture's slug), "+25" and a star per upgrade, score, time (green timed,
       red over) and affix icons. A row opens to `MplusRunWidget` (id and season from the
@@ -671,6 +701,18 @@ below).
     sends it once per tier with each tier's spell). Same is `--color-success`, different
     `--color-danger`: a frame and inner edge on pieces, a tint and underline on card entries,
     a ring around talent nodes (never on the art).
+    - **Different specs** (the user, 2026-12-04): when the two active specs differ
+      (`sameActiveSpec`; unknown counts as the same) ComparePage sets `marks: false` on
+      both sides' sets. Gear and talents read `useCompareMarks()` (null then), so nothing
+      is marked; the layout (`useCompare()`: aligned rows, bracket placeholders) stays.
+  - **Header in a comparison** (the user, 2026-12-04: the stats beside the name crammed a
+    half page): `.view[data-comparing] .header` is a grid, `auto | 1fr`. The render spans
+    both rows, 12rem wide and stretched as tall as the rows (the user: "as high as the rows
+    of text"); the name and its lines are row 1, and `.stats` row 2 under them, from the
+    left. Not square: a square render takes its width from the rows' height, which the grid
+    sizes from that width, and it blew up. The figure scales with the height. The 48rem
+    container rule can't apply here, because the columns set `container-type: normal` for
+    their subgrid.
   - **Aligned sections** (the user, 2026-12-01: each section starts and ends level on both
     sides): above 820px, `.columns` (ComparePage) defines shared rows with named lines.
     - **Rows:** `header`; `ratings` (6: the title, then Shuffle, 3v3, 2v2, Blitz, RBG);
@@ -879,7 +921,10 @@ previousRating` beside the rating, as a green triangle up or a red one down with
     nodes) aren't in the data, and are left out. Nodes that offer no talent (no entry with an
     id or a `spellId`) are dropped by `layTree`: the Evoker (93196) and Demon Hunter (90912) spec
     trees have a nameless one at (16640, -320) that stretched the grid (the user saw it,
-    2026-12-01). No Soulseeker endpoint is involved; if
+    2026-12-01). Nodes Raidbots marks `freeNode` (given to every character of the spec:
+    Holy Paladin's Lay on Hands, Auras of the Resolute, Divine Steed, Lightsmith's Holy
+    Armaments) are absent from the loadouts but drawn taken at full rank, their links lit
+    (the user, 2026-12-04, from the game's tree). No Soulseeker endpoint is involved; if
     one is wanted, Blizzard's `talent-tree/{tree}/playable-specialization/{spec}` has the
     same ids.
   - **Drawing:** nodes are absolutely placed by `--col` / `--row` (custom properties only).

@@ -43,6 +43,16 @@ describe('layTree', () => {
     expect(tree.edges.map((e) => e.active)).toEqual([true, false]);
   });
 
+  it('shows a node given to every character (freeNode) as taken, its links active', () => {
+    const tree = layTree(
+      [node(1, 0, 0, { freeNode: true, next: [2] }), node(2, 0, 600)],
+      new Map([[2, pick(2, 20)]]),
+    );
+    expect(tree.nodes[0]).toMatchObject({ state: 'full', rank: 1 });
+    expect(tree.nodes[0]!.picked).not.toBeNull();
+    expect(tree.edges.map((e) => e.active)).toEqual([true]);
+  });
+
   it('finds a choice by its entry id; an unpicked choice shows both', () => {
     const choice = node(1, 0, 0, {
       type: 'choice',

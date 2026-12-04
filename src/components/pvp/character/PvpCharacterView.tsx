@@ -6,6 +6,7 @@ import { fetchPvpCharacter, pvpCharacterQuery, type PvpCharacter } from '@/api/p
 import { ClassIcon } from '@/components/ClassIcon';
 import { GearDetailed } from '@/components/gear/GearDetailed';
 import { CharacterModeSwitch } from '@/components/character/CharacterModeSwitch';
+import { CopyLinkButton } from '@/components/character/CopyLinkButton';
 import { HeroTalentIcon } from '@/components/HeroTalentIcon';
 import { HonorBadge } from '@/components/HonorBadge';
 import { NavGlyph } from '@/components/NavGlyph';
@@ -213,8 +214,9 @@ function Header({
             data-state={refresh.isError ? 'failed' : undefined}
             title={wait > 0 ? t('pvpChar.refreshWait', { seconds: wait }) : undefined}
           >
-            <NavGlyph icon="nav/refresh" />
             {t(refresh.isPending ? 'pvpChar.refreshing' : 'pvpChar.refresh')}
+            {/* After the text, as Armory's and Copy link's (the user, 2026-12-04) */}
+            <NavGlyph icon="nav/refresh" />
           </button>
           {armory && (
             <a
@@ -228,6 +230,8 @@ function Header({
               <NavGlyph icon="nav/external" />
             </a>
           )}
+          {/* The page's link, after the Armory (the user, 2026-12-04) */}
+          <CopyLinkButton mode="pvp" region={region} realm={c.realm.slug} name={c.name} />
         </div>
         <span
           className={styles.updated}

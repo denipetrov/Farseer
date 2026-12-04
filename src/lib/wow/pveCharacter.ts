@@ -2,7 +2,15 @@
  * The PvE character's Mythic+ (the user's design, 2026-12-02): `/pve/character`'s scores,
  * ranks and run lists read for the Mythic+ Progression widget.
  */
-import type { PveCharacter, PveRank, PveRun, PveSeasonScores } from '@/api/pve';
+import type {
+  PveCharacter,
+  PveRaidBoss,
+  PveRank,
+  PveRun,
+  PveSeasonScores,
+  RaidEncounter,
+} from '@/api/pve';
+import { RAID_DIFFICULTIES, type RaidDifficulty } from '@/lib/raids';
 
 export type PveRole = 'tank' | 'healer' | 'dps';
 
@@ -67,13 +75,24 @@ export type RunList = 'best' | 'highest' | 'recent' | 'week';
 
 export const RUN_LISTS: readonly RunList[] = ['best', 'highest', 'recent', 'week'];
 
-export const runsOf = (data: PveCharacter, list: RunList): PveRun[] =>
-  ({
-    best: data.mythicPlusBestRuns,
-    highest: data.mythicPlusHighestLevelRuns,
-    recent: data.mythicPlusRecentRuns,
-    week: data.mythicPlusWeeklyHighestLevelRuns,
-  })[list] ?? [];
+/** Highest keys first, and on one level the higher score first (the user, 2026-12-04) */
+const byLevelThenScore = (a: PveRun, b: PveRun) =>
+  b.mythic_level - a.mythic_level || b.score - a.score;
+
+/**
+ * A list's runs. Raider.io's order, except Highest keys, which it does not keep by level:
+ * sorted by key level, then score.
+ */
+export function runsOf(data: PveCharacter, list: RunList): PveRun[] {
+  const runs =
+    {
+      best: data.mythicPlusBestRuns,
+      highest: data.mythicPlusHighestLevelRuns,
+      recent: data.mythicPlusRecentRuns,
+      week: data.mythicPlusWeeklyHighestLevelRuns,
+    }[list] ?? [];
+  return list === 'highest' ? [...runs].sort(byLevelThenScore) : runs;
+}
 
 /** The roles a list's runs were played as, in the game's order */
 export const runRoles = (runs: readonly PveRun[]): PveRole[] =>
@@ -112,4 +131,62 @@ export function raidProgress(
         ? { kind: 'aotc', at: curve.aotc }
         : null,
   };
+}
+
+/** A boss in a difficulty's list: its kills there (0 and null: not killed) */
+export interface RaidBossRow {
+  encounter: RaidEncounter;
+  kills: number;
+  lastKillAt: string | null;
+}
+
+/** A difficulty the character has killed bosses on, as the raid widget's row */
+export interface RaidDifficultyRow {
+  difficulty: RaidDifficulty;
+  /** Raider.io's count, else the bosses Blizzard has kills of */
+  killed: number;
+  total: number;
+  /** All the bosses' kills there, and the latest of them */
+  kills: number;
+  lastKillAt: string | null;
+  /** Every boss of the raid, in order */
+  bosses: RaidBossRow[];
+}
+
+type RioRaidProgress = NonNullable<NonNullable<PveCharacter['raidProgression']>[string]>;
+
+/**
+ * A raid's difficulties with a kill, hardest first (the user's reference, Raider.io's raid
+ * progression; 2026-12-04): Raider.io's "7/8" and Blizzard's kills per boss. Bosses are the
+ * catalogue's, matched to Blizzard's by slug.
+ */
+export function raidDifficultyRows(
+  encounters: readonly RaidEncounter[],
+  progress: RioRaidProgress | undefined,
+  bosses: readonly PveRaidBoss[] | undefined,
+): RaidDifficultyRow[] {
+  const bySlug = new Map((bosses ?? []).map((b) => [b.slug, b]));
+  const list: readonly RaidEncounter[] = encounters.length
+    ? encounters
+    : (bosses ?? []).map((b, i) => ({ id: i, slug: b.slug, name: b.name }));
+  return RAID_DIFFICULTIES.map((difficulty) => {
+    const rows = list.map((encounter) => {
+      const kill = bySlug.get(encounter.slug)?.kills[difficulty];
+      return { encounter, kills: kill?.count ?? 0, lastKillAt: kill?.lastKillAt ?? null };
+    });
+    const killedHere = rows.filter((r) => r.kills > 0).length;
+    const latest = rows
+      .map((r) => r.lastKillAt)
+      .filter((at): at is string => !!at)
+      .sort()
+      .at(-1);
+    return {
+      difficulty,
+      killed: progress?.[`${difficulty}_bosses_killed`] ?? killedHere,
+      total: progress?.total_bosses || list.length,
+      kills: rows.reduce((sum, r) => sum + r.kills, 0),
+      lastKillAt: latest ?? null,
+      bosses: rows,
+    };
+  }).filter((row) => row.killed > 0 || row.kills > 0);
 }

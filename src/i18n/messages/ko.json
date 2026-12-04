@@ -513,5 +513,16 @@
   "pveChar.aotcHint": "시대를 앞서가는 자: {date}",
   "pvpChar.honorLevelName": "명예 레벨",
   "pvpChar.honorableKillsName": "명예 승수",
-  "common.loading": "불러오는 중…"
+  "common.loading": "불러오는 중…",
+  "pveChar.tab.raids": "공격대",
+  "pveChar.raids": "공격대 진행도",
+  "pveChar.raidTier": "공격대 티어",
+  "pveChar.raid.progress": "진행도",
+  "pveChar.raid.latestKill": "마지막 처치",
+  "pveChar.raid.kills": "처치",
+  "pveChar.raid.noKills": "처치한 우두머리가 없습니다.",
+  "pveChar.raid.none": "표시할 공격대가 없습니다.",
+  "character.copyLink": "이 캐릭터 링크 복사",
+  "character.copyLinkShort": "링크 복사",
+  "character.linkCopied": "링크 복사됨"
 }

@@ -725,8 +725,18 @@ export interface PveCharacter {
   >;
   /** Ahead of the Curve and Cutting Edge, when earned (dates), by raid */
   raidAchievementCurve?: { raid: string; aotc?: string | null; cutting_edge?: string | null }[];
+  /**
+   * Blizzard's kills per boss of the page's raids (or the raid asked for), by raid slug; null
+   * when Blizzard could not be read (always in China)
+   */
+  raidBosses?: Partial<Record<string, PveRaidBoss[]>> | null;
   /** The current season, then the previous one (or only the season asked for) */
   mythicPlusScores?: PveSeasonScores[];
+  /**
+   * The current season's score Rankwarden held before this page's push (whole page only); null
+   * when it has none for the season
+   */
+  previousMythicScore?: number | null;
   /** `overall`, `class`, `tank`, `healer`, `dps`, `class_tank`…, `spec_<id>` (current season) */
   mythicPlusRanks?: Partial<Record<string, PveRank>> | null;
   mythicPlusBestRuns?: PveRun[];
@@ -737,6 +747,38 @@ export interface PveCharacter {
   fetchedAt?: string;
   stale?: boolean;
 }
+
+/** A raid boss's kills by the character, per difficulty (Blizzard's; `{}` never killed) */
+export interface PveRaidBoss {
+  /** The catalogue's encounter slug */
+  slug: string;
+  name: string;
+  kills: Partial<
+    Record<'lfr' | 'normal' | 'heroic' | 'mythic', { count: number; lastKillAt: string | null }>
+  >;
+}
+
+/** The parts of the page a raid needs: what one raid's call (`raidProgression`) answers */
+export type PveRaidPart = Pick<
+  PveCharacter,
+  'raidProgression' | 'raidAchievementCurve' | 'raidBosses'
+>;
+
+/**
+ * One raid's progress, curve and boss kills (`raidProgression=<slug>`): the raid widget asks
+ * for raids the whole page has not (older expansions)
+ */
+export const pveCharacterRaidQuery = (region: string, realm: string, name: string, raid: string) =>
+  queryOptions({
+    queryKey: ['pve', 'character', region, realm, name.toLowerCase(), 'raid', raid],
+    queryFn: ({ signal }) =>
+      api.get<PveRaidPart>(
+        '/pve/character',
+        { region, realmSlug: realm, characterName: name, raidProgression: raid },
+        signal,
+      ),
+    staleTime: 30 * 60_000,
+  });
 
 /** The character, the whole page, from Soulseeker's cache or Raider.io now (`forceRefresh`) */
 export const fetchPveCharacter = (

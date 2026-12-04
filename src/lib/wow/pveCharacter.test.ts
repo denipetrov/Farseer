@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { PveCharacter, PveRun } from '@/api/pve';
-import { pveRunId, raidProgress, rankRows, roleScores, runRoles, runsOf } from './pveCharacter';
+import {
+  pveRunId,
+  raidDifficultyRows,
+  raidProgress,
+  rankRows,
+  roleScores,
+  runRoles,
+  runsOf,
+} from './pveCharacter';
 
 describe('roleScores', () => {
   it('lists the roles played, the highest first, with their colours', () => {
@@ -57,6 +65,22 @@ describe('runs', () => {
     expect(runRoles(runsOf(data, 'best'))).toEqual(['healer', 'dps']);
   });
 
+  it('sorts the highest keys by key level, then score', () => {
+    const key = (mythic_level: number, score: number) =>
+      ({ mythic_level, score }) as unknown as PveRun;
+    const highest = {
+      mythicPlusHighestLevelRuns: [key(20, 400), key(22, 410), key(22, 430), key(21, 450)],
+    } as PveCharacter;
+    expect(runsOf(highest, 'highest').map((r) => [r.mythic_level, r.score])).toEqual([
+      [22, 430],
+      [22, 410],
+      [21, 450],
+      [20, 400],
+    ]);
+    // the data itself stays as it came
+    expect(highest.mythicPlusHighestLevelRuns![0]!.mythic_level).toBe(20);
+  });
+
   it('reads a run’s id and season from its Raider.io page', () => {
     expect(
       pveRunId('https://raiderio.com/mythic-plus-runs/season-mn-2/26390144-25-den-of-nalorakk'),
@@ -108,5 +132,55 @@ describe('raidProgress', () => {
   it('counts nothing killed as 0 of the bosses', () => {
     expect(raidProgress(data, 'sporefall', 1)).toEqual({ summary: '0/1', curve: null });
     expect(raidProgress({}, 'unknown', 3)).toEqual({ summary: '0/3', curve: null });
+  });
+});
+
+describe('raidDifficultyRows', () => {
+  const encounters = [
+    { id: 1, slug: 'a', name: 'A' },
+    { id: 2, slug: 'b', name: 'B' },
+    { id: 3, slug: 'c', name: 'C' },
+  ];
+  const bosses = [
+    {
+      slug: 'b',
+      name: 'B',
+      kills: {
+        mythic: { count: 2, lastKillAt: '2026-11-20T00:00:00Z' },
+        heroic: { count: 3, lastKillAt: '2026-09-01T00:00:00Z' },
+      },
+    },
+    { slug: 'a', name: 'A', kills: { heroic: { count: 1, lastKillAt: '2026-09-02T00:00:00Z' } } },
+    { slug: 'c', name: 'C', kills: {} },
+  ];
+  const progress = {
+    summary: '1/3 M',
+    total_bosses: 3,
+    normal_bosses_killed: 0,
+    heroic_bosses_killed: 2,
+    mythic_bosses_killed: 1,
+  };
+
+  it('lists the difficulties killed on, hardest first, with every boss in order', () => {
+    const rows = raidDifficultyRows(encounters, progress, bosses);
+    expect(rows.map((r) => [r.difficulty, r.killed, r.total, r.kills, r.lastKillAt])).toEqual([
+      ['mythic', 1, 3, 2, '2026-11-20T00:00:00Z'],
+      ['heroic', 2, 3, 4, '2026-09-02T00:00:00Z'],
+    ]);
+    expect(rows[0]!.bosses.map((b) => [b.encounter.slug, b.kills])).toEqual([
+      ['a', 0],
+      ['b', 2],
+      ['c', 0],
+    ]);
+  });
+
+  it('counts Blizzard’s kills without Raider.io, and Raider.io’s without Blizzard', () => {
+    expect(raidDifficultyRows(encounters, undefined, bosses).map((r) => r.killed)).toEqual([1, 2]);
+    const rows = raidDifficultyRows(encounters, progress, undefined);
+    expect(rows.map((r) => [r.difficulty, r.killed, r.kills, r.lastKillAt])).toEqual([
+      ['mythic', 1, 0, null],
+      ['heroic', 2, 0, null],
+    ]);
+    expect(raidDifficultyRows(encounters, undefined, undefined)).toEqual([]);
   });
 });
