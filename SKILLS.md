@@ -409,9 +409,11 @@ below).
   Stats →
   Spec Representation, Compositions, Cutoffs, Tier List, Archives → the same Leaderboards
   and Stats, for past seasons: each season in `/pve/mplus-seasons` carries its own cutoffs,
-  empty before TWW 3) · Raids (Guild, then each
+  empty before TWW 3) · Raids (each
   expansion of the catalogue, newest first and open by default → each raid, with
-  Raider.io's icon → Hall of Fame, Boss Rankings → each boss). Page addresses did not move
+  Raider.io's icon → Hall of Fame, Boss Rankings → each boss). No Guild link (removed by the user,
+  2026-12-04: it added nothing; guilds are found by the search and on the raid boards;
+  `/pve/guild` still redirects, for old links). Page addresses did not move
   with the menu (`/pve/character`, `/pve/guild`, `/pve/stats/mythic-plus/…`, `/pve/tier-list`).
   Raids come from `raidsQuery()` (the catalogue the root layout fetches on PvE); until then
   the section shows Guild and a note.
@@ -443,7 +445,8 @@ below).
     removed and the emblem enlarged to fill the 128px square), drawn 1.4× in the menu
     (`iconOptics.css`, the user's pick from a side-by-side), otherwise as they are: icon
     `{ kind: 'art', path }` (`PVE_ART`), an `<img>` at the slot's size, no frame or tint.
-  - **The guild icon** follows the faction preference: `nav/guild-horde` / `nav/guild-alliance`.
+  - **The guild icons** (`nav/guild-horde` / `nav/guild-alliance`) are kept but unused since
+    the menu's Guild link went (2026-12-04).
   - **Multi-colour icons** can't be masks, which flatten them to the text colour.
     `nav/bosses` (fel-green warglaives) is drawn inline by `NavGlyph`
     (`src/lib/inlineIcons.ts`, source bundled), so `currentColor` still follows the text and
@@ -746,6 +749,19 @@ below).
         applies), from `rosterRepresentation` (class and active spec names →
         `RepresentedSpec`). Bars open the spec's Mythic+ board.
   - **Boss kill** (`GuildBossKill`):
+    - Also on each boss's rankings (`RaidBossPage` `BossRow`, the user, 2026-12-04): a kill
+      row (a guild with an address, a known difficulty) has a triangle in a first column
+      that opens a details row (`colSpan` 7) with `GuildBossKill` for that guild, raid,
+      boss and difficulty, asked for once opened. Rows still in progress don't open.
+      Labels: `boss.kill`, `boss.showKill`, `boss.hideKill`.
+    - The raid's Boss Rankings (`RaidRankingsPage` `RankingRow`, the user, 2026-12-04): a
+      row opens to the guild's card for that raid (`GuildRaidProgress`, GuildRaids.tsx:
+      the guild's summary, then `RaidCard`, the hardest difficulty open). Its bosses and
+      kills open as on the guild page. Labels: `raid.guildProgress`, `raid.showProgress`,
+      `raid.hideProgress`.
+    - Both boards share the opener (`RowToggle`, `RowToggleHead`, `RowToggleCell` in
+      raidParts.tsx + css). Their table rules use `>` (own rows only): a nested roster table
+      had picked up their padding, header colour and hover.
     - The header uses MplusRunWidget's classes: "<Echo> vs. Kith'ix", the difficulty,
       "First defeated … after m:ss", item level (2 decimals), Melee DPS / Ranged DPS /
       Healers / Tanks (`killRoles`, from `spec.is_melee`), Total Deaths and Vantus Runes.

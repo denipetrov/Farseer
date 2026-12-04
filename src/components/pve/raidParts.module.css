@@ -67,3 +67,47 @@
   font-weight: 700;
   letter-spacing: 0.08em;
 }
+
+/*
+ * A raid board's row that opens (RowToggle: a boss's kill, a guild's raid progress): a
+ * triangle, pointing down when open, in the row's first column
+ */
+.colToggle {
+  width: 2.5rem;
+  padding-right: 0 !important;
+  text-align: center;
+}
+
+.toggle {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.toggle::before {
+  display: block;
+  width: 0;
+  height: 0;
+  margin: auto;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--color-text-muted);
+  content: '';
+  transition: transform var(--transition-fast);
+}
+
+.toggle[aria-expanded='true']::before {
+  transform: rotate(90deg);
+}
+
+.toggle:hover::before {
+  border-left-color: var(--color-text-highlight);
+}
+
+.toggle:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-accent);
+}

@@ -12,7 +12,6 @@ import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets';
 import { cx } from '@/lib/cx';
 import { useSite } from '@/lib/site';
-import { usePreferences } from '@/preferences/PreferencesProvider';
 import { useGameMode } from '@/preferences/useGameMode';
 import {
   isNavGroup,
@@ -36,7 +35,6 @@ import styles from './SideNav.module.css';
 export function SideNav() {
   const i18n = useI18n();
   const [mode] = useGameMode();
-  const { preferences } = usePreferences();
   const site = useSite();
   // The catalogue is fetched by the root layout on the PvE side; this reads the same cache
   const raids = useQuery({ ...raidsQuery(), enabled: mode === 'pve' });
@@ -45,7 +43,6 @@ export function SideNav() {
     mode === 'pve'
       ? pveNav({
           site,
-          faction: preferences.faction,
           name: i18n.name,
           names: i18n.names,
           raids: { status: raids.status, data: raids.data?.raids },
@@ -64,7 +61,7 @@ const isWide = (icon: NavIcon | undefined) =>
 
 function Items({ items, depth, id }: { items: NavItem[]; depth: number; id?: string }) {
   // A list with logos (Raids: the expansions) gives every row the logos' slot, so icons
-  // centre under them and labels line up (Guild beside the expansions)
+  // centre under them and labels line up
   const wide = items.some((item) => !isNavNote(item) && isWide(item.icon));
   return (
     <ul className={cx(styles.list, depth > 0 && styles.subList)} id={id}>

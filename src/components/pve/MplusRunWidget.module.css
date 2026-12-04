@@ -224,14 +224,17 @@
   vertical-align: middle;
 }
 
-/* A talent summary: four icons at most, on one line */
+/*
+ * A talent summary: four icons at most, on one line (the user, 2026-12-04: they wrapped 3 + 1
+ * when the table was tight, its column shrunk to one icon's width). The board scrolls instead.
+ */
 .table td.colTalents {
   width: calc(4 * 34px + 3 * 4px + 2 * var(--space-2));
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .colTalents > .icons {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
 }
 

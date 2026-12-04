@@ -157,3 +157,38 @@ export function GuildCompareToggle({ guild }: { guild: PveGuildRef }) {
   if (!guild.name || !guild.realmSlug || !guild.region) return null;
   return <CompareToggle who={{ region: guild.region, realm: guild.realmSlug, name: guild.name }} />;
 }
+
+/** A raid board row's opener (its first column): a triangle, down when open */
+export function RowToggle({
+  open,
+  label,
+  onToggle,
+}: {
+  open: boolean;
+  label: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={styles.toggle}
+      aria-expanded={open}
+      aria-label={label}
+      onClick={onToggle}
+    />
+  );
+}
+
+/** The openers' column title: for screen readers only, the same width on every board */
+export function RowToggleHead({ label }: { label: string }) {
+  return (
+    <th scope="col" className={styles.colToggle}>
+      <span className="sr-only">{label}</span>
+    </th>
+  );
+}
+
+/** A row's opener cell (empty for a row that does not open) */
+export function RowToggleCell({ children }: { children?: ReactNode }) {
+  return <td className={styles.colToggle}>{children}</td>;
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Raid } from '@/api/pve';
 import { iconUrl } from '@/lib/assets';
 import { isNavGroup, isNavNote, navLinks, type NavGroup, type NavItem } from './navTypes';
-import { EXPANSION_ART, PVE_ART, PVE_ICONS, guildIcon, pveNav } from './pveNav';
+import { EXPANSION_ART, PVE_ART, PVE_ICONS, pveNav } from './pveNav';
 
 const raid = (slug: string, expansionId: number, bosses: string[]): Raid => ({
   slug,
@@ -25,7 +25,6 @@ const RAIDS = [
 const build = (raids: Parameters<typeof pveNav>[0]['raids']) =>
   pveNav({
     site: { game: 'retail', locale: 'en' },
-    faction: 'alliance',
     name: (_kind, _key, fallback) => fallback,
     names: undefined,
     raids,
@@ -55,7 +54,7 @@ describe('PvE menu', () => {
   });
 
   it('every single-colour icon is a file that exists', () => {
-    for (const icon of [...Object.values(PVE_ICONS), guildIcon('horde'), guildIcon('alliance')]) {
+    for (const icon of Object.values(PVE_ICONS)) {
       expect(iconUrl(icon), icon).toBeDefined();
     }
     for (const art of Object.values(PVE_ART)) expect(iconUrl(art.path), art.path).toBeDefined();
@@ -81,9 +80,8 @@ describe('PvE menu', () => {
   });
 
   it('groups raids by expansion, newest first and open, each with its bosses', () => {
-    const [guild, ...rest] = group(items, 'raids').children;
-    expect(guild?.id).toBe('guild');
-    const expansions = rest as NavGroup[];
+    // No Guild link (the user, 2026-12-04): the expansions only
+    const expansions = group(items, 'raids').children as NavGroup[];
     const [midnight, , legion] = expansions as [NavGroup, NavGroup, NavGroup];
     expect(expansions[0]?.icon).toEqual({ kind: 'art', path: 'expansions/midnight', wide: true });
     expect(expansions.map((e) => [e.id, e.defaultOpen])).toEqual([
@@ -114,12 +112,9 @@ describe('PvE menu', () => {
       ['pending', 'nav.raidsLoading'],
       ['error', 'nav.raidsUnavailable'],
     ] as const) {
-      const [guild, only] = group(build({ status, data: undefined }), 'raids').children as [
-        NavItem,
-        NavItem,
-      ];
-      expect(guild.id).toBe('guild');
-      expect(isNavNote(only) && only.note).toBe(note);
+      const [only, ...more] = group(build({ status, data: undefined }), 'raids').children;
+      expect(more).toEqual([]);
+      expect(only && isNavNote(only) && only.note).toBe(note);
     }
   });
 

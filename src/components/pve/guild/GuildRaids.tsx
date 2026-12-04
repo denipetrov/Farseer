@@ -2,6 +2,7 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { bossIconUrl, bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import {
+  pveGuildQuery,
   pveGuildRaidQuery,
   type GuildRef,
   type PveGuildEncounter,
@@ -90,6 +91,24 @@ export function GuildRaids({
       )}
     </section>
   );
+}
+
+/**
+ * One guild's progress in one raid, as its page's card (the user, 2026-12-04: the raid's Boss
+ * Rankings rows open to it): its summary asked for, then RaidCard, the hardest difficulty
+ * open. Its bosses and kills open as on the guild's page.
+ */
+export function GuildRaidProgress({ guild, raid }: { guild: GuildRef; raid: Raid }) {
+  const { t } = useI18n();
+  const summary = useQuery(pveGuildQuery(guild));
+  if (summary.isError)
+    return (
+      <p className={rp.none} role="alert">
+        {t('widget.unavailable')}
+      </p>
+    );
+  if (!summary.data) return <LoadingDots />;
+  return <RaidCard guild={guild} summary={summary.data} raid={raid} first />;
 }
 
 /**

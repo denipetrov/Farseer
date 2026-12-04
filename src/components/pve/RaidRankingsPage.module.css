@@ -56,15 +56,15 @@ main.page {
   opacity: 0.55;
 }
 
-.table th,
-.table td {
+.table > thead > tr > th,
+.table > tbody > tr > td {
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-trim-muted);
   text-align: left;
   vertical-align: middle;
 }
 
-.table thead th {
+.table > thead > tr > th {
   color: var(--color-trim-strong);
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -73,11 +73,11 @@ main.page {
   white-space: nowrap;
 }
 
-.table tbody tr:last-child > td {
+.table > tbody > tr:last-child > td {
   border-bottom: 0;
 }
 
-.table tbody tr:hover {
+.table > tbody > tr:not(.details):hover {
   background: var(--color-surface-raised);
 }
 
@@ -199,4 +199,23 @@ main.page {
 .colCompare {
   width: 3.5rem;
   text-align: center !important;
+}
+
+.table > tbody > tr[data-open] > td {
+  background: var(--color-surface-raised);
+}
+
+/*
+ * A guild's raid progress under its row (GuildRaidProgress), across the board, on the page's
+ * background. The board's rules above are for its own rows only (`>`): the card's boss kills
+ * hold a table of their own.
+ */
+.details > td {
+  padding: 0 !important;
+  background: var(--color-bg);
+  white-space: normal;
+}
+
+.progressCard {
+  padding: var(--space-3) var(--space-4);
 }

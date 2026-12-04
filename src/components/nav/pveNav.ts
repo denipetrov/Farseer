@@ -7,7 +7,6 @@ import type { MessageKey } from '@/i18n/messages';
 import { iconUrl } from '@/lib/assets';
 import type { WowClass } from '@/lib/wow/classes';
 import { roleSlug } from '@/lib/wow/roles';
-import type { Faction } from '@/styles/palette';
 import { ALL } from '@/lib/mplusParams';
 import { CLASSES_AZ, rolesAz, specsAz } from './gameOrder';
 import type { NavGroup, NavIcon, NavItem, NavLabel } from './navTypes';
@@ -44,12 +43,8 @@ export const PVE_ART = {
   raids: { kind: 'art', path: 'game-modes/raid' },
 } as const;
 
-/** The guild icon in the visitor's faction (`nav/guild-horde`, `nav/guild-alliance`). */
-export const guildIcon = (faction: Faction) => `nav/guild-${faction}`;
-
 export interface PveNavInput {
   site: SiteParams;
-  faction: Faction;
   /** Class and spec names in the page's language */
   name: GameName;
   /** Raid and boss names in the page's language */
@@ -67,12 +62,12 @@ export interface PveNavInput {
  *   roles it plays inside), Stats (Spec Representation, Compositions, Cutoffs), Tier List,
  *   Archives (past seasons: the same Leaderboards and Stats; every season in
  *   `/pve/mplus-seasons` carries its own cutoffs).
- * - Raids: Guild (the last one opened, else the current raid's #1), then every raid in the
- *   catalogue grouped by expansion (the newest one open), each with its Hall of Fame and
- *   Boss Rankings (every boss).
+ * - Raids: every raid in the catalogue grouped by expansion (the newest one open), each with
+ *   its Hall of Fame and Boss Rankings (every boss). No Guild link (the user, 2026-12-04:
+ *   it added nothing; guilds are found by the search and on the raid boards).
  * Page addresses did not move: Character is `/pve/character`, Stats `/pve/stats/mythic-plus/…`.
  */
-export function pveNav({ site, faction, name, names, raids }: PveNavInput): NavItem[] {
+export function pveNav({ site, name, names, raids }: PveNavInput): NavItem[] {
   return [
     {
       id: 'home',
@@ -88,7 +83,7 @@ export function pveNav({ site, faction, name, names, raids }: PveNavInput): NavI
       link: linkOptions({ to: '/$game/$locale/pve/compare', params: site }),
     },
     mythicPlusGroup(site, name),
-    raidsGroup(site, faction, names, raids),
+    raidsGroup(site, names, raids),
   ];
 }
 
@@ -303,22 +298,14 @@ export const EXPANSION_ART: Record<number, string> = {
 
 function raidsGroup(
   site: SiteParams,
-  faction: Faction,
   names: GameNamesResponse | undefined,
   raids: PveNavInput['raids'],
 ): NavGroup {
   const group = { id: 'raids', label: 'nav.raids', icon: PVE_ART.raids } as const;
-  const guild: NavItem = {
-    id: 'guild',
-    label: 'nav.guild',
-    icon: guildIcon(faction),
-    link: linkOptions({ to: '/$game/$locale/pve/guild', params: site }),
-  };
   if (raids.status !== 'success' || !raids.data) {
     return {
       ...group,
       children: [
-        guild,
         {
           id: 'raids-note',
           note: raids.status === 'error' ? 'nav.raidsUnavailable' : 'nav.raidsLoading',
@@ -337,7 +324,6 @@ function raidsGroup(
   return {
     ...group,
     children: [
-      guild,
       ...[...byExpansion].map(([expansionId, list]): NavGroup => ({
         id: `raids-x${expansionId}`,
         label: EXPANSION_LABELS[expansionId] ?? { text: `#${expansionId}` },

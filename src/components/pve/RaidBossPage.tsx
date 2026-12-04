@@ -1,10 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Fragment, useState } from 'react';
 import {
   bossIconUrl,
   bossName,
   raidBossesQuery,
   raidName,
   type Raid,
+  type RaidBossKill,
   type RaidEncounter,
 } from '@/api/pve';
 import { GameIcon } from '@/components/GameIcon';
@@ -13,10 +15,20 @@ import { UnknownIcon } from '@/components/UnknownIcon';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { firstKills, type RaidSearch } from '@/lib/raids';
+import { firstKills, type RaidDifficulty, type RaidSearch } from '@/lib/raids';
 import { useSite } from '@/lib/site';
+import { GuildBossKill } from './guild/GuildBossKill';
 import { RaidPicker } from './RaidPicker';
-import { GuildCompareToggle, Place, Podium, RaidGuild, RaidTabs } from './raidParts';
+import {
+  GuildCompareToggle,
+  Place,
+  Podium,
+  RaidGuild,
+  RaidTabs,
+  RowToggle,
+  RowToggleCell,
+  RowToggleHead,
+} from './raidParts';
 import { ComparePicksContext, useComparePicks } from '@/components/widgets/comparePicks';
 import { CompareHeading } from '@/components/widgets/CompareToggle';
 import styles from './RaidBossPage.module.css';
@@ -30,7 +42,8 @@ const TOP = 50;
  * - The expansion → raid → boss filter (RaidPicker), then the region and difficulty tabs.
  * - Its first three kills, side by side (Podium).
  * - The board: place, guild (in its faction's colour), the raiders' item level, pulls, and
- *   when it was killed, or "In progress" for a guild still on it.
+ *   when it was killed, or "In progress" for a guild still on it. A kill opens to its
+ *   group (the guild page's GuildBossKill; the user, 2026-12-04), asked for once opened.
  * Without a difficulty in the URL, the hardest one with guilds (Soulseeker's pick).
  */
 export function RaidBossPage({
@@ -138,6 +151,7 @@ export function RaidBossPage({
                 <table className={styles.table} data-stale={board.isPlaceholderData || undefined}>
                   <thead>
                     <tr>
+                      <RowToggleHead label={t('boss.kill')} />
                       <th scope="col" className={styles.colRank}>
                         {t('widget.rank')}
                       </th>
@@ -161,33 +175,15 @@ export function RaidBossPage({
                   <ComparePicksContext.Provider value={marks}>
                     <tbody>
                       {rankings.map((r) => (
-                        <tr key={`${r.rank}-${r.guild.id}`}>
-                          <td className={styles.colRank}>
-                            {/* The first three on their badges */}
-                            {r.firstDefeated && r.rank <= 3 ? (
-                              <Place place={r.rank} size="sm" />
-                            ) : (
-                              num(r.rank)
-                            )}
-                          </td>
-                          <td className={styles.colGuild}>
-                            <RaidGuild guild={r.guild} colored />
-                          </td>
-                          <td className={styles.colNumber}>
-                            {r.itemLevelAvg ? num(r.itemLevelAvg, 1) : '–'}
-                          </td>
-                          <td className={styles.colNumber}>{r.attempts ? num(r.attempts) : '–'}</td>
-                          <td className={styles.colStatus}>
-                            {r.firstDefeated ? (
-                              <time dateTime={r.firstDefeated}>{dateTime(r.firstDefeated)}</time>
-                            ) : (
-                              <span className={styles.progressing}>{t('boss.progressing')}</span>
-                            )}
-                          </td>
-                          <td className={styles.colCompare}>
-                            <GuildCompareToggle guild={r.guild} />
-                          </td>
-                        </tr>
+                        <BossRow
+                          key={`${r.rank}-${r.guild.id}`}
+                          entry={r}
+                          raid={raid}
+                          boss={boss}
+                          difficulty={difficulty}
+                          num={num}
+                          dateTime={dateTime}
+                        />
                       ))}
                     </tbody>
                   </ComparePicksContext.Provider>
@@ -199,5 +195,75 @@ export function RaidBossPage({
         </>
       )}
     </Page>
+  );
+}
+
+/**
+ * A guild's row on the board; a kill (by a guild with an address, on a known difficulty)
+ * opens under it to the kill's group (GuildBossKill), asked for once opened
+ */
+function BossRow({
+  entry: r,
+  raid,
+  boss,
+  difficulty,
+  num,
+  dateTime,
+}: {
+  entry: RaidBossKill;
+  raid: Raid;
+  boss: RaidEncounter;
+  difficulty: RaidDifficulty | undefined;
+  num: (n: number, digits?: number) => string;
+  dateTime: (iso: string) => string;
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const g = r.guild;
+  const guild =
+    g.name && g.realmSlug && g.region
+      ? { region: g.region, realm: g.realmSlug, name: g.name }
+      : null;
+  const opens = !!(r.firstDefeated && guild && difficulty);
+  return (
+    <Fragment>
+      <tr data-open={open || undefined}>
+        <RowToggleCell>
+          {opens && (
+            <RowToggle
+              open={open}
+              label={t(open ? 'boss.hideKill' : 'boss.showKill', { guild: g.name ?? '' })}
+              onToggle={() => setOpen(!open)}
+            />
+          )}
+        </RowToggleCell>
+        <td className={styles.colRank}>
+          {/* The first three on their badges */}
+          {r.firstDefeated && r.rank <= 3 ? <Place place={r.rank} size="sm" /> : num(r.rank)}
+        </td>
+        <td className={styles.colGuild}>
+          <RaidGuild guild={g} colored />
+        </td>
+        <td className={styles.colNumber}>{r.itemLevelAvg ? num(r.itemLevelAvg, 1) : '–'}</td>
+        <td className={styles.colNumber}>{r.attempts ? num(r.attempts) : '–'}</td>
+        <td className={styles.colStatus}>
+          {r.firstDefeated ? (
+            <time dateTime={r.firstDefeated}>{dateTime(r.firstDefeated)}</time>
+          ) : (
+            <span className={styles.progressing}>{t('boss.progressing')}</span>
+          )}
+        </td>
+        <td className={styles.colCompare}>
+          <GuildCompareToggle guild={g} />
+        </td>
+      </tr>
+      {open && opens && (
+        <tr className={styles.details}>
+          <td colSpan={7}>
+            <GuildBossKill guild={guild!} raid={raid} boss={boss.slug} difficulty={difficulty!} />
+          </td>
+        </tr>
+      )}
+    </Fragment>
   );
 }

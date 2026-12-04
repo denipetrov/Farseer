@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import {
   bossIconUrl,
   bossName,
@@ -8,6 +8,7 @@ import {
   raidIconUrl,
   raidName,
   type Raid,
+  type RaidBoardResponse,
 } from '@/api/pve';
 import { GameIcon } from '@/components/GameIcon';
 import { Page, PageTitle } from '@/components/Page';
@@ -19,7 +20,16 @@ import { bossStates, type BossState, type RaidRankingsSearch } from '@/lib/raids
 import { useSite } from '@/lib/site';
 import { RaidHallWidget } from './RaidHallWidget';
 import { RaidPicker } from './RaidPicker';
-import { GuildCompareToggle, Place, RaidGuild, RaidTabs } from './raidParts';
+import { GuildRaidProgress } from './guild/GuildRaids';
+import {
+  GuildCompareToggle,
+  Place,
+  RaidGuild,
+  RaidTabs,
+  RowToggle,
+  RowToggleCell,
+  RowToggleHead,
+} from './raidParts';
 import { ComparePicksContext, useComparePicks } from '@/components/widgets/comparePicks';
 import { CompareHeading } from '@/components/widgets/CompareToggle';
 import styles from './RaidRankingsPage.module.css';
@@ -34,7 +44,8 @@ const PAGE_SIZE = 50;
  * - On top, the RWF Tracker of this raid (RaidHallWidget) in the same region and difficulty.
  * - The board (`/pve/raid`): place, guild (faction colour), bosses killed ("8/8 M"), and a
  *   tile a boss: its icon when killed (the date on hover), the best health left when only
- *   pulled, a dash when not reached. 50 a page.
+ *   pulled, a dash when not reached. 50 a page. A row opens to the guild's progress in the
+ *   raid (its page's card, GuildRaidProgress; the user, 2026-12-04).
  * Without a difficulty in the URL, the hardest with kills (Soulseeker's pick, shared with
  * the widget's request).
  */
@@ -47,7 +58,7 @@ export function RaidRankingsPage({
   search: RaidRankingsSearch;
   onPage: (page: number | undefined) => void;
 }) {
-  const { t, names, locale } = useI18n();
+  const { t, names } = useI18n();
   // Compare: mark two guilds, the second opens the guild comparison
   const marks = useComparePicks('pve', 'guild');
   const site = useSite();
@@ -129,6 +140,7 @@ export function RaidRankingsPage({
             <table className={styles.table} data-stale={board.isPlaceholderData || undefined}>
               <thead>
                 <tr>
+                  <RowToggleHead label={t('raid.guildProgress')} />
                   <th scope="col" className={styles.colRank}>
                     {t('widget.rank')}
                   </th>
@@ -158,51 +170,15 @@ export function RaidRankingsPage({
               </thead>
               <ComparePicksContext.Provider value={marks}>
                 <tbody>
-                  {shown.map((g) => {
-                    const states = bossStates(
-                      raid.encounters,
-                      g.encountersDefeated,
-                      g.encountersPulled,
-                    );
-                    const killed = states.filter((s) => s.state === 'killed').length;
-                    return (
-                      <tr key={`${g.rank}-${g.guild.id}`}>
-                        <td className={styles.colRank}>
-                          {g.rank <= 3 && killed > 0 ? (
-                            <Place place={g.rank} size="sm" />
-                          ) : (
-                            g.rank.toLocaleString(locale.htmlLang)
-                          )}
-                        </td>
-                        <td>
-                          <RaidGuild guild={g.guild} colored />
-                        </td>
-                        <td className={styles.colProgress}>
-                          <span
-                            className={styles.progress}
-                            data-full={killed === total || undefined}
-                          >
-                            {`${killed}/${total} ${short}`}
-                          </span>
-                        </td>
-                        <td className={styles.colBosses}>
-                          <span className={styles.tiles}>
-                            {states.map((s, i) => (
-                              <BossTile
-                                key={raid.encounters[i]!.slug}
-                                state={s}
-                                raid={raid}
-                                index={i}
-                              />
-                            ))}
-                          </span>
-                        </td>
-                        <td className={styles.colCompare}>
-                          <GuildCompareToggle guild={g.guild} />
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {shown.map((g) => (
+                    <RankingRow
+                      key={`${g.rank}-${g.guild.id}`}
+                      entry={g}
+                      raid={raid}
+                      total={total}
+                      short={short}
+                    />
+                  ))}
                 </tbody>
               </ComparePicksContext.Provider>
             </table>
@@ -212,6 +188,78 @@ export function RaidRankingsPage({
       </WidgetFrame>
       <p className={styles.note}>{t('raid.top', { count: 100 })}</p>
     </Page>
+  );
+}
+
+/**
+ * A guild's row on the board; it opens under it to the guild's progress in the raid (its
+ * page's card, asked for once opened). A guild without an address does not open.
+ */
+function RankingRow({
+  entry: g,
+  raid,
+  total,
+  short,
+}: {
+  entry: RaidBoardResponse['guilds'][number];
+  raid: Raid;
+  total: number;
+  short: string;
+}) {
+  const { t, locale } = useI18n();
+  const [open, setOpen] = useState(false);
+  const states = bossStates(raid.encounters, g.encountersDefeated, g.encountersPulled);
+  const killed = states.filter((s) => s.state === 'killed').length;
+  const { name, realmSlug, region } = g.guild;
+  const guild = name && realmSlug && region ? { region, realm: realmSlug, name } : null;
+  return (
+    <Fragment>
+      <tr data-open={open || undefined}>
+        <RowToggleCell>
+          {guild && (
+            <RowToggle
+              open={open}
+              label={t(open ? 'raid.hideProgress' : 'raid.showProgress', { guild: guild.name })}
+              onToggle={() => setOpen(!open)}
+            />
+          )}
+        </RowToggleCell>
+        <td className={styles.colRank}>
+          {g.rank <= 3 && killed > 0 ? (
+            <Place place={g.rank} size="sm" />
+          ) : (
+            g.rank.toLocaleString(locale.htmlLang)
+          )}
+        </td>
+        <td>
+          <RaidGuild guild={g.guild} colored />
+        </td>
+        <td className={styles.colProgress}>
+          <span className={styles.progress} data-full={killed === total || undefined}>
+            {`${killed}/${total} ${short}`}
+          </span>
+        </td>
+        <td className={styles.colBosses}>
+          <span className={styles.tiles}>
+            {states.map((s, i) => (
+              <BossTile key={raid.encounters[i]!.slug} state={s} raid={raid} index={i} />
+            ))}
+          </span>
+        </td>
+        <td className={styles.colCompare}>
+          <GuildCompareToggle guild={g.guild} />
+        </td>
+      </tr>
+      {open && guild && (
+        <tr className={styles.details}>
+          <td colSpan={6}>
+            <div className={styles.progressCard}>
+              <GuildRaidProgress guild={guild} raid={raid} />
+            </div>
+          </td>
+        </tr>
+      )}
+    </Fragment>
   );
 }
 

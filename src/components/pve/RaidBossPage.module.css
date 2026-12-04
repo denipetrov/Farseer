@@ -62,14 +62,14 @@ main.page {
   opacity: 0.55;
 }
 
-.table th,
-.table td {
+.table > thead > tr > th,
+.table > tbody > tr > td {
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-trim-muted);
   vertical-align: middle;
 }
 
-.table thead th {
+.table > thead > tr > th {
   color: var(--color-trim-strong);
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -78,11 +78,11 @@ main.page {
   white-space: nowrap;
 }
 
-.table tbody tr:last-child > td {
+.table > tbody > tr:last-child > td {
   border-bottom: 0;
 }
 
-.table tbody tr:hover {
+.table > tbody > tr:not(.details):hover {
   background: var(--color-surface-raised);
 }
 
@@ -143,4 +143,18 @@ main.page {
 .colCompare {
   width: 3.5rem;
   text-align: center !important;
+}
+
+.table > tbody > tr[data-open] > td {
+  background: var(--color-surface-raised);
+}
+
+/*
+ * The kill under its row, across the board, on the page's background. The board's rules
+ * above are for its own rows only (`>`): they had reached the kill's roster table inside.
+ */
+.details > td {
+  padding: 0 !important;
+  background: var(--color-bg);
+  white-space: normal;
 }
