@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { createContext, useState } from 'react';
-import { useSite } from '@/lib/site';
-import { formatCompareRef, type CompareKind, type CompareRef } from '@/lib/wow/compare';
+import { useSite } from '@/lib/site/site';
+import { formatCompareRef, type CompareKind, type CompareRef } from '@/lib/compare/compare';
 
 export interface ComparePicks {
   picked: readonly CompareRef[];

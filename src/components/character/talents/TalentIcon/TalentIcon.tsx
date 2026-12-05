@@ -1,8 +1,8 @@
 import { gameIconUrl } from '@/api/pve';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { useI18n } from '@/i18n/useI18n';
-import type { Talent } from '@/lib/mplusRun';
-import { useSpellTooltip } from '@/lib/wow/wowheadSpell';
+import type { Talent } from '@/lib/pve/mplusRun';
+import { useSpellTooltip } from '@/lib/wowhead/wowheadSpell';
 import tipStyles from '@/components/icons/WowheadTooltip.module.css';
 import styles from './TalentIcon.module.css';
 

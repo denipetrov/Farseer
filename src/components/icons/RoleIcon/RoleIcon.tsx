@@ -3,7 +3,7 @@ import { roleText } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { roleIconFile, roleOfSpec, resolveRoleKind } from '@/lib/wow/roles';
 import type { SpecInput } from '@/lib/wow/specs';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import type { IconSize } from '@/styles/iconSizes';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 

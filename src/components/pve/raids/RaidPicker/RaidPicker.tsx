@@ -5,8 +5,8 @@ import { raidsQuery, type Raid, type RaidEncounter } from '@/api/pve';
 import { IconFilter } from '@/components/widgets/IconFilter/IconFilter';
 import { raidTree } from '@/components/widgets/IconFilter/filterTrees';
 import { useI18n } from '@/i18n/useI18n';
-import type { RaidSearch } from '@/lib/raids';
-import { useSite } from '@/lib/site';
+import type { RaidSearch } from '@/lib/pve/raids/raids';
+import { useSite } from '@/lib/site/site';
 
 /**
  * The raid pages' expansion → raid filter (the user, 2026-11-29), and on a boss's page a

@@ -15,10 +15,10 @@ import { PvpRankIcon } from '@/components/pvp/PvpRankIcon/PvpRankIcon';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { bracketGroups, bracketRecord, ladderHistory, rankOneCutoff } from '@/lib/wow/pvpCharacter';
-import { iconUrl } from '@/lib/assets';
-import { rankForRating } from '@/lib/wow/pvpRank';
-import { winRateTier } from '@/lib/wow/winRate';
+import { bracketGroups, bracketRecord, ladderHistory, rankOneCutoff } from '@/lib/pvp/pvpCharacter';
+import { iconUrl } from '@/lib/assets/assets';
+import { rankForRating } from '@/lib/pvp/pvpRank';
+import { winRateTier } from '@/lib/pvp/winRate';
 import styles from './PvpSeasonStats.module.css';
 
 /**

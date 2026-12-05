@@ -10,12 +10,12 @@ import {
 } from '@/api/search';
 import { CharacterLine } from '@/components/character/CharacterLine/CharacterLine';
 import { GuildLine } from '@/components/pve/guild/GuildLine/GuildLine';
-import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import { useDebouncedValue } from '@/lib/ui/useDebouncedValue';
 import { useI18n } from '@/i18n/useI18n';
 import { useGameMode } from '@/preferences/useGameMode';
-import type { GameMode } from '@/lib/gameMode';
+import type { GameMode } from '@/lib/site/gameMode';
 import styles from './SearchBar.module.css';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 
 /** Each list is up to 100 long; the first few are what a visitor reads. */
 const MAX_SHOWN = 20;

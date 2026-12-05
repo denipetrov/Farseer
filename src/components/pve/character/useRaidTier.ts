@@ -1,7 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { pveCharacterRaidQuery, type PveCharacter, type PveRaidPart, type Raid } from '@/api/pve';
-import { raidTiers, type RaidTier } from '@/lib/raids';
+import { raidTiers, type RaidTier } from '@/lib/pve/raids/raids';
 
 /**
  * The raid tier shown (null: the newest) and the character's progress in its raids. The whole

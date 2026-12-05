@@ -11,9 +11,14 @@ import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { relativeTime } from '@/lib/relativeTime';
+import { relativeTime } from '@/lib/ui/relativeTime';
 import { classColorKey, resolveClass } from '@/lib/wow/classes';
-import { memberRealmSlug, memberRole, membersByRank, rosterRepresentation } from '@/lib/wow/guild';
+import {
+  memberRealmSlug,
+  memberRole,
+  membersByRank,
+  rosterRepresentation,
+} from '@/lib/pve/guild/guild';
 import { resolveSpec } from '@/lib/wow/specs';
 import { GuildSpecChart } from '@/components/pve/guild/GuildSpecChart/GuildSpecChart';
 import styles from './GuildRoster.module.css';

@@ -12,7 +12,7 @@
  * ("Death Knight", "deathknight" and "death-knight" are the same).
  * Ids checked against Rankwarden's data on 2026-11-17.
  */
-import { styledAssetUrl, type AssetStyle } from '@/lib/assets';
+import { styledAssetUrl, type AssetStyle } from '@/lib/assets/assets';
 import type { palette } from '@/styles/palette';
 
 export type ClassSlug =

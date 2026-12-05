@@ -3,7 +3,7 @@ import { useId, useRef, useState, type CSSProperties } from 'react';
 import { HoverCard } from '@/components/ui/HoverCard/HoverCard';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { niceAxis, type ShownSpec } from '@/lib/representation';
+import { niceAxis, type ShownSpec } from '@/lib/stats/representation';
 import { classColorKey } from '@/lib/wow/classes';
 import { classOfSpec, type Spec } from '@/lib/wow/specs';
 import styles from './SpecBarChart.module.css';

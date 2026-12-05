@@ -9,9 +9,9 @@ import {
   rankOneTitles,
   seasonHistory,
   type ExperienceKey,
-} from '@/lib/wow/pvpCharacter';
-import { iconUrl } from '@/lib/assets';
-import { PVP_RANKS, pvpRankIconUrl, type PvpRankId } from '@/lib/wow/pvpRank';
+} from '@/lib/pvp/pvpCharacter';
+import { iconUrl } from '@/lib/assets/assets';
+import { PVP_RANKS, pvpRankIconUrl, type PvpRankId } from '@/lib/pvp/pvpRank';
 import styles from './PvpExperience.module.css';
 
 const rankArt = (id: PvpRankId) => pvpRankIconUrl(PVP_RANKS.find((r) => r.id === id)!);

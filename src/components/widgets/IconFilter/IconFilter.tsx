@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n/useI18n';
-import { filterRows, nextFilterPath } from '@/lib/filterPath';
+import { filterRows, nextFilterPath } from '@/lib/ui/filterPath';
 import { WidgetFrame } from '@/components/widgets/Widget/Widget';
 import styles from './IconFilter.module.css';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { iconNames } from '@/lib/assets';
+import { iconNames } from '@/lib/assets/assets';
 import { palette } from '@/styles/palette';
 import {
   PVP_RANKS,

@@ -1,9 +1,9 @@
 import { useNavigate } from '@tanstack/react-router';
 import { IconToggle } from '@/components/layout/header/IconToggle/IconToggle';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { GAME_MODES, GAME_MODE_LABELS } from '@/lib/gameMode';
-import { useSite } from '@/lib/site';
+import { iconUrl } from '@/lib/assets/assets';
+import { GAME_MODES, GAME_MODE_LABELS } from '@/lib/site/gameMode';
+import { useSite } from '@/lib/site/site';
 import {
   useOverlaySwitch,
   type CharacterMode,

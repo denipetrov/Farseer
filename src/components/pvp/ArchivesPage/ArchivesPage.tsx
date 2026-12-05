@@ -20,10 +20,10 @@ import {
   archiveSeasons,
   resolveArchive,
   type ArchiveSearch,
-} from '@/lib/archive';
-import { iconUrl } from '@/lib/assets';
-import { useSite } from '@/lib/site';
-import { seasonLabel } from '@/lib/wow/pvpSeason';
+} from '@/lib/pvp/archive';
+import { iconUrl } from '@/lib/assets/assets';
+import { useSite } from '@/lib/site/site';
+import { seasonLabel } from '@/lib/pvp/pvpSeason';
 import { SeasonInfo } from '@/components/pvp/SeasonInfo/SeasonInfo';
 import styles from './ArchivesPage.module.css';
 

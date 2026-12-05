@@ -1,7 +1,7 @@
 import type { IconSize } from '@/styles/iconSizes';
 import type { Faction } from '@/styles/palette';
 import { ICON_SIZES } from '@/styles/iconSizes';
-import { cx } from '@/lib/cx';
+import { cx } from '@/lib/ui/cx';
 import styles from './GameIcon.module.css';
 
 interface GameIconProps {

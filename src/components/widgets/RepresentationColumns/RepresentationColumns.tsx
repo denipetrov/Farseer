@@ -7,7 +7,7 @@ import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
-import type { RepresentationColumn, representationColumns } from '@/lib/representation';
+import type { RepresentationColumn, representationColumns } from '@/lib/stats/representation';
 import { classColorKey } from '@/lib/wow/classes';
 import { classOfSpec, type Spec } from '@/lib/wow/specs';
 import styles from './RepresentationColumns.module.css';

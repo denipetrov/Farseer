@@ -17,7 +17,7 @@ import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Wid
 import { regionLabel } from '@/i18n/labels';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import {
   REPRESENTATION_DAYS,
   dayStatus,
@@ -26,10 +26,10 @@ import {
   shownSpecs,
   type RepresentationDay,
   type RepresentationSearch,
-} from '@/lib/representation';
-import { useSite } from '@/lib/site';
-import { seasonDates } from '@/lib/wow/pvpSeason';
-import type { TierRole } from '@/lib/wow/tierRoles';
+} from '@/lib/stats/representation';
+import { useSite } from '@/lib/site/site';
+import { seasonDates } from '@/lib/pvp/pvpSeason';
+import type { TierRole } from '@/lib/stats/tierRoles';
 import { RepresentationColumns } from '@/components/widgets/RepresentationColumns/RepresentationColumns';
 import { SpecBarChart } from '@/components/widgets/SpecBarChart/SpecBarChart';
 import { RatingSelect, RoleTabs } from '@/components/widgets/StatsControls/StatsControls';

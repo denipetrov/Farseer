@@ -13,7 +13,12 @@ import type {
   PveGuildSummary,
 } from '@/api/pveGuild';
 import type { RosterMember } from '@/components/pve/RunRoster/RunRoster';
-import { bossesDefeated, RAID_DIFFICULTIES, raidTiers, type RaidDifficulty } from '@/lib/raids';
+import {
+  bossesDefeated,
+  RAID_DIFFICULTIES,
+  raidTiers,
+  type RaidDifficulty,
+} from '@/lib/pve/raids/raids';
 
 /** A difficulty the guild killed a boss on: "7/8", and its ranks there */
 export interface GuildDifficultyRow {

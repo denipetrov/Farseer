@@ -4,7 +4,7 @@
  * The user's file names are kept as they are ("deathknight", "beast-mastery"): files are
  * matched by letters only, so they need not follow the spec slugs.
  */
-import { resolveSpec } from './specs';
+import { resolveSpec } from '@/lib/wow/specs';
 
 // Hashed URLs only: the browser fetches a picture when a tree shows it
 const files = import.meta.glob<string>('/src/assets/images/backgrounds/talent-tree/*/*.jpg', {

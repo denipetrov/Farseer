@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ComparePage } from '@/components/compare/ComparePage/ComparePage';
-import { formatCompareRef, parseCompareKind, parseCompareRef } from '@/lib/wow/compare';
+import { formatCompareRef, parseCompareKind, parseCompareRef } from '@/lib/compare/compare';
 
 /** `?a=` and `?b=`: the two characters (or guilds, `kind=guild`), `region/realm/name` each */
 interface CompareSearch {

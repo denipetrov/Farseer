@@ -15,7 +15,7 @@
  * Icons have one look: icons/roles/<file>.png
  *   tank, healer, dps (no sub-role known), dps-melee, dps-ranged
  */
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import type { ClassInput } from '@/lib/wow/classes';
 import { resolveClass } from '@/lib/wow/classes';
 import {

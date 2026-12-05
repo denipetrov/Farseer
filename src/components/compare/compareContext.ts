@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { CompareSets } from '@/lib/wow/compare';
+import type { CompareSets } from '@/lib/compare/compare';
 
 /**
  * The other character's sets in a comparison (ComparePage): the gear and talent widgets mark

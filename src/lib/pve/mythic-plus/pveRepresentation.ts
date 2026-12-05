@@ -1,7 +1,7 @@
 import type { PveBoard, PveRepresentedSpec } from '@/api/pve';
 import type { RepresentedSpec } from '@/api/pvp';
-import { MPLUS_BOARDS } from '@/lib/mplusBoard';
-import { TIER_ROLES, type TierRole } from '@/lib/wow/tierRoles';
+import { MPLUS_BOARDS } from './mplusBoard';
+import { TIER_ROLES, type TierRole } from '@/lib/stats/tierRoles';
 
 /**
  * The Mythic+ spec representation page (the user, 2026-11-28): the PvP page's chart and

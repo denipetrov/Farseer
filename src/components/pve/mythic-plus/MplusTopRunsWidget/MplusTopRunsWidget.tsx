@@ -3,8 +3,8 @@ import { Link } from '@tanstack/react-router';
 import { mplusSeasonsQuery } from '@/api/pve';
 import { WidgetFooter, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { useI18n } from '@/i18n/useI18n';
-import { liveSeason } from '@/lib/mplusBoard';
-import { useSite } from '@/lib/site';
+import { liveSeason } from '@/lib/pve/mythic-plus/mplusBoard';
+import { useSite } from '@/lib/site/site';
 import { MplusRunsBoard } from '@/components/pve/mythic-plus/MplusRunsBoard/MplusRunsBoard';
 import styles from '@/components/pve/mythic-plus/MplusRoleWidget/MplusRoleWidget.module.css';
 

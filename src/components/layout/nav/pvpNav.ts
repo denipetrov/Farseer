@@ -1,7 +1,7 @@
 import { linkOptions } from '@tanstack/react-router';
 import type { GameName } from '@/i18n/useI18n';
-import type { SiteParams } from '@/lib/site';
-import { ALL } from '@/lib/mplusParams';
+import type { SiteParams } from '@/lib/site/site';
+import { ALL } from '@/lib/site/classParams';
 import { PVP_BRACKETS, type PvpBracket } from '@/api/pvp';
 import { CLASSES_AZ, specsAz } from '@/lib/wow/gameOrder';
 import type { NavGroup, NavItem } from './navTypes';

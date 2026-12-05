@@ -1,4 +1,4 @@
-import { hasStyledAsset } from '@/lib/assets';
+import { hasStyledAsset } from '@/lib/assets/assets';
 import {
   CLASS_ICON_ART_FILL,
   classIconUrl,

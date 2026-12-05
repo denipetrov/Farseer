@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { useI18n } from '@/i18n/useI18n';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 import type { CharacterMode, CharacterRef } from '@/components/character/characterOverlayContext';
 
 /** How long "Link copied" (or the failure) shows */

@@ -6,10 +6,10 @@
  * spell, talents by node and the talent picked on it.
  */
 import type { PveCharacter } from '@/api/pve';
-import { pveSpecId } from './pveCharacter';
+import { pveSpecId } from '@/lib/pve/character/pveCharacter';
 import type { PvpCharacter } from '@/api/pvp';
-import { GEAR_SLOT_ORDER, type SlotEnchant } from './gear';
-import { blizzardPicks, bracketKind, type BracketKind } from './pvpCharacter';
+import { GEAR_SLOT_ORDER, type SlotEnchant } from '@/lib/character/gear';
+import { blizzardPicks, bracketKind, type BracketKind } from '@/lib/pvp/pvpCharacter';
 
 /**
  * What a PvE comparison compares (the user, 2026-12-04): two characters, or two guilds, never

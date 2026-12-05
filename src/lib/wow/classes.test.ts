@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ASSET_STYLES, hasStyledAsset, styledAssetNames } from '@/lib/assets';
+import { ASSET_STYLES, hasStyledAsset, styledAssetNames } from '@/lib/assets/assets';
 import { palette } from '@/styles/palette';
 import { CLASSES, classColorVar, classIconUrl, resolveClass } from './classes';
 

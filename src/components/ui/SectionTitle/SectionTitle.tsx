@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cx } from '@/lib/cx';
+import { cx } from '@/lib/ui/cx';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import styles from './SectionTitle.module.css';
 

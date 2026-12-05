@@ -1,9 +1,9 @@
 import { gameIconUrl, type MplusRunItem } from '@/api/pve';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { gameText } from '@/lib/wow/gear';
-import { useItemTooltip } from '@/lib/wow/wowheadItem';
-import { withWornSet } from '@/lib/wow/wowheadTooltipHtml';
+import { gameText } from '@/lib/character/gear';
+import { useItemTooltip } from '@/lib/wowhead/wowheadItem';
+import { withWornSet } from '@/lib/wowhead/wowheadTooltipHtml';
 import tipStyles from '@/components/icons/WowheadTooltip.module.css';
 import styles from './ItemIcon.module.css';
 

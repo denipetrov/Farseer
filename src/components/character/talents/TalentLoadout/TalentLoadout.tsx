@@ -1,7 +1,7 @@
 import type { MplusTalentPick } from '@/api/pve';
 import { ViewSwitch } from '@/components/ui/ViewSwitch/ViewSwitch';
 import { useI18n } from '@/i18n/useI18n';
-import type { TalentTrees } from '@/lib/mplusRun';
+import type { TalentTrees } from '@/lib/pve/mplusRun';
 import { CopyLoadoutButton } from '@/components/character/talents/CopyLoadoutButton/CopyLoadoutButton';
 import { TalentTreeCompact } from '@/components/character/talents/TalentTreeCompact/TalentTreeCompact';
 import { TalentTreesFull } from '@/components/character/talents/TalentTreesFull/TalentTreesFull';

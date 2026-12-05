@@ -1,5 +1,5 @@
 import type { MplusComposition, PveBoard } from '@/api/pve';
-import { MPLUS_BOARDS } from '@/lib/mplusBoard';
+import { MPLUS_BOARDS } from './mplusBoard';
 import { classColorVar, resolveClass } from '@/lib/wow/classes';
 import { resolveSpec } from '@/lib/wow/specs';
 

@@ -20,10 +20,10 @@ import {
   tierSet,
   trinkets,
   type Talent,
-} from '@/lib/mplusRun';
+} from '@/lib/pve/mplusRun';
 import { classColorKey } from '@/lib/wow/classes';
-import { renamedCharacter } from '@/lib/wow/characterNames';
-import { wowheadTalentUrl } from '@/lib/wow/talents';
+import { renamedCharacter } from '@/lib/character/characterNames';
+import { wowheadTalentUrl } from '@/lib/character/talents';
 import styles from './RunRoster.module.css';
 
 /** A player of a run or a raid kill; a kill's carry their notable auras too */

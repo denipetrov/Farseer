@@ -5,7 +5,7 @@ import { localeBySlug } from '@/i18n/locales';
 import { useI18n } from '@/i18n/useI18n';
 import type { LoadedLegalDocument } from '@/legal/load';
 import type { LegalBlock } from '@/legal/types';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 import styles from './LegalPage.module.css';
 
 interface LegalPageProps {

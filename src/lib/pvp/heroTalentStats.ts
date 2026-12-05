@@ -13,7 +13,7 @@ import {
 import { resolveClass, type WowClass } from '@/lib/wow/classes';
 import { SPEC_HERO_TREES, resolveHeroTree, type HeroTree } from '@/lib/wow/heroTalents';
 import { resolveSpec, type Spec } from '@/lib/wow/specs';
-import { specInRole } from '@/lib/wow/tierRoles';
+import { specInRole } from '@/lib/stats/tierRoles';
 
 /**
  * The PvP hero talents page (the user, 2026-11-27): which trees each spec's top players

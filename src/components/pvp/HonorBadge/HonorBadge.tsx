@@ -1,4 +1,4 @@
-import { honorBadgeUrl, honorLevel, type HonorInput } from '@/lib/wow/honor';
+import { honorBadgeUrl, honorLevel, type HonorInput } from '@/lib/pvp/honor';
 import type { IconSize } from '@/styles/iconSizes';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 

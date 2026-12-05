@@ -19,23 +19,23 @@ import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { WidgetFrame } from '@/components/widgets/Widget/Widget';
 import { useI18n } from '@/i18n/useI18n';
-import { cx } from '@/lib/cx';
+import { cx } from '@/lib/ui/cx';
 import {
   runState,
   runsBySeasonDungeon,
   scoreTier,
   tierCutoffs,
   type ScoreTier,
-} from '@/lib/mplusBoard';
-import { iconUrl } from '@/lib/assets';
+} from '@/lib/pve/mythic-plus/mplusBoard';
+import { iconUrl } from '@/lib/assets/assets';
 import { regionLabel } from '@/i18n/labels';
-import { preciseClock, runPace } from '@/lib/mplusRun';
-import { lastReachablePage } from '@/lib/pagination';
-import { useSite } from '@/lib/site';
+import { preciseClock, runPace } from '@/lib/pve/mplusRun';
+import { lastReachablePage } from '@/lib/ui/pagination';
+import { useSite } from '@/lib/site/site';
 import { classColorKey, classIconUrl } from '@/lib/wow/classes';
 import { factionIconUrl } from '@/lib/wow/factions';
 import { raceIconUrl } from '@/lib/wow/races';
-import { scoreColor } from '@/lib/wow/mplusScoreColor';
+import { scoreColor } from '@/lib/pve/mythic-plus/mplusScoreColor';
 import { specIconUrl } from '@/lib/wow/specs';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { PveCharacterLink } from '@/components/character/characterLinks';

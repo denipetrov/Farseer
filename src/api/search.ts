@@ -9,7 +9,7 @@
  * Soulseeker's `src/search/search.types.ts`.
  */
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import type { GameMode } from '@/lib/gameMode';
+import type { GameMode } from '@/lib/site/gameMode';
 import { api } from '.';
 
 export interface CharacterSuggestion {

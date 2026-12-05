@@ -10,8 +10,8 @@ import { HoverCard } from '@/components/ui/HoverCard/HoverCard';
 import { HeroTalentIcon } from '@/components/icons/HeroTalentIcon/HeroTalentIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { fotmItemName, spreadLabels, type FotmItem, type FotmSeries } from '@/lib/fotm';
-import { niceAxis } from '@/lib/representation';
+import { fotmItemName, spreadLabels, type FotmItem, type FotmSeries } from '@/lib/stats/fotm';
+import { niceAxis } from '@/lib/stats/representation';
 import { classColorKey } from '@/lib/wow/classes';
 import styles from './FotmChart.module.css';
 

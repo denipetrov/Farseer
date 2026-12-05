@@ -1,4 +1,4 @@
-import { pvpRankIconUrl, type PvpRank } from '@/lib/wow/pvpRank';
+import { pvpRankIconUrl, type PvpRank } from '@/lib/pvp/pvpRank';
 import type { IconSize } from '@/styles/iconSizes';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 

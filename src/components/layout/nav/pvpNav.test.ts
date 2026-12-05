@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import { isNavGroup, navLinks, type NavGroup, type NavLink } from './navTypes';
 import { pvpNav } from './pvpNav';
 

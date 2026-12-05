@@ -4,7 +4,7 @@ import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { compositionColors } from '@/lib/mplusCompositions';
+import { compositionColors } from '@/lib/pve/mythic-plus/mplusCompositions';
 import styles from './CompositionList.module.css';
 
 /**

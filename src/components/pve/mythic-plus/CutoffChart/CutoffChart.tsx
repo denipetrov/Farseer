@@ -8,13 +8,13 @@ import {
 } from 'react';
 import { HoverCard } from '@/components/ui/HoverCard/HoverCard';
 import { useI18n } from '@/i18n/useI18n';
-import { spreadLabels } from '@/lib/fotm';
+import { spreadLabels } from '@/lib/stats/fotm';
 import {
   CUTOFF_PERCENTILES,
   scoreAxis,
   type CutoffDay,
   type CutoffPercentile,
-} from '@/lib/mplusCutoffs';
+} from '@/lib/pve/mythic-plus/mplusCutoffs';
 import styles from './CutoffChart.module.css';
 
 const HEIGHT = 360;

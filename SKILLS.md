@@ -157,17 +157,17 @@ Through CORS, the browser can read the `retry-after` and `www-authenticate` head
   `/$game/$locale/pvp/character/$region/$realm/$name`).
 - **Every page lives under its game, then its language** (`src/routes/$game/$locale/`, the
   user's choice of 2026-11-26): `/retail/en/pvp`, `/retail/de/pve/character/eu/draenor/x`.
-  - **Games** (`src/lib/games.ts`): `retail` and `forever`, the two WoW games. Only Retail
+  - **Games** (`src/lib/site/games.ts`): `retail` and `forever`, the two WoW games. Only Retail
     has data, so Forever is defined with `enabled: false`: its addresses redirect to the same
     page on Retail. To open it: set `enabled: true`, add the game switch to the header (a
     toggle like PvP/PvE), and pass the game to Soulseeker once its API takes one. The legal
     pages are per game too (`/retail/en/privacy`), with the same text: a game-independent
     `/en/privacy` would clash with `/<game>` as the first segment.
-  - **Linking:** `useSite()` (`src/lib/site.ts`) gives `{ game, locale }` for the current
+  - **Linking:** `useSite()` (`src/lib/site/site.ts`) gives `{ game, locale }` for the current
     page. Pass it as the params: `<Link to="/$game/$locale/pvp" params={site}>`, or
     `params: { ...site, bracket }`. The menu builders take it (`pvpNav(site, name)`,
     `pveNav({ site, … })`).
-  - **Canonical addresses** (`canonicalPath` in `src/lib/sitePath.ts`, run by the root
+  - **Canonical addresses** (`canonicalPath` in `src/lib/site/sitePath.ts`, run by the root
     route): `/en/pvp/…` (old links) → `/retail/en/pvp/…`; `/pvp/…` →
     `/retail/<preferred language>/pvp/…`; `/forever/…` while off → `/retail/…`;
     `/retail/de_DE/…` → `/retail/de/…`; `/retail` → `/retail/<preferred language>`. Unit
@@ -180,13 +180,13 @@ Through CORS, the browser can read the `retry-after` and `www-authenticate` head
   so a page can be shared and the back button works.
 - `validateSearch` with a plain function: TanStack treats its output type as the input
   type for `<Link search>`. So **make every search field optional** and apply defaults
-  when reading (see `validateLeaderboardSearch` in `src/lib/leaderboardSearch.ts`). Drop invalid values to `undefined` instead of throwing.
+  when reading (see `validateLeaderboardSearch` in `src/lib/pvp/leaderboardSearch.ts`). Drop invalid values to `undefined` instead of throwing.
 - The router context carries `queryClient`. A loader can prime data with
   `context.queryClient.ensureQueryData(someQuery(...))`.
 - Route files are code-split by the plugin (`autoCodeSplitting`), and the
   `react-refresh/only-export-components` lint rule is off for `src/routes/**`.
 - The root route has a `notFoundComponent` and an `errorComponent`.
-- **Game modes.** The site has two halves, PvP and PvE (`src/lib/gameMode.ts`), each with
+- **Game modes.** The site has two halves, PvP and PvE (`src/lib/site/gameMode.ts`), each with
   its own home: `/<game>/<lang>/pvp` and `/<game>/<lang>/pve`. Put each mode's pages under
   its prefix.
   - `/` and `/<game>/<lang>` have no page: they redirect to the remembered mode (preference
@@ -326,7 +326,7 @@ listed (search, boards, rosters), use `<CharacterLine>`, the user's fixed order:
 the slogan below it, and the legal links on the right (stacked and centred at 820px and
 below).
 
-- **Slogans** (`src/lib/slogans.ts`, tested; the user, 2026-11-28): a pool of ten short
+- **Slogans** (`src/lib/site/slogans.ts`, tested; the user, 2026-11-28): a pool of ten short
   lines on the name and the site (`slogan.*`: Ours is the watch, Chaos is a ladder, The
   ladder never sleeps, Every rank on watch, Rank is earned not given, Know the meta climb
   the ladder, Every climb recorded, Cutoffs don't lie, Climb. Rank. Repeat., The archives
@@ -449,7 +449,7 @@ below).
     the menu's Guild link went (2026-12-04).
   - **Multi-colour icons** can't be masks, which flatten them to the text colour.
     `nav/bosses` (fel-green warglaives) is drawn inline by `NavGlyph`
-    (`src/lib/inlineIcons.ts`, source bundled), so `currentColor` still follows the text and
+    (`src/lib/assets/inlineIcons.ts`, source bundled), so `currentColor` still follows the text and
     the green stays. The guild icons are inline too (the user, 2026-12-04; masks before,
     2026-11-25): the tabard's border and emblem in their own metal (Horde silver `#8f8986`,
     Alliance gold `#b67b11`, literal, no `--color-trim`), the cloth in `--color-accent`, the underlines' darker accent, in every
@@ -541,7 +541,7 @@ below).
   the 50 answered, with their own rank and share (a rare spec may have none). Both draw
   `CompositionList`: chart and table in one (spec icons, a bar in the members' class
   colours through `--c1`…`--c5`, share against the most played, runs). Rules in
-  `src/lib/mplusCompositions.ts` (tested).
+  `src/lib/pve/mythic-plus/mplusCompositions.ts` (tested).
   The page has a class → spec filter (the user, 2026-11-29; `?class&spec`, `classSpecTree`,
   client-side among the 50, summary says how many match); the widget's footer link carries it.
 - **Mythic+ Cutoffs** (the user, 2026-11-29): `MplusCutoffsPage`, live
@@ -553,7 +553,7 @@ below).
   `/pve/mplus-seasons` `cutoffs[region].keystones` (not on World), so they show without the
   analysis. Not in our data, so not shown: ladder pressure, forecasts, per-key-level
   percentiles. No archive top-10,000 note: cutoffs count Raider.io's whole population.
-  Rules in `src/lib/mplusCutoffs.ts` (tested). `MplusPages.tsx` (placeholders) is gone.
+  Rules in `src/lib/pve/mythic-plus/mplusCutoffs.ts` (tested). `MplusPages.tsx` (placeholders) is gone.
 - **Raid Hall of Fame** (the user, 2026-11-29; `raids/$raid/hall-of-fame?region&difficulty`,
   `RaidHallOfFamePage`): leaders (top 3 of `/pve/raid`, with bosses defeated), then every
   encounter in catalogue order with its first 3 kills (`raidBossesQuery`, `top=3`), TBA
@@ -562,7 +562,7 @@ below).
   guilds as `GuildLine`, linking to the guild page;
   each boss links to its rankings keeping region and difficulty. Regions without China. No difficulty in
   the URL: Soulseeker picks the hardest with guilds, and the leaders follow it. Not in the
-  data, so not shown: how many guilds defeated a boss, videos. Rules in `src/lib/raids.ts`.
+  data, so not shown: how many guilds defeated a boss, videos. Rules in `src/lib/pve/raids/raids.ts`.
   Above: an expansion → raid `IconFilter` (`raidTree`; expansion logos are `wide` options,
   `clearable={false}`; raids are `caption` options: icon and name); `raidName` keeps the
   English name for `awakened-*` and `fated-*` raids (`/i18n/names` gives the original's, even
@@ -650,7 +650,7 @@ below).
       raid widget's tier (the newest by default) and its progress, fetched ones included.
   - **Raid Progression** (`RaidProgression.tsx`; the user's reference, Raider.io's,
     2026-12-04):
-    - **Tiers:** `raidTiers` (`src/lib/raids.ts`, tested). Raider.io names no tiers, so a
+    - **Tiers:** `raidTiers` (`src/lib/pve/raids/raids.ts`, tested). Raider.io names no tiers, so a
       tier is an expansion's raids that ended the same day in the character's region (the
       open ones together: Kith'ix, The Venomous Abyss, The Tidebound Grotto; Sporefall with
       MN Tier 1). Newest raid first, a main raid before small ones opened with it. Shown in
@@ -667,7 +667,7 @@ below).
       killed: muted text, art as it is). The first raid's hardest difficulty starts open.
       No item level or first kill columns: neither source has them. No LFR (Raider.io has
       none). Under a 34rem widget the latest kill goes.
-  - **Mythic+ Progression** (`MplusProgression.tsx`; rules in `src/lib/wow/pveCharacter.ts`,
+  - **Mythic+ Progression** (`MplusProgression.tsx`; rules in `src/lib/pve/character/pveCharacter.ts`,
     tested):
     - **Season:** a `SeasonSelect` of the Mythic+ seasons. Another season asks
       `pveCharacterSeasonQuery` (`mplusSeasonScore`), which gives only that season's
@@ -785,7 +785,7 @@ true`.
       from `character`.
     - Item level shows at most one decimal.
     - **Renamed players:** Raider.io keeps a renamed or moved character in old groups as
-      "Name-<character id>" (`renamedCharacter`, `src/lib/wow/characterNames.ts`). It is
+      "Name-<character id>" (`renamedCharacter`, `src/lib/character/characterNames.ts`). It is
       shown as "Name", not linked, with a hover note.
     - **Auras** are `TalentIcon`s (spell id = aura id), so they get Wowhead's spell
       tooltip like the talents.
@@ -849,7 +849,7 @@ true`.
     board (full live board only, not archives; table min-width 67.5rem) use it; the second
     mark opens that mode's comparison.
   - **Refs:** each side is `region/realm/name` (`parseCompareRef` / `formatCompareRef`,
-    `src/lib/wow/compare.ts`, tested), kept in the URL so a comparison can be shared.
+    `src/lib/compare/compare.ts`, tested), kept in the URL so a comparison can be shared.
   - **Pickers:** a `SearchBar` per side in picking mode (`onCharacter`, `mode="pvp"`,
     characters only); a chosen side shows its name and a Change button.
   - **Layout:** one tab bar for both (`PvpCharacterTabs`, now its own file), then two
@@ -959,7 +959,7 @@ true`.
   - **Refresh lockout** (the user, 2026-12-01: 3 seconds): Refresh stays disabled until 3 s
     after the later of the last refresh asked here and the answer's `fetchedAt` (so it holds
     across the overlay and reloads), with the seconds on hover (`pvpChar.refreshWait`).
-    `useCooldown` (`src/lib/useCooldown.ts`, tested `secondsLeft`) ticks only while
+    `useCooldown` (`src/lib/ui/useCooldown.ts`, tested `secondsLeft`) ticks only while
     counting down.
   - **Win %** (the user, 2026-12-01): Season Stats colour it as the leaderboards do
     (`winRateTier`): red under 50%, grey from 50% to 55%, green above 55%.
@@ -993,7 +993,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
     `lifesteal`) shows as a smaller row under the secondary stats (`minorStats`).
   - **Enchant cards** (the user, 2026-12-01): Blizzard names an enchant only by its
     `enchantment_id`, which Wowhead has no tooltip for. Raidbots'
-    `static/data/live/enchantments.json` (`enchantmentsQuery`, `src/lib/wow/enchantments.ts`,
+    `static/data/live/enchantments.json` (`enchantmentsQuery`, `src/lib/character/enchantments.ts`,
     tested; CORS open, ~35 KB compressed) maps it to the enchant's item: 7991 → 243981,
     with its icon. That item is the same one Raider.io names for PvE, so the card is the
     enchant's own tooltip ("Use: Permanently enchants…"). Only an enchant found in
@@ -1009,7 +1009,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
   - **Cards in the overlay:** `HoverCard` portals into the anchor's open `<dialog>`, not
     `document.body`. A modal sits on the top layer, so cards drawn at the end of the page
     stayed behind it (the user: talent and gear cards didn't show on desktop).
-  - **Rules** (`src/lib/wow/pvpCharacter.ts`, tested):
+  - **Rules** (`src/lib/pvp/pvpCharacter.ts`, tested):
     - **Gear:** `blizzardGear` turns Blizzard's equipment into the gear widgets' shape.
       Slots go `FINGER_1` → `finger1`; enchant text drops "Enchanted: " and `|A…|a`; gems
       come from sockets; a five-piece set with a 4-piece bonus is the tier set. Blizzard
@@ -1031,7 +1031,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
 - **Detailed gear** (the user's design, 2026-11-30): `src/components/character/gear/GearDetailed/GearDetailed.tsx`.
   `GearLoadout.tsx` switches Compact / Detailed in the run widget (one choice for the party,
   as the talents; both switches use `src/components/ui/ViewSwitch/ViewSwitch.tsx`). The rules live in
-  `src/lib/wow/gear.ts` (tested).
+  `src/lib/character/gear.ts` (tested).
   - **Data:** `/pve/character` (`pveCharacterQuery`) is always asked, for the render
     (`character.media.mainRaw`, 1600 × 1200 transparent, the figure centred and 60% of the
     height). Its gear is shown unless `items` is given: the run widget passes the run's gear
@@ -1049,7 +1049,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
     `TIER_SET_SIZE = 5`. Gems are counted by id; the name comes from Wowhead's item tooltip
     and the stats from Raider.io's `name`.
   - **Armory link** (the user, 2026-11-30): next to Compact / Detailed, a link opens the
-    character on Blizzard's Armory in a new tab (`armoryUrl`, `src/lib/wow/armory.ts`,
+    character on Blizzard's Armory in a new tab (`armoryUrl`, `src/lib/character/armory.ts`,
     tested). The URL is
     `https://worldofwarcraft.blizzard.com/<lang>/worldsoul/<region>/armory/character/<realm>/<name>`
     in the site's language: English is en-us in the US and en-gb elsewhere; cn becomes
@@ -1069,7 +1069,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
     strips them. The widget sets `text-align: left`, because the run widget's cells centre.
   - **Scene:** behind the render is the class's scene (the user's art, 2026-11-30):
     `src/assets/images/backgrounds/character/<class>.webp`, 2400 × 1860, unfiltered.
-    `characterBackgroundUrl(class)` (`src/lib/wow/characterBackgrounds.ts`, tested: every
+    `characterBackgroundUrl(class)` (`src/lib/character/characterBackgrounds.ts`, tested: every
     class has one) matches by letters. It is the render box's `--scene`, `cover` at
     `center 40%`, so on phones it stays with the render at the top.
   - **Layout:** the paper doll is a grid, `left . right` with weapons below and the render
@@ -1085,7 +1085,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
   - **Data:** Raider.io's loadout lists only the picked nodes (no unpicked nodes, no links).
     The trees come from Raidbots' `https://www.raidbots.com/static/data/live/talents.json`
     (CORS open, ~260 KB brotli, one query for every spec: `talentTreesQuery`,
-    `src/lib/wow/talentTree.ts`, tested). Node and entry ids are the game's and match
+    `src/lib/character/talentTree.ts`, tested). Node and entry ids are the game's and match
     Raider.io's `node.id` / `entries[entryIndex].id` (a choice is found by entry id).
     Positions are on a 600-unit grid (`col = (posX - min) / 600`); each hero tree sits
     elsewhere on the canvas, so each tree is placed from its own top-left node. The hero
@@ -1111,7 +1111,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
     over its name in gold (the user, 2026-11-30).
   - **Background** (the user's art, 2026-11-30, as Wowhead's calculator):
     `src/assets/images/backgrounds/talent-tree/<class>/<spec>.jpg` (1614 × 776, already
-    dark). `talentBackgroundUrl(specId)` (`src/lib/wow/talentBackgrounds.ts`, tested: every
+    dark). `talentBackgroundUrl(specId)` (`src/lib/character/talentBackgrounds.ts`, tested: every
     spec has one) matches the user's names by letters only ("deathknight",
     "beast-mastery"). Shown unfiltered as `--art`, `cover`, anchored right (the figure).
   - **Narrow:** the run widget's opened row (`.detailsBody`) is sticky at `left: 0` and
@@ -1137,12 +1137,12 @@ previousRating` beside the rating, as a green triangle up or a red one down with
   tooltip, asked for on hover only (after the pointer rests 250 ms, so crossing the icons
   asks nothing; and `useSpellTooltip` no longer aborts a request once sent: aborting
   filled the network panel with cancelled requests); an item's is Wowhead's item tooltip as worn (`useItemTooltip`,
-  `src/lib/wow/wowheadItem.ts`: `bonus`, `ilvl`, `ench`, `gems` from Raider.io's item; the
+  `src/lib/wowhead/wowheadItem.ts`: `bonus`, `ilvl`, `ench`, `gems` from Raider.io's item; the
   sanitizer now keeps `indent`, `whtt-sellprice`; quality colours `q1`–`q7`, `q9`), with
   Raider.io's name, level, enchants and gems until it comes. Wowhead ignores worn set pieces
   (`pcs` had no effect: the set line read 0/5), so `withWornSet` fills them in from the
   player's gear: the count, worn pieces bright (`q1`), the bonuses reached green (`q2`).
-  - **Talent trees** (`talentTrees`, `src/lib/mplusRun.ts`, tested): Raider.io sends one tree.
+  - **Talent trees** (`talentTrees`, `src/lib/pve/mplusRun.ts`, tested): Raider.io sends one tree.
     Free picks (`grantedNode: true`, a tree's starting talent) are left out of the compact
     lists and summaries, as Raider.io lists them. A loadout can hold an old free node beside
     the new one on the same spot (a Lightsmith's Holy Bulwark and Holy Armaments), which
@@ -1177,7 +1177,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
   scrolls sideways (1920/1600 wide: all; 1440: no time; 1366/1280: no time or affixes).
   Hidden by class (`colTime`, `colAffixes`), so column widths are set by class, not
   position. Rules in
-  `src/lib/mplusRuns.ts` (tested). Not built: the expand arrow (run details:
+  `src/lib/pve/mythic-plus/mplusRuns.ts` (tested). Not built: the expand arrow (run details:
   `/pve/mplus-run`), video/route icons, run-score colours.
   - **Compact** on the PvE home, across the top (`MplusTopRunsWidget.tsx`): "Top Timed
     Mythic+ Runs", the World's top 5: rank, dungeon icon, level, the five names; "View full
@@ -1199,7 +1199,7 @@ spec | role }`): the filter comes from the path, the query keeps only `region` a
   `MplusCharactersPage.tsx` + `MplusLeaderboard.tsx`; the user's design of 2026-11-28, was
   Coming soon). `/pve/mplus-leaderboard` (`mplusLeaderboardQuery`, now with `class`/`spec`
   and `role`, melee/ranged sent as `subRole`), 50 a page, paging above and below. Rules
-  in `src/lib/mplusBoard.ts` (tested).
+  in `src/lib/pve/mythic-plus/mplusBoard.ts` (tested).
   - Heading "Mythic+ Leaderboard" with the season's facts on the right
     (`MplusSeasonInfo.tsx`, the PvP `SeasonInfo` look; the user, 2026-11-28): Season in
     full (`mplusSeasonName`: Soulseeker's "MN Season 2" → "Midnight Season 2", from the
@@ -1265,7 +1265,7 @@ region&dungeon&role`, `PveRepresentationPage.tsx`; the user, 2026-11-28, was Com
     on the shield's face, smaller for long places); hover "Top 0.1% in Americas:
     4,092.8+". Judged by the **character's own region** (also on World). The season data
     has only those two cutoffs, so `fivepercent.png` is unused until a 5% cutoff exists.
-  - **Score colours** (`src/lib/wow/mplusScoreColor.ts`, tested; the user, 2026-11-28):
+  - **Score colours** (`src/lib/pve/mythic-plus/mplusScoreColor.ts`, tested; the user, 2026-11-28):
     the user's 167-step table (Raider.io's, for a season topped at 4350: orange from
     4350, epic `#a335ee` 3450, rare `#0070dd` 3075, uncommon `#1eff00` 2200, white 200)
     keeps its colours, but each threshold is **scaled by the season's current top /
@@ -1312,9 +1312,9 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
   rows): the class's label opens the whole class's board and only its framed arrow opens
   its specs or roles (`NavGroup.link`). Specs → `…/specs/<class>/all`, Classes & Roles →
   `…/roles/<class>/all`, PvP → `…/leaderboards/<bracket>/<class>/all` (`ALL` in
-  `mplusParams.ts`; no spec or role has that slug; Soulseeker's `class=` alone). The
+  `src/lib/site/classParams.ts`; no spec or role has that slug; Soulseeker's `class=` alone). The
   `nav.allSpecs` / `nav.allRoles` labels are gone; `roles/all.png` is now the tier list's All role tab.
-- The current and archived pages share their components (`src/components/pve/mythic-plus/`) and URL checks (`src/lib/mplusParams.ts`); the menu builds both Leaderboards from one
+- The current and archived pages share their components (`src/components/pve/mythic-plus/`) and URL checks (`src/lib/site/classParams.ts`; the archives' season: `src/lib/pve/mythic-plus/mplusParams.ts`); the menu builds both Leaderboards from one
   `leaderboardsGroup(locale, name, archive)`, archive ids prefixed `archives-`.
 
 **Widgets** (`src/components/widgets/`): the content of the pages, built one widget at a time
@@ -1368,7 +1368,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
   screenshots) and opens a row of its children, as deep as the tree goes. Picking the
   pick again unpicks it and everything below; the × at the end of the deepest row clears
   all. `value` / `onChange` are the picked path (`['mage', 'fire']`, `[]`); the logic is
-  `filterRows` / `nextFilterPath` in `src/lib/filterPath.ts` (tested). Choices are 48px buttons around 40px icons (`size="md"`, the filter pickers' size); the top row is a step larger, 56px around 48px (`data-level`, the user, 2026-11-27); the × is drawn in CSS (a font's × sits off centre); each row is a
+  `filterRows` / `nextFilterPath` in `src/lib/ui/filterPath.ts` (tested). Choices are 48px buttons around 40px icons (`size="md"`, the filter pickers' size); the top row is a step larger, 56px around 48px (`data-level`, the user, 2026-11-27); the × is drawn in CSS (a font's × sits off centre); each row is a
   labelled group ("Class", "Specialization"), each choice a toggle (`aria-pressed`).
   Ready trees in `widgets/filterTrees.tsx`: `classSpecTree`, `classRoleTree` (A–Z, as the
   menus); dungeons and raid → boss go in the same shape. **On the PvP leaderboard pages**
@@ -1405,7 +1405,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
     - small: place · spec + hero talent icons, name · rating · faction;
     - medium: + the race portrait first among the icons, + win % after the rating (whole
       percent, won ÷ (won + lost), the record on hover; red below 50%, grey 50–55%, green
-      above 55% on the exact rate: `winRateTier` in `src/lib/wow/winRate.ts`);
+      above 55% on the exact rate: `winRateTier` in `src/lib/pvp/winRate.ts`);
     - large: the faction last, as on the other sizes (`place · player · rating · wins ·
 losses · win % · PvP talents · talents · faction`, the user's order of 2026-11-27); + the realm beside the name (`realmName`), a trend before the rating
       (green ▲ up, red ▼ down, grey — unchanged or no `previousRating`; CSS shapes, the change
@@ -1418,7 +1418,7 @@ losses · win % · PvP talents · talents · faction`, the user's order of 2026-
       octagon, linking to `wowheadSpellUrl`. The icon name comes from Wowhead's tooltip API,
       open to other sites (CORS `*`): `nether.wowhead.com/tooltip/spell/<spellId>` →
       `wow.zamimg.com/images/wow/icons/large/<icon>.jpg`, `useSpellTooltip` in
-      `src/lib/wow/wowheadSpell.ts`; one request per unique spell and language (rows share the query), and the answers are kept between visits for 7 days in localStorage `farseer:wowhead-spells` (`spellCache.ts`: at most 600 entries, writes batched, tooltip HTML re-sanitised on read), so a page asks Wowhead only for talents it hasn't seen, cached for the visit; asked in the site's language, `&locale=<WOWHEAD_LOCALE>`: en 0, ko 1, fr 2, de 3, cn 4, es 6, ru 7, pt 8, so names are translated. On hover or focus a slot shows Wowhead's full tooltip (cost, range, cast, cooldown, requirements, description in the game's gold) in a `HoverCard`: a portal placed with `--card-x`/`--card-y` above the slot, or below, closed on scroll. **Wowhead's tooltip HTML is never inserted as it is**: `wowheadTooltipHtml` rebuilds it from an allow-list (table/div/span/b/br, classes `whtt-name`, `q*`, `wowhead-tooltip-requirements`; links unwrapped; attributes, comments, scripts and media dropped), styled by `WowheadTooltip.module.css`; the plain `title` is the fallback until it loads), and a **Talents**
+      `src/lib/wowhead/wowheadSpell.ts`; one request per unique spell and language (rows share the query), and the answers are kept between visits for 7 days in localStorage `farseer:wowhead-spells` (`spellCache.ts`: at most 600 entries, writes batched, tooltip HTML re-sanitised on read), so a page asks Wowhead only for talents it hasn't seen, cached for the visit; asked in the site's language, `&locale=<WOWHEAD_LOCALE>`: en 0, ko 1, fr 2, de 3, cn 4, es 6, ru 7, pt 8, so names are translated. On hover or focus a slot shows Wowhead's full tooltip (cost, range, cast, cooldown, requirements, description in the game's gold) in a `HoverCard`: a portal placed with `--card-x`/`--card-y` above the slot, or below, closed on scroll. **Wowhead's tooltip HTML is never inserted as it is**: `wowheadTooltipHtml` rebuilds it from an allow-list (table/div/span/b/br, classes `whtt-name`, `q*`, `wowhead-tooltip-requirements`; links unwrapped; attributes, comments, scripts and media dropped), styled by `WowheadTooltip.module.css`; the plain `title` is the fallback until it loads), and a **Talents**
       button (the `nav/external` icon; its name and hover text say what it opens) that opens Wowhead's talent calculator in a new tab, in the site's language
       (`wowheadTalentUrl`: `https://<www|de|…>.wowhead.com/talent-calc/blizzard/<code>`),
       with the row's spec's `talentLoadoutCode` (`rowLoadoutCode`: by `specId`, else spec
@@ -1439,7 +1439,7 @@ losses · win % · PvP talents · talents · faction`, the user's order of 2026-
     Shuffle or Blitz ladder the spec's title (Legend, Warlord) from the leaderboard's own
     answer (`cutoff`, World `regionCutoffs`; `ladderReward`), read through the board's
     query with the same parameters, so no second request; none for 2v2 or a Shuffle/Blitz
-    page of several specs; logic in `src/lib/wow/pvpSeason.ts`, tested; Blizzard's names
+    page of several specs; logic in `src/lib/pvp/pvpSeason.ts`, tested; Blizzard's names
     and titles come in English); a bar (`LeaderboardTabs`) with the brackets on the
     left (short names "BG Blitz", "RBG" so it fits one line, the full name on hover; a
     bracket keeps the class/spec filter and the region, which it also remembers) and the
@@ -1448,7 +1448,7 @@ losses · win % · PvP talents · talents · faction`, the user's order of 2026-
     its header off** (`header={false}`: the heading and bar say the same).
   - **PvP Spec Representation** (Stats → Spec Representation,
     `/pvp/stats/representation?bracket&region&rating&role&day`, `RepresentationPage.tsx`; the
-    user's design of 2026-11-27, was Coming soon). Rules in `src/lib/representation.ts`
+    user's design of 2026-11-27, was Coming soon). Rules in `src/lib/stats/representation.ts`
     (tested).
     - **Data: the daily endpoint only** (`specRepresentationQuery`): `date=latest&
 returnAvailableDates=true` for Today (Soulseeker e52974b, 2026-11-28: replaced
@@ -1493,7 +1493,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
     season, **no rating parameter**, so the example's "1800+" is not offered; "Top N per
     spec" (`HERO_TALENT_TOPS` 10–500, **100 default**, the user's; `TopSelect` in `StatsControls`). The
     leaderboard's `IconFilter` (class → spec, roles) filters the cards on the client.
-    - Rules in `src/lib/heroTalentStats.ts` (tested): a card per class in the answer's
+    - Rules in `src/lib/pvp/heroTalentStats.ts` (tested): a card per class in the answer's
       order, each spec with **both its trees** (`SPEC_HERO_TREES` in `heroTalents.ts`, so
       the untaken one shows at 0); a tree of another class is a data error and dropped (EU
       Shuffle has a Frost DK "Spellslinger"); specs with no players left out.
@@ -1510,7 +1510,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
   - **PvP FOTM** (`/pvp/fotm?bracket&region&rating&role`, `FotmPage.tsx` + `FotmChart.tsx`;
     the user, 2026-11-27, was Coming soon). One `GET /pvp/spec-representation/history`
     (`specRepresentationHistoryQuery`, 31 days; this endpoint is FOTM's only). Rules in
-    `src/lib/fotm.ts` (tested): `fotmSeries` makes a line per spec over every day of
+    `src/lib/stats/fotm.ts` (tested): `fotmSeries` makes a line per spec over every day of
     `from`–`to`; **null on a day without a snapshot** (the line breaks, a lone point is a
     dot), 0 on a day that lists no such spec; shares are recomputed **within the role
     filter** (a role's lines add to 100%); sorted by the newest day's share.
@@ -1536,7 +1536,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
       `fotmItemName`). The mock drifts each spec's hero split too.
     - **Mock toggle, localhost only** (the user, 2026-11-27): real data by default; a
       dashed "Mocked data (localhost)" checkbox at the controls' end, shown only when
-      `DEV_MOCKS_AVAILABLE` (`src/lib/devMocks.ts`: dev build **and** `localhost` /
+      `DEV_MOCKS_AVAILABLE` (`src/lib/pvp/devMocks.ts`: dev build **and** `localhost` /
       `127.0.0.1`), kept in localStorage (`farseer:dev-mock-fotm`). On, the history query
       (`specRepresentationHistoryQuery(…, mock)`, its own cache key) loads
       `src/api/mocks/fotmHistory.ts` on demand: the real newest day walked back over 31
@@ -1545,7 +1545,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
       month of snapshots.
   - **PvP Archives** (`/pvp/archives?season&bracket&role&region&page`, `ArchivesPage.tsx`;
     the user's design of 2026-11-27, was Coming soon): a finished season's ladder in the
-    leaderboard pages' layout. Rules in `src/lib/archive.ts` (tested):
+    leaderboard pages' layout. Rules in `src/lib/pvp/archive.ts` (tested):
     - **What exists** (probed 2026-11-27): 2v2/3v3/RBG from season 27, Shuffle from 34,
       Blitz from 38; 22–26 are listed by `/pvp/seasons` but empty, so the dropdown starts
       at 27. A bracket the season lacks falls back to 3v3.
@@ -1606,7 +1606,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
     `src/components/ui/Pagination/Pagination.tsx`; first, previous, the pages around the current one from
     `pageWindow`, next, last, with the nav/page-* icons, "Page 3 of 4,000 · 265,120
     players", and a **Go to page** field: digits only, Enter or the arrow button (no "Go" text: it translates badly), out-of-range pages
-    brought to the nearest end (`typedPage`, `src/lib/pageInput.ts`), emptied after the jump). No "View
+    brought to the nearest end (`typedPage`, `src/lib/ui/pageInput.ts`), emptied after the jump). No "View
     full leaderboard" link there (`fullLink={false}`).
     - The page is in the URL (`?page=3`, left out on page 1): shareable, the back button
       works. The widget pages when given `page` and `onPageChange`; rows are numbered on
@@ -1630,7 +1630,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
     KR boards at 1366 and 1100px: no names cut.
 - **Region dropdown remembered** per bracket (preference `pvpBoardRegions`): kept after
   navigating or reloading, shared by every widget of that bracket. The bracket and region
-  lists live in `src/lib/pvpBoards.ts` (no API code, so the preferences can validate them;
+  lists live in `src/lib/pvp/pvpBoards.ts` (no API code, so the preferences can validate them;
   `api/pvp.ts` re-exports them).
 - **Short names** on small widgets, where the full ones don't fit: "BG Blitz", "RBG"
   (`bracketShort.*`; the full name on hover and as the widget's label).
@@ -1730,8 +1730,30 @@ component instead. The shared files:
 Inside one group, sibling pages still share a stylesheet in places (`MplusRunsPage` uses
 `MplusCharactersPage.module.css`; `MplusCompositionsPage` uses `PveRepresentationPage`'s;
 `MplusCompositionsWidget` uses `PveRepresentationWidget`'s; `MplusTopRunsWidget` uses
-`MplusRoleWidget`'s). Relative `url()`s in CSS must be fixed when a folder moves. Plain logic with no JSX goes in `src/lib/` (for example
-`lib/wow/gameOrder.ts`, the A–Z order of classes, specs and roles).
+`MplusRoleWidget`'s). Relative `url()`s in CSS must be fixed when a folder moves. Plain logic with no JSX goes in `src/lib/` (next section).
+
+### Where logic lives (`src/lib/`)
+
+The user's layout (2026-12-05): plain modules (no JSX), grouped like `src/components/`,
+each module's `*.test.ts` beside it. No folder per module and no barrels:
+`@/lib/pvp/honor`. A module goes in the narrowest group that holds every user.
+
+| Folder                                                           | Holds                                                                                                                                                |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site/`                                                          | The site's addresses and modes: `games`, `gameMode`, `site`, `sitePath`, `slogans`, and `classParams` (the class pages' URL checks, PvP and PvE)     |
+| `ui/`                                                            | Generic helpers: `cx`, `pagination`, `pageInput`, `relativeTime`, `filterPath` (IconFilter's logic), the hooks `useCooldown` and `useDebouncedValue` |
+| `assets/`                                                        | Asset lookup (`assets`), multi-colour SVGs (`inlineIcons`), and the asset-wide tests (`svgAssets`, `iconOptics`)                                     |
+| `wow/`                                                           | The game's data, any mode: classes, specs, races, factions, roles, regions, hero talents, `gameOrder`                                                |
+| `character/`                                                     | A character, either mode: gear, enchantments, talents and talent trees, the scenes and tree backgrounds, the Armory link, renames                    |
+| `compare/`                                                       | The compare page's model (characters and guilds)                                                                                                     |
+| `wowhead/`                                                       | Wowhead: item and spell lookups, the spell cache, the tooltip HTML                                                                                   |
+| `stats/`                                                         | Shared by the PvP and PvE stats pages and tier lists: `representation`, `fotm`, `tierRoles`                                                          |
+| `pvp/`                                                           | PvP only: the boards, archives, hero talent stats, the PvP character, ranks, honor, seasons, win rate, the localhost mocks (`devMocks`)              |
+| `pve/`                                                           | Shared by Mythic+ and raids: `mplusRun` (a run's or kill's group: talents, gear, roster order)                                                       |
+| `pve/mythic-plus/`, `pve/raids/`, `pve/guild/`, `pve/character/` | Mythic+ only (boards, runs, cutoffs, compositions, scores, the archives' `mplusParams`), raids, the guild page, the PvE character                    |
+
+Known reach-overs: the talent components (`components/character/talents`) take the `Talent`
+types from `lib/pve/mplusRun`, and `lib/compare` reads the PvE and PvP character modules.
 
 ---
 
@@ -1778,7 +1800,7 @@ Colours are defined in three layers. Don't skip one.
 
 - **Each component has its own `Component.module.css`** beside it (CSS Modules, built into
   Vite; class names are scoped). Import it as `styles` and use `className={styles.x}`; join
-  classes with `cx()` (`src/lib/cx.ts`). Variants are classes (`styles.sm`) or data
+  classes with `cx()` (`src/lib/ui/cx.ts`). Variants are classes (`styles.sm`) or data
   attributes styled in the module (`[data-state='ok']`, `[aria-expanded='true']`).
   `lineParts.module.css` is shared by `CharacterLine` and `GuildLine`, which must line up.
 - **Global CSS** in `src/styles/`, imported once in `main.tsx`: `tokens.css`, `global.css`
@@ -1823,7 +1845,7 @@ README. `src/assets/README.md` has the rules. The key concept:
   `src/assets/icons/<family>/<style>/<name>.<ext>`. The user picks one with the preference
   `assetStyle` (default `modern`). The switch UI isn't built yet.
 - **Never import icon files directly.** Use the family's mapper, so the style applies.
-  `src/lib/assets.ts` loads every icon URL through one eager `import.meta.glob`, which
+  `src/lib/assets/assets.ts` loads every icon URL through one eager `import.meta.glob`, which
   gives URLs only; the files load lazily.
   - `styledAssetUrl(family, style, name)` returns the URL, falling back to the other
     style when that style lacks the file.
@@ -1851,17 +1873,17 @@ README. `src/assets/README.md` has the rules. The key concept:
 
 - **Race crests** are icons with a single look, at `icons/races/crests/<faction>/<name>-crest.png`.
   `raceCrestUrl(race, faction?)` and `<RaceCrest race faction />` give them; `iconUrl(path)`
-  in `src/lib/assets.ts` reads icons that have no style.
+  in `src/lib/assets/assets.ts` reads icons that have no style.
   - A single-faction race (`Race.faction`) always uses its own folder.
   - A race both factions play uses the given faction, or either folder if none is given.
   - File names that differ from the slug are declared in `crestName`.
-- **Honor badges:** `src/lib/wow/honor.ts` maps the PvP character's
+- **Honor badges:** `src/lib/pvp/honor.ts` maps the PvP character's
   `honor: { level, honorableKills }` (or a bare level) to a badge. `HONOR_BADGES` is
   `{ tier, minLevel }`; a badge is shown from its level until the next one.
   - The thresholds came from the project owner, not from an API. Only tiers 1–21 have
     one. Tiers 22–33 are unmapped, so add a threshold before using them.
   - Below level 5, or with `honor: null`, there is no badge.
-- **PvP ranks** (`src/lib/wow/pvpRank.ts`, `<PvpRankIcon rank />`). The bands came from the
+- **PvP ranks** (`src/lib/pvp/pvpRank.ts`, `<PvpRankIcon rank />`). The bands came from the
   project owner.
   - **Past seasons:** `rankOfHistoryEntry(entry)` maps a `pvpHistory` entry's `tier`.
     Gladiator, Legend, Strategist and Battle Mender share the Gladiator icon; `rank-one` is
@@ -1880,7 +1902,7 @@ README. `src/assets/README.md` has the rules. The key concept:
 - **PvE spec trap:** the PvE character's `character.activeSpecId` is Raider.io's profile
   spec, which goes stale when the profile was last crawled before a respec. The talent
   loadout's `loadout_spec_id` is current. Always read the spec with `pveSpecId(data)`
-  (`src/lib/wow/pveCharacter.ts`: loadout first, profile as fallback). The header icon,
+  (`src/lib/pve/character/pveCharacter.ts`: loadout first, profile as fallback). The header icon,
   the talent tree and the compare sets all use it. Example: 叶落初冬-World Tree showed
   Assassination with Subtlety talents (2026-12-04).
 - **Specs:** `src/lib/wow/specs.ts` builds `SPECS` from spirit-link's `SPECIALIZATIONS`
@@ -2005,7 +2027,7 @@ README. `src/assets/README.md` has the rules. The key concept:
 - **An SVG that isn't well-formed XML shows nothing**, with no error: as a mask or an
   `<img>` it is just blank. The usual cause is `--` inside a comment (`<!-- uses
 var(--color-trim) -->`), which XML forbids; the guild icons had it (fixed 2026-11-25).
-  `src/lib/svgAssets.test.ts` parses every SVG under `src/assets/` and fails on one.
+  `src/lib/assets/svgAssets.test.ts` parses every SVG under `src/assets/` and fails on one.
 
 - **Drive-letter case.** Git Bash's working directory is `/d/...` (lowercase), while
   PowerShell and Node use `D:\`. Two consequences:

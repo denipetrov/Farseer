@@ -17,7 +17,7 @@ import {
 } from '@/components/widgets/IconFilter/filterTrees';
 import { regionLabel, roleText } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import {
   MPLUS_BOARDS,
   archiveSeason,
@@ -25,9 +25,9 @@ import {
   mplusSeasonName,
   pastSeasons,
   type MplusBoardSearch,
-} from '@/lib/mplusBoard';
-import { ALL } from '@/lib/mplusParams';
-import { useSite } from '@/lib/site';
+} from '@/lib/pve/mythic-plus/mplusBoard';
+import { ALL } from '@/lib/site/classParams';
+import { useSite } from '@/lib/site/site';
 import { resolveClass } from '@/lib/wow/classes';
 import { roleKindOfSlug } from '@/lib/wow/roles';
 import { resolveSpec } from '@/lib/wow/specs';

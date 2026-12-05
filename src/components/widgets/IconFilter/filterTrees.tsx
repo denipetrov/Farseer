@@ -18,7 +18,7 @@ import type { GameName } from '@/i18n/useI18n';
 import { roleKindOfSlug, roleSlug } from '@/lib/wow/roles';
 import { LADDER_ROLES } from '@/api/pvp';
 import type { FilterOption } from './IconFilter';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 
 /** Class → spec, by Soulseeker's slugs (`mage` → `fire`) */
 export function classSpecTree(name: GameName): FilterOption[] {

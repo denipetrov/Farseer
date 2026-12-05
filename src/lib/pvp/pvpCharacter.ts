@@ -11,7 +11,7 @@ import type {
   PvpCutoffs,
   PvpHistoryEntry,
 } from '@/api/pvp';
-import { gameText, type GearBySlot } from './gear';
+import { gameText, type GearBySlot } from '@/lib/character/gear';
 import { rankOfHistoryEntry, type PvpRank } from './pvpRank';
 
 // ---------------------------------------------------------------- gear

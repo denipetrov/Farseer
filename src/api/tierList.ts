@@ -10,7 +10,7 @@
  * at 10 / 35 / 65 / 90 % of the list, each moved up to 2 specs to the widest score gap.
  */
 import { queryOptions } from '@tanstack/react-query';
-import type { PvpBoard, PvpBracket } from '@/lib/pvpBoards';
+import type { PvpBoard, PvpBracket } from '@/lib/pvp/pvpBoards';
 import { api } from '.';
 import type { PveBoard } from './pve';
 

@@ -9,9 +9,9 @@ import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { cx } from '@/lib/cx';
-import { useSite } from '@/lib/site';
+import { iconUrl } from '@/lib/assets/assets';
+import { cx } from '@/lib/ui/cx';
+import { useSite } from '@/lib/site/site';
 import { useGameMode } from '@/preferences/useGameMode';
 import {
   isNavGroup,

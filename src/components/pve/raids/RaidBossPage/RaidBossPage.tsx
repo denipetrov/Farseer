@@ -15,8 +15,8 @@ import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { firstKills, type RaidDifficulty, type RaidSearch } from '@/lib/raids';
-import { useSite } from '@/lib/site';
+import { firstKills, type RaidDifficulty, type RaidSearch } from '@/lib/pve/raids/raids';
+import { useSite } from '@/lib/site/site';
 import { GuildBossKill } from '@/components/pve/guild/GuildBossKill/GuildBossKill';
 import { RaidPicker } from '@/components/pve/raids/RaidPicker/RaidPicker';
 import {

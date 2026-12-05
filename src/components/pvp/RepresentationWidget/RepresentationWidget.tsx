@@ -9,8 +9,8 @@ import {
 } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { shownSpecs } from '@/lib/representation';
-import { useSite } from '@/lib/site';
+import { shownSpecs } from '@/lib/stats/representation';
+import { useSite } from '@/lib/site/site';
 import { SpecBarChart } from '@/components/widgets/SpecBarChart/SpecBarChart';
 import styles from './RepresentationWidget.module.css';
 

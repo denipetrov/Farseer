@@ -7,7 +7,7 @@ import { CompareToggle } from '@/components/widgets/CompareToggle/CompareToggle'
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import {
   PODIUM,
   RAID_DIFFICULTIES,
@@ -15,7 +15,7 @@ import {
   type RaidDifficulty,
   type RaidRegion,
   type RaidSearch,
-} from '@/lib/raids';
+} from '@/lib/pve/raids/raids';
 import styles from './raidParts.module.css';
 
 /**

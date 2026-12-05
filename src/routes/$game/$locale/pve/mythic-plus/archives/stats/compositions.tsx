@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { MplusCompositionsPage } from '@/components/pve/mythic-plus/MplusCompositionsPage/MplusCompositionsPage';
-import { validateMplusCompositionsSearch } from '@/lib/mplusCompositions';
-import { validateArchiveSearch } from '@/lib/mplusParams';
+import { validateMplusCompositionsSearch } from '@/lib/pve/mythic-plus/mplusCompositions';
+import { validateArchiveSearch } from '@/lib/pve/mythic-plus/mplusParams';
 
 /** The most played compositions of a finished season (`?season&region&dungeon&top`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/stats/compositions')({

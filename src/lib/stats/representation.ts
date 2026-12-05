@@ -8,7 +8,7 @@ import {
   type RepresentedSpec,
 } from '@/api/pvp';
 import { resolveSpec, type Spec } from '@/lib/wow/specs';
-import { TIER_ROLES, specInRole, type TierRole } from '@/lib/wow/tierRoles';
+import { TIER_ROLES, specInRole, type TierRole } from './tierRoles';
 
 /**
  * The PvP spec representation page (the user's design, 2026-11-27): one day's snapshot of

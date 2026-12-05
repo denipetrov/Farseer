@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { MplusCharactersPage } from '@/components/pve/mythic-plus/MplusCharactersPage/MplusCharactersPage';
-import { validateMplusBoardSearch } from '@/lib/mplusBoard';
-import { validateArchiveSearch } from '@/lib/mplusParams';
+import { validateMplusBoardSearch } from '@/lib/pve/mythic-plus/mplusBoard';
+import { validateArchiveSearch } from '@/lib/pve/mythic-plus/mplusParams';
 
 /** A finished season's character board (`?season&region&class&spec&role&page`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/characters')({

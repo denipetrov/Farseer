@@ -11,7 +11,7 @@ import { MobileMenu } from '@/components/layout/header/MobileMenu/MobileMenu';
 import { SideNav } from '@/components/layout/nav/SideNav/SideNav';
 import { SearchBar } from '@/components/layout/header/SearchBar/SearchBar';
 import styles from './AppHeader.module.css';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 
 /**
  * Desktop: left, the logo (home of the current game mode), the language dropdown and the

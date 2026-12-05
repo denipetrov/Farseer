@@ -12,9 +12,9 @@ import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { useI18n } from '@/i18n/useI18n';
-import type { RaidTier } from '@/lib/raids';
-import { relativeTime } from '@/lib/relativeTime';
-import { raidDifficultyRows } from '@/lib/wow/pveCharacter';
+import type { RaidTier } from '@/lib/pve/raids/raids';
+import { relativeTime } from '@/lib/ui/relativeTime';
+import { raidDifficultyRows } from '@/lib/pve/character/pveCharacter';
 import card from '@/components/pve/raidCard.module.css';
 import styles from './RaidProgression.module.css';
 

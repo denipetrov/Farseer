@@ -1,6 +1,6 @@
 /**
- * URL checks shared by the current and archived Mythic+ pages
- * (`/<lang>/pve/mythic-plus/…` and `/<lang>/pve/mythic-plus/archives/…`).
+ * The class pages' address checks, PvP's and PvE's: `mage` / `fire`, `druid` / `melee`, or a
+ * class's `all` (its whole board)
  */
 import { resolveClass } from '@/lib/wow/classes';
 import { classRoleKinds, roleSlug } from '@/lib/wow/roles';
@@ -21,19 +21,3 @@ export const isClassRoleParams = (p: { class: string; role: string }) =>
   p.role === ALL
     ? !!resolveClass(p.class)
     : classRoleKinds(p.class).some((k) => roleSlug(k) === p.role);
-
-/**
- * An archive page's search params: the season, by its slug (`season-tww-3`). Optional, so a
- * link without one opens the page's default (the latest finished season); a malformed value
- * is dropped. Whether the season exists is for the page to check against the catalogue.
- */
-export interface ArchiveSearch {
-  season?: string;
-}
-
-export const validateArchiveSearch = (search: Record<string, unknown>): ArchiveSearch => ({
-  season:
-    typeof search.season === 'string' && /^[a-z0-9-]{1,48}$/.test(search.season)
-      ? search.season
-      : undefined,
-});

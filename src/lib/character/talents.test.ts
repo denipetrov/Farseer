@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rowLoadoutCode, rowPvpTalents, wowheadSpellUrl, wowheadTalentUrl } from './talents';
-import { wowheadIconUrl } from './wowheadSpell';
+import { wowheadIconUrl } from '@/lib/wowhead/wowheadSpell';
 
 const loadouts = [
   { spec: 'windwalker', specId: 269, talentLoadoutCode: 'WW-CODE' },

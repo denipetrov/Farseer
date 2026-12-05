@@ -6,11 +6,16 @@ import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { RunRoster } from '@/components/pve/RunRoster/RunRoster';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { preciseClock } from '@/lib/mplusRun';
-import { currentExpansionRaids, type RaidDifficulty } from '@/lib/raids';
-import { relativeTime } from '@/lib/relativeTime';
-import { killDeaths, killPlayerAsMember, killRepresentation, killRoles } from '@/lib/wow/guild';
+import { iconUrl } from '@/lib/assets/assets';
+import { preciseClock } from '@/lib/pve/mplusRun';
+import { currentExpansionRaids, type RaidDifficulty } from '@/lib/pve/raids/raids';
+import { relativeTime } from '@/lib/ui/relativeTime';
+import {
+  killDeaths,
+  killPlayerAsMember,
+  killRepresentation,
+  killRoles,
+} from '@/lib/pve/guild/guild';
 import { GuildSpecChart } from '@/components/pve/guild/GuildSpecChart/GuildSpecChart';
 import run from '@/components/pve/runHeader.module.css';
 

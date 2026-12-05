@@ -9,9 +9,9 @@ import {
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { ALL } from '@/lib/mplusParams';
-import { useSite } from '@/lib/site';
+import { iconUrl } from '@/lib/assets/assets';
+import { ALL } from '@/lib/site/classParams';
+import { useSite } from '@/lib/site/site';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import type { MessageKey } from '@/i18n/messages';
 import { tabBar as styles } from '@/components/ui/TabBar/tabBar';

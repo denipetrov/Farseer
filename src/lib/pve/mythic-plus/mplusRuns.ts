@@ -1,5 +1,5 @@
 import type { MplusRosterMember, PveBoard } from '@/api/pve';
-import { MPLUS_BOARDS } from '@/lib/mplusBoard';
+import { MPLUS_BOARDS } from './mplusBoard';
 
 /**
  * The Mythic+ runs board (the user's design, 2026-11-28): `/pve/mplus-runs`, the season's

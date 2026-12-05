@@ -10,7 +10,7 @@ import type {
   PveSeasonScores,
   RaidEncounter,
 } from '@/api/pve';
-import { RAID_DIFFICULTIES, type RaidDifficulty } from '@/lib/raids';
+import { RAID_DIFFICULTIES, type RaidDifficulty } from '@/lib/pve/raids/raids';
 
 /**
  * The character's spec now: its talent loadout's (read with the gear on every refresh), else

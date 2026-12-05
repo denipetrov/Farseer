@@ -12,7 +12,7 @@
  * Thresholds supplied by the project owner (2026-11-18). Tiers 22–33 exist as
  * files but have no known threshold yet, so they are never shown.
  */
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 
 export interface HonorBadge {
   /** Icon number: pvptier-<tier>.png */

@@ -5,9 +5,9 @@ import type { PveBoard } from '@/api/pve';
 import { pveTierListQuery, pvpTierListQuery } from '@/api/tierList';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 import type { MessageKey } from '@/i18n/messages';
-import type { TierRole } from '@/lib/wow/tierRoles';
+import type { TierRole } from '@/lib/stats/tierRoles';
 import { TierListWidget } from '@/components/tier-list/TierListWidget/TierListWidget';
 
 /** Names too long for a small widget (as the ladders do) */

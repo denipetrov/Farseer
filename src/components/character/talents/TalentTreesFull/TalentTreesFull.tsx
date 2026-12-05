@@ -4,7 +4,7 @@ import { gameIconUrl, type MplusTalentPick } from '@/api/pve';
 import { HeroTalentIcon } from '@/components/icons/HeroTalentIcon/HeroTalentIcon';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { useCompareMarks } from '@/components/compare/compareContext';
-import { nodeKey, talentKey, talentsFor } from '@/lib/wow/compare';
+import { nodeKey, talentKey, talentsFor } from '@/lib/compare/compare';
 import { useI18n } from '@/i18n/useI18n';
 import {
   playerTrees,
@@ -12,8 +12,8 @@ import {
   type LaidNode,
   type LaidTree,
   type TreeEntry,
-} from '@/lib/wow/talentTree';
-import { talentBackgroundUrl } from '@/lib/wow/talentBackgrounds';
+} from '@/lib/character/talentTree';
+import { talentBackgroundUrl } from '@/lib/character/talentBackgrounds';
 import { SpellCard } from '@/components/character/talents/TalentIcon/TalentIcon';
 import styles from './TalentTreesFull.module.css';
 

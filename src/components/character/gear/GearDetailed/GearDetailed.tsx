@@ -2,9 +2,9 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { gameIconUrl, pveCharacterQuery, type MplusRunItem } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { characterBackgroundUrl } from '@/lib/wow/characterBackgrounds';
-import { enchantKey, mark } from '@/lib/wow/compare';
+import { iconUrl } from '@/lib/assets/assets';
+import { characterBackgroundUrl } from '@/lib/character/characterBackgrounds';
+import { enchantKey, mark } from '@/lib/compare/compare';
 import {
   gameText,
   enchantShortName,
@@ -19,10 +19,10 @@ import {
   type GearStat,
   type MinorStat,
   type SlotEnchant,
-} from '@/lib/wow/gear';
-import { enchantmentsQuery } from '@/lib/wow/enchantments';
-import { itemTooltipOptions, useItemTooltip } from '@/lib/wow/wowheadItem';
-import { useSpellTooltip } from '@/lib/wow/wowheadSpell';
+} from '@/lib/character/gear';
+import { enchantmentsQuery } from '@/lib/character/enchantments';
+import { itemTooltipOptions, useItemTooltip } from '@/lib/wowhead/wowheadItem';
+import { useSpellTooltip } from '@/lib/wowhead/wowheadSpell';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { useCompareMarks } from '@/components/compare/compareContext';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';

@@ -3,10 +3,10 @@
  * All preferences live under a single key so they can be versioned/migrated together.
  */
 import type { Faction } from '@/styles/palette';
-import { DEFAULT_ASSET_STYLE, isAssetStyle, type AssetStyle } from '@/lib/assets';
-import { DEFAULT_GAME_MODE, isGameMode, type GameMode } from '@/lib/gameMode';
+import { DEFAULT_ASSET_STYLE, isAssetStyle, type AssetStyle } from '@/lib/assets/assets';
+import { DEFAULT_GAME_MODE, isGameMode, type GameMode } from '@/lib/site/gameMode';
 import { isLocaleSlug, type LocaleSlug } from '@/i18n/locales';
-import { isPvpBoard, isPvpBracket, type PvpBoard, type PvpBracket } from '@/lib/pvpBoards';
+import { isPvpBoard, isPvpBracket, type PvpBoard, type PvpBracket } from '@/lib/pvp/pvpBoards';
 
 export const STORAGE_KEY = 'farseer:preferences';
 

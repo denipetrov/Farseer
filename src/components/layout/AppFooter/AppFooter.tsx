@@ -6,8 +6,8 @@ import logoUrl from '@/assets/images/logo/rankwarden-logo.svg';
 import { useI18n } from '@/i18n/useI18n';
 import { useGameMode } from '@/preferences/useGameMode';
 import styles from './AppFooter.module.css';
-import { useSite } from '@/lib/site';
-import { SITE_SLOGANS } from '@/lib/slogans';
+import { useSite } from '@/lib/site/site';
+import { SITE_SLOGANS } from '@/lib/site/slogans';
 
 /**
  * The site footer: the logo (home of the current game mode) with the slogan below it, and

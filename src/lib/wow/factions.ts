@@ -10,7 +10,7 @@
  * in the data (Pandaren 24 appears on both sides; Dracthyr and Haranir ids don't
  * follow the documented split).
  */
-import { styledAssetUrl, type AssetStyle } from '@/lib/assets';
+import { styledAssetUrl, type AssetStyle } from '@/lib/assets/assets';
 import type { Faction } from '@/styles/palette';
 
 export interface FactionInfo {

@@ -4,16 +4,16 @@ import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { PvpTalentSlot } from '@/components/pvp/PvpTalentSlot/PvpTalentSlot';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { useCompareMarks } from '@/components/compare/compareContext';
-import { mark, pvpTalentsFor } from '@/lib/wow/compare';
+import { mark, pvpTalentsFor } from '@/lib/compare/compare';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { CopyLoadoutButton } from '@/components/character/talents/CopyLoadoutButton/CopyLoadoutButton';
 import { TalentTreesFull } from '@/components/character/talents/TalentTreesFull/TalentTreesFull';
 import { useI18n } from '@/i18n/useI18n';
 import { classColorKey } from '@/lib/wow/classes';
-import { blizzardPicks } from '@/lib/wow/pvpCharacter';
-import { wowheadTalentUrl } from '@/lib/wow/talents';
-import { useSpellTooltip } from '@/lib/wow/wowheadSpell';
+import { blizzardPicks } from '@/lib/pvp/pvpCharacter';
+import { wowheadTalentUrl } from '@/lib/character/talents';
+import { useSpellTooltip } from '@/lib/wowhead/wowheadSpell';
 import styles from './PvpTalents.module.css';
 
 /**

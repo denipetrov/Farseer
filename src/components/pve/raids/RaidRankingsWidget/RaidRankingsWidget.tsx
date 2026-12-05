@@ -17,8 +17,8 @@ import {
   bossesDefeated,
   type RaidDifficulty,
   type RaidRegion,
-} from '@/lib/raids';
-import { useSite } from '@/lib/site';
+} from '@/lib/pve/raids/raids';
+import { useSite } from '@/lib/site/site';
 import { DifficultyIcon, Place, RaidGuild } from '@/components/pve/raids/raidParts/raidParts';
 import styles from './RaidRankingsWidget.module.css';
 

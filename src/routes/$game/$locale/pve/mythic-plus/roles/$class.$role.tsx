@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { MplusCharactersPage } from '@/components/pve/mythic-plus/MplusCharactersPage/MplusCharactersPage';
-import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/mplusBoard';
-import { isClassRoleParams } from '@/lib/mplusParams';
+import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/pve/mythic-plus/mplusBoard';
+import { isClassRoleParams } from '@/lib/site/classParams';
 
 /**
  * One class in one role on the Mythic+ board, the current season's: `…/roles/druid/melee`

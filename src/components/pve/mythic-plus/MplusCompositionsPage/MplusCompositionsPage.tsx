@@ -12,21 +12,21 @@ import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import {
   MPLUS_BOARDS,
   archiveSeason,
   liveSeason,
   mplusSeasonName,
   pastSeasons,
-} from '@/lib/mplusBoard';
+} from '@/lib/pve/mythic-plus/mplusBoard';
 import {
   COMPOSITION_TOPS,
   DEFAULT_COMPOSITION_TOP,
   matchingCompositions,
   type MplusCompositionsSearch,
-} from '@/lib/mplusCompositions';
-import { useSite } from '@/lib/site';
+} from '@/lib/pve/mythic-plus/mplusCompositions';
+import { useSite } from '@/lib/site/site';
 import { CompositionList } from '@/components/pve/mythic-plus/CompositionList/CompositionList';
 import { MplusArchiveNote } from '@/components/pve/mythic-plus/MplusArchiveNote/MplusArchiveNote';
 import { MplusSeasonInfo } from '@/components/pve/mythic-plus/MplusSeasonInfo/MplusSeasonInfo';

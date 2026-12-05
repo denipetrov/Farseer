@@ -11,9 +11,9 @@ import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { cx } from '@/lib/cx';
-import { TIER_ROLES, type TierRole } from '@/lib/wow/tierRoles';
+import { iconUrl } from '@/lib/assets/assets';
+import { cx } from '@/lib/ui/cx';
+import { TIER_ROLES, type TierRole } from '@/lib/stats/tierRoles';
 import styles from './StatsControls.module.css';
 
 const ROLE_LABEL: Record<TierRole, MessageKey> = {

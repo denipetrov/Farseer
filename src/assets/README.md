@@ -33,7 +33,7 @@ icons/races/classic/nightelf-female.png
     `<RaceIcon race gender faction />` component. Race portraits are framed in faction
     colours, so a race both factions play has one file per faction:
     `<name>-<gender>-<faction>` (`pandaren-male-horde`);
-  - a new family: `styledAssetUrl(family, style, name)` in `src/lib/assets.ts`, wrapped
+  - a new family: `styledAssetUrl(family, style, name)` in `src/lib/assets/assets.ts`, wrapped
     in a mapper from API data.
 
 ### Size
@@ -85,7 +85,7 @@ icons/races/crests/<alliance|horde>/<name>-crest.png
 ### PvP honor badges
 
 - `pvp/honor/pvptier-<tier>.png`, 33 tiers, one look (no modern/classic), already 128 px.
-- `HONOR_BADGES` in `src/lib/wow/honor.ts` gives the lowest honor level for each tier (5 →
+- `HONOR_BADGES` in `src/lib/pvp/honor.ts` gives the lowest honor level for each tier (5 →
   tier 1 … 500 → tier 21). Below level 5 there is no badge. Use `honorBadgeUrl(honor)` or
   `<HonorBadge honor />`.
 - Tiers 22–33 have no known threshold yet and are never shown. They are listed in
@@ -95,7 +95,7 @@ icons/races/crests/<alliance|horde>/<name>-crest.png
 
 - `pvp/ranked/rankedpvp_0<1-8>.png`, one look, 128 px: Unranked, Combatant, Challenger,
   Rival, Duelist, Elite, Gladiator/Legend, Rank 1.
-- `src/lib/wow/pvpRank.ts` maps both `pvpHistory` titles and current ratings to them. Use
+- `src/lib/pvp/pvpRank.ts` maps both `pvpHistory` titles and current ratings to them. Use
   `<PvpRankIcon rank />`.
 
 ### Expansions

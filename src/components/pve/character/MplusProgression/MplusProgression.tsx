@@ -9,8 +9,8 @@ import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { ViewSwitch } from '@/components/ui/ViewSwitch/ViewSwitch';
 import { MplusRunWidget } from '@/components/pve/mythic-plus/MplusRunWidget/MplusRunWidget';
 import { useI18n } from '@/i18n/useI18n';
-import { mplusSeasonName } from '@/lib/mplusBoard';
-import { preciseClock } from '@/lib/mplusRun';
+import { mplusSeasonName } from '@/lib/pve/mythic-plus/mplusBoard';
+import { preciseClock } from '@/lib/pve/mplusRun';
 import {
   pveRunId,
   rankRows,
@@ -21,7 +21,7 @@ import {
   type PveRole,
   type RankTab,
   type RunList,
-} from '@/lib/wow/pveCharacter';
+} from '@/lib/pve/character/pveCharacter';
 import { TopPercentBadge } from '@/components/pve/character/TopPercentBadge/TopPercentBadge';
 import { useSeasonScores } from '@/components/pve/character/useSeasonScores';
 import styles from './MplusProgression.module.css';

@@ -23,15 +23,15 @@ import {
 } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import {
   RAID_DIFFICULTIES,
   firstKills,
   latestRaid,
   type RaidDifficulty,
   type RaidRegion,
-} from '@/lib/raids';
-import { useSite } from '@/lib/site';
+} from '@/lib/pve/raids/raids';
+import { useSite } from '@/lib/site/site';
 import { resolveFaction } from '@/lib/wow/factions';
 import { realmLabel } from '@/lib/wow/regions';
 import styles from './RaidHallWidget.module.css';

@@ -1,13 +1,13 @@
 import { linkOptions } from '@tanstack/react-router';
-import type { SiteParams } from '@/lib/site';
+import type { SiteParams } from '@/lib/site/site';
 import type { GameNamesResponse } from '@/api/gameNames';
 import { bossIconUrl, bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import type { GameName } from '@/i18n/useI18n';
 import type { MessageKey } from '@/i18n/messages';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import type { WowClass } from '@/lib/wow/classes';
 import { roleSlug } from '@/lib/wow/roles';
-import { ALL } from '@/lib/mplusParams';
+import { ALL } from '@/lib/site/classParams';
 import { CLASSES_AZ, rolesAz, specsAz } from '@/lib/wow/gameOrder';
 import type { NavGroup, NavIcon, NavItem, NavLabel } from './navTypes';
 

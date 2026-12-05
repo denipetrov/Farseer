@@ -1,6 +1,6 @@
 /**
  * A full month of FOTM history while Rankwarden's database holds only a few days (the user,
- * 2026-11-27). Loaded only when the FOTM page's localhost toggle is on (`lib/devMocks.ts`),
+ * 2026-11-27). Loaded only when the FOTM page's localhost toggle is on (`lib/pvp/devMocks.ts`),
  * in dev builds.
  *
  * It keeps the real answer's window and its newest day, and walks every spec's count back

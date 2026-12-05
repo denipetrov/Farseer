@@ -10,14 +10,14 @@ import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import {
   MPLUS_BOARDS,
   archiveSeason,
   liveSeason,
   mplusSeasonName,
   pastSeasons,
-} from '@/lib/mplusBoard';
+} from '@/lib/pve/mythic-plus/mplusBoard';
 import {
   CUTOFF_PERCENTILES,
   DEFAULT_PERCENTILES,
@@ -27,9 +27,9 @@ import {
   keystoneRows,
   type CutoffPercentile,
   type MplusCutoffsSearch,
-} from '@/lib/mplusCutoffs';
-import { useSite } from '@/lib/site';
-import { scoreColor } from '@/lib/wow/mplusScoreColor';
+} from '@/lib/pve/mythic-plus/mplusCutoffs';
+import { useSite } from '@/lib/site/site';
+import { scoreColor } from '@/lib/pve/mythic-plus/mplusScoreColor';
 import { CutoffChart } from '@/components/pve/mythic-plus/CutoffChart/CutoffChart';
 import { MplusSeasonInfo } from '@/components/pve/mythic-plus/MplusSeasonInfo/MplusSeasonInfo';
 import styles from './MplusCutoffsPage.module.css';

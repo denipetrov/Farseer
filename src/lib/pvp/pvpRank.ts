@@ -10,7 +10,7 @@
  * Bands and the title → icon list were supplied by the project owner (2026-11-18).
  * Icons have one look (no modern/classic).
  */
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 
 export type PvpRankId =
   | 'unranked'

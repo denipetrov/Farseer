@@ -2,9 +2,9 @@ import frameSvg from '@/assets/icons/pvp/pvp-talent-frame.svg?raw';
 import { useEffect, useId, useRef, useState } from 'react';
 import { HoverCard } from '@/components/ui/HoverCard/HoverCard';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { wowheadSpellUrl, type PvpTalent } from '@/lib/wow/talents';
-import { useSpellTooltip } from '@/lib/wow/wowheadSpell';
+import { iconUrl } from '@/lib/assets/assets';
+import { wowheadSpellUrl, type PvpTalent } from '@/lib/character/talents';
+import { useSpellTooltip } from '@/lib/wowhead/wowheadSpell';
 import styles from './PvpTalentSlot.module.css';
 import tipStyles from '@/components/icons/WowheadTooltip.module.css';
 

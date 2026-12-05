@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPECS } from './specs';
+import { SPECS } from '@/lib/wow/specs';
 import { talentBackgroundUrl } from './talentBackgrounds';
 
 describe('talentBackgroundUrl', () => {

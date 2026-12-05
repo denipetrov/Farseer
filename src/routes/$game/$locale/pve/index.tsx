@@ -10,7 +10,7 @@ import { RaidHallWidget } from '@/components/pve/raids/RaidHallWidget/RaidHallWi
 import { RaidRankingsGroup } from '@/components/pve/raids/RaidRankingsWidget/RaidRankingsWidget';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { useI18n } from '@/i18n/useI18n';
-import { currentExpansionRaids } from '@/lib/raids';
+import { currentExpansionRaids } from '@/lib/pve/raids/raids';
 
 /**
  * The PvE home, by content (the user, 2026-11-29). Mythic+: each role's tier list over its

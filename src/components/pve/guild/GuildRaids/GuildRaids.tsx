@@ -16,8 +16,8 @@ import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { RAID_DIFFICULTIES, type RaidDifficulty } from '@/lib/raids';
-import { relativeTime } from '@/lib/relativeTime';
+import { RAID_DIFFICULTIES, type RaidDifficulty } from '@/lib/pve/raids/raids';
+import { relativeTime } from '@/lib/ui/relativeTime';
 import {
   guildCuttingEdge,
   guildDefaultExpansion,
@@ -27,7 +27,7 @@ import {
   raidEnd,
   type GuildDifficultyRow,
   type GuildKills,
-} from '@/lib/wow/guild';
+} from '@/lib/pve/guild/guild';
 import { GuildBossKill } from '@/components/pve/guild/GuildBossKill/GuildBossKill';
 import card from '@/components/pve/raidCard.module.css';
 import styles from './GuildRaids.module.css';

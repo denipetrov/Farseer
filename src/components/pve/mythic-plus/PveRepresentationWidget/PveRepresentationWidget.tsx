@@ -11,11 +11,11 @@ import {
 } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { liveSeason, mplusSeasonName } from '@/lib/mplusBoard';
-import { asRepresentedSpecs } from '@/lib/pveRepresentation';
-import { shownSpecs } from '@/lib/representation';
-import { useSite } from '@/lib/site';
-import type { TierRole } from '@/lib/wow/tierRoles';
+import { liveSeason, mplusSeasonName } from '@/lib/pve/mythic-plus/mplusBoard';
+import { asRepresentedSpecs } from '@/lib/pve/mythic-plus/pveRepresentation';
+import { shownSpecs } from '@/lib/stats/representation';
+import { useSite } from '@/lib/site/site';
+import type { TierRole } from '@/lib/stats/tierRoles';
 import styles from './PveRepresentationWidget.module.css';
 
 /**

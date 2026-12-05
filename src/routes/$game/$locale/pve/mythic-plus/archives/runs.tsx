@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { MplusRunsPage } from '@/components/pve/mythic-plus/MplusRunsPage/MplusRunsPage';
-import { validateArchiveSearch } from '@/lib/mplusParams';
-import { validateMplusRunsSearch } from '@/lib/mplusRuns';
+import { validateArchiveSearch } from '@/lib/pve/mythic-plus/mplusParams';
+import { validateMplusRunsSearch } from '@/lib/pve/mythic-plus/mplusRuns';
 
 /** A finished season's best timed runs (`?season&region&dungeon&page`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/runs')({

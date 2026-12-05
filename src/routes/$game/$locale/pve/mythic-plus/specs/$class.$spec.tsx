@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { MplusCharactersPage } from '@/components/pve/mythic-plus/MplusCharactersPage/MplusCharactersPage';
-import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/mplusBoard';
-import { isSpecParams } from '@/lib/mplusParams';
+import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/pve/mythic-plus/mplusBoard';
+import { isSpecParams } from '@/lib/site/classParams';
 
 /**
  * One spec's Mythic+ board, the current season's: `…/specs/mage/fire`, or the whole class

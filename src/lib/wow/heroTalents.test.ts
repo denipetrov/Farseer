@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { iconNames } from '@/lib/assets';
+import { iconNames } from '@/lib/assets/assets';
 import { CLASSES } from './classes';
 import { HERO_TREES, heroTreeFile, heroTreeIconUrl, resolveHeroTree } from './heroTalents';
 import { classFolder } from './specs';

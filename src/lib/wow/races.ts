@@ -19,7 +19,7 @@
  * these ids: Raider.io's Mythic+ data sends 24 for both sides, and 52, 84 and 86
  * for both too (checked 2026-11-19). The API sends the faction itself.
  */
-import { ASSET_STYLES, iconUrl, styledAssetUrl, type AssetStyle } from '@/lib/assets';
+import { ASSET_STYLES, iconUrl, styledAssetUrl, type AssetStyle } from '@/lib/assets/assets';
 import { resolveFaction, type FactionInput } from '@/lib/wow/factions';
 import type { Faction } from '@/styles/palette';
 

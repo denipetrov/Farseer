@@ -9,7 +9,7 @@ import { AssetStyleToggle } from '@/components/layout/header/AssetStyleToggle/As
 import { GameModeToggle } from '@/components/layout/header/GameModeToggle/GameModeToggle';
 import { LanguageSelect } from '@/components/layout/header/LanguageSelect/LanguageSelect';
 import styles from './MobileMenu.module.css';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 
 interface MobileMenuProps {
   /**

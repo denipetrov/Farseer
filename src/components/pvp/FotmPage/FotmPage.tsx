@@ -16,18 +16,18 @@ import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Wid
 import { regionLabel } from '@/i18n/labels';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { DEV_MOCKS_AVAILABLE, readMockFotm, writeMockFotm } from '@/lib/devMocks';
+import { iconUrl } from '@/lib/assets/assets';
+import { DEV_MOCKS_AVAILABLE, readMockFotm, writeMockFotm } from '@/lib/pvp/devMocks';
 import {
   fotmItemName,
   fotmSeries,
   type FotmMode,
   type FotmSearch,
   type FotmSeries,
-} from '@/lib/fotm';
-import { useSite } from '@/lib/site';
+} from '@/lib/stats/fotm';
+import { useSite } from '@/lib/site/site';
 import { classColorKey } from '@/lib/wow/classes';
-import type { TierRole } from '@/lib/wow/tierRoles';
+import type { TierRole } from '@/lib/stats/tierRoles';
 import { FotmChart, FotmIcon } from '@/components/pvp/FotmChart/FotmChart';
 import { RatingSelect, RoleTabs } from '@/components/widgets/StatsControls/StatsControls';
 import styles from './FotmPage.module.css';

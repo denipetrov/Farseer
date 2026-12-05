@@ -1,8 +1,8 @@
 import type { RepresentedSpec } from '@/api/pvp';
 import { SpecBarChart } from '@/components/widgets/SpecBarChart/SpecBarChart';
 import { useI18n } from '@/i18n/useI18n';
-import { shownSpecs } from '@/lib/representation';
-import { useSite } from '@/lib/site';
+import { shownSpecs } from '@/lib/stats/representation';
+import { useSite } from '@/lib/site/site';
 import styles from './GuildSpecChart.module.css';
 
 /**

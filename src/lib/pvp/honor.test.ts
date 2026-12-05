@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { iconNames } from '@/lib/assets';
+import { iconNames } from '@/lib/assets/assets';
 import { HONOR_BADGES, honorBadgeUrl, honorLevel, resolveHonorBadge } from './honor';
 
 /** Icons with no known threshold yet. Remove a tier once it is added to HONOR_BADGES. */

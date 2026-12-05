@@ -7,7 +7,7 @@ import { AppLayout } from '@/components/layout/AppLayout/AppLayout';
 import { Page, PageTitle, Muted } from '@/components/pages/Page/Page';
 import { preferredLocale } from '@/i18n/preferredLocale';
 import { useI18n } from '@/i18n/useI18n';
-import { canonicalPath } from '@/lib/sitePath';
+import { canonicalPath } from '@/lib/site/sitePath';
 import { useGameMode } from '@/preferences/useGameMode';
 
 export interface RouterContext {

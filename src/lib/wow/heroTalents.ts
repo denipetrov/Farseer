@@ -14,7 +14,7 @@
  * Icons have one look: icons/hero-talents/<class-folder>/<tree-file>.png, where
  * the file is the name in kebab case without apostrophes ("san-layn" → "sanlayn").
  */
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import { resolveClass, type ClassSlug, type WowClass } from '@/lib/wow/classes';
 import { classFolder } from '@/lib/wow/specs';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasStyledAsset, styledAssetNames, ASSET_STYLES } from '@/lib/assets';
+import { hasStyledAsset, styledAssetNames, ASSET_STYLES } from '@/lib/assets/assets';
 import { FACTIONS, factionColorVars, factionIconUrl, resolveFaction } from './factions';
 
 /** Emblems not drawn yet; the mapper falls back to the other style. Add entries as needed. */

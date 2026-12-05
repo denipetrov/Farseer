@@ -1,4 +1,4 @@
-import { ASSET_STYLES, iconUrl } from '@/lib/assets';
+import { ASSET_STYLES, iconUrl } from '@/lib/assets/assets';
 import { useI18n } from '@/i18n/useI18n';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { IconToggle } from '@/components/layout/header/IconToggle/IconToggle';

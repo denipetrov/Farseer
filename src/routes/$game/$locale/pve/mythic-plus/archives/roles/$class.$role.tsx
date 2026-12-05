@@ -1,7 +1,8 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { MplusCharactersPage } from '@/components/pve/mythic-plus/MplusCharactersPage/MplusCharactersPage';
-import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/mplusBoard';
-import { isClassRoleParams, validateArchiveSearch } from '@/lib/mplusParams';
+import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/pve/mythic-plus/mplusBoard';
+import { isClassRoleParams } from '@/lib/site/classParams';
+import { validateArchiveSearch } from '@/lib/pve/mythic-plus/mplusParams';
 
 /** A finished season's class in one role: `…/roles/druid/melee`, or `…/roles/druid/all` (`?season&region&page`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/roles/$class/$role')({

@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useContext, useMemo, type MouseEvent, type ReactNode } from 'react';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 import { OverlayContext, type CharacterRef, type OverlayMode } from './characterOverlayContext';
 
 /**

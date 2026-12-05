@@ -5,7 +5,7 @@ import {
   iconNames,
   styledAssetNames,
   styledAssetUrl,
-} from '@/lib/assets';
+} from '@/lib/assets/assets';
 import {
   RACES,
   raceCrestUrl,

@@ -1,4 +1,4 @@
-import type { Talent } from '@/lib/mplusRun';
+import type { Talent } from '@/lib/pve/mplusRun';
 import { TalentIcon } from '@/components/character/talents/TalentIcon/TalentIcon';
 import section from '@/components/character/compactSection.module.css';
 

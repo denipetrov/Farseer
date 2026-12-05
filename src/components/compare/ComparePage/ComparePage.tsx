@@ -20,7 +20,7 @@ import {
 import { PvpCharacterView } from '@/components/pvp/character/PvpCharacterView/PvpCharacterView';
 import { ViewSwitch } from '@/components/ui/ViewSwitch/ViewSwitch';
 import { useI18n } from '@/i18n/useI18n';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 import {
   compareSets,
   formatCompareRef,
@@ -29,9 +29,9 @@ import {
   type CompareKind,
   type CompareRef,
   type CompareSets,
-} from '@/lib/wow/compare';
-import { withGemIds } from '@/lib/wow/gear';
-import { itemTooltipOptions } from '@/lib/wow/wowheadItem';
+} from '@/lib/compare/compare';
+import { withGemIds } from '@/lib/character/gear';
+import { itemTooltipOptions } from '@/lib/wowhead/wowheadItem';
 import styles from './ComparePage.module.css';
 
 type Side = 'a' | 'b';

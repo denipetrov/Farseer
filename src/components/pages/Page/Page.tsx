@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { cx } from '@/lib/cx';
+import { cx } from '@/lib/ui/cx';
 import styles from './Page.module.css';
 
 /** Basic page layout primitives shared by routes. Each takes its element's usual props. */

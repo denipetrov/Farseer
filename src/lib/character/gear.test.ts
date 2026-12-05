@@ -10,7 +10,7 @@ import {
   tierPieces,
   withGemIds,
 } from './gear';
-import { embellishmentSpell } from './wowheadItem';
+import { embellishmentSpell } from '@/lib/wowhead/wowheadItem';
 
 const item = (name: string, extra: Partial<MplusRunItem> = {}): MplusRunItem => ({
   item_id: 1,

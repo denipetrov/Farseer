@@ -1,5 +1,5 @@
-import { iconUrl } from '@/lib/assets';
-import { GAME_MODES, GAME_MODE_LABELS } from '@/lib/gameMode';
+import { iconUrl } from '@/lib/assets/assets';
+import { GAME_MODES, GAME_MODE_LABELS } from '@/lib/site/gameMode';
 import { useI18n } from '@/i18n/useI18n';
 import { useGameMode } from '@/preferences/useGameMode';
 import { IconToggle } from '@/components/layout/header/IconToggle/IconToggle';

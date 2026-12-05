@@ -9,9 +9,12 @@ import {
 } from '@/components/widgets/Widget/Widget';
 import { regionLabel, roleText } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { liveSeason, mplusSeasonName } from '@/lib/mplusBoard';
-import { DEFAULT_COMPOSITION_TOP, matchingCompositions } from '@/lib/mplusCompositions';
-import { useSite } from '@/lib/site';
+import { liveSeason, mplusSeasonName } from '@/lib/pve/mythic-plus/mplusBoard';
+import {
+  DEFAULT_COMPOSITION_TOP,
+  matchingCompositions,
+} from '@/lib/pve/mythic-plus/mplusCompositions';
+import { useSite } from '@/lib/site/site';
 import { resolveClass } from '@/lib/wow/classes';
 import { roleKindOfSlug } from '@/lib/wow/roles';
 import { resolveSpec } from '@/lib/wow/specs';

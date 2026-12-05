@@ -3,8 +3,8 @@
  * more of each answer (Soulseeker's `src/pvp/**\/*.types.ts` are the source).
  */
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import type { PvpBoard, PvpBracket } from '@/lib/pvpBoards';
-import type { PvpStatistics } from '@/lib/wow/gear';
+import type { PvpBoard, PvpBracket } from '@/lib/pvp/pvpBoards';
+import type { PvpStatistics } from '@/lib/character/gear';
 import { api } from '.';
 
 export {
@@ -14,7 +14,7 @@ export {
   isPvpBracket,
   type PvpBoard,
   type PvpBracket,
-} from '@/lib/pvpBoards';
+} from '@/lib/pvp/pvpBoards';
 
 /** `GET /pvp/cutoffs`: here only the season it describes (the current one). */
 export interface CutoffsSeason {
@@ -177,7 +177,7 @@ export const specRepresentationHistoryQuery = (
   region: PvpBoard,
   bracket: PvpBracket,
   rating: RepresentationRating,
-  /** Localhost only: a mocked full month (`lib/devMocks.ts`); its own cache entry */
+  /** Localhost only: a mocked full month (`lib/pvp/devMocks.ts`); its own cache entry */
   mock = false,
 ) =>
   queryOptions({

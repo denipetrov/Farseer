@@ -9,16 +9,16 @@ import { PveTierList } from '@/components/tier-list/TierLists/TierLists';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import {
   MPLUS_BOARDS,
   archiveSeason,
   liveSeason,
   mplusSeasonName,
   pastSeasons,
-} from '@/lib/mplusBoard';
-import type { MplusRunsSearch } from '@/lib/mplusRuns';
-import { useSite } from '@/lib/site';
+} from '@/lib/pve/mythic-plus/mplusBoard';
+import type { MplusRunsSearch } from '@/lib/pve/mythic-plus/mplusRuns';
+import { useSite } from '@/lib/site/site';
 import { MplusArchiveNote } from '@/components/pve/mythic-plus/MplusArchiveNote/MplusArchiveNote';
 import { MplusCompositionsWidget } from '@/components/pve/mythic-plus/MplusCompositionsWidget/MplusCompositionsWidget';
 import { MplusRunsBoard } from '@/components/pve/mythic-plus/MplusRunsBoard/MplusRunsBoard';

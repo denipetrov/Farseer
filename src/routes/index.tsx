@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { preferredLocale } from '@/i18n/preferredLocale';
-import { DEFAULT_GAME } from '@/lib/games';
+import { DEFAULT_GAME } from '@/lib/site/games';
 import { readPreferences } from '@/preferences/storage';
 
 /**

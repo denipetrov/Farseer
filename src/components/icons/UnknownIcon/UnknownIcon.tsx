@@ -1,4 +1,4 @@
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import type { IconSize } from '@/styles/iconSizes';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 

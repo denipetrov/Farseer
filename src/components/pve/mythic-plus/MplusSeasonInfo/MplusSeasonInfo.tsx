@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { MplusSeason, PveBoard } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { mplusSeasonName, tierCutoffs } from '@/lib/mplusBoard';
+import { iconUrl } from '@/lib/assets/assets';
+import { mplusSeasonName, tierCutoffs } from '@/lib/pve/mythic-plus/mplusBoard';
 import styles from './MplusSeasonInfo.module.css';
 
 const SHIELDS = {

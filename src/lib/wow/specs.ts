@@ -22,7 +22,7 @@
  * folder is the class name in kebab case (`death-knight`).
  */
 import { SPECIALIZATIONS, SpecRole, SpecSubRole } from '@denipetrov/spirit-link/constants';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import { resolveClass, type ClassInput, type ClassSlug, type WowClass } from '@/lib/wow/classes';
 
 export { SpecRole, SpecSubRole };

@@ -23,19 +23,19 @@ import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { regionLabel } from '@/i18n/labels';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { cx } from '@/lib/cx';
-import { lastReachablePage } from '@/lib/pagination';
-import { useSite } from '@/lib/site';
+import { iconUrl } from '@/lib/assets/assets';
+import { cx } from '@/lib/ui/cx';
+import { lastReachablePage } from '@/lib/ui/pagination';
+import { useSite } from '@/lib/site/site';
 import { classColorKey, classIconUrl } from '@/lib/wow/classes';
 import { factionIconUrl } from '@/lib/wow/factions';
 import { heroTreeIconUrl } from '@/lib/wow/heroTalents';
-import { PVP_RANKS, pvpRankIconUrl, rankOfLadderRow } from '@/lib/wow/pvpRank';
+import { PVP_RANKS, pvpRankIconUrl, rankOfLadderRow } from '@/lib/pvp/pvpRank';
 import { raceIconUrl } from '@/lib/wow/races';
 import { realmLabel } from '@/lib/wow/regions';
 import { specIconUrl } from '@/lib/wow/specs';
-import { rowLoadoutCode, rowPvpTalents, wowheadTalentUrl } from '@/lib/wow/talents';
-import { winRateTier } from '@/lib/wow/winRate';
+import { rowLoadoutCode, rowPvpTalents, wowheadTalentUrl } from '@/lib/character/talents';
+import { winRateTier } from '@/lib/pvp/winRate';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import {
   useComparePicks,

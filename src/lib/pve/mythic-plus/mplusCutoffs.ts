@@ -4,7 +4,7 @@ import type {
   MplusRegionCutoffs,
   PveBoard,
 } from '@/api/pve';
-import { MPLUS_BOARDS } from '@/lib/mplusBoard';
+import { MPLUS_BOARDS } from './mplusBoard';
 
 /**
  * The Mythic+ cutoffs pages (the user's example, 2026-11-29): `/pve/mplus-cutoffs`

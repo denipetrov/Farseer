@@ -5,7 +5,7 @@ import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { Page, PageTitle } from '@/components/pages/Page/Page';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import { TierListTabs } from '@/components/tier-list/TierListTabs/TierListTabs';
 import styles from './TierListPage.module.css';
 

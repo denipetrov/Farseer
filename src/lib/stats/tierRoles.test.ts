@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPECS } from './specs';
+import { SPECS } from '@/lib/wow/specs';
 import { TIER_ROLES, specInRole } from './tierRoles';
 
 const count = (role: (typeof TIER_ROLES)[number]) =>

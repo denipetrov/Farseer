@@ -8,8 +8,8 @@ import {
   type PvpBracket,
 } from '@/api/pvp';
 import { useI18n } from '@/i18n/useI18n';
-import { lastReachablePage } from '@/lib/pagination';
-import { ladderReward, seasonDates, seasonLabel, seasonReward } from '@/lib/wow/pvpSeason';
+import { lastReachablePage } from '@/lib/ui/pagination';
+import { ladderReward, seasonDates, seasonLabel, seasonReward } from '@/lib/pvp/pvpSeason';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import styles from './SeasonInfo.module.css';
 

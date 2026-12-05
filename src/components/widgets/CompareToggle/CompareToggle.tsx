@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { useI18n } from '@/i18n/useI18n';
-import { formatCompareRef, type CompareRef } from '@/lib/wow/compare';
+import { formatCompareRef, type CompareRef } from '@/lib/compare/compare';
 import { ComparePicksContext } from './comparePicks';
 import styles from './CompareToggle.module.css';
 

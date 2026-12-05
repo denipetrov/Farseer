@@ -10,7 +10,7 @@ import {
 import { PveCharacterView } from '@/components/pve/character/PveCharacterView/PveCharacterView';
 import { GuildView } from '@/components/pve/guild/GuildView/GuildView';
 import { useI18n } from '@/i18n/useI18n';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 import { PvpCharacterView } from '@/components/pvp/character/PvpCharacterView/PvpCharacterView';
 import styles from './PvpCharacterOverlay.module.css';
 

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { MplusCompositionsPage } from '@/components/pve/mythic-plus/MplusCompositionsPage/MplusCompositionsPage';
-import { validateMplusCompositionsSearch } from '@/lib/mplusCompositions';
+import { validateMplusCompositionsSearch } from '@/lib/pve/mythic-plus/mplusCompositions';
 
 /** The most played Mythic+ group compositions this season (`?region&dungeon&top`) */
 export const Route = createFileRoute('/$game/$locale/pve/stats/mythic-plus/compositions')({

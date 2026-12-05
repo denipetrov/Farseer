@@ -12,19 +12,22 @@ import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import {
   MPLUS_BOARDS,
   archiveSeason,
   liveSeason,
   mplusSeasonName,
   pastSeasons,
-} from '@/lib/mplusBoard';
-import { asRepresentedSpecs, type PveRepresentationSearch } from '@/lib/pveRepresentation';
-import { representationColumns, shownSpecs } from '@/lib/representation';
-import { useSite } from '@/lib/site';
+} from '@/lib/pve/mythic-plus/mplusBoard';
+import {
+  asRepresentedSpecs,
+  type PveRepresentationSearch,
+} from '@/lib/pve/mythic-plus/pveRepresentation';
+import { representationColumns, shownSpecs } from '@/lib/stats/representation';
+import { useSite } from '@/lib/site/site';
 import type { Spec } from '@/lib/wow/specs';
-import type { TierRole } from '@/lib/wow/tierRoles';
+import type { TierRole } from '@/lib/stats/tierRoles';
 import { MplusArchiveNote } from '@/components/pve/mythic-plus/MplusArchiveNote/MplusArchiveNote';
 import { MplusSeasonInfo } from '@/components/pve/mythic-plus/MplusSeasonInfo/MplusSeasonInfo';
 import styles from './PveRepresentationPage.module.css';

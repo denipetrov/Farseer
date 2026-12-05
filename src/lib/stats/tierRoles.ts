@@ -2,7 +2,7 @@
  * The tier list's role filter (the user's design, 2026-11-27): All, DPS, Healers, Melee,
  * Ranged, Tanks. Melee and Ranged are the damage dealers of that reach.
  */
-import { resolveSpec } from './specs';
+import { resolveSpec } from '@/lib/wow/specs';
 
 export const TIER_ROLES = ['all', 'dps', 'healer', 'melee', 'ranged', 'tank'] as const;
 export type TierRole = (typeof TIER_ROLES)[number];

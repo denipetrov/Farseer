@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import styles from './HomeSection.module.css';
 
 /**

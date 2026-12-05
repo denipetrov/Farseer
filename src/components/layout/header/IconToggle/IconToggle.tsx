@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { cx } from '@/lib/cx';
+import { cx } from '@/lib/ui/cx';
 import type { IconSize } from '@/styles/iconSizes';
 import type { Faction } from '@/styles/palette';
 import styles from './IconToggle.module.css';

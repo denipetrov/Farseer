@@ -1,7 +1,7 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { useCallback, useEffect } from 'react';
-import { useSite } from '@/lib/site';
-import { gameModeOfPath, type GameMode } from '@/lib/gameMode';
+import { useSite } from '@/lib/site/site';
+import { gameModeOfPath, type GameMode } from '@/lib/site/gameMode';
 import { usePreferences } from './PreferencesProvider';
 
 /**

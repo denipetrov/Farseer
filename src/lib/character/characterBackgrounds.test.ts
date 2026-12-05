@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { characterBackgroundUrl } from './characterBackgrounds';
-import { CLASSES } from './classes';
+import { CLASSES } from '@/lib/wow/classes';
 
 describe('characterBackgroundUrl', () => {
   it('has a scene for every class', () => {

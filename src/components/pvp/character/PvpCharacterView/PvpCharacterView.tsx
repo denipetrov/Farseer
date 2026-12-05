@@ -14,15 +14,15 @@ import { RaceIcon } from '@/components/icons/RaceIcon/RaceIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { useI18n } from '@/i18n/useI18n';
-import { relativeTime } from '@/lib/relativeTime';
-import { useCooldown } from '@/lib/useCooldown';
-import { armoryUrl } from '@/lib/wow/armory';
-import { characterBackgroundUrl } from '@/lib/wow/characterBackgrounds';
+import { relativeTime } from '@/lib/ui/relativeTime';
+import { useCooldown } from '@/lib/ui/useCooldown';
+import { armoryUrl } from '@/lib/character/armory';
+import { characterBackgroundUrl } from '@/lib/character/characterBackgrounds';
 import { classColorKey } from '@/lib/wow/classes';
-import { pvpGearStats, pvpMinorStats } from '@/lib/wow/gear';
-import { blizzardGear } from '@/lib/wow/pvpCharacter';
+import { pvpGearStats, pvpMinorStats } from '@/lib/character/gear';
+import { blizzardGear } from '@/lib/pvp/pvpCharacter';
 import { CompareContext } from '@/components/compare/compareContext';
-import type { CompareSets } from '@/lib/wow/compare';
+import type { CompareSets } from '@/lib/compare/compare';
 import {
   PvpCharacterTabs,
   type Tab,

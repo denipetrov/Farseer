@@ -11,7 +11,7 @@
  * Types hold what Farseer reads (checked against Echo-Tarren Mill, 2026-12-04).
  */
 import { queryOptions } from '@tanstack/react-query';
-import type { RaidDifficulty } from '@/lib/raids';
+import type { RaidDifficulty } from '@/lib/pve/raids/raids';
 import type { MplusRunItem, MplusTalentPick } from './pve';
 import { api } from '.';
 

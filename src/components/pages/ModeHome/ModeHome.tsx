@@ -3,8 +3,8 @@ import heroUrl from '@/assets/images/backgrounds/home-hero.webp';
 import wordmarkUrl from '@/assets/images/logo/rankwarden-wordmark.svg';
 import { Page } from '@/components/pages/Page/Page';
 import { useI18n } from '@/i18n/useI18n';
-import { GAME_MODE_LABELS, type GameMode } from '@/lib/gameMode';
-import { SITE_SLOGANS } from '@/lib/slogans';
+import { GAME_MODE_LABELS, type GameMode } from '@/lib/site/gameMode';
+import { SITE_SLOGANS } from '@/lib/site/slogans';
 import styles from './ModeHome.module.css';
 
 /**

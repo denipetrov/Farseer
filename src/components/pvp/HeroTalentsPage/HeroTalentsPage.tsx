@@ -22,14 +22,14 @@ import { classSpecRoleTree } from '@/components/widgets/IconFilter/filterTrees';
 import { regionLabel } from '@/i18n/labels';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import {
   heroTalentCards,
   type ClassCard,
   type HeroTalentStatsSearch,
   type SpecCard,
-} from '@/lib/heroTalentStats';
-import { useSite } from '@/lib/site';
+} from '@/lib/pvp/heroTalentStats';
+import { useSite } from '@/lib/site/site';
 import { classColorKey } from '@/lib/wow/classes';
 import { classOfSpec } from '@/lib/wow/specs';
 import { TopSelect } from '@/components/widgets/StatsControls/StatsControls';

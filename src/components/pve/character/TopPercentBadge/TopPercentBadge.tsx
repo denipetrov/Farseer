@@ -1,7 +1,7 @@
 import { Hint } from '@/components/ui/Hint/Hint';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
+import { iconUrl } from '@/lib/assets/assets';
 import styles from './TopPercentBadge.module.css';
 
 /** The leaderboards' top-percent shields (MplusLeaderboard): gold for 0.1%, silver for 1% */

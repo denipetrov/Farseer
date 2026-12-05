@@ -13,8 +13,8 @@ import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { regionLabel } from '@/i18n/labels';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
-import { iconUrl } from '@/lib/assets';
-import { useSite } from '@/lib/site';
+import { iconUrl } from '@/lib/assets/assets';
+import { useSite } from '@/lib/site/site';
 import { RankOneCutoffs } from '@/components/pvp/RankOneCutoffs/RankOneCutoffs';
 import styles from './CutoffsPage.module.css';
 

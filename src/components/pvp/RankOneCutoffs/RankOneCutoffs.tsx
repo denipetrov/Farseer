@@ -16,13 +16,13 @@ import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Wid
 import { regionLabel, roleText } from '@/i18n/labels';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
-import { useSite } from '@/lib/site';
+import { useSite } from '@/lib/site/site';
 import { classColorKey, resolveClass } from '@/lib/wow/classes';
-import { rankForRating } from '@/lib/wow/pvpRank';
-import { ladderReward } from '@/lib/wow/pvpSeason';
+import { rankForRating } from '@/lib/pvp/pvpRank';
+import { ladderReward } from '@/lib/pvp/pvpSeason';
 import { roleKindOfSlug } from '@/lib/wow/roles';
 import { resolveSpec, type Spec } from '@/lib/wow/specs';
-import { specInRole } from '@/lib/wow/tierRoles';
+import { specInRole } from '@/lib/stats/tierRoles';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { PieRoleIcon, RolePie } from '@/components/pvp/RolePie/RolePie';
 import styles from './RankOneCutoffs.module.css';

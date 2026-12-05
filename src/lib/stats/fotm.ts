@@ -3,7 +3,7 @@ import { resolveHeroTree, type HeroTree } from '@/lib/wow/heroTalents';
 import type { Translate } from '@/i18n/messages';
 import type { GameName } from '@/i18n/useI18n';
 import { classOfSpec, resolveSpec, type Spec } from '@/lib/wow/specs';
-import { specInRole, type TierRole } from '@/lib/wow/tierRoles';
+import { specInRole, type TierRole } from './tierRoles';
 import { validateRepresentationSearch, type RepresentationSearch } from './representation';
 
 /**

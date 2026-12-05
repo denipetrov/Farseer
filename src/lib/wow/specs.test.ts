@@ -1,6 +1,6 @@
 import { SPECIALIZATIONS } from '@denipetrov/spirit-link/constants';
 import { describe, expect, it } from 'vitest';
-import { iconNames } from '@/lib/assets';
+import { iconNames } from '@/lib/assets/assets';
 import { CLASSES, resolveClass } from './classes';
 import { SPECS, classFolder, resolveSpec, specIconUrl } from './specs';
 

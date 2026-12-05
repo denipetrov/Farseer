@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent } from 'react';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { useI18n } from '@/i18n/useI18n';
-import { pageWindow } from '@/lib/pagination';
-import { typedPage } from '@/lib/pageInput';
+import { pageWindow } from '@/lib/ui/pagination';
+import { typedPage } from '@/lib/ui/pageInput';
 import styles from './Pagination.module.css';
 
 interface PaginationProps {
