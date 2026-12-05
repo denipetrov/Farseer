@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusCharactersPage } from '@/components/pve/MplusCharactersPage';
+import { MplusCharactersPage } from '@/components/pve/mythic-plus/MplusCharactersPage/MplusCharactersPage';
 import { validateMplusBoardSearch } from '@/lib/mplusBoard';
 
 /** Every character by Mythic+ score: the current season's board (`?region&class&spec&role&page`) */

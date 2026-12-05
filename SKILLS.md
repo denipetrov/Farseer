@@ -253,7 +253,7 @@ englishFallback)` looks up classes, specs, races, hero talents, affixes and dung
 - **Not translated yet:** PvP rank and honor badge names (`PvpRankIcon`, `HonorBadge`), as
   nothing shows them yet. "PvP" / "PvE" stay as they are: the mode art carries them.
 
-**The header** (`src/components/AppHeader.tsx`) is a three-column grid:
+**The header** (`src/components/layout/AppHeader/AppHeader.tsx`) is a three-column grid:
 
 - left: the logo, the language dropdown (`header/LanguageSelect`: the current code,
   `DE`, opening a list of the eight in their own names; choosing one swaps only the URL's
@@ -298,7 +298,7 @@ user rejected greyscale, glow, drop-shadow outlines and a plate behind the art a
 emblems invisible, blurry or untrue to the files. Its icon size is the CSS var
 `--toggle-icon-size` on the group, so a layout can override it.
 
-**Showing a character** (`src/components/CharacterLine.tsx`): everywhere a character is
+**Showing a character** (`src/components/character/CharacterLine/CharacterLine.tsx`): everywhere a character is
 listed (search, boards, rosters), use `<CharacterLine>`, the user's fixed order:
 
     [race] [class] [spec] [hero talent]  Name <Guild>          [faction]
@@ -318,11 +318,11 @@ listed (search, boards, rosters), use `<CharacterLine>`, the user's fixed order:
   only when the source carries a guild faction (pass `faction`; `null` = unknown). Search
   suggestions send `logo` and `faction` (Soulseeker 839629d, 8de63f6). Soulseeker caches
   suggestions in Redis per prefix, so an answer cached before a field was added lacks it
-  until the cache expires; `GuildLine` then just has no faction slot. Shared row styles: `src/components/lineParts.module.css`.
+  until the cache expires; `GuildLine` then just has no faction slot. Shared row styles: `src/components/character/lineParts.module.css`.
 - `regionName()` (`src/lib/wow/regions.ts`): `us` Americas, `eu` Europe, `kr` Korea, `tw`
   Taiwan, `cn` China. `realmLabel()` shows a realm slug as words when the data has no name.
 
-**The footer** (`src/components/AppFooter.tsx`): the logo (home of the current mode) with
+**The footer** (`src/components/layout/AppFooter/AppFooter.tsx`): the logo (home of the current mode) with
 the slogan below it, and the legal links on the right (stacked and centred at 820px and
 below).
 
@@ -367,7 +367,7 @@ below).
 - In development the TanStack devtools buttons sit over the footer's corners; they are not
   in the production build.
 
-**The left menu** (`src/components/nav/`): the current game mode's site navigation.
+**The left menu** (`src/components/layout/nav/`): the current game mode's site navigation.
 
 - **Where:** a sidebar on desktop (`Sidebar` in `__root.tsx`, 17.5rem). The column runs the
   full height down to the footer and carries the border; the menu inside (`SidebarInner`)
@@ -396,7 +396,7 @@ below).
   Shuffle, 3v3, 2v2, Battleground Blitz, Rated Battlegrounds: `PVP_BRACKETS`' order, the
   user's of 2026-11-27, also the bracket bar's; each opens its whole ladder,
   and its arrow lists every class A–Z; a class opens its whole ladder (`…/<class>/all`)
-  and its arrow its specs A–Z, like the PvE Specs; A–Z by English name from `gameOrder.ts`, shared with `pveNav`) · Stats (Spec Representation,
+  and its arrow its specs A–Z, like the PvE Specs; A–Z by English name from `src/lib/wow/gameOrder.ts`, shared with `pveNav`) · Stats (Spec Representation,
   Hero Talents, Cutoffs) · FOTM · Tier List · Archives. Links are `linkOptions(...)`, so
   every target is type-checked against the routes. Icons are single-colour SVGs given by
   their path under `icons/` (`nav/home`, `pvp/brackets/svg/2v2`, `nav/spec-representation`,
@@ -594,9 +594,9 @@ below).
   rosters or videos. Shared with the Hall of Fame (`raidParts.tsx`: `RaidTabs`, `Place`,
   `RaidGuild`, `Podium`; `RaidPicker`: expansion → raid (→ boss, `raidTree(…, withBosses)`)).
 - **Gear and talents, compact** (the user, 2026-11-30; reusable, apart from the run widget):
-  `src/components/gear/GearCompact.tsx` (a titled row of `ItemIcon`s) and
-  `src/components/talents/TalentTreeCompact.tsx` (a titled row of one tree's `TalentIcon`s),
-  sharing `compactSection.module.css`; `HoverIcon` (`src/components/HoverIcon.tsx`) is the
+  `src/components/character/gear/GearCompact/GearCompact.tsx` (a titled row of `ItemIcon`s) and
+  `src/components/character/talents/TalentTreeCompact/TalentTreeCompact.tsx` (a titled row of one tree's `TalentIcon`s),
+  sharing `compactSection.module.css`; `HoverIcon` (`src/components/ui/HoverIcon/HoverIcon.tsx`) is the
   icon with a delayed card both use.
 - **PvE character** (the user's design, 2026-12-02): `src/components/pve/character/`.
   - **One overlay for both sides:** `PvpCharacterOverlayProvider` holds `{ who, mode }`.
@@ -610,7 +610,8 @@ below).
       widget does not import the overlay (which imports the PvE view, which imports the
       run widget: a cycle).
   - **View:** `PveCharacterView` (page `/pve/character/...`, overlay h2) uses
-    `PvpCharacterView.module.css` for its header, tabs and panels, so the two views look
+    `pages/profileView.module.css` (with the PvP character and the guild) for its header,
+    tabs and panels, so the views look
     alike. Header: render in the class scene, the name in the class colour, Refresh
     (`fetchPveCharacter(..., forceRefresh)`, the same 3 s lockout), Armory, Updated (from
     `fetchedAt`), race / class / spec / hero icons, realm (REGION), guild. Tabs: Summary,
@@ -618,7 +619,7 @@ below).
     Progression, GearDetailed (`withGemIds`, render and class given), TalentTreesFull
     (`talentLoadout` class + spec + hero picks, Copy `loadout_text`, Wowhead).
   - **Loading** (the user, 2026-12-03; PvP and PvE, page, overlay and comparison columns):
-    `LoadingDots` (`src/components/LoadingDots.tsx`), a ring of 8 accent dots brightening
+    `LoadingDots` (`src/components/ui/LoadingDots/LoadingDots.tsx`), a ring of 8 accent dots brightening
     clockwise with "Loading…" (`common.loading`) under it, `role="status"`, still under
     `prefers-reduced-motion`. It replaced the grey `.skeleton` box; other widgets keep
     their skeletons. Pass `label` for other text.
@@ -629,7 +630,8 @@ below).
     14rem tall. Both modes have stats boxes on the right, level with its middle
     (`.stats { flex: 1 }`); they go under the name under a 48rem view
     (`.header:has(.stats)` wraps). The stat styles live in the shared
-    `PvpCharacterView.module.css`.
+    `pages/profileView.module.css`; the score's rise (`.gain`) in `PveCharacterView.module.css`,
+    the [CE]/[AOTC] badges (`.curve`) in `pve/raidCard.module.css`.
   - **Header stats** (the user's reference, Raider.io's, 2026-12-02): on the header's
     right, the selected season's best score (`scores.all`, its colour, its season and
     shield), then a box per raid shown: "8/8 M" (`raidProgress`), the raid name, and [CE]
@@ -704,7 +706,7 @@ below).
     - To sample the endpoint, call the app's own client in the page through Playwright
       (`await import('/src/api/index.ts')` then `api.get`). Never take the token out of
       the browser; writing it to disk is blocked.
-  - **Header** (character header styles, `PvpCharacterView.module.css`):
+  - **Header** (the profile header styles, `pages/profileView.module.css`):
     - The faction emblem in the render's box (`GuildView.module.css .crest`).
     - The name in the faction colour.
     - Realm (region), then the guild master in their class colour (a PvE character link;
@@ -774,7 +776,7 @@ true`.
     - Between the numbers and the group: the kill's spec representation
       (`GuildSpecChart inset`, from `killRepresentation`: class and spec ids).
     - The group is shown with `RunRoster`.
-  - **`RunRoster`** (`src/components/pve/RunRoster.tsx`): the run widget's party table,
+  - **`RunRoster`** (`src/components/pve/RunRoster/RunRoster.tsx`, its own `RunRoster.module.css`): the run widget's party table,
     extracted so both pages share it.
     - Props: `score` (the season score column, off for kills).
     - `RosterMember.auras` adds an "Interesting auras" row to the opened details (deduped
@@ -805,7 +807,7 @@ true`.
   - **Not in the data:** realm ranks per boss, the EU-language rank and guild crests.
     Those are left out.
 - **Character comparison** (the user's design, 2026-12-01): `/pvp/compare?a=…&b=…`
-  (`src/routes/$game/$locale/pvp/compare.tsx`, `src/components/pvp/compare/ComparePage.tsx`).
+  (`src/routes/$game/$locale/pvp/compare.tsx`, `src/components/compare/ComparePage/ComparePage.tsx`).
   It took Character's place in the PvP menu (`nav/compare`); the character pages stay.
   - **PvE too** (the user, 2026-12-04: "exactly the same"): `/pve/compare`
     (`src/routes/$game/$locale/pve/compare.tsx`), the same `ComparePage` with
@@ -842,7 +844,7 @@ true`.
       have a Compare column (`GuildCompareToggle`, raidParts.tsx; none for a guild without
       an address).
   - **Leaderboards' Compare column** is shared: `useComparePicks(mode)` and
-    `ComparePicksContext` (`src/components/widgets/comparePicks.ts`), `CompareHeading` and
+    `ComparePicksContext` (`src/components/widgets/CompareToggle/comparePicks.ts`), `CompareHeading` and
     `CompareToggle` (`CompareToggle.tsx` + css). The PvP board and the Mythic+ character
     board (full live board only, not archives; table min-width 67.5rem) use it; the second
     mark opens that mode's comparison.
@@ -944,7 +946,7 @@ true`.
     - **Summary** (the user, 2026-12-01: no side column): everything one under another,
       full width. Season Stats, Talents, Gear & Stats, then the Experience parts (Rank One
       Titles, Experience, Season History, whose seasons sit in a grid).
-    - **Section titles:** `SectionTitle` (`src/components/SectionTitle.tsx`) puts a nav
+    - **Section titles:** `SectionTitle` (`src/components/ui/SectionTitle/SectionTitle.tsx`) puts a nav
       glyph before the name: Season Stats `nav/rating`, Talents `nav/talents`, Gear
       `nav/gear` (GearDetailed too), Rank One Titles `nav/hall-of-fame`, Experience
       `nav/leaderboards`, Season History `nav/archives`.
@@ -1026,9 +1028,9 @@ previousRating` beside the rating, as a green triangle up or a red one down with
       user's reference.
   - **Detailed gear:** GearDetailed takes `render` and `classId` from this answer, so it
     skips `/pve/character`. Stats are sorted by percent, and those at 0 are left out.
-- **Detailed gear** (the user's design, 2026-11-30): `src/components/gear/GearDetailed.tsx`.
+- **Detailed gear** (the user's design, 2026-11-30): `src/components/character/gear/GearDetailed/GearDetailed.tsx`.
   `GearLoadout.tsx` switches Compact / Detailed in the run widget (one choice for the party,
-  as the talents; both switches use `src/components/ViewSwitch.tsx`). The rules live in
+  as the talents; both switches use `src/components/ui/ViewSwitch/ViewSwitch.tsx`). The rules live in
   `src/lib/wow/gear.ts` (tested).
   - **Data:** `/pve/character` (`pveCharacterQuery`) is always asked, for the render
     (`character.media.mainRaw`, 1600 × 1200 transparent, the figure centred and 60% of the
@@ -1073,7 +1075,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
   - **Layout:** the paper doll is a grid, `left . right` with weapons below and the render
     absolutely placed behind the middle; an empty off hand is left out. Under a 46rem
     container it becomes one column with the render on top.
-- **Full talent trees** (the user, 2026-11-30): `src/components/talents/TalentTreesFull.tsx`
+- **Full talent trees** (the user, 2026-11-30): `src/components/character/talents/TalentTreesFull/TalentTreesFull.tsx`
   draws the class, chosen hero and spec trees as in game; `TalentLoadout.tsx` switches
   Compact / Full tree (the run widget holds one choice for the whole party). Beside the
   switch, in both views, `CopyLoadoutButton` copies the loadout code (`exportLoadoutText`,
@@ -1189,7 +1191,7 @@ spec | role }`): the filter comes from the path, the query keeps only `region` a
   to All Characters. The heading names the filter ("Mythic+ Leaderboard · Druid · Melee
   DPS"); region tabs keep the section's route; the representation chart follows (`cls`,
   `role`). The archive versions are the same pages with `archive`.
-- **Tooltips that must work at once or on touch use `Hint`** (`src/components/Hint.tsx`, a
+- **Tooltips that must work at once or on touch use `Hint`** (`src/components/ui/Hint/Hint.tsx`, a
   `HoverCard` on hover, focus or click), not `title` (the user reported the native one as
   not working, 2026-11-29): the board's `*` (partial score, padded hit area) and the dash
   tile of a dungeon without a run (`tabStop={false}`).
@@ -1303,7 +1305,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
     the runs page's dungeon). A 404 snapshot says `rep.pveNoArchive`: DF 2 has boards but
     no counts. `/pve/spec-representation?getSeasons=true` lists the seasons counted.
 - **Order:** classes, specs and roles are A–Z by their English names (`CLASSES_AZ`,
-  `specsAz` in `gameOrder.ts`, `rolesAz` in `pveNav.ts`; the user's choice, 2026-11-26) in
+  `specsAz` and `rolesAz` in `src/lib/wow/gameOrder.ts`; the user's choice, 2026-11-26) in
   every language, so the order never moves with the language; roles read Healer, Melee
   DPS, Ranged DPS, Tank.
 - **A class row is a page** (the user, 2026-11-27, in both menus; it replaced the "All"
@@ -1312,7 +1314,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
   `…/roles/<class>/all`, PvP → `…/leaderboards/<bracket>/<class>/all` (`ALL` in
   `mplusParams.ts`; no spec or role has that slug; Soulseeker's `class=` alone). The
   `nav.allSpecs` / `nav.allRoles` labels are gone; `roles/all.png` is now the tier list's All role tab.
-- The current and archived pages share their components (`src/components/pve/`) and URL checks (`src/lib/mplusParams.ts`); the menu builds both Leaderboards from one
+- The current and archived pages share their components (`src/components/pve/mythic-plus/`) and URL checks (`src/lib/mplusParams.ts`); the menu builds both Leaderboards from one
   `leaderboardsGroup(locale, name, archive)`, archive ids prefixed `archives-`.
 
 **Widgets** (`src/components/widgets/`): the content of the pages, built one widget at a time
@@ -1349,7 +1351,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
     (PvP ladder on the bracket, M+ spec board). Empty tiers are left out.
   - **Placed:** `/pvp/tier-list?bracket=&region=` and `/pve/tier-list?region=` (standalone:
     `TierListPage` with `TierListTabs`: on PvP its brackets and the regions, on Mythic+ the regions only; neither links to the other mode (the user, 2026-11-27), from the
-    shared tab bar `components/tabBar.ts`), and on the PvP leaderboard pages between the
+    shared tab bar `components/ui/TabBar/tabBar.ts`), and on the PvP leaderboard pages between the
     bracket bar and the class filter (the user's placement), **compact** (`compact`: one header line, "Tier List ⓘ disclaimer" with 28px role icons; no season line (the page heading has it); the ⓘ opens the rules box with the season and "Updated" at its foot; 36px rows, icon-only chips (no dark chip background on the compact and mini lists, only the class-colour line under the icon: the user, 2026-11-28); it stays vertical, the user's call of 2026-11-27, so the page keeps the board in view on 1080p), following the page's bracket and region (no bracket menu of its own).
   - **PvP home** (the user, 2026-11-27): each bracket's tier list above its ladder, at its
     width (`PvpHomeBracket`: one grid cell holding both, `grid-template-rows: subgrid` over
@@ -1566,7 +1568,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
       realm, rating, wins, losses, win %, faction), no icons or trend (archived rows have
       no class, spec, race, talents or previous rating), the region from the URL (not the
       remembered live one). Names are white: no class colour in archived rows.
-  - **Rank One cutoffs** (`src/components/pvp/RankOneCutoffs.tsx`; the user's designs of
+  - **Rank One cutoffs** (`src/components/pvp/RankOneCutoffs/RankOneCutoffs.tsx`; the user's designs of
     2026-11-27): on every ladder with a title (3v3, RBG, Shuffle, Blitz: `TITLE_BRACKETS`;
     2v2 has none), **below the ladder** (the user's call: the ladder stays in view on
     1080p), and **hidden on World** (Blizzard sets cutoffs per region; the user's call). One
@@ -1601,7 +1603,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
       split need Soulseeker endpoints that don't exist.
   - **The full leaderboard pages** (`/pvp/leaderboards/<bracket>`, and `…/<class>/<spec>`) show the large widget,
     **50 rows a page**, with **page controls above and below** (`Pagination`:
-    `src/components/Pagination.tsx`; first, previous, the pages around the current one from
+    `src/components/ui/Pagination/Pagination.tsx`; first, previous, the pages around the current one from
     `pageWindow`, next, last, with the nav/page-* icons, "Page 3 of 4,000 · 265,120
     players", and a **Go to page** field: digits only, Enter or the arrow button (no "Go" text: it translates badly), out-of-range pages
     brought to the nearest end (`typedPage`, `src/lib/pageInput.ts`), emptied after the jump). No "View
@@ -1656,7 +1658,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
   apply. The page's top padding goes, so the art meets the header.
 - **`.sr-only`** (`global.css`): read by screen readers, not shown.
 
-**Back to top** (`src/components/ScrollTopButton.tsx`, in `__root.tsx`): a 48px round button
+**Back to top** (`src/components/layout/ScrollTopButton/ScrollTopButton.tsx`, in `__root.tsx`): a 48px round button
 fixed at the bottom right (desktop and mobile, clear of the phone's safe areas) with
 `nav/scroll-top.svg` drawn in the accent. It appears after 600px of scrolling, so short
 pages never show it, and is out of the tab order and hidden from screen readers until then.
@@ -1675,6 +1677,61 @@ highlighted or first entry, Escape closes then clears).
   Suggestions carry no gender (the portrait falls back to male) and no guild.
 - A choice opens `/character/$region/$realm/$name` or `/guild/$region/$realm/$name` with
   the name as Soulseeker spells it.
+
+### Where components live (`src/components/`)
+
+The user's layout (2026-12-05): **one folder per component**, holding `Name.tsx` and its
+`Name.module.css` (`ui/Hint/Hint.tsx`, `ui/Hint/Hint.module.css`). There are no barrel
+`index.ts` files, so imports name the file: `@/components/ui/Hint/Hint`. Hooks, contexts,
+helpers and styles shared by several folders sit beside those folders, at the group level
+(`pve/character/useSeasonScores.ts`, `compare/compareContext.ts`,
+`character/lineParts.module.css`). A module made of several small components keeps its
+own folder too (`pve/raids/raidParts/raidParts.tsx`).
+
+The folders are grouped by **who uses them**, and PvE's groups follow the routes:
+
+| Folder                                                           | Holds                                                                                                                                        |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout/`, `layout/header/`, `layout/nav/`                       | The app shell: `AppLayout`, `AppHeader`, `AppFooter`, `ScrollTopButton`; the header's controls and search; `SideNav` with `pveNav`/`pvpNav`  |
+| `pages/`                                                         | Page frames: `Page`, `ModeHome`, `HomeSection`, `LegalPage`, `ComingSoonPage`                                                                |
+| `ui/`                                                            | Generic building blocks that know nothing of WoW: `Hint`, `HoverCard`, `Pagination`, `ViewSwitch`, `SeasonSelect`, `TabBar`, …               |
+| `icons/`                                                         | Game icons: `GameIcon` and the class, spec, race, role, faction and hero-talent icons; `WowheadTooltip.module.css`                           |
+| `widgets/`                                                       | Widgets shared by PvP and PvE: `Widget`, `WidgetGrid`, `IconFilter` (+ `filterTrees`), `CompareToggle` (+ `comparePicks`), `SpecBarChart`, … |
+| `tier-list/`                                                     | The tier list page and widgets (PvP and PvE)                                                                                                 |
+| `compare/`                                                       | The compare page (PvP and PvE)                                                                                                               |
+| `character/`, `character/gear/`, `character/talents/`            | Parts of both character pages: links, the overlay (`PvpCharacterOverlay`, which shows every mode), gear, talents                             |
+| `pvp/`, `pvp/character/`                                         | PvP only                                                                                                                                     |
+| `pve/`                                                           | Shared by Mythic+ and raids (`RunRoster`)                                                                                                    |
+| `pve/mythic-plus/`, `pve/raids/`, `pve/guild/`, `pve/character/` | Mythic+ only, raids only, the guild page, the PvE character page                                                                             |
+
+A component goes in the narrowest group that holds every user. When a second area starts
+using it, move it up (for example `pvp/` → `widgets/`).
+
+**A component's `.module.css` is its own** (the user, 2026-12-05: each group
+self-contained). Never import another component's stylesheet. When two components share
+rules, move those rules to a group-level file in their nearest common group, or share a
+component instead. The shared files:
+
+- `pages/profileView.module.css`: the profile frame of `PvpCharacterView`,
+  `PveCharacterView` and `GuildView` (header, stats, tabs, panels, the comparison
+  subgrid). Which rows each part takes in a comparison (`[data-part='gear']` →
+  `grid-row: gear`), their spacing, and the parts whose sections are rows (mplus, raids,
+  roster) live in `ComparePage.module.css`, beside the row names they use.
+- `pve/raidCard.module.css`: a raid's progress card (the PvE character's
+  `RaidProgression`, the guild's `GuildRaids`) and the [CE]/[AOTC] badges.
+- `pve/runHeader.module.css`: a run's header and facts (`MplusRunWidget`,
+  `GuildBossKill`). The party table's rules are `RunRoster.module.css`.
+- `character/lineParts.module.css`, `character/compactSection.module.css`,
+  `icons/WowheadTooltip.module.css`: as before.
+- The stats pages' dropdowns are one component, `StatsSelect` (`widgets/StatsControls`),
+  used by `RatingSelect`, `TopSelect` and the Mythic+ compositions page. They no longer
+  share its `.select` class.
+
+Inside one group, sibling pages still share a stylesheet in places (`MplusRunsPage` uses
+`MplusCharactersPage.module.css`; `MplusCompositionsPage` uses `PveRepresentationPage`'s;
+`MplusCompositionsWidget` uses `PveRepresentationWidget`'s; `MplusTopRunsWidget` uses
+`MplusRoleWidget`'s). Relative `url()`s in CSS must be fixed when a folder moves. Plain logic with no JSX goes in `src/lib/` (for example
+`lib/wow/gameOrder.ts`, the A–Z order of classes, specs and roles).
 
 ---
 
@@ -1743,7 +1800,7 @@ Colours are defined in three layers. Don't skip one.
 
 When you add a colour, put it in the palette and in `tokens.css` (the test keeps them
 together), then use the variable. Shared layout pieces are `Page`, `PageTitle`, `Panel` and
-`Muted` in `src/components/Page.tsx`; widgets use `WidgetGrid` and `Widget`.
+`Muted` in `src/components/pages/Page/Page.tsx`; widgets use `WidgetGrid` and `Widget`.
 
 ### Assets and asset styles
 
@@ -1872,7 +1929,7 @@ README. `src/assets/README.md` has the rules. The key concept:
   - Every icon is now `.png`; the asset glob still accepts jpg/jpeg/svg/webp.
 
 - **Icon sizes are shared across families.** Every game icon renders through
-  `<GameIcon>` (`src/components/GameIcon.tsx`) at one of three sizes from
+  `<GameIcon>` (`src/components/icons/GameIcon/GameIcon.tsx`) at one of three sizes from
   `src/styles/iconSizes.ts` (also the CSS vars `--icon-size-*`):
   - `sm` 24px, inline with text (default);
   - `md` 40px, inside clickable filter pickers; the button adds padding to reach a 48px hit target;

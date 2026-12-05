@@ -1,0 +1,43 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { mplusSeasonsQuery } from '@/api/pve';
+import { WidgetFooter, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
+import { useI18n } from '@/i18n/useI18n';
+import { liveSeason } from '@/lib/mplusBoard';
+import { useSite } from '@/lib/site';
+import { MplusRunsBoard } from '@/components/pve/mythic-plus/MplusRunsBoard/MplusRunsBoard';
+import styles from '@/components/pve/mythic-plus/MplusRoleWidget/MplusRoleWidget.module.css';
+
+/**
+ * The PvE home's "Top Timed Mythic+ Runs" (the user's example, 2026-11-28): the World's top
+ * five runs this season (the runs board, compact: rank, dungeon, level, the five names),
+ * and a link to the full board.
+ */
+export function MplusTopRunsWidget() {
+  const { t } = useI18n();
+  const site = useSite();
+  const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, 'world');
+  return (
+    <MplusRunsBoard
+      size="compact"
+      region="world"
+      dungeons={season?.dungeons ?? []}
+      label={t('runs.topTitle')}
+      header={
+        <WidgetHeader>
+          <WidgetTitle>{t('runs.topTitle')}</WidgetTitle>
+        </WidgetHeader>
+      }
+      footer={
+        <WidgetFooter>
+          <span className={styles.fullLink}>
+            <Link to="/$game/$locale/pve/mythic-plus/runs" params={site}>
+              {t('widget.viewFullLeaderboard')}
+              <span aria-hidden>→</span>
+            </Link>
+          </span>
+        </WidgetFooter>
+      }
+    />
+  );
+}

@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { isPvpBracket } from '@/api/pvp';
-import { PvpLeaderboardPage } from '@/components/pvp/PvpLeaderboardPage';
+import { PvpLeaderboardPage } from '@/components/pvp/PvpLeaderboardPage/PvpLeaderboardPage';
 import { validateLeaderboardSearch } from '@/lib/leaderboardSearch';
 
 /** One PvP ladder family: `/<game>/<lang>/pvp/leaderboards/2v2`, `3v3`, `shuffle`, `blitz`, `rbg`. */

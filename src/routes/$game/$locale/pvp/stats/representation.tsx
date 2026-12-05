@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { RepresentationPage } from '@/components/pvp/RepresentationPage';
+import { RepresentationPage } from '@/components/pvp/RepresentationPage/RepresentationPage';
 import { validateRepresentationSearch } from '@/lib/representation';
 
 /** PvP Stats → Spec Representation (`?bracket&region&rating&role&day`) */

@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { raidsQuery } from '@/api/pve';
-import { RaidRankingsPage } from '@/components/pve/RaidRankingsPage';
+import { RaidRankingsPage } from '@/components/pve/raids/RaidRankingsPage/RaidRankingsPage';
 import { validateRaidRankingsSearch } from '@/lib/raids';
 
 /** A raid's guild rankings: `…/pve/raids/<raid slug>/bosses` (`?region&difficulty&page`) */

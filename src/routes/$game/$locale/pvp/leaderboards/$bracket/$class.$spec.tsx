@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { isPvpBracket } from '@/api/pvp';
-import { PvpLeaderboardPage } from '@/components/pvp/PvpLeaderboardPage';
+import { PvpLeaderboardPage } from '@/components/pvp/PvpLeaderboardPage/PvpLeaderboardPage';
 import { validateLeaderboardSearch } from '@/lib/leaderboardSearch';
 import { isSpecParams } from '@/lib/mplusParams';
 

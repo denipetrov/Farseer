@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PveRepresentationPage } from '@/components/pve/PveRepresentationPage';
+import { PveRepresentationPage } from '@/components/pve/mythic-plus/PveRepresentationPage/PveRepresentationPage';
 import { validateArchiveSearch } from '@/lib/mplusParams';
 import { validatePveRepresentationSearch } from '@/lib/pveRepresentation';
 

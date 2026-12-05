@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { MplusCharactersPage } from '@/components/pve/MplusCharactersPage';
+import { MplusCharactersPage } from '@/components/pve/mythic-plus/MplusCharactersPage/MplusCharactersPage';
 import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/mplusBoard';
 import { isSpecParams, validateArchiveSearch } from '@/lib/mplusParams';
 

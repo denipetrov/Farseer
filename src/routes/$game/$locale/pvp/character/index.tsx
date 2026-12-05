@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { currentSeasonQuery, leaderboardQuery } from '@/api/pvp';
-import { Muted, Page, Panel } from '@/components/Page';
+import { Muted, Page, Panel } from '@/components/pages/Page/Page';
 import { useI18n } from '@/i18n/useI18n';
 import { readPreferences } from '@/preferences/storage';
 

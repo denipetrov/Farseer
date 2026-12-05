@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PVP_BOARDS, isPvpBracket, type PvpBoard, type PvpBracket } from '@/api/pvp';
-import { TierListPage } from '@/components/tierList/TierListPage';
-import { PvpTierList } from '@/components/widgets/TierLists';
+import { TierListPage } from '@/components/tier-list/TierListPage/TierListPage';
+import { PvpTierList } from '@/components/tier-list/TierLists/TierLists';
 
 /** `?bracket=` (Solo Shuffle when absent) and `?region=` (World when absent) */
 interface TierListSearch {

@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { Page } from '@/components/Page';
-import { PveCharacterView } from '@/components/pve/character/PveCharacterView';
+import { Page } from '@/components/pages/Page/Page';
+import { PveCharacterView } from '@/components/pve/character/PveCharacterView/PveCharacterView';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 
 /**

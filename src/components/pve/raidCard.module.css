@@ -1,0 +1,228 @@
+/*
+ * A raid's progress card, shared by the PvE character's Raid Progression and the guild's
+ * (GuildRaids); the user's reference, Raider.io's: a raid's name over the column names, then
+ * a row per difficulty that opens to its bosses. Every row shares the columns: name,
+ * progress, latest kill, kills. Narrow, the latest kill goes.
+ */
+.raids {
+  --cols: minmax(0, 1fr) 6.5rem 9rem 4.5rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* The tier's raids can make a long option: the select never wider than the widget */
+.picker {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.picker > select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border-muted);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/*
+ * Each raid sizes its own columns (narrow, the latest kill goes): the raid the container, not
+ * the widget, which the comparison makes a subgrid and a subgrid cannot be one
+ */
+.raid {
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+}
+
+.raidHead,
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
+.raidHead {
+  background: var(--color-bg-sunken);
+}
+
+/* The icon beside the name; the name and its [CE] [AOTC] wrap beside it */
+.raidName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.raidTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-width: 0;
+}
+
+.column {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+/*
+ * Cutting Edge in the Rank 1 colour, Ahead of the Curve in the Gladiator's: on the cards and in
+ * the PvE character's and the guild's headers
+ */
+.curve {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  cursor: help;
+}
+
+.curve[data-kind='ce'] {
+  color: var(--color-rank-rank-one);
+}
+
+.curve[data-kind='aotc'] {
+  color: var(--color-rank-gladiator);
+}
+
+.difficulty + .difficulty,
+.raidHead + .difficulty,
+.raidHead + .none {
+  border-top: 1px solid var(--color-border-muted);
+}
+
+/* The difficulty's row opens its bosses; its own chevron in place of the marker */
+.difficulty > summary {
+  list-style: none;
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+
+.difficulty > summary::-webkit-details-marker {
+  display: none;
+}
+
+.difficulty > summary:hover {
+  background: var(--color-surface-hover);
+}
+
+.difficulty > summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.chevron {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-block: 5px solid transparent;
+  border-left: 7px solid currentColor;
+  transition: transform 0.15s ease;
+}
+
+.difficulty[open] .chevron {
+  transform: rotate(90deg);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-text-highlight);
+}
+
+.bossName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* "7/8 M" in a framed box, as the header's stats */
+.progress {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-highlight);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bosses {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bosses > .row {
+  padding-left: calc(var(--space-4) + var(--space-6));
+  border-top: 1px solid var(--color-border-muted);
+}
+
+/* A boss has no progress of its own: its name takes that column too */
+.bosses > .row > .name {
+  grid-column: span 2;
+}
+
+/* A boss not killed on the difficulty: its name and numbers muted (the art as it is) */
+.bosses > .row:not([data-killed]) .name,
+.bosses > .row:not([data-killed]) .cell {
+  color: var(--color-text-muted);
+}
+
+.none {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-muted);
+}
+
+@container (max-width: 34rem) {
+  .raidHead,
+  .row {
+    --cols: minmax(0, 1fr) 5.5rem 3.5rem;
+  }
+
+  [data-col='latest'] {
+    display: none;
+  }
+
+  .raidName {
+    font-size: var(--font-size-md);
+  }
+
+  .bosses > .row {
+    padding-left: var(--space-4);
+  }
+}

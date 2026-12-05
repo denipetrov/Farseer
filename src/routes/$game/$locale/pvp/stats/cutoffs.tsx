@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { isCutoffRegion, isTitleBracket, type CutoffRegion, type TitleBracket } from '@/api/pvp';
-import { CutoffsPage } from '@/components/pvp/CutoffsPage';
+import { CutoffsPage } from '@/components/pvp/CutoffsPage/CutoffsPage';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 
 /** `?bracket=` (Solo Shuffle when absent) and `?region=` (no World: cutoffs are per region) */

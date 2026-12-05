@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ModeHome } from '@/components/ModeHome';
-import { PvpHomeBracket } from '@/components/pvp/PvpHomeBracket';
-import { WidgetGrid } from '@/components/widgets/WidgetGrid';
+import { ModeHome } from '@/components/pages/ModeHome/ModeHome';
+import { PvpHomeBracket } from '@/components/pvp/PvpHomeBracket/PvpHomeBracket';
+import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 
 /**
  * The PvP home (the user's layout, 2026-11-26): Solo Shuffle and 3v3 as medium boards, then

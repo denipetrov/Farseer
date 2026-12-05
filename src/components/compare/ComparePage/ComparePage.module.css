@@ -1,0 +1,245 @@
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-2xl);
+}
+
+.intro {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+/* PvE: Characters or Guilds, over the boxes */
+.kind {
+  margin-bottom: var(--space-3);
+}
+
+/* A box per side, side by side (stacked on a phone) */
+.pickers,
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.pickerLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The character chosen: its name, realm and a button to change it, as tall as the box */
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+}
+
+.chosenName {
+  color: var(--color-text-highlight);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.change {
+  margin-left: auto;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.change:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-highlight);
+}
+
+.change:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* One tab bar for both sides */
+.tabs {
+  margin: var(--space-6) 0 var(--space-4);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border-muted);
+}
+
+/*
+ * The two sides share their rows (the user, 2026-12-01: each section starts and ends level on
+ * both): the header; Season Stats' title and a row per bracket (Shuffle, 3v3, 2v2, Blitz,
+ * RBG); Talents; Gear & Stats' title, stats, smaller stats, four rows of cards, the render
+ * and a row per slot (Head … Trinket 2, Main Hand, Off Hand: 18); Rank One Titles, Experience and Season History. Each side's view is a subgrid of
+ * these rows (pages/profileView.module.css); a row empty on both sides takes no room.
+ */
+@media (min-width: 821px) {
+  .columns {
+    grid-template-rows:
+      [header-start] auto
+      [header-end ratings-start] repeat(6, auto)
+      [ratings-end talents-start] auto
+      [talents-end gear-start] repeat(26, auto)
+      [gear-end experience-start] repeat(3, auto)
+      [experience-end];
+    row-gap: 0;
+  }
+
+  /*
+   * The PvE comparison's rows (the user, 2026-12-04): the header; Mythic+ Progression and Raid
+   * Progression; the gear's 26 (as PvP); the talents. Mythic+ takes four: its title, scores,
+   * ranks and runs, so the runs start level when one side has more role rows in its ranks
+   * (the user, 2026-12-04). Raids take eight: the title and its tier's raids (at most seven), a
+   * row each, so each raid starts level whatever the other side's opened or killed.
+   */
+  .columns[data-mode='pve'] {
+    grid-template-rows:
+      [header-start] auto
+      [header-end mplus-start] repeat(4, auto)
+      [mplus-end raids-start] repeat(8, auto)
+      [raids-end gear-start] repeat(26, auto)
+      [gear-end talents-start] auto
+      [talents-end];
+  }
+
+  /*
+   * The guild comparison's rows (the user, 2026-12-04): the header; Raid Progression's title
+   * and its expansion's raids, a row each (ten: an expansion has had at most nine), so each
+   * raid starts level on both sides; the roster's title, chart, table and pages. One tab
+   * shows at a time: the other's rows are empty and take no room.
+   */
+  .columns[data-mode='guild'] {
+    grid-template-rows:
+      [header-start] auto
+      [header-end raids-start] repeat(10, auto)
+      [raids-end roster-start] repeat(4, auto)
+      [roster-end];
+  }
+
+  .column {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+
+  .column > .empty {
+    grid-row: header / experience;
+    align-self: start;
+  }
+
+  .columns[data-mode='pve'] .column > .empty {
+    grid-row: header / talents;
+  }
+
+  .columns[data-mode='guild'] .column > .empty {
+    grid-row: header / roster;
+  }
+
+  /*
+   * Each view's parts (`data-part`, a subgrid each: pages/profileView.module.css) in their
+   * rows, spaced by margins: the last of each mode has none
+   */
+  .column [data-comparing] [data-part] {
+    margin-bottom: var(--space-4);
+  }
+
+  .column [data-comparing] [data-part='ratings'] {
+    grid-row: ratings;
+  }
+
+  .column [data-comparing] [data-part='mplus'] {
+    grid-row: mplus;
+  }
+
+  .column [data-comparing] [data-part='raids'] {
+    grid-row: raids;
+  }
+
+  .column [data-comparing] [data-part='roster'] {
+    grid-row: roster;
+    margin-bottom: 0;
+  }
+
+  .column [data-comparing] [data-part='talents'] {
+    grid-row: talents;
+  }
+
+  .column [data-comparing] [data-part='gear'] {
+    grid-row: gear;
+  }
+
+  .column [data-comparing] [data-part='experience'] {
+    grid-row: experience;
+    margin-bottom: 0;
+  }
+
+  /*
+   * Mythic+ Progression's title, scores, ranks and runs, Raid Progression's title and each
+   * raid, the roster's title, chart, table and pages: a row each. Spaced by margins, not a
+   * gap: a row neither side fills (a tier of fewer raids) then takes no room at all.
+   */
+  .column [data-comparing] [data-part='mplus'] > section,
+  .column [data-comparing] [data-part='raids'] > section,
+  .column [data-comparing] [data-part='roster'] > section {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    /* One column, the section's width: never its widest content's (a raid's select) */
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0;
+  }
+
+  .column [data-comparing] [data-part='mplus'] > section > * + *,
+  .column [data-comparing] [data-part='raids'] > section > * + *,
+  .column [data-comparing] [data-part='roster'] > section > * + * {
+    margin-top: var(--space-4);
+  }
+}
+
+/* Each side scrolls with the page; its header stays at the top (pages/profileView.module.css) */
+.column {
+  min-width: 0;
+}
+
+.empty {
+  margin: var(--space-6) 0;
+  padding: var(--space-8) var(--space-4);
+  border: 1px dashed var(--color-border-muted);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 820px) {
+  .pickers,
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

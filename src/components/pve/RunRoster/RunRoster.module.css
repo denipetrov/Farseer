@@ -1,0 +1,213 @@
+/* The party's table (RunRoster): a row per player, opening to their gear and talents */
+/* A positioned box: what is placed absolutely inside (screen-reader text) scrolls with it */
+/* A container, so an opened row's contents can keep to the width shown (.detailsBody) */
+.scroll {
+  position: relative;
+  overflow-x: auto;
+  container-type: inline-size;
+}
+
+.table {
+  width: 100%;
+  min-width: 62rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-trim-muted);
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.row:hover > td,
+.row[data-open] > td {
+  background: var(--color-surface-raised);
+}
+
+.colToggle {
+  width: 2.5rem;
+}
+
+/* Opens and closes a row: a triangle, pointing down when open */
+.toggle {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.toggle::before {
+  display: block;
+  width: 0;
+  height: 0;
+  margin: auto;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--color-text-muted);
+  transition: transform var(--transition-fast);
+  content: '';
+}
+
+.toggle[aria-expanded='true']::before {
+  transform: rotate(90deg);
+}
+
+.toggle:hover::before {
+  border-left-color: var(--color-text-highlight);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+}
+
+/*
+ * The role's icon, centred in its cell: an image on the text's baseline would sit low (the
+ * room under the baseline below it)
+ */
+.colRole > img {
+  display: block;
+  margin: 0 auto;
+}
+
+.colPlayer {
+  text-align: left !important;
+}
+
+/* A flex box of its own, not inline: inline, it rode the line box above the row's middle */
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.name {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.name:hover {
+  text-decoration: underline;
+}
+
+.icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+/*
+ * A talent summary: four icons at most, on one line (the user, 2026-12-04: they wrapped 3 + 1
+ * when the table was tight, its column shrunk to one icon's width). The board scrolls instead.
+ */
+.table td.colTalents {
+  width: calc(4 * 34px + 3 * 4px + 2 * var(--space-2));
+  white-space: nowrap;
+}
+
+.colTalents > .icons {
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+
+.pieces {
+  margin-right: 2px;
+  color: var(--color-text);
+}
+
+.score {
+  color: var(--color-text-highlight);
+  font-weight: 700;
+}
+
+/* The loadout on Wowhead: the PvP boards' button (LeaderboardWidget.module.css .talentButton) */
+.loadout {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-muted);
+  vertical-align: middle;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+a.loadout:hover {
+  border-color: var(--color-trim);
+  color: var(--color-accent-strong);
+}
+
+a.loadout:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.loadout[aria-disabled] {
+  border-style: dashed;
+  color: var(--color-text-subtle);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* An opened row: its gear and its three talent trees (GearCompact, TalentTreeCompact) */
+.details > td {
+  padding: 0;
+  background: var(--color-bg);
+  white-space: normal;
+}
+
+/*
+ * An opened row's contents: as wide as the board shown, held at its left while the board
+ * scrolls sideways (on a phone the gear and talent trees fit the screen, not the table)
+ */
+.detailsBody {
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+  width: 100cqi;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* A raid kill's notable auras (RunRoster): a small title over a centred row of icons */
+.auras {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.aurasTitle {
+  margin: 0;
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.auraIcons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}

@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { raidsQuery } from '@/api/pve';
-import { RaidHallOfFamePage } from '@/components/pve/RaidHallOfFamePage';
+import { RaidHallOfFamePage } from '@/components/pve/raids/RaidHallOfFamePage/RaidHallOfFamePage';
 import { validateRaidSearch } from '@/lib/raids';
 
 /** A raid's Hall of Fame: `…/pve/raids/<raid slug>/hall-of-fame` (`?region&difficulty`) */

@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { raidsQuery } from '@/api/pve';
-import { HomeSection } from '@/components/HomeSection';
-import { ModeHome } from '@/components/ModeHome';
-import { MplusCompositionsWidget } from '@/components/pve/MplusCompositionsWidget';
-import { MplusTopRunsWidget } from '@/components/pve/MplusTopRunsWidget';
-import { PveHomeRole } from '@/components/pve/PveHomeRole';
-import { RaidHallWidget } from '@/components/pve/RaidHallWidget';
-import { RaidRankingsGroup } from '@/components/pve/RaidRankingsWidget';
-import { WidgetGrid } from '@/components/widgets/WidgetGrid';
+import { HomeSection } from '@/components/pages/HomeSection/HomeSection';
+import { ModeHome } from '@/components/pages/ModeHome/ModeHome';
+import { MplusCompositionsWidget } from '@/components/pve/mythic-plus/MplusCompositionsWidget/MplusCompositionsWidget';
+import { MplusTopRunsWidget } from '@/components/pve/mythic-plus/MplusTopRunsWidget/MplusTopRunsWidget';
+import { PveHomeRole } from '@/components/pve/mythic-plus/PveHomeRole/PveHomeRole';
+import { RaidHallWidget } from '@/components/pve/raids/RaidHallWidget/RaidHallWidget';
+import { RaidRankingsGroup } from '@/components/pve/raids/RaidRankingsWidget/RaidRankingsWidget';
+import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { useI18n } from '@/i18n/useI18n';
 import { currentExpansionRaids } from '@/lib/raids';
 

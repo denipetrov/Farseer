@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusRunsPage } from '@/components/pve/MplusRunsPage';
+import { MplusRunsPage } from '@/components/pve/mythic-plus/MplusRunsPage/MplusRunsPage';
 import { validateMplusRunsSearch } from '@/lib/mplusRuns';
 
 /** The best timed runs: the current season's board (`?region&dungeon&page`) */

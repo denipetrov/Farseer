@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { MplusRunPage } from '@/components/pve/MplusRunPage';
+import { MplusRunPage } from '@/components/pve/mythic-plus/MplusRunPage/MplusRunPage';
 import { validateArchiveSearch } from '@/lib/mplusParams';
 
 /** One Mythic+ run: `…/pve/mythic-plus/run/<keystone run id>?season=<slug>` */

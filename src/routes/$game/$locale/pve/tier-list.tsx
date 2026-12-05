@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { PveBoard } from '@/api/pve';
 import { PVE_TIER_REGIONS } from '@/api/tierList';
-import { TierListPage } from '@/components/tierList/TierListPage';
-import { PveTierList } from '@/components/widgets/TierLists';
+import { TierListPage } from '@/components/tier-list/TierListPage/TierListPage';
+import { PveTierList } from '@/components/tier-list/TierLists/TierLists';
 
 /** `?region=`: World when absent */
 interface TierListSearch {

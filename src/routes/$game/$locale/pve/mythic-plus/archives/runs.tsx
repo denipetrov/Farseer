@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusRunsPage } from '@/components/pve/MplusRunsPage';
+import { MplusRunsPage } from '@/components/pve/mythic-plus/MplusRunsPage/MplusRunsPage';
 import { validateArchiveSearch } from '@/lib/mplusParams';
 import { validateMplusRunsSearch } from '@/lib/mplusRuns';
 

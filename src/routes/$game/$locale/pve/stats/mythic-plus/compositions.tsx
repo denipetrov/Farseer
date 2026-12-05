@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { MplusCompositionsPage } from '@/components/pve/MplusCompositionsPage';
+import { MplusCompositionsPage } from '@/components/pve/mythic-plus/MplusCompositionsPage/MplusCompositionsPage';
 import { validateMplusCompositionsSearch } from '@/lib/mplusCompositions';
 
 /** The most played Mythic+ group compositions this season (`?region&dungeon&top`) */

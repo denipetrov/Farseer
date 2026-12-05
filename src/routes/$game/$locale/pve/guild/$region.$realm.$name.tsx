@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { Page } from '@/components/Page';
-import { GuildView } from '@/components/pve/guild/GuildView';
+import { Page } from '@/components/pages/Page/Page';
+import { GuildView } from '@/components/pve/guild/GuildView/GuildView';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 
 /**

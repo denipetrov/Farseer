@@ -109,7 +109,9 @@ FARSEER_HELM_ARGS="--set image.repository=farseer --set imagePullSecrets=null --
 src/
   api/          HTTP client and query client; Soulseeker endpoints go here
   assets/       imported static files: icons/, images/, fonts/ (see its README)
-  components/   shared UI components
+  components/   one folder per component (Name.tsx + Name.module.css), grouped by
+                who uses them: layout/ pages/ ui/ icons/ widgets/ tier-list/
+                compare/ character/ pvp/ pve/{mythic-plus,raids,guild,character}/
   preferences/  localStorage-backed user preferences (faction, ...)
   routes/       TanStack Router file routes (routeTree.gen.ts is generated)
   styles/       palette, CSS-variable tokens, global styles

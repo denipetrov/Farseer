@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { HeroTalentsPage } from '@/components/pvp/HeroTalentsPage';
+import { HeroTalentsPage } from '@/components/pvp/HeroTalentsPage/HeroTalentsPage';
 import { validateHeroTalentStatsSearch } from '@/lib/heroTalentStats';
 
 /** PvP Stats → Hero Talents (`?bracket&region&top&class&spec&role`) */

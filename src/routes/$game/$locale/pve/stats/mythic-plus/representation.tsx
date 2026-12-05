@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PveRepresentationPage } from '@/components/pve/PveRepresentationPage';
+import { PveRepresentationPage } from '@/components/pve/mythic-plus/PveRepresentationPage/PveRepresentationPage';
 import { validatePveRepresentationSearch } from '@/lib/pveRepresentation';
 
 /** Which specs are played in Mythic+, and how much (`?region&dungeon&role`) */

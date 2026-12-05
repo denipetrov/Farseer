@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { ArchivesPage } from '@/components/pvp/ArchivesPage';
+import { ArchivesPage } from '@/components/pvp/ArchivesPage/ArchivesPage';
 import { validateArchiveSearch } from '@/lib/archive';
 
 /** PvP Archives: a finished season's ladder (`?season&bracket&role&region&page`) */

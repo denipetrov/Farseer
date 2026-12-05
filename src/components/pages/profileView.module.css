@@ -1,0 +1,326 @@
+/*
+ * A profile page's frame (PvpCharacterView, PveCharacterView, GuildView): the header (the
+ * render or crest, the name, its lines and stats), the tabs and the panels. In a comparison,
+ * the view and its parts are subgrids of ComparePage's rows; ComparePage places each part.
+ */
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  container-type: inline-size;
+}
+
+/* Header: the render in its class's scene, then the name and its lines */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/*
+ * The render: square, as tall as the header (the lines beside it grew taller than its 9rem:
+ * the user saw it fall short, 2026-12-02), never under 9rem
+ */
+.portrait {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  min-width: 9rem;
+  min-height: 9rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-sunken);
+}
+
+.portrait[data-scene] {
+  background: var(--color-bg-sunken) var(--scene) center 40% / cover no-repeat;
+}
+
+/* The figure is the middle of Blizzard's 1600 × 1200 render, 60% of its height */
+.portrait > img {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  height: 150%;
+  transform: translate(-50%, -48%);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.actions > button,
+.actions > a {
+  min-height: 32px;
+  padding: 2px var(--space-3);
+  border: 1px solid var(--color-border-muted);
+  font-size: var(--font-size-sm);
+}
+
+.actions > button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.actions > button[data-state='failed'] {
+  color: var(--color-danger);
+}
+
+/* Copy link, a moment after a click: "Link copied", underlined green (as the talent Copy) */
+.actions > button[data-state='copied'] {
+  box-shadow: inset 0 -2px 0 var(--color-success);
+  color: var(--color-text-highlight);
+}
+
+.updated {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  color: var(--color-text);
+}
+
+.icons {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.guild[data-guild-faction='alliance'] {
+  color: var(--color-alliance-text);
+}
+
+.guild[data-guild-faction='horde'] {
+  color: var(--color-horde-text);
+}
+
+/* Tabs on the left, PvP / PvE on the right */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border-muted);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.panel {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@container (max-width: 36rem) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .portrait {
+    align-self: stretch;
+    width: 100%;
+    height: 14rem;
+    aspect-ratio: auto;
+  }
+
+  .name {
+    font-size: var(--font-size-xl);
+  }
+}
+
+.message {
+  margin: var(--space-6) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/*
+ * In a comparison: the header stays under the site's header while the column scrolls (the
+ * user, 2026-12-01), compact, on the page's background so what scrolls under it is hidden
+ */
+.view[data-comparing] .header {
+  position: sticky;
+  flex-direction: row;
+  align-items: center;
+  top: var(--header-height, 90px);
+  z-index: 3;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  background: var(--color-bg);
+}
+
+/*
+ * The stats (honor, PvE's score and raids) under the name and its lines, from the left, and
+ * the render as tall as all of them (the user, 2026-12-04: beside the name they crammed a
+ * half page; not under the render). A grid: the render in the first column over both rows.
+ * The columns turn container sizing off for their subgrid, so the 48rem rule below never
+ * applies here.
+ */
+.view[data-comparing] .header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+/*
+ * A fixed width, as tall as the rows (a square would take its width from the rows' height,
+ * which the grid sizes from that width: it blew up); the figure scales with the height
+ */
+.view[data-comparing] .portrait {
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  width: 12rem;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.view[data-comparing] .stats {
+  grid-column: 2;
+  justify-content: flex-start;
+}
+
+.view[data-comparing] .name {
+  font-size: var(--font-size-xl);
+}
+
+/*
+ * A comparison, side by side (the user, 2026-12-01: sections start and end level): the view is
+ * a subgrid of ComparePage's rows, and each part takes its own rows there, so a part as tall
+ * on one side as the other is (one played more brackets, wears more gems…) keeps both level.
+ * Not on a phone, where the sides stack.
+ */
+@media (min-width: 821px) {
+  /*
+   * Not a size container here: containment makes an element its own layout, which a subgrid
+   * cannot be (its rows came out as "none", every part in one row)
+   */
+  .view[data-comparing] {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    container-type: normal;
+  }
+
+  .view[data-comparing] .header {
+    grid-row: header;
+    align-self: start;
+    margin-bottom: var(--space-4);
+  }
+
+  .view[data-comparing] .body {
+    display: contents;
+  }
+
+  /* Each part a subgrid of the rows ComparePage gives it (its spacing ComparePage's too) */
+  .view[data-comparing] [data-part] {
+    display: grid;
+    grid-template-rows: subgrid;
+    align-content: start;
+  }
+}
+
+/*
+ * The header's right side (the user's reference, both modes): a value in a framed box over
+ * its name and note. PvE: the best Mythic+ score and each raid shown; PvP: honor level and
+ * honorable kills.
+ */
+.stats {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 6rem;
+  text-align: center;
+}
+
+.statValue {
+  padding: 2px var(--space-3);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  color: var(--score, var(--color-text-highlight));
+  font-size: var(--font-size-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.statName {
+  max-width: 8.5rem;
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.statNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/*
+ * The stats on the header's right, level with the middle of the render and the lines beside
+ * it (the user, 2026-12-02); under a phone's width, a row of their own under the name
+ */
+
+@container (max-width: 48rem) {
+  .header:has(.stats) {
+    flex-wrap: wrap;
+  }
+
+  .stats {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}

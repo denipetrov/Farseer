@@ -1,0 +1,34 @@
+/* One Mythic+ run's own parts; its header is pve/runHeader.module.css, its party RunRoster */
+/* Inside a board: the run's own page, at the header's top right */
+.permalink {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-accent-strong);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.permalink:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+/* Under the timer in the success green, over it in the danger red */
+.pace {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.pace[data-timed] {
+  color: var(--color-success);
+}
+
+.skeleton {
+  height: 520px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
