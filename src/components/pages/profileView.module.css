@@ -250,9 +250,14 @@
   }
 
   /* Each part a subgrid of the rows ComparePage gives it (its spacing ComparePage's too) */
+  /*
+   * One column, the panel's width: never its widest content's (a Season Stats row with Highest
+   * took 626px of a 608px panel and ran out of it, the user, 2026-12-05)
+   */
   .view[data-comparing] [data-part] {
     display: grid;
     grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
   }
 }

@@ -908,7 +908,11 @@ true`.
       its row on both sides (the user, 2026-12-01).
     - **Season Stats:** a row's facts (Rank, Win - Loss, Highest) stay on one line
       (`white-space: nowrap`). They go under the rating below a 44rem container, and on
-      the comparison under a 1600px window (the views there are no size containers).
+      the comparison under a 1600px window (the views there are no size containers). From
+      1600px the comparison's row is a wrapping flex row: one line when it fits, else the
+      facts take a line of their own (a 3v3 row with a change and Highest needed 626px of a
+      574px half, the user, 2026-12-05). Each compare part is one `minmax(0, 1fr)` column
+      (`pages/profileView.module.css`), so content can never widen a part past its panel.
     - **Spec tabs:** in spec id order on every page, so both sides' tabs line up.
     - **PvP talents** (the user, 2026-12-01): compared by talent id, not by slot
       (`CompareSets.pvpTalents`, per spec; `pvpTalentsFor` falls back to the other's

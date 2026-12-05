@@ -208,6 +208,28 @@
   }
 }
 
+/*
+ * A comparison from 1600px: one line when it fits, as the grid above lays it out; a row that
+ * does not (3v3's change and Highest took 626px of a 574px half, the user, 2026-12-05) puts
+ * its facts on a line of their own instead of running out of its panel
+ */
+@media (min-width: 1600px) {
+  :global([data-comparing]) .row {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  :global([data-comparing]) .label {
+    flex: none;
+    width: 7rem;
+  }
+
+  :global([data-comparing]) .facts {
+    margin-left: auto;
+  }
+}
+
 /* Within Rank 1 range: the emblem as it is, an "i" on its corner with the note on hover */
 .rankOne {
   position: relative;
