@@ -65,6 +65,7 @@ export interface PveNavInput {
  * - Raids: every raid in the catalogue grouped by expansion (the newest one open), each with
  *   its Hall of Fame and Boss Rankings (every boss). No Guild link (the user, 2026-12-04:
  *   it added nothing; guilds are found by the search and on the raid boards).
+ * - News (Blizzard's forum posts) at the bottom (the user, 2026-12-06).
  * Page addresses did not move: Character is `/pve/character`, Stats `/pve/stats/mythic-plus/…`.
  */
 export function pveNav({ site, name, names, raids }: PveNavInput): NavItem[] {
@@ -84,6 +85,12 @@ export function pveNav({ site, name, names, raids }: PveNavInput): NavItem[] {
     },
     mythicPlusGroup(site, name),
     raidsGroup(site, names, raids),
+    {
+      id: 'news',
+      label: 'nav.news',
+      icon: 'nav/news',
+      link: linkOptions({ to: '/$game/$locale/pve/news', params: site }),
+    },
   ];
 }
 

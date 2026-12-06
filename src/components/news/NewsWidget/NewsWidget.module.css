@@ -1,0 +1,88 @@
+/*
+ * The home's News: topics two a row (one on a narrow widget), each its forum's icon, then its
+ * title over its forum, authors and time, split by hairlines as the user's reference
+ */
+.all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent-strong);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.all:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The forum's icon, then the title over the meta line */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-muted);
+  /* The hairline between the two columns: each item's left edge, under the first column's */
+  box-shadow: -1px 0 0 var(--color-border-muted);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--color-text-highlight);
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.skeleton {
+  height: 12rem;
+  background: var(--color-surface-raised);
+  opacity: 0.5;
+}

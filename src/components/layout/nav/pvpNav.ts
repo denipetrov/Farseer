@@ -11,7 +11,7 @@ import type { NavGroup, NavItem } from './navTypes';
  * Home, Compare (the character comparison; it took Character's place, the user 2026-12-01:
  * the character pages stay), Leaderboards (one page per bracket; inside each, every class A–Z, each a
  * page with its specs inside), Stats (Spec Representation, Hero Talents, Cutoffs), FOTM, Tier List,
- * Archives. `name` gives class and spec names in the page's language.
+ * Archives, News (Blizzard's forum posts, the user 2026-12-06: at the bottom). `name` gives class and spec names in the page's language.
  */
 export function pvpNav(site: SiteParams, name: GameName): NavItem[] {
   return [
@@ -76,6 +76,12 @@ export function pvpNav(site: SiteParams, name: GameName): NavItem[] {
       label: 'nav.archives',
       icon: 'nav/archives',
       link: linkOptions({ to: '/$game/$locale/pvp/archives', params: site }),
+    },
+    {
+      id: 'news',
+      label: 'nav.news',
+      icon: 'nav/news',
+      link: linkOptions({ to: '/$game/$locale/pvp/news', params: site }),
     },
   ];
 }

@@ -2152,12 +2152,69 @@ cluster has been done.
 
 ---
 
+**News** (the user, 2026-12-06: Blizzard's posts on the US WoW forums, their Blue Tracker
+as the model). Three parts:
+
+- A `NewsWidget` last on both homes.
+- The `/$game/$locale/{pvp|pve}/news` page (`NewsPage`).
+- A News link at the bottom of both menus.
+
+The API (`src/api/news.ts`):
+
+- `GET /news/forum-posts?page&pageSize&categoryId` returns previews, newest first, about 500 in all.
+  The page asks for 50 a page (`NEWS_PAGE_SIZE`, the user's choice). The widget uses the same
+  request, so it shares page 1's cache.
+- `GET /news/forum-post?id` returns one post in full. A 404 is final (`retry` skips it).
+- One preview is one **post**, not one topic. `newsTopics()` (`lib/news/news.ts`) groups a
+  page's posts by topic in first-seen order. The list shows topics, and a blue count badge
+  appears when a topic has 2+ of Blizzard's posts on the page.
+
+Rules:
+
+- **A post's `html` is the forum's own and unsanitized.** Render it only through
+  `forumHtml()` (`lib/news/forumHtml.ts`). It rebuilds the post from an allow-list with
+  `DOMParser`:
+  - Links: `http(s)` only, opened in a new tab with `noopener noreferrer nofollow`.
+  - Images: `https` only, lazy-loaded.
+  - Quotes (`aside.quote`) are kept. Scripts, styles, iframes, forms and media are dropped.
+  - Never set the raw `html` directly.
+- **Forums** come from `src/data/forum-categories.ts` (the user's file, ids as in Soulseeker's
+  DB). The filter lists every sub-forum under its parent group. Many forums have no posts, so
+  an empty result is normal.
+- **URL:** `?category=` (a sub-forum id), `?page=` (only when above 1) and `?post=`.
+  - `?post=` opens the topic that holds that post and scrolls to it. The widget's links use it.
+  - Changing the forum resets the page and the post.
+- The forum tag truncates itself (`max-width: min(100%, 14rem)` with an ellipsis, the full
+  name on hover). The Topic column has a 20rem minimum, so phones scroll the table sideways.
+- **Forum icons instead of thumbnails** (the user, 2026-12-06): `forumIcon(id)`
+  (`lib/news/forumIcons.ts`) maps forums to our own icons:
+  - A class's forum shows its class icon (in the visitor's style).
+  - PVP shows `game-modes/pvp`, Arenas `pvp/brackets/3v3` and Battlegrounds `pvp/brackets/rbg`.
+  - Dungeons/Raids shows `game-modes/pve`. Transmog and Achievements use the `nav/gear` and
+    `nav/hall-of-fame` glyphs.
+  - Forever, Midnight (General Discussion and its Oceanic one, the PTRs and the bug report) and Classic (vanilla, with MoP and TBC on their
+    own) show the expansion logos.
+  - **Update on a new expansion.** The expansion mappings follow the expansions in use today:
+    Midnight (retail), MoP Classic and TBC Classic. When a new expansion or Classic
+    progression arrives, add its logo under `icons/expansions/` (keeping the user's file
+    name), then re-point the affected entries in `forumIcons.ts`:
+    - the `MIDNIGHT` constant (General Discussion, its Oceanic one, the PTRs, the bug report);
+    - the MoP Classic (254) and TBC Classic (335, 350) entries;
+    - any new forums: Blizzard adds and renames them with each expansion (new PTR forums,
+      "<Expansion> Bug Report"), so re-read `forum-categories.ts` for new ids.
+  - A forum without its own entry takes its group's icon, else the `nav/news` glyph.
+  - `ForumIcon` (`newsParts`) draws them in a wide slot, 44×28 in rows and 64×40 on the
+    widget. Logos are marked `wide` and cropped with `object-fit: cover`, as the menu does,
+    because the wordmark is a band across a square file. Other art is contained, never backed.
+- There is no search: the API offers none.
+
 ## 12. Decision log
 
 Newest first.
 
 | Date       | Decision                                                                              | Why                                                                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | News: Blizzard's forum posts grouped by topic, the post HTML sanitized by allow-list  | The user's Blue Tracker reference. The forum's HTML is raw, so `forumHtml` rebuilds it and never trusts it.                                                               |
 | 2026-11-25 | Language first in the URL, as a short slug (`/de/pvp`); own JSON text per language    | The user's choice: `en es pt fr de ru ko cn`. Game names come from Soulseeker's `/i18n/names` (Blizzard's translations).                                                  |
 | 2026-11-26 | Game first in the URL, then the language: `/retail/en/pvp/…`; Forever defined but off | The user's choice, to prepare for Forever data and a game toggle. Old `/en/…` links redirect (`canonicalPath`). Legal pages are per game to avoid a clash with `/<game>`. |
 | 2026-11-24 | PvP and PvE homes at `/pvp` and `/pve`; `/` redirects to the remembered mode          | The user's header design: the mode switch decides the home, remembered in localStorage, PvP by default.                                                                   |

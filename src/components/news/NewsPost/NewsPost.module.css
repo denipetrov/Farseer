@@ -1,0 +1,224 @@
+/* One Blizzard post in full: its author over its text, a link to the forum under it */
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-muted);
+  border-left: 3px solid var(--color-info);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* The forum's avatar, as given */
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+}
+
+.author {
+  color: var(--color-info);
+  font-weight: 700;
+}
+
+.title {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.when {
+  margin-left: auto;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+/*
+ * The post's text (the forum's HTML through forumHtml): readable lines, the forum's
+ * quotes and code framed, images never wider than the post
+ */
+.body {
+  max-width: 80ch;
+  color: var(--color-text);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.body > :first-child {
+  margin-top: 0;
+}
+
+.body > :last-child {
+  margin-bottom: 0;
+}
+
+.body p,
+.body ul,
+.body ol {
+  margin: 0 0 var(--space-3);
+}
+
+.body ul,
+.body ol {
+  padding-left: var(--space-6);
+}
+
+.body li + li {
+  margin-top: var(--space-1);
+}
+
+.body li > ul,
+.body li > ol {
+  margin: var(--space-1) 0 0;
+}
+
+.body strong,
+.body b,
+.body h1,
+.body h2,
+.body h3,
+.body h4,
+.body h5,
+.body h6 {
+  color: var(--color-text-highlight);
+}
+
+.body h1,
+.body h2,
+.body h3,
+.body h4,
+.body h5,
+.body h6 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-md);
+}
+
+.body em {
+  color: var(--color-text-muted);
+}
+
+.body a {
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+}
+
+.body a:hover {
+  color: var(--color-accent-hover);
+}
+
+.body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.body img:global(.emoji),
+.body img:global(.avatar) {
+  width: 20px;
+  height: 20px;
+  vertical-align: text-bottom;
+}
+
+.body img:global(.avatar) {
+  border-radius: 50%;
+}
+
+.body blockquote,
+.body aside:global(.quote) {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-trim-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.body aside:global(.quote) blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.body aside:global(.quote) > :global(.title) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.body code,
+.body pre {
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+}
+
+.body code {
+  padding: 0 4px;
+}
+
+.body pre {
+  overflow-x: auto;
+  padding: var(--space-2) var(--space-3);
+}
+
+.body hr {
+  border: 0;
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.body table {
+  border-collapse: collapse;
+}
+
+.body th,
+.body td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-muted);
+}
+
+.body summary {
+  color: var(--color-text-highlight);
+  cursor: pointer;
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-accent-strong);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.link:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}

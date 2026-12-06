@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { raidsQuery } from '@/api/pve';
+import { NewsWidget } from '@/components/news/NewsWidget/NewsWidget';
 import { HomeSection } from '@/components/pages/HomeSection/HomeSection';
 import { ModeHome } from '@/components/pages/ModeHome/ModeHome';
 import { MplusCompositionsWidget } from '@/components/pve/mythic-plus/MplusCompositionsWidget/MplusCompositionsWidget';
@@ -17,7 +18,7 @@ import { currentExpansionRaids } from '@/lib/pve/raids/raids';
  * top 10, two by two (the user, 2026-11-28): Melee DPS and Ranged DPS, then Healers and
  * Tanks. Raids: the newest raid's RWF Tracker, then the rankings of every raid of the current
  * expansion (the user, 2026-11-30), three, two or one a row as the width allows, a last row's
- * sharing its whole width.
+ * sharing its whole width. Last, News: Blizzard's newest forum posts (2026-12-06).
  */
 export const Route = createFileRoute('/$game/$locale/pve/')({
   component: function PveHome() {
@@ -43,6 +44,9 @@ export const Route = createFileRoute('/$game/$locale/pve/')({
           </WidgetGrid>
           <RaidRankingsGroup raids={currentExpansionRaids(raids ?? [])} />
         </HomeSection>
+        <WidgetGrid>
+          <NewsWidget mode="pve" />
+        </WidgetGrid>
       </ModeHome>
     );
   },

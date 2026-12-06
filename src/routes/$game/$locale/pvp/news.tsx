@@ -1,0 +1,14 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { NewsPage } from '@/components/news/NewsPage/NewsPage';
+import { validateNewsSearch } from '@/lib/news/news';
+
+/** News: Blizzard's forum posts (`?category&page&post`), the same page in both modes' menus */
+export const Route = createFileRoute('/$game/$locale/pvp/news')({
+  validateSearch: validateNewsSearch,
+  component: function Page() {
+    const navigate = Route.useNavigate();
+    return (
+      <NewsPage search={Route.useSearch()} onSearch={(next) => void navigate({ search: next })} />
+    );
+  },
+});

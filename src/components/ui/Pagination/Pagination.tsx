@@ -11,8 +11,8 @@ interface PaginationProps {
   /** How many there are in all, for "Page 3 of 4,000 · 265,120 players" */
   total: number;
   onChange: (page: number) => void;
-  /** What is counted: players (the default), or runs (the Mythic+ runs board) */
-  unit?: 'players' | 'runs' | 'guilds';
+  /** What is counted: players (the default), runs (the Mythic+ runs board), guilds, posts (News) */
+  unit?: 'players' | 'runs' | 'guilds' | 'posts';
 }
 
 /**
@@ -65,7 +65,9 @@ export function Pagination({
             ? 'pagination.summaryRuns'
             : unit === 'guilds'
               ? 'pagination.summaryGuilds'
-              : 'pagination.summary',
+              : unit === 'posts'
+                ? 'pagination.summaryPosts'
+                : 'pagination.summary',
           {
             page: fmt(page),
             pages: fmt(last),
