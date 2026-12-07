@@ -1,0 +1,325 @@
+/*
+ * Live on Twitch: the chosen stream (the player, 16:9, then its caption) on
+ * the left; the ten streams in a scrolling column on the right, as tall as the left side.
+ * A narrow widget stacks them.
+ */
+.all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent-strong);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.all:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.captionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.name:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The list: as tall as the left side, scrolling; it never sets the widget's height */
+.side {
+  position: relative;
+  min-width: 0;
+  border-left: 1px solid var(--color-border-muted);
+}
+
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A stream: the row (choosing it), its star over the row's top right */
+.item {
+  position: relative;
+}
+
+.itemStar {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) calc(var(--space-3) + 28px) var(--space-2) var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--color-border-muted);
+  border-left: 3px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--color-surface-hover);
+}
+
+.row[aria-current] {
+  border-left-color: var(--color-accent);
+  background: var(--color-surface-raised);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.thumb {
+  flex: none;
+  width: 112px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+  object-fit: cover;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowName {
+  overflow: hidden;
+  color: var(--color-text-highlight);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTitle {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.viewers {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-danger);
+}
+
+.badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  cursor: help;
+}
+
+/* The favorite star: an outline, gold when starred */
+.star {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.star:hover:not(:disabled) {
+  color: var(--color-warning);
+  background: var(--color-surface-hover);
+}
+
+.star[aria-pressed='true'] {
+  color: var(--color-warning);
+}
+
+.star:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.star:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* A favorite playing another game than WoW */
+.game {
+  overflow: hidden;
+  color: var(--color-info);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Favorites not live now: their logins, each with its star to remove it */
+.offline {
+  padding: var(--space-3);
+}
+
+.offlineTitle {
+  margin: 0 0 var(--space-2);
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.offlineList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offlineItem {
+  display: inline-flex;
+  align-items: center;
+  padding-left: var(--space-2);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.offlineItem > a:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.skeleton {
+  aspect-ratio: 16 / 6;
+  background: var(--color-surface-raised);
+  opacity: 0.5;
+}
+
+/* Narrow: the player over the list, the list a fixed height */
+@media (max-width: 1100px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    height: 22rem;
+    border-top: 1px solid var(--color-border-muted);
+    border-left: 0;
+  }
+}

@@ -7,6 +7,7 @@ import { DEFAULT_ASSET_STYLE, isAssetStyle, type AssetStyle } from '@/lib/assets
 import { DEFAULT_GAME_MODE, isGameMode, type GameMode } from '@/lib/site/gameMode';
 import { isLocaleSlug, type LocaleSlug } from '@/i18n/locales';
 import { isPvpBoard, isPvpBracket, type PvpBoard, type PvpBracket } from '@/lib/pvp/pvpBoards';
+import { favoriteLogins } from '@/lib/twitch/favorites';
 
 export const STORAGE_KEY = 'farseer:preferences';
 
@@ -41,6 +42,11 @@ export interface Preferences {
    * (`{ healer: 'eu' }`); a role not listed opens on World
    */
   mplusBoardRegions: Partial<Record<MplusWidgetRole, MplusRegion>>;
+  /**
+   * Twitch streamers starred on the home's Twitch widget, by login, at most ten
+   * (`lib/twitch/favorites.ts`); the live ones are shown first
+   */
+  twitchFavorites: string[];
 }
 
 /** The PvE home's Mythic+ widgets, one per role (the user, 2026-11-28) */
@@ -67,6 +73,7 @@ export const defaultPreferences: Preferences = {
   lastPveGuild: null,
   pvpBoardRegions: {},
   mplusBoardRegions: {},
+  twitchFavorites: [],
 };
 
 const isFaction = (v: unknown): v is Faction => v === 'horde' || v === 'alliance';
@@ -127,6 +134,7 @@ export function readPreferences(): Preferences {
       lastPveGuild: pageRef(parsed.lastPveGuild),
       pvpBoardRegions: boardRegions(parsed.pvpBoardRegions),
       mplusBoardRegions: mplusRegions(parsed.mplusBoardRegions),
+      twitchFavorites: favoriteLogins(parsed.twitchFavorites),
     };
   } catch {
     return defaultPreferences;

@@ -588,5 +588,17 @@
   "news.unavailable": "无法加载新闻。",
   "news.postUnavailable": "无法加载此发帖。",
   "news.postGone": "论坛已不再显示此发帖。",
-  "pagination.summaryPosts": "第 {page} / {pages} 页 · {total} 条发帖"
+  "pagination.summaryPosts": "第 {page} / {pages} 页 · {total} 条发帖",
+  "twitch.title": "Twitch 直播",
+  "twitch.viewAll": "在 Twitch 上查看更多",
+  "twitch.viewers": "{count} 名观众",
+  "twitch.openChannel": "在 Twitch 上打开",
+  "twitch.fallback": "英语直播：当前你所选语言的直播较少",
+  "twitch.mature": "成人内容",
+  "twitch.empty": "目前没有人在直播魔兽世界。",
+  "twitch.unavailable": "无法连接 Twitch。",
+  "twitch.favorite": "将 {name} 加入收藏",
+  "twitch.unfavorite": "将 {name} 移出收藏",
+  "twitch.favoritesFull": "最多可收藏 {max} 位主播",
+  "twitch.offlineFavorites": "未开播的收藏"
 }

@@ -588,5 +588,17 @@
   "news.unavailable": "Não foi possível carregar as notícias.",
   "news.postUnavailable": "Não foi possível carregar esta publicação.",
   "news.postGone": "O fórum não mostra mais esta publicação.",
-  "pagination.summaryPosts": "Página {page} de {pages} · {total} publicações"
+  "pagination.summaryPosts": "Página {page} de {pages} · {total} publicações",
+  "twitch.title": "Ao vivo na Twitch",
+  "twitch.viewAll": "Mais na Twitch",
+  "twitch.viewers": "{count} espectadores",
+  "twitch.openChannel": "Abrir na Twitch",
+  "twitch.fallback": "Transmissão em inglês: poucas transmissões no seu idioma agora",
+  "twitch.mature": "Conteúdo adulto",
+  "twitch.empty": "Ninguém está transmitindo World of Warcraft agora.",
+  "twitch.unavailable": "Não foi possível acessar a Twitch.",
+  "twitch.favorite": "Adicionar {name} aos favoritos",
+  "twitch.unfavorite": "Remover {name} dos favoritos",
+  "twitch.favoritesFull": "Você pode ter até {max} streamers favoritos",
+  "twitch.offlineFavorites": "Favoritos offline"
 }

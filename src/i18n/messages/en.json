@@ -588,5 +588,17 @@
   "news.unavailable": "The news couldn't be loaded.",
   "news.postUnavailable": "This post couldn't be loaded.",
   "news.postGone": "The forum no longer shows this post.",
-  "pagination.summaryPosts": "Page {page} of {pages} · {total} posts"
+  "pagination.summaryPosts": "Page {page} of {pages} · {total} posts",
+  "twitch.title": "Live on Twitch",
+  "twitch.viewAll": "More on Twitch",
+  "twitch.viewers": "{count} viewers",
+  "twitch.openChannel": "Open on Twitch",
+  "twitch.fallback": "Streaming in English: too few streams in your language right now",
+  "twitch.mature": "Mature content",
+  "twitch.empty": "No one is streaming World of Warcraft right now.",
+  "twitch.unavailable": "Twitch couldn't be reached.",
+  "twitch.favorite": "Add {name} to favorites",
+  "twitch.unfavorite": "Remove {name} from favorites",
+  "twitch.favoritesFull": "You can have up to {max} favorite streamers",
+  "twitch.offlineFavorites": "Favorites offline"
 }

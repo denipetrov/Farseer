@@ -588,5 +588,17 @@
   "news.unavailable": "소식을 불러올 수 없습니다.",
   "news.postUnavailable": "이 게시글을 불러올 수 없습니다.",
   "news.postGone": "포럼에서 더 이상 이 게시글을 볼 수 없습니다.",
-  "pagination.summaryPosts": "{pages}쪽 중 {page}쪽 · 게시글 {total}개"
+  "pagination.summaryPosts": "{pages}쪽 중 {page}쪽 · 게시글 {total}개",
+  "twitch.title": "Twitch 생방송",
+  "twitch.viewAll": "Twitch에서 더 보기",
+  "twitch.viewers": "시청자 {count}명",
+  "twitch.openChannel": "Twitch에서 열기",
+  "twitch.fallback": "영어 방송: 지금은 선택한 언어의 방송이 적습니다",
+  "twitch.mature": "성인용 콘텐츠",
+  "twitch.empty": "지금 월드 오브 워크래프트를 방송하는 사람이 없습니다.",
+  "twitch.unavailable": "Twitch에 연결할 수 없습니다.",
+  "twitch.favorite": "{name}을(를) 즐겨찾기에 추가",
+  "twitch.unfavorite": "{name}을(를) 즐겨찾기에서 삭제",
+  "twitch.favoritesFull": "즐겨찾는 스트리머는 최대 {max}명까지 추가할 수 있습니다",
+  "twitch.offlineFavorites": "오프라인 즐겨찾기"
 }

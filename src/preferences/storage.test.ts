@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { defaultPreferences, readPreferences, STORAGE_KEY, writePreferences } from './storage';
+import {
+  defaultPreferences,
+  readPreferences,
+  STORAGE_KEY,
+  writePreferences,
+  type Preferences,
+} from './storage';
 
 describe('preferences storage', () => {
   beforeEach(() => localStorage.clear());
@@ -13,7 +19,7 @@ describe('preferences storage', () => {
   });
 
   it('round-trips saved preferences', () => {
-    const prefs = {
+    const prefs: Preferences = {
       faction: 'alliance',
       assetStyle: 'classic',
       gameMode: 'pve',
@@ -23,7 +29,8 @@ describe('preferences storage', () => {
       lastPveGuild: { region: 'eu', realm: 'tarren-mill', name: 'Echo' },
       pvpBoardRegions: { shuffle: 'eu', '3v3': 'us' },
       mplusBoardRegions: { healer: 'cn', melee: 'eu' },
-    } as const;
+      twitchFavorites: ['summit1g', 'guzu'],
+    };
     writePreferences(prefs);
     expect(readPreferences()).toEqual(prefs);
   });
@@ -49,6 +56,7 @@ describe('preferences storage', () => {
       lastPveGuild: null,
       pvpBoardRegions: {},
       mplusBoardRegions: {},
+      twitchFavorites: [],
     });
   });
 
@@ -67,6 +75,7 @@ describe('preferences storage', () => {
       lastPveGuild: null,
       pvpBoardRegions: {},
       mplusBoardRegions: {},
+      twitchFavorites: [],
     });
   });
 

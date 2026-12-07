@@ -2155,7 +2155,8 @@ cluster has been done.
 **News** (the user, 2026-12-06: Blizzard's posts on the US WoW forums, their Blue Tracker
 as the model). Three parts:
 
-- A `NewsWidget` last on both homes.
+- A `NewsWidget` at the top of both homes (the user, 2026-12-07: News, then Twitch, then
+  the rest).
 - The `/$game/$locale/{pvp|pve}/news` page (`NewsPage`).
 - A News link at the bottom of both menus.
 
@@ -2208,12 +2209,66 @@ Rules:
     because the wordmark is a band across a square file. Other art is contained, never backed.
 - There is no search: the API offers none.
 
+**Live on Twitch** (`twitch/TwitchWidget`, the user, 2026-12-07, after a "Featured Streams"
+reference): a large widget on both homes, second after News. It shows the 10 live WoW streams with
+the most viewers in the site's language.
+
+The API, `src/api/twitch.ts`:
+
+- `GET /twitch/streams?locale=<locale.code>` (Soulseeker b4cc265) maps the locale to
+  Twitch's language (`zh_CN` → `zh` and so on) on Soulseeker's side.
+- Streams come in order of `source`: `featured` (the visitor's favorites, below),
+  then `language`, then `fallback`. Fallback is English, filling a language that has too
+  few; it is marked with an `EN` badge whose hover text explains why.
+- Soulseeker caches an answer for 2 minutes. The query uses the same `staleTime` and a
+  `refetchInterval` of 2 minutes.
+
+Layout and behaviour:
+
+- The chosen stream is on the left, 16:9, with its caption (avatar, name linking to the
+  channel, title, viewers). The 10 streams are on the right in a column as tall as the
+  left side (absolutely positioned, so it never sets the height). Under 1100px the column
+  stacks under the player at 22rem.
+- **Autoplay, muted** (the user, 2026-12-07, as on their reference). The player starts as
+  the home loads, with the sound off (`muted=true`); browsers allow only muted autoplay, and
+  the visitor turns the sound on in Twitch's player. An earlier click-to-play preview was
+  replaced.
+- Choosing a stream moves it to the left and switches the player to it.
+  If the chosen stream ends, the widget falls back to the first.
+- The player is `player.twitch.tv/?channel=&parent=<location.hostname>`. Twitch plays only
+  on the hosts named in `parent` (rankwarden.gg, localhost). There is no CSP to update.
+  Twitch's frame logs its own console errors (bluetooth and `getLayoutMap` permission
+  policy); they are not ours.
+- Twitch has one category for retail, Classic and Forever; there is no way to tell them
+  apart.
+- Small streams can have a blank preview: Twitch hasn't made one yet.
+- `nav/live.svg`: a generic broadcast glyph (a dot with arcs), not Twitch's logo.
+- **Favorites** (the user, 2026-12-07: Soulseeker's `featured`, used as the visitor's
+  favorites):
+  - A star on each stream (row and caption) toggles it. Favorites are stored in the
+    preferences as `twitchFavorites` (`farseer:preferences`), so they sync across tabs.
+    `lib/twitch/favorites.ts` cleans them: valid Twitch logins only, lowercased, deduplicated,
+    at most 10 (Soulseeker's `MAX_FEATURED`).
+  - At 10 favorites, the star on a new stream is disabled, with the reason on hover.
+  - Sent as `featured` (sorted, which is also the query key). Soulseeker puts the live ones
+    first, whatever their language or game. `keepPreviousData` keeps the list in place while
+    the new answer loads.
+  - Language badge: any stream in another language than the site's gets one; it is
+    explained on hover for fallback streams. A favorite playing another game shows the
+    game's name.
+  - Offline favorites are not in the answer, so they are listed under the streams
+    ("Favorites offline"), each linking to the channel with its star to remove it. Without
+    this, a visitor with 10 offline favorites could never free a slot.
+  - Glyphs: `nav/star` (solid) and `nav/star-outline`, drawn in `--color-warning` (gold)
+    when starred.
+
 ## 12. Decision log
 
 Newest first.
 
 | Date       | Decision                                                                              | Why                                                                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | Twitch widget: streams from Soulseeker; the player autoplays muted                    | The Twitch token needs a client secret, so it stays on the server. Muted autoplay as on the user's reference; browsers block autoplay with sound.                         |
 | 2026-12-06 | News: Blizzard's forum posts grouped by topic, the post HTML sanitized by allow-list  | The user's Blue Tracker reference. The forum's HTML is raw, so `forumHtml` rebuilds it and never trusts it.                                                               |
 | 2026-11-25 | Language first in the URL, as a short slug (`/de/pvp`); own JSON text per language    | The user's choice: `en es pt fr de ru ko cn`. Game names come from Soulseeker's `/i18n/names` (Blizzard's translations).                                                  |
 | 2026-11-26 | Game first in the URL, then the language: `/retail/en/pvp/…`; Forever defined but off | The user's choice, to prepare for Forever data and a game toggle. Old `/en/…` links redirect (`canonicalPath`). Legal pages are per game to avoid a clash with `/<game>`. |

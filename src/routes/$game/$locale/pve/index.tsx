@@ -9,6 +9,7 @@ import { MplusTopRunsWidget } from '@/components/pve/mythic-plus/MplusTopRunsWid
 import { PveHomeRole } from '@/components/pve/mythic-plus/PveHomeRole/PveHomeRole';
 import { RaidHallWidget } from '@/components/pve/raids/RaidHallWidget/RaidHallWidget';
 import { RaidRankingsGroup } from '@/components/pve/raids/RaidRankingsWidget/RaidRankingsWidget';
+import { TwitchWidget } from '@/components/twitch/TwitchWidget/TwitchWidget';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { useI18n } from '@/i18n/useI18n';
 import { currentExpansionRaids } from '@/lib/pve/raids/raids';
@@ -18,7 +19,8 @@ import { currentExpansionRaids } from '@/lib/pve/raids/raids';
  * top 10, two by two (the user, 2026-11-28): Melee DPS and Ranged DPS, then Healers and
  * Tanks. Raids: the newest raid's RWF Tracker, then the rankings of every raid of the current
  * expansion (the user, 2026-11-30), three, two or one a row as the width allows, a last row's
- * sharing its whole width. Last, News: Blizzard's newest forum posts (2026-12-06).
+ * sharing its whole width. Above them all (the user, 2026-12-07): News, Blizzard's newest
+ * forum posts, then the live WoW streams on Twitch.
  */
 export const Route = createFileRoute('/$game/$locale/pve/')({
   component: function PveHome() {
@@ -26,6 +28,10 @@ export const Route = createFileRoute('/$game/$locale/pve/')({
     const raids = useQuery(raidsQuery()).data?.raids;
     return (
       <ModeHome mode="pve">
+        <WidgetGrid>
+          <NewsWidget mode="pve" />
+          <TwitchWidget />
+        </WidgetGrid>
         <HomeSection art="game-modes/mplus" title={t('nav.mythicPlus')}>
           <WidgetGrid>
             {/* Across the top: the season's best runs, and beside them the most played
@@ -44,9 +50,6 @@ export const Route = createFileRoute('/$game/$locale/pve/')({
           </WidgetGrid>
           <RaidRankingsGroup raids={currentExpansionRaids(raids ?? [])} />
         </HomeSection>
-        <WidgetGrid>
-          <NewsWidget mode="pve" />
-        </WidgetGrid>
       </ModeHome>
     );
   },

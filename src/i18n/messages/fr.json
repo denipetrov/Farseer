@@ -588,5 +588,17 @@
   "news.unavailable": "Impossible de charger les actualités.",
   "news.postUnavailable": "Impossible de charger ce message.",
   "news.postGone": "Le forum n'affiche plus ce message.",
-  "pagination.summaryPosts": "Page {page} sur {pages} · {total} messages"
+  "pagination.summaryPosts": "Page {page} sur {pages} · {total} messages",
+  "twitch.title": "En direct sur Twitch",
+  "twitch.viewAll": "Plus sur Twitch",
+  "twitch.viewers": "{count} spectateurs",
+  "twitch.openChannel": "Ouvrir sur Twitch",
+  "twitch.fallback": "Diffusé en anglais : trop peu de streams dans votre langue en ce moment",
+  "twitch.mature": "Contenu pour adultes",
+  "twitch.empty": "Personne ne diffuse World of Warcraft en ce moment.",
+  "twitch.unavailable": "Impossible de joindre Twitch.",
+  "twitch.favorite": "Ajouter {name} aux favoris",
+  "twitch.unfavorite": "Retirer {name} des favoris",
+  "twitch.favoritesFull": "Vous pouvez avoir jusqu'à {max} streamers favoris",
+  "twitch.offlineFavorites": "Favoris hors ligne"
 }

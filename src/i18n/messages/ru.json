@@ -588,5 +588,17 @@
   "news.unavailable": "Не удалось загрузить новости.",
   "news.postUnavailable": "Не удалось загрузить сообщение.",
   "news.postGone": "Форум больше не показывает это сообщение.",
-  "pagination.summaryPosts": "Страница {page} из {pages} · сообщений: {total}"
+  "pagination.summaryPosts": "Страница {page} из {pages} · сообщений: {total}",
+  "twitch.title": "В эфире на Twitch",
+  "twitch.viewAll": "Больше на Twitch",
+  "twitch.viewers": "Зрителей: {count}",
+  "twitch.openChannel": "Открыть на Twitch",
+  "twitch.fallback": "Трансляция на английском: сейчас мало трансляций на вашем языке",
+  "twitch.mature": "Контент для взрослых",
+  "twitch.empty": "Сейчас никто не транслирует World of Warcraft.",
+  "twitch.unavailable": "Не удалось связаться с Twitch.",
+  "twitch.favorite": "Добавить {name} в избранное",
+  "twitch.unfavorite": "Убрать {name} из избранного",
+  "twitch.favoritesFull": "В избранном может быть не больше {max} стримеров",
+  "twitch.offlineFavorites": "Избранные не в сети"
 }
