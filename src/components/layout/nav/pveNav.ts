@@ -9,6 +9,7 @@ import type { WowClass } from '@/lib/wow/classes';
 import { roleSlug } from '@/lib/wow/roles';
 import { ALL } from '@/lib/site/classParams';
 import { CLASSES_AZ, rolesAz, specsAz } from '@/lib/wow/gameOrder';
+import { REWARDS_ICON } from '@/lib/seasons/seasonRewards';
 import type { NavGroup, NavIcon, NavItem, NavLabel } from './navTypes';
 
 /** An icon the PvE menu wants, or a stand-in until its file is added (then it is used). */
@@ -65,6 +66,7 @@ export interface PveNavInput {
  * - Raids: every raid in the catalogue grouped by expansion (the newest one open), each with
  *   its Hall of Fame and Boss Rankings (every boss). No Guild link (the user, 2026-12-04:
  *   it added nothing; guilds are found by the search and on the raid boards).
+ * - Seasons & Rewards: each Mythic+ season's dates, titles and mounts (the user, 2026-12-07).
  * - News (Blizzard's forum posts) at the bottom (the user, 2026-12-06).
  * Page addresses did not move: Character is `/pve/character`, Stats `/pve/stats/mythic-plus/…`.
  */
@@ -85,6 +87,12 @@ export function pveNav({ site, name, names, raids }: PveNavInput): NavItem[] {
     },
     mythicPlusGroup(site, name),
     raidsGroup(site, names, raids),
+    {
+      id: 'seasons',
+      label: 'nav.seasonsRewards',
+      icon: REWARDS_ICON,
+      link: linkOptions({ to: '/$game/$locale/pve/seasons', params: site }),
+    },
     {
       id: 'news',
       label: 'nav.news',

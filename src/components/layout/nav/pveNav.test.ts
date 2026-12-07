@@ -38,7 +38,14 @@ describe('PvE menu', () => {
   const leaderboards = group(group(items, 'mplus').children, 'mplus-leaderboards');
 
   it('has every entry in the designed order', () => {
-    expect(items.map((i) => i.id)).toEqual(['home', 'compare', 'mplus', 'raids', 'news']);
+    expect(items.map((i) => i.id)).toEqual([
+      'home',
+      'compare',
+      'mplus',
+      'raids',
+      'seasons',
+      'news',
+    ]);
     expect(group(items, 'mplus').children.map((i) => i.id)).toEqual([
       'mplus-leaderboards',
       'stats',

@@ -17,12 +17,14 @@ import { Route as GameLocaleTermsRouteImport } from './routes/$game/$locale/term
 import { Route as GameLocalePveIndexRouteImport } from './routes/$game/$locale/pve/index'
 import { Route as GameLocalePveCompareRouteImport } from './routes/$game/$locale/pve/compare'
 import { Route as GameLocalePveNewsRouteImport } from './routes/$game/$locale/pve/news'
+import { Route as GameLocalePveSeasonsRouteImport } from './routes/$game/$locale/pve/seasons'
 import { Route as GameLocalePveTierListRouteImport } from './routes/$game/$locale/pve/tier-list'
 import { Route as GameLocalePvpIndexRouteImport } from './routes/$game/$locale/pvp/index'
 import { Route as GameLocalePvpArchivesRouteImport } from './routes/$game/$locale/pvp/archives'
 import { Route as GameLocalePvpCompareRouteImport } from './routes/$game/$locale/pvp/compare'
 import { Route as GameLocalePvpFotmRouteImport } from './routes/$game/$locale/pvp/fotm'
 import { Route as GameLocalePvpNewsRouteImport } from './routes/$game/$locale/pvp/news'
+import { Route as GameLocalePvpSeasonsRouteImport } from './routes/$game/$locale/pvp/seasons'
 import { Route as GameLocalePvpTierListRouteImport } from './routes/$game/$locale/pvp/tier-list'
 import { Route as GameLocalePveCharacterIndexRouteImport } from './routes/$game/$locale/pve/character/index'
 import { Route as GameLocalePveGuildIndexRouteImport } from './routes/$game/$locale/pve/guild/index'
@@ -101,6 +103,11 @@ const GameLocalePveNewsRoute = GameLocalePveNewsRouteImport.update({
   path: '/pve/news',
   getParentRoute: () => GameLocaleRouteRoute,
 } as any)
+const GameLocalePveSeasonsRoute = GameLocalePveSeasonsRouteImport.update({
+  id: '/pve/seasons',
+  path: '/pve/seasons',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
 const GameLocalePveTierListRoute = GameLocalePveTierListRouteImport.update({
   id: '/pve/tier-list',
   path: '/pve/tier-list',
@@ -129,6 +136,11 @@ const GameLocalePvpFotmRoute = GameLocalePvpFotmRouteImport.update({
 const GameLocalePvpNewsRoute = GameLocalePvpNewsRouteImport.update({
   id: '/pvp/news',
   path: '/pvp/news',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpSeasonsRoute = GameLocalePvpSeasonsRouteImport.update({
+  id: '/pvp/seasons',
+  path: '/pvp/seasons',
   getParentRoute: () => GameLocaleRouteRoute,
 } as any)
 const GameLocalePvpTierListRoute = GameLocalePvpTierListRouteImport.update({
@@ -358,11 +370,13 @@ export interface FileRoutesByFullPath {
   '/$game/$locale/': typeof GameLocaleIndexRoute
   '/$game/$locale/pve/compare': typeof GameLocalePveCompareRoute
   '/$game/$locale/pve/news': typeof GameLocalePveNewsRoute
+  '/$game/$locale/pve/seasons': typeof GameLocalePveSeasonsRoute
   '/$game/$locale/pve/tier-list': typeof GameLocalePveTierListRoute
   '/$game/$locale/pvp/archives': typeof GameLocalePvpArchivesRoute
   '/$game/$locale/pvp/compare': typeof GameLocalePvpCompareRoute
   '/$game/$locale/pvp/fotm': typeof GameLocalePvpFotmRoute
   '/$game/$locale/pvp/news': typeof GameLocalePvpNewsRoute
+  '/$game/$locale/pvp/seasons': typeof GameLocalePvpSeasonsRoute
   '/$game/$locale/pvp/tier-list': typeof GameLocalePvpTierListRoute
   '/$game/$locale/pve/': typeof GameLocalePveIndexRoute
   '/$game/$locale/pvp/': typeof GameLocalePvpIndexRoute
@@ -410,11 +424,13 @@ export interface FileRoutesByTo {
   '/$game/$locale': typeof GameLocaleIndexRoute
   '/$game/$locale/pve/compare': typeof GameLocalePveCompareRoute
   '/$game/$locale/pve/news': typeof GameLocalePveNewsRoute
+  '/$game/$locale/pve/seasons': typeof GameLocalePveSeasonsRoute
   '/$game/$locale/pve/tier-list': typeof GameLocalePveTierListRoute
   '/$game/$locale/pvp/archives': typeof GameLocalePvpArchivesRoute
   '/$game/$locale/pvp/compare': typeof GameLocalePvpCompareRoute
   '/$game/$locale/pvp/fotm': typeof GameLocalePvpFotmRoute
   '/$game/$locale/pvp/news': typeof GameLocalePvpNewsRoute
+  '/$game/$locale/pvp/seasons': typeof GameLocalePvpSeasonsRoute
   '/$game/$locale/pvp/tier-list': typeof GameLocalePvpTierListRoute
   '/$game/$locale/pve': typeof GameLocalePveIndexRoute
   '/$game/$locale/pvp': typeof GameLocalePvpIndexRoute
@@ -464,11 +480,13 @@ export interface FileRoutesById {
   '/$game/$locale/': typeof GameLocaleIndexRoute
   '/$game/$locale/pve/compare': typeof GameLocalePveCompareRoute
   '/$game/$locale/pve/news': typeof GameLocalePveNewsRoute
+  '/$game/$locale/pve/seasons': typeof GameLocalePveSeasonsRoute
   '/$game/$locale/pve/tier-list': typeof GameLocalePveTierListRoute
   '/$game/$locale/pvp/archives': typeof GameLocalePvpArchivesRoute
   '/$game/$locale/pvp/compare': typeof GameLocalePvpCompareRoute
   '/$game/$locale/pvp/fotm': typeof GameLocalePvpFotmRoute
   '/$game/$locale/pvp/news': typeof GameLocalePvpNewsRoute
+  '/$game/$locale/pvp/seasons': typeof GameLocalePvpSeasonsRoute
   '/$game/$locale/pvp/tier-list': typeof GameLocalePvpTierListRoute
   '/$game/$locale/pve/': typeof GameLocalePveIndexRoute
   '/$game/$locale/pvp/': typeof GameLocalePvpIndexRoute
@@ -519,11 +537,13 @@ export interface FileRouteTypes {
     | '/$game/$locale/'
     | '/$game/$locale/pve/compare'
     | '/$game/$locale/pve/news'
+    | '/$game/$locale/pve/seasons'
     | '/$game/$locale/pve/tier-list'
     | '/$game/$locale/pvp/archives'
     | '/$game/$locale/pvp/compare'
     | '/$game/$locale/pvp/fotm'
     | '/$game/$locale/pvp/news'
+    | '/$game/$locale/pvp/seasons'
     | '/$game/$locale/pvp/tier-list'
     | '/$game/$locale/pve/'
     | '/$game/$locale/pvp/'
@@ -571,11 +591,13 @@ export interface FileRouteTypes {
     | '/$game/$locale'
     | '/$game/$locale/pve/compare'
     | '/$game/$locale/pve/news'
+    | '/$game/$locale/pve/seasons'
     | '/$game/$locale/pve/tier-list'
     | '/$game/$locale/pvp/archives'
     | '/$game/$locale/pvp/compare'
     | '/$game/$locale/pvp/fotm'
     | '/$game/$locale/pvp/news'
+    | '/$game/$locale/pvp/seasons'
     | '/$game/$locale/pvp/tier-list'
     | '/$game/$locale/pve'
     | '/$game/$locale/pvp'
@@ -624,11 +646,13 @@ export interface FileRouteTypes {
     | '/$game/$locale/'
     | '/$game/$locale/pve/compare'
     | '/$game/$locale/pve/news'
+    | '/$game/$locale/pve/seasons'
     | '/$game/$locale/pve/tier-list'
     | '/$game/$locale/pvp/archives'
     | '/$game/$locale/pvp/compare'
     | '/$game/$locale/pvp/fotm'
     | '/$game/$locale/pvp/news'
+    | '/$game/$locale/pvp/seasons'
     | '/$game/$locale/pvp/tier-list'
     | '/$game/$locale/pve/'
     | '/$game/$locale/pvp/'
@@ -733,6 +757,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameLocalePveNewsRouteImport
       parentRoute: typeof GameLocaleRouteRoute
     }
+    '/$game/$locale/pve/seasons': {
+      id: '/$game/$locale/pve/seasons'
+      path: '/pve/seasons'
+      fullPath: '/$game/$locale/pve/seasons'
+      preLoaderRoute: typeof GameLocalePveSeasonsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
     '/$game/$locale/pve/tier-list': {
       id: '/$game/$locale/pve/tier-list'
       path: '/pve/tier-list'
@@ -773,6 +804,13 @@ declare module '@tanstack/react-router' {
       path: '/pvp/news'
       fullPath: '/$game/$locale/pvp/news'
       preLoaderRoute: typeof GameLocalePvpNewsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/seasons': {
+      id: '/$game/$locale/pvp/seasons'
+      path: '/pvp/seasons'
+      fullPath: '/$game/$locale/pvp/seasons'
+      preLoaderRoute: typeof GameLocalePvpSeasonsRouteImport
       parentRoute: typeof GameLocaleRouteRoute
     }
     '/$game/$locale/pvp/tier-list': {
@@ -1043,11 +1081,13 @@ interface GameLocaleRouteRouteChildren {
   GameLocaleIndexRoute: typeof GameLocaleIndexRoute
   GameLocalePveCompareRoute: typeof GameLocalePveCompareRoute
   GameLocalePveNewsRoute: typeof GameLocalePveNewsRoute
+  GameLocalePveSeasonsRoute: typeof GameLocalePveSeasonsRoute
   GameLocalePveTierListRoute: typeof GameLocalePveTierListRoute
   GameLocalePvpArchivesRoute: typeof GameLocalePvpArchivesRoute
   GameLocalePvpCompareRoute: typeof GameLocalePvpCompareRoute
   GameLocalePvpFotmRoute: typeof GameLocalePvpFotmRoute
   GameLocalePvpNewsRoute: typeof GameLocalePvpNewsRoute
+  GameLocalePvpSeasonsRoute: typeof GameLocalePvpSeasonsRoute
   GameLocalePvpTierListRoute: typeof GameLocalePvpTierListRoute
   GameLocalePveIndexRoute: typeof GameLocalePveIndexRoute
   GameLocalePvpIndexRoute: typeof GameLocalePvpIndexRoute
@@ -1095,11 +1135,13 @@ const GameLocaleRouteRouteChildren: GameLocaleRouteRouteChildren = {
   GameLocaleIndexRoute: GameLocaleIndexRoute,
   GameLocalePveCompareRoute: GameLocalePveCompareRoute,
   GameLocalePveNewsRoute: GameLocalePveNewsRoute,
+  GameLocalePveSeasonsRoute: GameLocalePveSeasonsRoute,
   GameLocalePveTierListRoute: GameLocalePveTierListRoute,
   GameLocalePvpArchivesRoute: GameLocalePvpArchivesRoute,
   GameLocalePvpCompareRoute: GameLocalePvpCompareRoute,
   GameLocalePvpFotmRoute: GameLocalePvpFotmRoute,
   GameLocalePvpNewsRoute: GameLocalePvpNewsRoute,
+  GameLocalePvpSeasonsRoute: GameLocalePvpSeasonsRoute,
   GameLocalePvpTierListRoute: GameLocalePvpTierListRoute,
   GameLocalePveIndexRoute: GameLocalePveIndexRoute,
   GameLocalePvpIndexRoute: GameLocalePvpIndexRoute,

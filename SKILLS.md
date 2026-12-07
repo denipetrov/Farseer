@@ -2262,12 +2262,39 @@ Layout and behaviour:
   - Glyphs: `nav/star` (solid) and `nav/star-outline`, drawn in `--color-warning` (gold)
     when starred.
 
+**Seasons & Rewards** (`seasons/`, the user, 2026-12-07; their reference: a class's Elite
+sets as cards): one page per mode, `/pvp/seasons` and `/pve/seasons`, in both menus above
+News (`nav.seasonsRewards`).
+
+- **Data.** Soulseeker a0ffc79: `GET /pvp/season-rewards` and `GET /pve/season-rewards`
+  (`src/api/seasonRewards.ts`), always with `includeSeasons=true` for the dropdown;
+  `?season=42` / `?season=season-mn-2` in the URL, none for the newest. Rewards are the same
+  in every region. The dates and title cutoffs come from the season lists the other pages
+  load (`/pvp/seasons`, `/pve/mplus-seasons`); helpers in `lib/seasons/seasonRewards.ts`.
+- **PvP:** dates per region; titles (3v3 Gladiator, RBG Hero per faction) with each
+  region's rating; the Gladiator and Vicious mounts (Blizzard renders, as they come); one
+  card per class set, with an Elite badge.
+- **Mythic+:** dates and the top 0.1% cutoff per region; the achievements in tier order,
+  with the title, mount or item and the score each takes (Top 0.1% for the title tier);
+  the mounts.
+- **No set renders.** Soulseeker sends a set's name, classes and item ids only, so the set
+  card shows the class icons in the render's place. Wowhead has renders
+  (`wow.zamimg.com/modelviewer/live/webthumbs/transmog/<race>/<gender>/<id & 255>/<id>.jpg`,
+  also in its open `nether.wowhead.com/tooltip/transmog-set/<id>`), but **Wowhead's set ids
+  are not the game's** (game 381 is Wowhead's "Battlegear of Valor (Recolor)"; the Midnight
+  ids don't exist there). The browser can't map them reliably: Wowhead's search answers
+  nothing to plain requests, and set names repeat across classes. A Wowhead set id per set
+  from Soulseeker would allow the renders.
+- Mount names link to Wowhead by `spellId`. The page glyph is `nav/hall-of-fame`
+  (`REWARDS_ICON`) until the user's own icon.
+
 ## 12. Decision log
 
 Newest first.
 
 | Date       | Decision                                                                              | Why                                                                                                                                                                       |
 | ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | Seasons & Rewards pages; set cards show class icons, not renders                      | Soulseeker sends no set picture, and Wowhead's renders are keyed by its own set ids, which differ from the game's.                                                        |
 | 2026-12-07 | Twitch widget: streams from Soulseeker; the player autoplays muted                    | The Twitch token needs a client secret, so it stays on the server. Muted autoplay as on the user's reference; browsers block autoplay with sound.                         |
 | 2026-12-06 | News: Blizzard's forum posts grouped by topic, the post HTML sanitized by allow-list  | The user's Blue Tracker reference. The forum's HTML is raw, so `forumHtml` rebuilds it and never trusts it.                                                               |
 | 2026-11-25 | Language first in the URL, as a short slug (`/de/pvp`); own JSON text per language    | The user's choice: `en es pt fr de ru ko cn`. Game names come from Soulseeker's `/i18n/names` (Blizzard's translations).                                                  |

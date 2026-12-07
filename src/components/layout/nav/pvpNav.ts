@@ -4,6 +4,7 @@ import type { SiteParams } from '@/lib/site/site';
 import { ALL } from '@/lib/site/classParams';
 import { PVP_BRACKETS, type PvpBracket } from '@/api/pvp';
 import { CLASSES_AZ, specsAz } from '@/lib/wow/gameOrder';
+import { REWARDS_ICON } from '@/lib/seasons/seasonRewards';
 import type { NavGroup, NavItem } from './navTypes';
 
 /**
@@ -11,7 +12,7 @@ import type { NavGroup, NavItem } from './navTypes';
  * Home, Compare (the character comparison; it took Character's place, the user 2026-12-01:
  * the character pages stay), Leaderboards (one page per bracket; inside each, every class A–Z, each a
  * page with its specs inside), Stats (Spec Representation, Hero Talents, Cutoffs), FOTM, Tier List,
- * Archives, News (Blizzard's forum posts, the user 2026-12-06: at the bottom). `name` gives class and spec names in the page's language.
+ * Archives, Seasons & Rewards (the user, 2026-12-07), News (Blizzard's forum posts, the user 2026-12-06: at the bottom). `name` gives class and spec names in the page's language.
  */
 export function pvpNav(site: SiteParams, name: GameName): NavItem[] {
   return [
@@ -76,6 +77,12 @@ export function pvpNav(site: SiteParams, name: GameName): NavItem[] {
       label: 'nav.archives',
       icon: 'nav/archives',
       link: linkOptions({ to: '/$game/$locale/pvp/archives', params: site }),
+    },
+    {
+      id: 'seasons',
+      label: 'nav.seasonsRewards',
+      icon: REWARDS_ICON,
+      link: linkOptions({ to: '/$game/$locale/pvp/seasons', params: site }),
     },
     {
       id: 'news',

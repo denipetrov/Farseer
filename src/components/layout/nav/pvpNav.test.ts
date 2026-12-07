@@ -20,6 +20,7 @@ describe('PvP menu', () => {
       'fotm',
       'tier-list',
       'archives',
+      'seasons',
       'news',
     ]);
   });
