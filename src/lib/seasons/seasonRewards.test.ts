@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { PvpSeason } from '@/api/pvp';
 import type { MplusSeason } from '@/api/pve';
-import type { PvpSeasonRewards, RewardMount } from '@/api/seasonRewards';
+import type { SeasonAchievement } from '@/api/seasonRewards';
 import {
+  mplusAchievementScore,
+  mplusKeystoneKey,
   mplusRegionDates,
-  mplusTierScore,
   mplusTopCutoffs,
-  pvpMounts,
   pvpRegionDates,
   pvpTitles,
+  seasonMounts,
   validateMplusRewardsSearch,
   validatePvpRewardsSearch,
 } from './seasonRewards';
@@ -84,23 +85,37 @@ describe('PvP', () => {
     expect(rows[0]!.ratings).toEqual({ us: 2977, eu: 2982 });
     expect(rows[2]!.ratings).toEqual({ eu: 2721 });
   });
+});
 
-  it('puts the Gladiator mount first, then Alliance, then Horde', () => {
-    const mount = (mountId: number, faction: RewardMount['faction']): RewardMount => ({
-      mountId,
-      name: `m${mountId}`,
-      spellId: null,
-      faction,
-      achievementId: null,
-      achievementName: null,
-      creatureDisplayId: null,
-      image: null,
-    });
-    const season = {
-      gladiatorMount: mount(1, null),
-      viciousMounts: [mount(3, 'HORDE'), mount(2, 'ALLIANCE')],
-    } as PvpSeasonRewards;
-    expect(pvpMounts(season).map((m) => m.mountId)).toEqual([1, 2, 3]);
+describe('achievements', () => {
+  const achievement = (id: number, mountId: number | null): SeasonAchievement => ({
+    achievementId: id,
+    name: `a${id}`,
+    reward: null,
+    title: null,
+    mount: mountId
+      ? { id: mountId, name: `m${mountId}`, creatureDisplayId: null, image: null }
+      : null,
+    item: null,
+  });
+
+  it('gives each mount once, with the first achievement that awards it', () => {
+    const mounts = seasonMounts([
+      achievement(1, null),
+      achievement(2, 7),
+      achievement(3, 7),
+      achievement(4, 8),
+    ]);
+    expect(mounts.map((m) => [m.mount.id, m.achievement.achievementId])).toEqual([
+      [7, 2],
+      [8, 4],
+    ]);
+  });
+
+  it('reads the Keystone tier from the achievement name', () => {
+    expect(mplusKeystoneKey('Midnight Keystone Master: Season 2')).toBe('keystoneMaster');
+    expect(mplusKeystoneKey('Keystone Hero: Season Two')).toBe('keystoneHero');
+    expect(mplusKeystoneKey('Venomous Hero: Midnight Season 2')).toBeNull();
   });
 });
 
@@ -144,9 +159,9 @@ describe('Mythic+', () => {
   });
 
   it('reads a tier’s score and the top 0.1% cutoffs', () => {
-    expect(mplusTierScore(season, 'master')).toBe(2000);
-    expect(mplusTierScore(season, 'myth')).toBeNull();
-    expect(mplusTierScore(season, 'title')).toBeNull();
+    expect(mplusAchievementScore(season, 'Midnight Keystone Master: Season 2')).toBe(2000);
+    expect(mplusAchievementScore(season, 'Midnight Keystone Myth: Season 2')).toBeNull();
+    expect(mplusAchievementScore(season, 'Venomous Hero: Midnight Season 2')).toBeNull();
     expect(mplusTopCutoffs(season)).toEqual([{ region: 'us', score: 4108.4 }]);
   });
 });

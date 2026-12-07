@@ -1,12 +1,12 @@
 /**
  * Seasons & Rewards (the user, 2026-12-07): a page per game mode with a season dropdown, the
- * season's dates and titles, and its mounts and sets. The rewards are Soulseeker's
+ * season's dates and titles, and what its achievements award. The rewards are Soulseeker's
  * (`src/api/seasonRewards.ts`); the dates and the title cutoffs come from the season lists
  * the other pages already load (`GET /pvp/seasons`, `GET /pve/mplus-seasons`).
  */
 import type { PvpSeason } from '@/api/pvp';
 import type { MplusSeason, PveRegion } from '@/api/pve';
-import type { MplusRewardTier, PvpSeasonRewards, RewardMount } from '@/api/seasonRewards';
+import type { SeasonAchievement, SeasonMount } from '@/api/seasonRewards';
 
 /** The menu's and the pages' glyph, until the user's own icon for it */
 export const REWARDS_ICON = 'nav/hall-of-fame';
@@ -113,32 +113,41 @@ export function pvpTitles(season: PvpSeason | undefined): PvpTitleRow[] {
   return [...rows.values()];
 }
 
-/** The season's mounts, the Gladiator's first, then the Vicious ones (Alliance, Horde) */
-export function pvpMounts(season: PvpSeasonRewards): RewardMount[] {
-  const vicious = [...season.viciousMounts].sort(
-    (a, b) => factionOrder(a.faction) - factionOrder(b.faction),
-  );
-  return season.gladiatorMount ? [season.gladiatorMount, ...vicious] : vicious;
+/** An achievement's mount, with the achievement that awards it */
+export interface AchievementMount {
+  mount: SeasonMount;
+  achievement: SeasonAchievement;
 }
 
-const factionOrder = (f: RewardMount['faction']) => (f === 'ALLIANCE' ? 0 : f === 'HORDE' ? 1 : -1);
+/** The season's mounts, in the achievements' order; one card a mount */
+export function seasonMounts(achievements: readonly SeasonAchievement[]): AchievementMount[] {
+  const seen = new Set<number>();
+  return achievements.flatMap((achievement) => {
+    const mount = achievement.mount;
+    if (!mount || seen.has(mount.id)) return [];
+    seen.add(mount.id);
+    return [{ mount, achievement }];
+  });
+}
 
 /**
- * A Mythic+ reward tier's own score threshold, from the season's cutoffs (the same in every
- * region: 2000 for Keystone Master). None for `title` and `champion` (a top-percent cutoff,
- * per region: see `mplusTopCutoffs`).
+ * The Keystone tier an achievement is, by its English name ("Midnight Keystone Master: Season
+ * 2", "Keystone Hero: Season Two"): Soulseeker sends no tier, and names arrive in English. The
+ * key is the tier's in the season's cutoffs; null for any other achievement (the top titles).
  */
-const KEYSTONE_KEY: Partial<Record<MplusRewardTier, string>> = {
-  explorer: 'keystoneExplorer',
-  conqueror: 'keystoneConqueror',
-  master: 'keystoneMaster',
-  hero: 'keystoneHero',
-  legend: 'keystoneLegend',
-  myth: 'keystoneMyth',
-};
+const KEYSTONE_TIER = /\bKeystone (Explorer|Conqueror|Master|Hero|Legend|Myth)\b/;
 
-export function mplusTierScore(season: MplusSeason | undefined, tier: MplusRewardTier) {
-  const key = KEYSTONE_KEY[tier];
+export function mplusKeystoneKey(achievementName: string): string | null {
+  const tier = KEYSTONE_TIER.exec(achievementName)?.[1];
+  return tier ? `keystone${tier}` : null;
+}
+
+/** The score a Keystone tier's achievement takes (the same in every region), or null */
+export function mplusAchievementScore(
+  season: MplusSeason | undefined,
+  achievementName: string,
+): number | null {
+  const key = mplusKeystoneKey(achievementName);
   if (!season || !key) return null;
   for (const cutoffs of Object.values(season.cutoffs)) {
     const score = cutoffs?.keystones[key]?.score;

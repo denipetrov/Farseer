@@ -2266,47 +2266,51 @@ Layout and behaviour:
 sets as cards): one page per mode, `/pvp/seasons` and `/pve/seasons`, in both menus above
 News (`nav.seasonsRewards`).
 
-- **Data.** Soulseeker a0ffc79: `GET /pvp/season-rewards` and `GET /pve/season-rewards`
+- **Data.** Soulseeker b9d73a1: `GET /pvp/season-rewards` and `GET /pve/season-rewards`
   (`src/api/seasonRewards.ts`), always with `includeSeasons=true` for the dropdown;
-  `?season=42` / `?season=season-mn-2` in the URL, none for the newest. Rewards are the same
-  in every region. The dates and title cutoffs come from the season lists the other pages
-  load (`/pvp/seasons`, `/pve/mplus-seasons`); helpers in `lib/seasons/seasonRewards.ts`.
-- **PvP:** dates per region; titles (3v3 Gladiator, RBG Hero per faction) with each
-  region's rating; the Gladiator and Vicious mounts (Blizzard renders, as they come); one
-  card per class set, with an Elite badge.
-- **Mythic+:** dates and the top 0.1% cutoff per region; the achievements in tier order,
-  with the title, mount or item and the score each takes (Top 0.1% for the title tier);
-  the mounts.
-- **No set renders.** Soulseeker sends a set's name, classes and item ids only, so the set
-  card shows the class icons in the render's place. Wowhead has renders
-  (`wow.zamimg.com/modelviewer/live/webthumbs/transmog/<race>/<gender>/<id & 255>/<id>.jpg`,
-  also in its open `nether.wowhead.com/tooltip/transmog-set/<id>`), but **Wowhead's set ids
-  are not the game's** (game 381 is Wowhead's "Battlegear of Valor (Recolor)"; the Midnight
-  ids don't exist there). The browser can't map them reliably: Wowhead's search answers
-  nothing to plain requests, and set names repeat across classes. A Wowhead set id per set
-  from Soulseeker would allow the renders.
-- Mount names link to Wowhead by `spellId`. The page glyph is `nav/hall-of-fame`
-  (`REWARDS_ICON`) until the user's own icon.
+  `?season=42` / `?season=season-mn-2` in the URL, none for the newest. A season is a list
+  of **achievements** (`name`, Blizzard's `reward` text, and the `title`, `mount` or `item`
+  it gives), the same in every region. The dates and title cutoffs come from the season
+  lists the other pages load (`/pvp/seasons`, `/pve/mplus-seasons`); helpers in
+  `lib/seasons/seasonRewards.ts`.
+- **Picker:** a season's `label` ("Midnight Season 2"), grouped by `expansion`. PvP seasons
+  before 27 have neither: "Season {n}" under "Earlier seasons" (`rewards.seasonN`,
+  `rewards.earlier`); they are not on `/pvp/seasons` either, so their dates and titles
+  sections are left out. Mythic+ falls back to Raider.io's `name`.
+- **Both pages:** the mounts (one card per mount, from the achievements that award one;
+  Blizzard renders as they come; the name links to Wowhead by the reward item), and the
+  achievements table (name linking to Wowhead; the title, mount or item, else Blizzard's
+  `reward` text). PvP adds the titles with each region's rating; Mythic+ the top 0.1%
+  cutoff per region and a Score column.
+- **Keystone score by name.** Soulseeker sends no tier: `mplusKeystoneKey` reads it from the
+  English achievement name ("Keystone Master" → `keystoneMaster` in the season's cutoffs);
+  other achievements show "—".
+- **No sets.** b9d73a1 dropped the sets (and the mounts' factions and the season prefix).
+  When they come back, Wowhead's still renders are no option for new seasons: Wowhead's set
+  ids are its own, its filtered set search is behind a captcha, and the Midnight Gladiator
+  sets are not in its database (checked 2026-12-07). Images would have to be rendered by
+  Soulseeker itself.
+- The page glyph is `nav/hall-of-fame` (`REWARDS_ICON`) until the user's own icon.
 
 ## 12. Decision log
 
 Newest first.
 
-| Date       | Decision                                                                              | Why                                                                                                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-07 | Seasons & Rewards pages; set cards show class icons, not renders                      | Soulseeker sends no set picture, and Wowhead's renders are keyed by its own set ids, which differ from the game's.                                                        |
-| 2026-12-07 | Twitch widget: streams from Soulseeker; the player autoplays muted                    | The Twitch token needs a client secret, so it stays on the server. Muted autoplay as on the user's reference; browsers block autoplay with sound.                         |
-| 2026-12-06 | News: Blizzard's forum posts grouped by topic, the post HTML sanitized by allow-list  | The user's Blue Tracker reference. The forum's HTML is raw, so `forumHtml` rebuilds it and never trusts it.                                                               |
-| 2026-11-25 | Language first in the URL, as a short slug (`/de/pvp`); own JSON text per language    | The user's choice: `en es pt fr de ru ko cn`. Game names come from Soulseeker's `/i18n/names` (Blizzard's translations).                                                  |
-| 2026-11-26 | Game first in the URL, then the language: `/retail/en/pvp/…`; Forever defined but off | The user's choice, to prepare for Forever data and a game toggle. Old `/en/…` links redirect (`canonicalPath`). Legal pages are per game to avoid a clash with `/<game>`. |
-| 2026-11-24 | PvP and PvE homes at `/pvp` and `/pve`; `/` redirects to the remembered mode          | The user's header design: the mode switch decides the home, remembered in localStorage, PvP by default.                                                                   |
-| 2026-11-20 | Race portraits round, framed per faction; two-faction races per-faction files         | The user asked for faction borders (silver+red Horde, gold+blue Alliance). One frame per file, so Pandaren, Dracthyr, Earthen and Haranir need a file per faction.        |
-| 2026-11-19 | Specs, roles and sub-roles from spirit-link's `SPECIALIZATIONS`                       | One list shared with Soulseeker and Rankwarden, so role filters and labels can't drift from the API's.                                                                    |
-| 2026-11-18 | Faction colours from the emblems; gold/silver trim for frames                         | The user asked for the logo colours. Alliance frames in gold and Horde in silver, as on the emblems.                                                                      |
-| 2026-11-17 | Icon families in `modern`/`classic` styles, chosen by the user                        | A general design concept, so one switch changes every icon family. A missing file falls back to the other style.                                                          |
-| 2026-11-17 | Vite alias `@` → `/src` (root-relative)                                               | An absolute alias path loaded modules twice on Windows (§9)                                                                                                               |
-| 2026-11-17 | Tokens in localStorage, with Web Locks across tabs                                    | Survives reloads under the grant limit. Rotating refresh tokens must never be used twice.                                                                                 |
-| 2026-11-17 | Runtime `/config.js` instead of build-time env                                        | One image for every environment                                                                                                                                           |
-| 2026-11-17 | Static nginx image + Helm, mirroring Soulseeker's CI/CD                               | Same cluster and operating model as the backend                                                                                                                           |
-| 2026-11-17 | TypeScript 6, not 7                                                                   | typescript-eslint doesn't support TS 7                                                                                                                                    |
-| 2026-11-17 | Farseer = rankwarden.gg                                                               | Soulseeker's CORS allows only that origin in production, and `localhost:5173` locally                                                                                     |
+| Date       | Decision                                                                              | Why                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | Seasons & Rewards show achievements, mounts and titles; no set cards                  | Soulseeker b9d73a1 sends a season as its achievements and dropped the sets. Wowhead set renders cannot cover new seasons (own ids, captcha search, Midnight sets missing). |
+| 2026-12-07 | Twitch widget: streams from Soulseeker; the player autoplays muted                    | The Twitch token needs a client secret, so it stays on the server. Muted autoplay as on the user's reference; browsers block autoplay with sound.                          |
+| 2026-12-06 | News: Blizzard's forum posts grouped by topic, the post HTML sanitized by allow-list  | The user's Blue Tracker reference. The forum's HTML is raw, so `forumHtml` rebuilds it and never trusts it.                                                                |
+| 2026-11-25 | Language first in the URL, as a short slug (`/de/pvp`); own JSON text per language    | The user's choice: `en es pt fr de ru ko cn`. Game names come from Soulseeker's `/i18n/names` (Blizzard's translations).                                                   |
+| 2026-11-26 | Game first in the URL, then the language: `/retail/en/pvp/…`; Forever defined but off | The user's choice, to prepare for Forever data and a game toggle. Old `/en/…` links redirect (`canonicalPath`). Legal pages are per game to avoid a clash with `/<game>`.  |
+| 2026-11-24 | PvP and PvE homes at `/pvp` and `/pve`; `/` redirects to the remembered mode          | The user's header design: the mode switch decides the home, remembered in localStorage, PvP by default.                                                                    |
+| 2026-11-20 | Race portraits round, framed per faction; two-faction races per-faction files         | The user asked for faction borders (silver+red Horde, gold+blue Alliance). One frame per file, so Pandaren, Dracthyr, Earthen and Haranir need a file per faction.         |
+| 2026-11-19 | Specs, roles and sub-roles from spirit-link's `SPECIALIZATIONS`                       | One list shared with Soulseeker and Rankwarden, so role filters and labels can't drift from the API's.                                                                     |
+| 2026-11-18 | Faction colours from the emblems; gold/silver trim for frames                         | The user asked for the logo colours. Alliance frames in gold and Horde in silver, as on the emblems.                                                                       |
+| 2026-11-17 | Icon families in `modern`/`classic` styles, chosen by the user                        | A general design concept, so one switch changes every icon family. A missing file falls back to the other style.                                                           |
+| 2026-11-17 | Vite alias `@` → `/src` (root-relative)                                               | An absolute alias path loaded modules twice on Windows (§9)                                                                                                                |
+| 2026-11-17 | Tokens in localStorage, with Web Locks across tabs                                    | Survives reloads under the grant limit. Rotating refresh tokens must never be used twice.                                                                                  |
+| 2026-11-17 | Runtime `/config.js` instead of build-time env                                        | One image for every environment                                                                                                                                            |
+| 2026-11-17 | Static nginx image + Helm, mirroring Soulseeker's CI/CD                               | Same cluster and operating model as the backend                                                                                                                            |
+| 2026-11-17 | TypeScript 6, not 7                                                                   | typescript-eslint doesn't support TS 7                                                                                                                                     |
+| 2026-11-17 | Farseer = rankwarden.gg                                                               | Soulseeker's CORS allows only that origin in production, and `localhost:5173` locally                                                                                      |

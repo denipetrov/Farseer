@@ -1,64 +1,55 @@
 /**
- * Season rewards (Soulseeker a0ffc79): what a PvP season awarded beyond its titles and
- * cutoffs — the Gladiator and Vicious mounts and the class sets — and what a Mythic+
- * season's achievements awarded (titles and mounts). The same in every region; the dates
- * and the title cutoffs come from the season lists (`GET /pvp/seasons`,
- * `GET /pve/mplus-seasons`).
+ * Season rewards (Soulseeker b9d73a1): what a PvP or Mythic+ season's achievements awarded, as
+ * Blizzard describes them: a title, a mount (with its render), or another item. The same in
+ * every region; the dates and the title cutoffs come from the season lists
+ * (`GET /pvp/seasons`, `GET /pve/mplus-seasons`).
  *
- * Types mirror Soulseeker's `src/pvp/season-rewards/pvp-season-rewards.types.ts`,
- * `src/pve/season-rewards/mplus-season-rewards.types.ts` and `src/seasons/season-rewards.ts`.
- * Names arrive in English.
+ * Types mirror Soulseeker's `src/seasons/season-rewards.ts`,
+ * `src/pvp/season-rewards/pvp-season-rewards.types.ts` and
+ * `src/pve/season-rewards/mplus-season-rewards.types.ts`. Names arrive in English.
  */
 import { queryOptions } from '@tanstack/react-query';
 import { api } from '.';
 
-/** A mount, by Blizzard's mount id */
-export interface RewardMount {
-  mountId: number;
+/** A mount an achievement awards */
+export interface SeasonMount {
+  /** Blizzard's mount id */
+  id: number;
   name: string;
-  /** The spell that teaches it: what Wowhead links mounts by */
-  spellId: number | null;
-  /** One faction's half of a pair; null when either can use it */
-  faction: 'ALLIANCE' | 'HORDE' | null;
-  /** The achievement that awards it; null for most mounts before Legion */
-  achievementId: number | null;
-  achievementName: string | null;
+  /** The mount's model; null if Blizzard lists none */
   creatureDisplayId: number | null;
-  /** Blizzard's render of the mount */
+  /** Blizzard's render of the model; null if it has none */
   image: string | null;
 }
 
-/** A class's transmog set for a season (per armour type in BfA and early Shadowlands) */
-export interface PvpRewardSet {
-  /** The game's transmog set id (not Wowhead's: their ids differ) */
-  transmogSetId: number;
+/** One achievement a season awards something for */
+export interface SeasonAchievement {
+  /** Null only for a legacy title no achievement belongs to (TBC Season 1's Gladiator) */
+  achievementId: number | null;
+  /** "Gladiator: Midnight Season 2" */
   name: string;
-  /** The season's Elite appearance */
-  elite: boolean;
-  /** Who can wear it: one class, or an armour type's classes */
-  classes: { id: number; name: string }[];
-  itemIds: number[];
+  /** Blizzard's wording: "Seasonal Character Title: Gladiator"; null where it has none */
+  reward: string | null;
+  /** The title it gives, where the reward names one */
+  title: string | null;
+  mount: SeasonMount | null;
+  /** The reward item, a mount's own item included */
+  item: { id: number; name: string } | null;
 }
 
 export interface PvpRewardSeason {
   /** Blizzard's PvP season id, as `GET /pvp/seasons` has it */
   seasonId: number;
-  /** "Midnight Season 2" */
-  name: string;
-  expansion: string;
-  expansionSeason: number;
-  /** "Venomous", "Astral": the season's name in its titles and gear */
-  prefix: string;
+  /** "Midnight Season 2"; null where nothing names it (the seasons before 27, for now) */
+  label: string | null;
+  /** "Midnight"; null with the label */
+  expansion: string | null;
 }
 
 export interface PvpSeasonRewards extends PvpRewardSeason {
-  /** Null where the season had none */
-  gladiatorMount: RewardMount | null;
-  /** One per faction, Shadowlands on; empty before */
-  viciousMounts: RewardMount[];
-  /** One per class (or armour type), by class id */
-  sets: PvpRewardSet[];
-  /** The running season's rewards may still change */
+  /** By achievement id */
+  achievements: SeasonAchievement[];
+  /** The running season, re-read until it ends */
   provisional: boolean;
 }
 
@@ -68,41 +59,22 @@ export interface PvpSeasonRewardsResponse {
   seasons: PvpRewardSeason[] | null;
 }
 
-export type MplusRewardTier =
-  | 'explorer'
-  | 'conqueror'
-  | 'master'
-  | 'hero'
-  | 'legend'
-  | 'myth'
-  /** The top 0.1% title */
-  | 'title'
-  /** The extra mount for the top end */
-  | 'champion';
-
-export interface MplusReward {
-  achievementId: number;
-  achievementName: string;
-  tier: MplusRewardTier;
-  /** Blizzard's wording: "Title: The Umbral", "Mount: Breath of Blight" */
-  description: string;
-  title: string | null;
-  mount: RewardMount | null;
-  /** An item reward that is not a mount */
-  item: { id: number; name: string } | null;
-}
-
 export interface MplusRewardSeason {
   /** As `GET /pve/mplus-seasons` has it */
   slug: string;
+  /** Raider.io's name: "MN Season 2" */
   name: string;
-  expansion: string;
-  expansionSeason: number;
+  /** Blizzard's label, from the PvP season that opened with it: "Midnight Season 2" */
+  label: string | null;
+  expansion: string | null;
 }
 
 export interface MplusSeasonRewards extends MplusRewardSeason {
-  /** In tier order: explorer to myth, then the title and champion rewards */
-  rewards: MplusReward[];
+  /** By achievement id: the Keystone tiers and the top titles */
+  achievements: SeasonAchievement[];
+  /** The PvP season that opened with it */
+  pvpSeasonId: number | null;
+  /** Until the finished season has been read a last time */
   provisional: boolean;
 }
 

@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
-import type { PvpRewardSet, RewardMount } from '@/api/seasonRewards';
-import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
+import type { SeasonAchievement } from '@/api/seasonRewards';
 import { FactionIcon } from '@/components/icons/FactionIcon/FactionIcon';
 import { Muted, Page, PageTitle } from '@/components/pages/Page/Page';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { useI18n } from '@/i18n/useI18n';
-import { wowheadSpellUrl } from '@/lib/character/talents';
-import { REWARDS_ICON, type RegionDates } from '@/lib/seasons/seasonRewards';
+import { wowheadAchievementUrl, wowheadItemUrl } from '@/lib/character/talents';
+import { REWARDS_ICON, type AchievementMount, type RegionDates } from '@/lib/seasons/seasonRewards';
 import styles from './RewardParts.module.css';
 
 /** What both Seasons & Rewards pages share: the page, a section, the tables, the cards */
@@ -164,25 +163,29 @@ export function RewardGrid({ children }: { children: ReactNode }) {
   return <ul className={styles.grid}>{children}</ul>;
 }
 
-/**
- * A mount: Blizzard's render (as it comes, never filtered), its name linking to Wowhead by
- * the spell that teaches it, what awards it, and its faction for one half of a pair
- */
-export function MountCard({ mount, label }: { mount: RewardMount; label: string }) {
-  const { t, locale } = useI18n();
-  const name = mount.spellId ? (
+/** A link to Wowhead in the site's language, in a new tab */
+function WowheadLink({ href, name }: { href: string; name: string }) {
+  const { t } = useI18n();
+  return (
     <a
       className={styles.link}
-      href={wowheadSpellUrl(mount.spellId, locale.slug)}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
-      title={t('rewards.wowhead', { name: mount.name })}
+      title={t('rewards.wowhead', { name })}
     >
-      {mount.name}
+      {name}
     </a>
-  ) : (
-    mount.name
   );
+}
+
+/**
+ * A mount: Blizzard's render (as it comes, never filtered), its name linking to Wowhead by
+ * the item that teaches it, and the achievement that awards it
+ */
+export function MountCard({ mount, achievement }: AchievementMount) {
+  const { locale } = useI18n();
+  const item = achievement.item;
   return (
     <li className={styles.card}>
       <div className={styles.art}>
@@ -193,46 +196,80 @@ export function MountCard({ mount, label }: { mount: RewardMount; label: string 
         )}
       </div>
       <div className={styles.caption}>
-        <span className={styles.name}>{name}</span>
-        <span className={styles.sub}>
-          {mount.faction && <FactionIcon faction={mount.faction} size="sm" />}
-          <span>{label}</span>
+        <span className={styles.name}>
+          {item ? (
+            <WowheadLink href={wowheadItemUrl(item.id, locale.slug)} name={mount.name} />
+          ) : (
+            mount.name
+          )}
         </span>
+        <span className={styles.sub}>{achievement.name}</span>
       </div>
     </li>
-  );
-}
-
-/** A badge: Elite, the season's state */
-export function Badge({ tone, children }: { tone: 'elite' | 'live'; children: ReactNode }) {
-  return (
-    <span className={styles.badge} data-tone={tone}>
-      {children}
-    </span>
   );
 }
 
 /**
- * A season's set for a class, or for an armour type's classes: the classes' icons in the
- * render's place (Blizzard has no render of a set, and Wowhead's set ids differ from the
- * game's), the set's name, who wears it, and Elite where the season marks it
+ * A season's achievements: each one's name (linking to Wowhead), what it awards (the title,
+ * the mount or the item, else Blizzard's own words), and an optional column of the caller's
  */
-export function SetCard({ set }: { set: PvpRewardSet }) {
-  const { t, name } = useI18n();
+export function AchievementTable({
+  achievements,
+  extra,
+}: {
+  achievements: readonly SeasonAchievement[];
+  extra?: { head: string; cell: (achievement: SeasonAchievement) => ReactNode };
+}) {
+  const { t, locale } = useI18n();
+  const award = (a: SeasonAchievement) =>
+    a.title ? (
+      <TitleName>{a.title}</TitleName>
+    ) : a.mount ? (
+      t('rewards.mountNamed', { name: a.mount.name })
+    ) : a.item ? (
+      a.item.name
+    ) : (
+      (a.reward ?? '—')
+    );
   return (
-    <li className={styles.card}>
-      <div className={styles.classes}>
-        {set.classes.map((c) => (
-          <ClassIcon key={c.id} cls={c.id} size="lg" />
-        ))}
-      </div>
-      <div className={styles.caption}>
-        <span className={styles.name}>{set.name}</span>
-        <span className={styles.sub}>
-          <span>{set.classes.map((c) => name('classes', c.id, c.name)).join(', ')}</span>
-          {set.elite && <Badge tone="elite">{t('rewards.elite')}</Badge>}
-        </span>
-      </div>
-    </li>
+    <RewardTable
+      head={
+        <>
+          <th scope="col">{t('rewards.achievement')}</th>
+          <th scope="col">{t('rewards.award')}</th>
+          {extra && (
+            <th scope="col" data-num>
+              {extra.head}
+            </th>
+          )}
+        </>
+      }
+    >
+      {achievements.map((a, i) => (
+        <tr key={a.achievementId ?? `n${i}`}>
+          <th scope="row">
+            {a.achievementId ? (
+              <WowheadLink
+                href={wowheadAchievementUrl(a.achievementId, locale.slug)}
+                name={a.name}
+              />
+            ) : (
+              a.name
+            )}
+          </th>
+          <td>{award(a)}</td>
+          {extra && <td data-num>{extra.cell(a)}</td>}
+        </tr>
+      ))}
+    </RewardTable>
+  );
+}
+
+/** A badge: the season's state */
+export function Badge({ tone, children }: { tone: 'live'; children: ReactNode }) {
+  return (
+    <span className={styles.badge} data-tone={tone}>
+      {children}
+    </span>
   );
 }
