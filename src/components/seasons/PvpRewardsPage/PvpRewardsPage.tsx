@@ -10,7 +10,7 @@ import {
   orderPvpAchievements,
   PVP_REWARD_REGIONS,
   pvpGearByClass,
-  pvpGearHasClasses,
+  pvpGearClasses,
   pvpRegionDates,
   pvpTitles,
   seasonMounts,
@@ -63,8 +63,11 @@ export function PvpRewardsPage({
   const mounts = seasonMounts(achievements);
   const vicious = season?.viciousMounts ?? [];
   // A card per class (only the picked one's), then the arsenals
-  const gear = season ? pvpGearByClass(season.gear, search.class) : null;
-  const classed = season ? pvpGearHasClasses(season.gear) : false;
+  // The classes with a set this season; a picked class without one counts as no pick here
+  const gearClasses = season ? pvpGearClasses(season.gear) : new Set<ClassSlug>();
+  const pick = search.class && gearClasses.has(search.class) ? search.class : undefined;
+  const gear = season ? pvpGearByClass(season.gear, pick) : null;
+  const classed = gearClasses.size > 0;
   const hasWeapons = !!gear && gear.weapons.gladiator.length + gear.weapons.elite.length > 0;
   const number = (n: number) => n.toLocaleString(locale.htmlLang);
 
@@ -157,8 +160,11 @@ export function PvpRewardsPage({
           <RewardSection icon="nav/gear" title={t('rewards.gear')}>
             {classed && (
               <IconFilter
-                options={classTree(name)}
-                value={search.class ? [search.class] : []}
+                options={classTree(name).map((o) => ({
+                  ...o,
+                  disabled: !gearClasses.has(o.id as ClassSlug),
+                }))}
+                value={pick ? [pick] : []}
                 levels={[t('filter.class')]}
                 label={t('rewards.gearFilter')}
                 onChange={([cls]) => onSearch({ ...search, class: cls as ClassSlug | undefined })}

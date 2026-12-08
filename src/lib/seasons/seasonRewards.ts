@@ -288,9 +288,16 @@ export function pvpGearByClass(
   };
 }
 
-/** Whether any set names its classes: the class filter is shown then */
-export const pvpGearHasClasses = (gear: PvpSeasonGear) =>
-  [...gear.gladiatorSets, ...gear.eliteSets].some((i) => i.classes.length > 0);
+/**
+ * The classes with a set this season, for the class filter (the user, 2026-12-08: a class
+ * with none, as Demon Hunter before Legion, is disabled). Empty: no filter at all.
+ */
+export function pvpGearClasses(gear: PvpSeasonGear): Set<ClassSlug> {
+  const ids = new Set(
+    [...gear.gladiatorSets, ...gear.eliteSets].flatMap((i) => i.classes.map((c) => c.id)),
+  );
+  return new Set(CLASSES.filter((c) => ids.has(c.id)).map((c) => c.slug));
+}
 
 /**
  * Which faction each of a pair is for (the user, 2026-12-08). BfA and Legion sell a set

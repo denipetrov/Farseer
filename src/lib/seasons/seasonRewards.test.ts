@@ -11,6 +11,7 @@ import {
   pvpAchievementRank,
   pvpGearFactions,
   pvpGearByClass,
+  pvpGearClasses,
   pvpGearName,
   pvpRegionDates,
   pvpTitles,
@@ -283,6 +284,9 @@ describe('PvP gear', () => {
     expect(all.classes[1]!.sets.elite).toEqual([]);
     expect(all.weapons.gladiator.map((w) => w.item.itemId)).toEqual([40]);
     expect(all.weapons.elite).toEqual([]);
+
+    expect([...pvpGearClasses(gear)].sort()).toEqual(['deathknight', 'mage', 'warrior']);
+    expect(pvpGearClasses({ ...gear, gladiatorSets: [], eliteSets: [] }).size).toBe(0);
 
     const mageOnly = pvpGearByClass(gear, 'mage');
     expect(mageOnly.classes.map((c) => c.cls.slug)).toEqual(['mage']);

@@ -22,6 +22,8 @@ export interface FilterOption {
   wide?: boolean;
   /** Its name written beside the picture, where the picture alone does not say which */
   caption?: boolean;
+  /** Nothing to show for it here (a class with no set that season): shown, not pickable */
+  disabled?: boolean;
 }
 
 /**
@@ -78,6 +80,7 @@ export function IconFilter({
               type="button"
               className={styles.choice}
               aria-pressed={picked === c.id}
+              disabled={c.disabled}
               aria-label={c.label}
               title={c.label}
               data-wide={c.wide || undefined}

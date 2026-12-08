@@ -2315,7 +2315,11 @@ News (`nav.seasonsRewards`).
   spans seasons. The ensemble item stands in for the set: no picture of it worn (below).
 - **Gear class filter**: an `IconFilter` row of classes (`classTree`) above the cards, in the
   URL as `?class=mage` (kept when the season changes): that class's card and the Weapons
-  card. Hidden when no set names classes (`pvpGearHasClasses`).
+  card. A class with no set that season is **disabled** (the user, 2026-12-08: Demon Hunter
+  before Legion; `pvpGearClasses`, `FilterOption.disabled`: faint, no hover, the art
+  untouched). A picked class the season lacks counts as no pick there, and stays in the URL
+  for the next season. No filter when no set names classes. It follows the data: BfA's mail
+  sets list Evoker (Blizzard added it), so Evoker is enabled there.
 - **Gear factions by item id** (the user, 2026-12-08; Blizzard sends no faction, and none
   will come). BfA and Legion sell a set twice, a Horde and an Alliance look under one name:
   of two items of one name in the season's gear, the **lower id is Horde, the higher
