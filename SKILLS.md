@@ -2266,7 +2266,7 @@ Layout and behaviour:
 sets as cards): one page per mode, `/pvp/seasons` and `/pve/seasons`, in both menus above
 News (`nav.seasonsRewards`).
 
-- **Data.** Soulseeker b9d73a1: `GET /pvp/season-rewards` and `GET /pve/season-rewards`
+- **Data.** Soulseeker b9d73a1 (PvP extended in 77cdf81, below): `GET /pvp/season-rewards` and `GET /pve/season-rewards`
   (`src/api/seasonRewards.ts`), always with `includeSeasons=true` for the dropdown;
   `?season=42` / `?season=season-mn-2` in the URL, none for the newest. A season is a list
   of **achievements** (`name`, Blizzard's `reward` text, and the `title`, `mount` or `item`
@@ -2278,18 +2278,54 @@ News (`nav.seasonsRewards`).
   `rewards.earlier`); they are not on `/pvp/seasons` either, so their dates and titles
   sections are left out. Mythic+ falls back to Raider.io's `name`.
 - **Both pages:** the mounts (one card per mount, from the achievements that award one;
-  Blizzard renders as they come; the name links to Wowhead by the reward item), and the
-  achievements table (name linking to Wowhead; the title, mount or item, else Blizzard's
-  `reward` text). PvP adds the titles with each region's rating; Mythic+ the top 0.1%
-  cutoff per region and a Score column.
+  Blizzard renders as they come) and the achievements table (the user, 2026-12-08). Every
+  name shows Wowhead's tooltip on hover (`lib/wowhead/wowheadTooltip.ts`, `HoverIcon text`),
+  dotted underline. **Achievement names don't link out; reward items do** (mount and
+  illusion items, to their Wowhead page, tooltip kept). The reward column is Blizzard's
+  `reward` words with the **title in the title colour** ("Character Title: _Venomous
+  Gladiator_"), then the item on its own line; an item alone stands for itself. PvP adds
+  the titles with each region's rating; Mythic+ the top 0.1% cutoff per region and a Score
+  column.
+- `HoverCard` places itself again whenever its size changes (ResizeObserver): a card
+  measured before its tooltip settled floated far above its anchor.
+- **PvP rewards in rank order** (the user, 2026-12-08): highest first, in the PvP
+  experience's order (`EXPERIENCE_ORDER`, pvpCharacter.ts): Rank 1 (Shuffle, arena, Blitz,
+  RBG), Gladiator, Legend, Strategist, Battle Mender, Elite, Duelist, Rival, Challenger,
+  Combatant; division II above I. The rank is read from the English name
+  (`pvpAchievementRank`: "Venomous Gladiator:" arena Rank 1, "Venomous Marshal / Warlord:" and
+  "Hero of the …" RBG's, a legacy "Deadly Gladiator" its Gladiator); anything else last, as
+  sent. The mount cards follow the same order.
 - **Keystone score by name.** Soulseeker sends no tier: `mplusKeystoneKey` reads it from the
   English achievement name ("Keystone Master" → `keystoneMaster` in the season's cutoffs);
   other achievements show "—".
-- **No sets.** b9d73a1 dropped the sets (and the mounts' factions and the season prefix).
-  When they come back, Wowhead's still renders are no option for new seasons: Wowhead's set
-  ids are its own, its filtered set search is behind a captcha, and the Midnight Gladiator
-  sets are not in its database (checked 2026-12-07). Images would have to be rendered by
-  Soulseeker itself.
+- **PvP Vicious mounts and gear** (Soulseeker 77cdf81, the user, 2026-12-08). The PvP
+  season also has `viciousMounts` (Alliance, Horde; empty before 26) and `gear`
+  (`gladiatorSets`, `eliteSets`, `gladiatorWeapons`, `eliteWeapons`: Blizzard's ensemble or
+  arsenal items, each with its `classes` and `seasonIds`). The Vicious pair join the Mounts
+  grid after the achievements' mounts (`ViciousMountCard`: faction emblem, "Vicious mount";
+  no item id comes with them, so no tooltip or link).
+- **Gear by class** (the user, 2026-12-08: "much more intuitive"). Its own section, a card
+  per class A–Z as the filter row (`pvpGearByClass` → `ClassGearCard`): the class icon and
+  name in its colour (`data-class-color`), then a **Gladiator** and an **Elite** sub-section
+  (`PvpGearTiers`, labels in the ranks' colours; a tier with nothing is left out), by item id. A set of an armour type (before Dragonflight, "Plate Armor") shows under each of
+  its classes. The arsenals name no class: a last **Weapons** card (`WeaponsCard`). Each row:
+  Wowhead's item icon (from the same tooltip request the hover card uses, so one fetch), the
+  name without "Ensemble: "/"Arsenal: " (`pvpGearName`) with tooltip and Wowhead link, the
+  faction emblem of a pair, and Blizzard's `description` ("Legion Season 3 & 4") when a set
+  spans seasons. The ensemble item stands in for the set: no picture of it worn (below).
+- **Gear class filter**: an `IconFilter` row of classes (`classTree`) above the cards, in the
+  URL as `?class=mage` (kept when the season changes): that class's card and the Weapons
+  card. Hidden when no set names classes (`pvpGearHasClasses`).
+- **Gear factions by item id** (the user, 2026-12-08; Blizzard sends no faction, and none
+  will come). BfA and Legion sell a set twice, a Horde and an Alliance look under one name:
+  of two items of one name in the season's gear, the **lower id is Horde, the higher
+  Alliance** (`pvpGearFactions`, from all the gear, so the filter never splits a pair).
+  Same-name arsenal pairs (BfA) get it too. A name found once or three times gets no emblem
+  (season 5's Deadly / Hateful / Savage sets are different names). The rule is the user's;
+  BfA's icon names (`…warfrontsalliance…` on the lower id) disagree with it.
+- **No set renders.** Wowhead's still renders are no option: its set ids are its own, its
+  filtered set search is behind a captcha, and the Midnight Gladiator sets are not in its
+  database (checked 2026-12-07). Pictures would have to be rendered by Soulseeker itself.
 - The page glyph is `nav/hall-of-fame` (`REWARDS_ICON`) until the user's own icon.
 
 ## 12. Decision log
@@ -2298,6 +2334,7 @@ Newest first.
 
 | Date       | Decision                                                                              | Why                                                                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | PvP rewards: Vicious mounts in the Mounts grid; gear as ensemble tiles by kind        | Soulseeker 77cdf81 sends them per season. The ensemble/arsenal item is Blizzard's own id, so Wowhead gives its icon, tooltip and page.                                     |
 | 2026-12-07 | Seasons & Rewards show achievements, mounts and titles; no set cards                  | Soulseeker b9d73a1 sends a season as its achievements and dropped the sets. Wowhead set renders cannot cover new seasons (own ids, captcha search, Midnight sets missing). |
 | 2026-12-07 | Twitch widget: streams from Soulseeker; the player autoplays muted                    | The Twitch token needs a client secret, so it stays on the server. Muted autoplay as on the user's reference; browsers block autoplay with sound.                          |
 | 2026-12-06 | News: Blizzard's forum posts grouped by topic, the post HTML sanitized by allow-list  | The user's Blue Tracker reference. The forum's HTML is raw, so `forumHtml` rebuilds it and never trusts it.                                                                |

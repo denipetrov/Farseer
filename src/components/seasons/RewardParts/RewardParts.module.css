@@ -193,21 +193,147 @@ main.page {
 
 .sub {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
+/* Gear: a card per class (then the arsenals), as many 20rem columns as fit */
+.gearGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gearCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* The class's icon and name, in its colour, over a rule */
+.gearHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+/* The weapons' glyph in a box the size of a class icon */
+.gearGlyph {
+  display: inline-grid;
+  place-items: center;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* A tier inside a card: its label, then its rows */
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tierTitle {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Elite in the Elite rank's colour, as on the ladders */
+.tierTitle[data-tier='elite'] {
+  color: var(--color-rank-elite);
+}
+
+.tierTitle[data-tier='gladiator'] {
+  color: var(--color-rank-gladiator);
+}
+
+.pieces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piece {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+/* The icon's place while Wowhead answers */
+.iconSlot {
+  flex: none;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+}
+
+.pieceName {
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.spans {
+  font-size: var(--font-size-xs);
+}
+
+/* A name with Wowhead's tooltip: dotted underline, the text's own colour */
+.hover {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-text-muted);
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+.hover:hover,
+.hover:focus-visible {
+  color: var(--color-accent-hover);
+  text-decoration-color: currentColor;
+}
+
+/* A reward item's link: the text's colour until hovered, as the names around it */
 .link {
   color: inherit;
-  text-decoration: none;
+  text-decoration: inherit;
 }
 
 .link:hover,
 .link:focus-visible {
   color: var(--color-accent-hover);
-  text-decoration: underline;
+}
+
+/* What an achievement awards: Blizzard's words, then the item, one line each */
+.award {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .badge {

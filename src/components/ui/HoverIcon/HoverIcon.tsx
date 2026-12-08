@@ -10,6 +10,7 @@ const HOVER_DELAY_MS = 250;
 /**
  * An icon that shows a card (`card`) while the pointer rests on it or it has focus: the gear
  * and talent icons. A picture with a name (`label`) for screen readers, reachable by Tab.
+ * With `text`, a piece of text instead (a season reward's name): read as it is.
  */
 export function HoverIcon({
   label,
@@ -17,6 +18,8 @@ export function HoverIcon({
   card,
   children,
   data,
+  text = false,
+  tabbable = true,
 }: {
   label: string;
   className?: string;
@@ -25,6 +28,10 @@ export function HoverIcon({
   children: ReactNode;
   /** `data-*` attributes for the caller's styles */
   data?: Record<string, string | undefined>;
+  /** Text, not a picture: no `img` role, its own words its name */
+  text?: boolean;
+  /** False when it holds its own focusable element (a link), which opens the card instead */
+  tabbable?: boolean;
 }) {
   const anchor = useRef<HTMLSpanElement>(null);
   const id = useId();
@@ -37,9 +44,9 @@ export function HoverIcon({
     <span
       ref={anchor}
       className={className}
-      tabIndex={0}
-      role="img"
-      aria-label={label}
+      tabIndex={tabbable ? 0 : undefined}
+      role={text ? undefined : 'img'}
+      aria-label={text ? undefined : label}
       aria-describedby={open ? id : undefined}
       onMouseEnter={() => {
         cancel();

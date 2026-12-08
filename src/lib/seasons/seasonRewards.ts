@@ -6,7 +6,15 @@
  */
 import type { PvpSeason } from '@/api/pvp';
 import type { MplusSeason, PveRegion } from '@/api/pve';
-import type { SeasonAchievement, SeasonMount } from '@/api/seasonRewards';
+import type {
+  PvpGearItem,
+  PvpSeasonGear,
+  SeasonAchievement,
+  SeasonMount,
+} from '@/api/seasonRewards';
+import { EXPERIENCE_ORDER, type ExperienceKey } from '@/lib/pvp/pvpCharacter';
+import { CLASSES, type ClassSlug, type WowClass } from '@/lib/wow/classes';
+import { CLASSES_AZ } from '@/lib/wow/gameOrder';
 
 /** The menu's and the pages' glyph, until the user's own icon for it */
 export const REWARDS_ICON = 'nav/hall-of-fame';
@@ -14,6 +22,8 @@ export const REWARDS_ICON = 'nav/hall-of-fame';
 /** The page's URL: `?season=42` (PvP) or `?season=season-mn-2` (Mythic+); none: the newest */
 export interface PvpRewardsSearch {
   season?: number;
+  /** The gear shown: this class's sets (and every arsenal); none: every set */
+  class?: ClassSlug;
 }
 export interface MplusRewardsSearch {
   season?: string;
@@ -21,7 +31,10 @@ export interface MplusRewardsSearch {
 
 export const validatePvpRewardsSearch = (search: Record<string, unknown>): PvpRewardsSearch => {
   const n = Number(search.season);
-  return { season: Number.isInteger(n) && n > 0 && n < 10_000 ? n : undefined };
+  return {
+    season: Number.isInteger(n) && n > 0 && n < 10_000 ? n : undefined,
+    class: CLASSES.find((c) => c.slug === search.class)?.slug,
+  };
 };
 
 export const validateMplusRewardsSearch = (search: Record<string, unknown>): MplusRewardsSearch => {
@@ -166,3 +179,139 @@ export function mplusTopCutoffs(
     return score != null ? [{ region, score }] : [];
   });
 }
+
+/** A PvP season achievement's rank by the title its English name starts with */
+const PVP_RANK_OF: Record<string, ExperienceKey> = {
+  Gladiator: 'gladiator',
+  Legend: 'legend',
+  Strategist: 'strategist',
+  'Battle Mender': 'battle-mender',
+  Elite: 'elite',
+  Duelist: 'duelist',
+  Rival: 'rival',
+  Challenger: 'challenger',
+  Combatant: 'combatant',
+};
+
+/**
+ * Where a PvP season achievement stands among the ranks (`EXPERIENCE_ORDER`), by its
+ * English name, and its division (II above I):
+ * - "Venomous Gladiator: …" Rank 1 in arena, "Venomous Legend: …" in Solo Shuffle,
+ *   "Venomous Strategist: …" in Blitz; "Venomous Marshal / Warlord: …" and "Hero of the
+ *   Alliance / Horde: …" in RBG;
+ * - "Gladiator: …", "Elite: …", "Rival II: …" their own rank;
+ * - a legacy season's title with no season in its name ("Deadly Gladiator") its Gladiator.
+ * Null for anything else (a legacy mount's achievement).
+ */
+export function pvpAchievementRank(name: string): { key: ExperienceKey; division: number } | null {
+  const at = name.lastIndexOf(': ');
+  const head = at >= 0 ? name.slice(0, at) : name;
+  const own = /^(.+?)(?: (I{1,3}))?$/.exec(head)!;
+  const division = own[2]?.length ?? 0;
+  const rank = PVP_RANK_OF[own[1]!];
+  if (rank) return { key: rank, division };
+  if (/^Hero of the (Alliance|Horde)$/.test(head) || /^\S+ (Marshal|Warlord)$/.test(head))
+    return { key: 'rank-one-rbg', division: 0 };
+  const titled = /^\S+ (Gladiator|Legend|Strategist)$/.exec(head)?.[1];
+  if (!titled) return null;
+  if (at < 0) return titled === 'Gladiator' ? { key: 'gladiator', division: 0 } : null;
+  const family = { Gladiator: 'arena', Legend: 'shuffle', Strategist: 'blitz' }[titled];
+  return { key: `rank-one-${family}` as ExperienceKey, division: 0 };
+}
+
+/** A PvP season's achievements in rank order, highest first; the unknown last, as sent */
+export function orderPvpAchievements(
+  achievements: readonly SeasonAchievement[],
+): SeasonAchievement[] {
+  const place = (a: SeasonAchievement) => {
+    const rank = pvpAchievementRank(a.name);
+    return rank ? EXPERIENCE_ORDER.indexOf(rank.key) * 10 - rank.division : Infinity;
+  };
+  return achievements
+    .map((a, i) => ({ a, i, at: place(a) }))
+    .sort((x, y) => (x.at === y.at ? x.i - y.i : x.at - y.at))
+    .map((x) => x.a);
+}
+
+/** A set or arsenal with the faction of its look, where it comes as a pair */
+export interface PvpGearPiece {
+  item: PvpGearItem;
+  faction?: 'HORDE' | 'ALLIANCE';
+}
+
+/** Gladiator's or its Elite look: a card's two sub-sections */
+export const PVP_GEAR_TIERS = ['gladiator', 'elite'] as const;
+export type PvpGearTier = (typeof PVP_GEAR_TIERS)[number];
+
+/** A card's pieces by tier, each in item id order (a pair: Horde, Alliance); empty where none */
+export type PvpGearTiers = Record<PvpGearTier, PvpGearPiece[]>;
+
+/** One class's sets */
+export interface PvpClassGear {
+  cls: WowClass;
+  sets: PvpGearTiers;
+}
+
+/**
+ * A season's gear laid out by class (the user, 2026-12-08): a card per class, A–Z as the
+ * class filter, with its Gladiator and Elite sets apart (a set of an armour type, before
+ * Dragonflight, under each of its classes), and the arsenals apart, as no class's. With a
+ * class picked, that class's card alone; the arsenals stay.
+ */
+export function pvpGearByClass(
+  gear: PvpSeasonGear,
+  pick?: ClassSlug,
+): { classes: PvpClassGear[]; weapons: PvpGearTiers } {
+  const factions = pvpGearFactions([
+    ...gear.gladiatorSets,
+    ...gear.eliteSets,
+    ...gear.gladiatorWeapons,
+    ...gear.eliteWeapons,
+  ]);
+  const pieces = (items: readonly PvpGearItem[], keep: (i: PvpGearItem) => boolean = () => true) =>
+    items
+      .filter(keep)
+      .sort((a, b) => a.itemId - b.itemId)
+      .map((item): PvpGearPiece => ({ item, faction: factions.get(item.itemId) }));
+  const classes = CLASSES_AZ.filter((c) => !pick || c.slug === pick)
+    .map((cls) => {
+      const own = (i: PvpGearItem) => i.classes.some((c) => c.id === cls.id);
+      return {
+        cls,
+        sets: { gladiator: pieces(gear.gladiatorSets, own), elite: pieces(gear.eliteSets, own) },
+      };
+    })
+    .filter((c) => c.sets.gladiator.length + c.sets.elite.length > 0);
+  return {
+    classes,
+    weapons: { gladiator: pieces(gear.gladiatorWeapons), elite: pieces(gear.eliteWeapons) },
+  };
+}
+
+/** Whether any set names its classes: the class filter is shown then */
+export const pvpGearHasClasses = (gear: PvpSeasonGear) =>
+  [...gear.gladiatorSets, ...gear.eliteSets].some((i) => i.classes.length > 0);
+
+/**
+ * Which faction each of a pair is for (the user, 2026-12-08). BfA and Legion sell a set
+ * twice, a Horde and an Alliance look under one name, and Blizzard sends no faction: of two
+ * items of one name, the lower item id is Horde's, the higher Alliance's. A name
+ * found once (or more than twice) gets none.
+ */
+export function pvpGearFactions(items: readonly PvpGearItem[]): Map<number, 'HORDE' | 'ALLIANCE'> {
+  const byName = new Map<string, number[]>();
+  for (const i of items) byName.set(i.name, [...(byName.get(i.name) ?? []), i.itemId]);
+  const factions = new Map<number, 'HORDE' | 'ALLIANCE'>();
+  for (const ids of byName.values()) {
+    if (ids.length !== 2) continue;
+    const [low, high] = [...ids].sort((a, b) => a - b) as [number, number];
+    factions.set(low, 'HORDE').set(high, 'ALLIANCE');
+  }
+  return factions;
+}
+
+/**
+ * A set's or arsenal's name without Blizzard's item prefix: "Venomous Gladiator's Warrior
+ * Armor" from "Ensemble: Venomous Gladiator's Warrior Armor" (names arrive in English)
+ */
+export const pvpGearName = (item: PvpGearItem) => item.name.replace(/^(?:Ensemble|Arsenal): /, '');

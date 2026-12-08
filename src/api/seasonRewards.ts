@@ -1,6 +1,7 @@
 /**
- * Season rewards (Soulseeker b9d73a1): what a PvP or Mythic+ season's achievements awarded, as
- * Blizzard describes them: a title, a mount (with its render), or another item. The same in
+ * Season rewards (Soulseeker b9d73a1, 77cdf81): what a PvP or Mythic+ season's achievements
+ * awarded, as Blizzard describes them: a title, a mount (with its render), or another item;
+ * for PvP also the Vicious mounts and the Gladiator and Elite gear. The same in
  * every region; the dates and the title cutoffs come from the season lists
  * (`GET /pvp/seasons`, `GET /pve/mplus-seasons`).
  *
@@ -40,16 +41,56 @@ export interface SeasonAchievement {
 export interface PvpRewardSeason {
   /** Blizzard's PvP season id, as `GET /pvp/seasons` has it */
   seasonId: number;
-  /** "Midnight Season 2"; null where nothing names it (the seasons before 27, for now) */
+  /** "Midnight Season 2"; null where nothing names it (the seasons before 16, for now) */
   label: string | null;
   /** "Midnight"; null with the label */
   expansion: string | null;
 }
 
+/** A Vicious mount: one per faction, won in rated games at Combatant or above */
+export interface PvpViciousMount extends SeasonMount {
+  faction: 'ALLIANCE' | 'HORDE' | null;
+}
+
+/** A class that can use a piece of gear, as Blizzard names it (English) */
+export interface PvpGearClass {
+  id: number;
+  name: string;
+}
+
+/**
+ * A Gladiator or Elite set or arsenal, as Blizzard sells it: one item that teaches every
+ * appearance ("Ensemble: Venomous Gladiator's Warrior Armor", "Arsenal: … Weapons")
+ */
+export interface PvpGearItem {
+  /** Blizzard's item id of the ensemble or arsenal */
+  itemId: number;
+  name: string;
+  /** One class since Dragonflight, an armour type's classes before; empty for arsenals */
+  classes: PvpGearClass[];
+  /** Every season it was earned in, oldest first: some span two */
+  seasonIds: number[];
+  /** Blizzard's line under the name: "Legion Season 3 & 4 Elite"; null if none */
+  description: string | null;
+  /** Blizzard's Use text; null if none */
+  useText: string | null;
+}
+
+/** A season's gear by kind, each in class order (arsenals by item id); empty where none */
+export interface PvpSeasonGear {
+  gladiatorSets: PvpGearItem[];
+  eliteSets: PvpGearItem[];
+  gladiatorWeapons: PvpGearItem[];
+  eliteWeapons: PvpGearItem[];
+}
+
 export interface PvpSeasonRewards extends PvpRewardSeason {
-  /** By achievement id */
+  /** By achievement id; empty until Rankwarden has read them */
   achievements: SeasonAchievement[];
-  /** The running season, re-read until it ends */
+  /** Alliance first, then Horde; empty before season 26 */
+  viciousMounts: PvpViciousMount[];
+  gear: PvpSeasonGear;
+  /** Not archived yet (the running season): its rewards are still re-read */
   provisional: boolean;
 }
 

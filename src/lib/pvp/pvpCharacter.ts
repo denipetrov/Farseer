@@ -215,8 +215,11 @@ type RatedTier = (typeof RATED_TIERS)[number];
 const isRated = (tier: string): tier is RatedTier =>
   (RATED_TIERS as readonly string[]).includes(tier);
 
-/** Rank 1 in the left menu's order of ladders (Shuffle, arena, Blitz, RBG), then the rest */
-const EXPERIENCE_ORDER: ExperienceKey[] = [
+/**
+ * The PvP ranks, highest first: Rank 1 in the left menu's order of ladders (Shuffle, arena,
+ * Blitz, RBG), then the rest. Also the order of a season's rewards (seasonRewards.ts).
+ */
+export const EXPERIENCE_ORDER: readonly ExperienceKey[] = [
   'rank-one-shuffle',
   'rank-one-arena',
   'rank-one-blitz',

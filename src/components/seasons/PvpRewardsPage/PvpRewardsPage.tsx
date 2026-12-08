@@ -2,9 +2,15 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { pvpSeasonsQuery } from '@/api/pvp';
 import { pvpSeasonRewardsQuery } from '@/api/seasonRewards';
 import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
+import { IconFilter } from '@/components/widgets/IconFilter/IconFilter';
+import { classTree } from '@/components/widgets/IconFilter/filterTrees';
+import type { ClassSlug } from '@/lib/wow/classes';
 import { useI18n } from '@/i18n/useI18n';
 import {
+  orderPvpAchievements,
   PVP_REWARD_REGIONS,
+  pvpGearByClass,
+  pvpGearHasClasses,
   pvpRegionDates,
   pvpTitles,
   seasonMounts,
@@ -16,19 +22,24 @@ import {
   DatesTable,
   Empty,
   FactsRow,
+  ClassGearCard,
+  GearGrid,
   MountCard,
   RewardGrid,
   RewardSection,
   RewardsShell,
   RewardTable,
   TitleName,
+  ViciousMountCard,
+  WeaponsCard,
 } from '../RewardParts/RewardParts';
 
 /**
  * PvP Seasons & Rewards (the user, 2026-12-07): a season from the dropdown (`?season=42`;
  * none: the newest), its dates and titles in each region (`GET /pvp/seasons`), and what its
- * achievements award, with their mounts (`GET /pvp/season-rewards`). The seasons before 27
- * have no label yet, and no dates or cutoffs: their achievements alone.
+ * achievements award, its mounts (the achievements', then the Vicious pair) and its
+ * Gladiator and Elite gear (`GET /pvp/season-rewards`). The seasons before 27 have no dates or
+ * cutoffs; those before 16 no label.
  */
 export function PvpRewardsPage({
   search,
@@ -37,7 +48,7 @@ export function PvpRewardsPage({
   search: PvpRewardsSearch;
   onSearch: (next: PvpRewardsSearch) => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t, name, locale } = useI18n();
   const rewards = useQuery({
     ...pvpSeasonRewardsQuery(search.season),
     placeholderData: keepPreviousData,
@@ -47,7 +58,14 @@ export function PvpRewardsPage({
   const list = seasons.data?.seasons.find((s) => s.seasonId === season?.seasonId);
   const dates = pvpRegionDates(list);
   const titles = pvpTitles(list);
-  const mounts = season ? seasonMounts(season.achievements) : [];
+  // In rank order, highest first (as the character's PvP experience)
+  const achievements = season ? orderPvpAchievements(season.achievements) : [];
+  const mounts = seasonMounts(achievements);
+  const vicious = season?.viciousMounts ?? [];
+  // A card per class (only the picked one's), then the arsenals
+  const gear = season ? pvpGearByClass(season.gear, search.class) : null;
+  const classed = season ? pvpGearHasClasses(season.gear) : false;
+  const hasWeapons = !!gear && gear.weapons.gladiator.length + gear.weapons.elite.length > 0;
   const number = (n: number) => n.toLocaleString(locale.htmlLang);
 
   return (
@@ -65,7 +83,7 @@ export function PvpRewardsPage({
                 group: s.expansion ?? t('rewards.earlier'),
               }))}
               value={season.seasonId}
-              onChange={(v) => onSearch({ season: v })}
+              onChange={(v) => onSearch({ ...search, season: v })}
             />
             {season.provisional && <Badge tone="live">{t('rewards.provisional')}</Badge>}
           </>
@@ -122,10 +140,13 @@ export function PvpRewardsPage({
           )}
 
           <RewardSection icon="nav/leaderboards" title={t('rewards.mounts')}>
-            {mounts.length ? (
+            {mounts.length || vicious.length ? (
               <RewardGrid>
                 {mounts.map((m) => (
                   <MountCard key={m.mount.id} {...m} />
+                ))}
+                {vicious.map((m) => (
+                  <ViciousMountCard key={m.id} mount={m} />
                 ))}
               </RewardGrid>
             ) : (
@@ -133,9 +154,31 @@ export function PvpRewardsPage({
             )}
           </RewardSection>
 
+          <RewardSection icon="nav/gear" title={t('rewards.gear')}>
+            {classed && (
+              <IconFilter
+                options={classTree(name)}
+                value={search.class ? [search.class] : []}
+                levels={[t('filter.class')]}
+                label={t('rewards.gearFilter')}
+                onChange={([cls]) => onSearch({ ...search, class: cls as ClassSlug | undefined })}
+              />
+            )}
+            {gear && (gear.classes.length > 0 || hasWeapons) ? (
+              <GearGrid>
+                {gear.classes.map((g) => (
+                  <ClassGearCard key={g.cls.slug} gear={g} />
+                ))}
+                {hasWeapons && <WeaponsCard weapons={gear.weapons} />}
+              </GearGrid>
+            ) : (
+              <Empty>{t('rewards.noGear')}</Empty>
+            )}
+          </RewardSection>
+
           <RewardSection icon="nav/cutoffs" title={t('rewards.achievements')}>
-            {season.achievements.length ? (
-              <AchievementTable achievements={season.achievements} />
+            {achievements.length ? (
+              <AchievementTable achievements={achievements} />
             ) : (
               <Empty>{t('rewards.noAchievements')}</Empty>
             )}

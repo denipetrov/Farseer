@@ -89,10 +89,6 @@ export const wowheadTalentUrl = (code: string, locale: LocaleSlug): string =>
 export const wowheadSpellUrl = (spellId: number, locale: LocaleSlug): string =>
   `https://${WOWHEAD_HOST[locale]}.wowhead.com/spell=${spellId}`;
 
-/** An achievement's page on Wowhead in the site's language (a season's rewards) */
-export const wowheadAchievementUrl = (achievementId: number, locale: LocaleSlug): string =>
-  `https://${WOWHEAD_HOST[locale]}.wowhead.com/achievement=${achievementId}`;
-
-/** An item's page on Wowhead in the site's language (a reward mount's item) */
+/** An item's page on Wowhead in the site's language (a season reward's item) */
 export const wowheadItemUrl = (itemId: number, locale: LocaleSlug): string =>
   `https://${WOWHEAD_HOST[locale]}.wowhead.com/item=${itemId}`;

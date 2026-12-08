@@ -25,19 +25,30 @@ export function HoverCard({
   const card = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const a = anchor.current?.getBoundingClientRect();
     const el = card.current;
-    if (!a || !el) return;
-    const c = el.getBoundingClientRect();
-    const x = Math.min(
-      Math.max(a.left + a.width / 2 - c.width / 2, GAP),
-      window.innerWidth - c.width - GAP,
-    );
-    const above = a.top - c.height - GAP;
-    const y = above >= GAP ? above : a.bottom + GAP;
-    el.style.setProperty('--card-x', `${Math.round(x)}px`);
-    el.style.setProperty('--card-y', `${Math.round(y)}px`);
-    el.dataset.placed = '';
+    if (!el) return;
+    const place = () => {
+      const a = anchor.current?.getBoundingClientRect();
+      if (!a) return;
+      const c = el.getBoundingClientRect();
+      const x = Math.min(
+        Math.max(a.left + a.width / 2 - c.width / 2, GAP),
+        window.innerWidth - c.width - GAP,
+      );
+      const above = a.top - c.height - GAP;
+      const y = above >= GAP ? above : a.bottom + GAP;
+      el.style.setProperty('--card-x', `${Math.round(x)}px`);
+      el.style.setProperty('--card-y', `${Math.round(y)}px`);
+      el.dataset.placed = '';
+    };
+    place();
+    if (typeof ResizeObserver === 'undefined') return;
+    // Placed again whenever its size changes: a card first measured at the window's edge
+    // (narrow, so tall) or before its tooltip arrives would otherwise float away from its
+    // anchor (the user saw an achievement's card far above its name)
+    const watch = new ResizeObserver(place);
+    watch.observe(el);
+    return () => watch.disconnect();
   });
 
   const host = anchor.current?.closest('dialog') ?? document.body;

@@ -20,6 +20,15 @@ import { LADDER_ROLES } from '@/api/pvp';
 import type { FilterOption } from './IconFilter';
 import { iconUrl } from '@/lib/assets/assets';
 
+/** The classes alone, one row (the season rewards' gear) */
+export function classTree(name: GameName): FilterOption[] {
+  return CLASSES_AZ.map((c) => ({
+    id: c.slug,
+    label: name('classes', c.id, c.name),
+    icon: <ClassIcon cls={c.slug} size="md" />,
+  }));
+}
+
 /** Class → spec, by Soulseeker's slugs (`mage` → `fire`) */
 export function classSpecTree(name: GameName): FilterOption[] {
   return CLASSES_AZ.map((c) => ({

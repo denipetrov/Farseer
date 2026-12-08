@@ -1,12 +1,28 @@
 import type { ReactNode } from 'react';
-import type { SeasonAchievement } from '@/api/seasonRewards';
+import type { PvpViciousMount, SeasonAchievement, SeasonMount } from '@/api/seasonRewards';
+import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
+import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { FactionIcon } from '@/components/icons/FactionIcon/FactionIcon';
 import { Muted, Page, PageTitle } from '@/components/pages/Page/Page';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { useI18n } from '@/i18n/useI18n';
-import { wowheadAchievementUrl, wowheadItemUrl } from '@/lib/character/talents';
-import { REWARDS_ICON, type AchievementMount, type RegionDates } from '@/lib/seasons/seasonRewards';
+import { classColorKey } from '@/lib/wow/classes';
+import { wowheadItemUrl } from '@/lib/character/talents';
+import tipStyles from '@/components/icons/WowheadTooltip.module.css';
+import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
+import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
+import { useWowheadTooltip, type WowheadKind } from '@/lib/wowhead/wowheadTooltip';
+import {
+  pvpGearName,
+  REWARDS_ICON,
+  type PvpClassGear,
+  PVP_GEAR_TIERS,
+  type PvpGearPiece,
+  type PvpGearTiers,
+  type AchievementMount,
+  type RegionDates,
+} from '@/lib/seasons/seasonRewards';
 import styles from './RewardParts.module.css';
 
 /** What both Seasons & Rewards pages share: the page, a section, the tables, the cards */
@@ -163,45 +179,84 @@ export function RewardGrid({ children }: { children: ReactNode }) {
   return <ul className={styles.grid}>{children}</ul>;
 }
 
-/** A link to Wowhead in the site's language, in a new tab */
-function WowheadLink({ href, name }: { href: string; name: string }) {
-  const { t } = useI18n();
-  return (
-    <a
-      className={styles.link}
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={t('rewards.wowhead', { name })}
-    >
-      {name}
-    </a>
+/** Wowhead's tooltip of an achievement or an item, asked for when the card opens */
+function WowheadCard({ kind, id }: { kind: WowheadKind; id: number }) {
+  const { locale } = useI18n();
+  const html = useWowheadTooltip(kind, id, locale.slug).data?.html;
+  return html ? (
+    // Rebuilt from an allow-list by wowheadTooltipHtml
+    <div className={tipStyles.tooltip} dangerouslySetInnerHTML={{ __html: html }} />
+  ) : (
+    <LoadingDots />
   );
 }
 
 /**
- * A mount: Blizzard's render (as it comes, never filtered), its name linking to Wowhead by
- * the item that teaches it, and the achievement that awards it
+ * A name that shows Wowhead's tooltip on hover or focus; plain text without an id. An item
+ * is also a link to its Wowhead page (the user, 2026-12-08: the rewards link out, the
+ * achievements don't).
+ */
+function WowheadHover({
+  kind,
+  id,
+  name,
+}: {
+  kind: WowheadKind;
+  id: number | null | undefined;
+  name: string;
+}) {
+  const { locale } = useI18n();
+  if (!id) return <>{name}</>;
+  const link = kind === 'item';
+  return (
+    <HoverIcon
+      text
+      tabbable={!link}
+      label={name}
+      className={styles.hover}
+      card={() => <WowheadCard kind={kind} id={id} />}
+    >
+      {link ? (
+        <a
+          className={styles.link}
+          href={wowheadItemUrl(id, locale.slug)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {name}
+        </a>
+      ) : (
+        name
+      )}
+    </HoverIcon>
+  );
+}
+
+/** A mount's render as Blizzard gives it (never filtered), in a square frame */
+function MountArt({ mount }: { mount: SeasonMount }) {
+  return (
+    <div className={styles.art}>
+      {mount.image ? (
+        <img src={mount.image} alt={mount.name} loading="lazy" />
+      ) : (
+        <span className={styles.noArt} aria-hidden />
+      )}
+    </div>
+  );
+}
+
+/**
+ * A mount: Blizzard's render, its name with the tooltip of the item that teaches it, and the
+ * achievement that awards it
  */
 export function MountCard({ mount, achievement }: AchievementMount) {
-  const { locale } = useI18n();
   const item = achievement.item;
   return (
     <li className={styles.card}>
-      <div className={styles.art}>
-        {mount.image ? (
-          <img src={mount.image} alt={mount.name} loading="lazy" />
-        ) : (
-          <span className={styles.noArt} aria-hidden />
-        )}
-      </div>
+      <MountArt mount={mount} />
       <div className={styles.caption}>
         <span className={styles.name}>
-          {item ? (
-            <WowheadLink href={wowheadItemUrl(item.id, locale.slug)} name={mount.name} />
-          ) : (
-            mount.name
-          )}
+          <WowheadHover kind="item" id={item?.id} name={mount.name} />
         </span>
         <span className={styles.sub}>{achievement.name}</span>
       </div>
@@ -210,8 +265,177 @@ export function MountCard({ mount, achievement }: AchievementMount) {
 }
 
 /**
- * A season's achievements: each one's name (linking to Wowhead), what it awards (the title,
- * the mount or the item, else Blizzard's own words), and an optional column of the caller's
+ * A Vicious mount: its render, its name (no item id comes with it, so no tooltip), and its
+ * faction's emblem with "Vicious mount"
+ */
+export function ViciousMountCard({ mount }: { mount: PvpViciousMount }) {
+  const { t } = useI18n();
+  return (
+    <li className={styles.card}>
+      <MountArt mount={mount} />
+      <div className={styles.caption}>
+        <span className={styles.name}>{mount.name}</span>
+        <span className={styles.sub}>
+          {mount.faction && <FactionIcon faction={mount.faction} size="sm" />}
+          {t('rewards.vicious')}
+        </span>
+      </div>
+    </li>
+  );
+}
+
+/** The gear's cards in equal columns, as many as fit */
+export function GearGrid({ children }: { children: ReactNode }) {
+  return <ul className={styles.gearGrid}>{children}</ul>;
+}
+
+/** An item's Wowhead icon (from the tooltip its hover card shows); an empty box until in */
+function ItemIcon({ id, name }: { id: number; name: string }) {
+  const { locale } = useI18n();
+  const icon = useWowheadTooltip('item', id, locale.slug).data?.icon;
+  return icon ? (
+    <GameIcon src={icon} label={name} size="md" />
+  ) : (
+    <span className={styles.iconSlot} aria-hidden />
+  );
+}
+
+/**
+ * A set or arsenal in its card: its icon, its name (Wowhead's tooltip, a link to its page)
+ * without Blizzard's "Ensemble:" prefix, its faction's emblem where it is one of a Horde and
+ * Alliance pair, and the seasons it spans
+ */
+function GearPieceRow({ piece: { item, faction } }: { piece: PvpGearPiece }) {
+  const name = pvpGearName(item);
+  const spans = item.seasonIds.length > 1 && item.description;
+  return (
+    <li className={styles.piece}>
+      <ItemIcon id={item.itemId} name={name} />
+      <div className={styles.caption}>
+        <span className={styles.pieceName}>
+          <WowheadHover kind="item" id={item.itemId} name={name} />
+        </span>
+        {(faction || spans) && (
+          <span className={styles.sub}>
+            {faction && <FactionIcon faction={faction} size="sm" />}
+            {spans && <span className={styles.spans}>{item.description}</span>}
+          </span>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/**
+ * A card of gear under its heading (a class's sets, or the arsenals), in a Gladiator and an
+ * Elite sub-section (the user, 2026-12-08); a tier the card has nothing of is left out
+ */
+function GearCard({ head, tiers }: { head: ReactNode; tiers: PvpGearTiers }) {
+  const { t } = useI18n();
+  return (
+    <li className={styles.gearCard}>
+      <h3 className={styles.gearHead}>{head}</h3>
+      {PVP_GEAR_TIERS.filter((tier) => tiers[tier].length > 0).map((tier) => (
+        <div key={tier} className={styles.tier}>
+          <h4 className={styles.tierTitle} data-tier={tier}>
+            {t(`rewards.tier.${tier}`)}
+          </h4>
+          <ul className={styles.pieces}>
+            {tiers[tier].map((p) => (
+              <GearPieceRow key={p.item.itemId} piece={p} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </li>
+  );
+}
+
+/**
+ * One class's sets (the user, 2026-12-08: per class, more intuitive): its icon and name in
+ * its colour, then its Gladiator and Elite sets
+ */
+export function ClassGearCard({ gear: { cls, sets } }: { gear: PvpClassGear }) {
+  const { name } = useI18n();
+  return (
+    <GearCard
+      head={
+        <>
+          <ClassIcon cls={cls.slug} size="md" />
+          <span data-class-color={classColorKey(cls.slug)}>
+            {name('classes', cls.id, cls.name)}
+          </span>
+        </>
+      }
+      tiers={sets}
+    />
+  );
+}
+
+/** The arsenals, every class's: after the class cards */
+export function WeaponsCard({ weapons }: { weapons: PvpGearTiers }) {
+  const { t } = useI18n();
+  return (
+    <GearCard
+      head={
+        <>
+          <span className={styles.gearGlyph}>
+            <NavGlyph icon="nav/gear" size="lg" />
+          </span>
+          <span>{t('rewards.weapons')}</span>
+        </>
+      }
+      tiers={weapons}
+    />
+  );
+}
+
+/**
+ * Blizzard's words for a reward with its title in the title colour ("Character Title:
+ * **Venomous Gladiator**"); the title alone where the words are missing or don't name it
+ */
+function RewardWords({ words, title }: { words: string | null; title: string | null }) {
+  if (!title) return <span>{words}</span>;
+  const at = words ? words.lastIndexOf(title) : -1;
+  if (!words || at < 0)
+    return (
+      <>
+        {words && <span>{words}</span>}
+        <TitleName>{title}</TitleName>
+      </>
+    );
+  return (
+    <span>
+      {words.slice(0, at)}
+      <TitleName>{title}</TitleName>
+      {words.slice(at + title.length)}
+    </span>
+  );
+}
+
+/**
+ * What an achievement awards: Blizzard's words for it, the title in its colour, and the
+ * reward item (a mount's, an illusion's) linking to Wowhead, with its tooltip. An item alone
+ * stands for itself; a legacy achievement without words names its title or mount.
+ */
+function Award({ achievement: a }: { achievement: SeasonAchievement }) {
+  const words = a.item
+    ? a.title
+      ? a.reward
+      : null
+    : (a.reward ?? (a.title ? null : (a.mount?.name ?? null)));
+  if (!words && !a.title && !a.item) return <>—</>;
+  return (
+    <span className={styles.award}>
+      {(words || a.title) && <RewardWords words={words} title={a.title} />}
+      {a.item && <WowheadHover kind="item" id={a.item.id} name={a.item.name} />}
+    </span>
+  );
+}
+
+/**
+ * A season's achievements: each one's name (Wowhead's tooltip on hover: what it asks), what
+ * it awards, and an optional column of the caller's
  */
 export function AchievementTable({
   achievements,
@@ -220,17 +444,7 @@ export function AchievementTable({
   achievements: readonly SeasonAchievement[];
   extra?: { head: string; cell: (achievement: SeasonAchievement) => ReactNode };
 }) {
-  const { t, locale } = useI18n();
-  const award = (a: SeasonAchievement) =>
-    a.title ? (
-      <TitleName>{a.title}</TitleName>
-    ) : a.mount ? (
-      t('rewards.mountNamed', { name: a.mount.name })
-    ) : a.item ? (
-      a.item.name
-    ) : (
-      (a.reward ?? '—')
-    );
+  const { t } = useI18n();
   return (
     <RewardTable
       head={
@@ -248,16 +462,11 @@ export function AchievementTable({
       {achievements.map((a, i) => (
         <tr key={a.achievementId ?? `n${i}`}>
           <th scope="row">
-            {a.achievementId ? (
-              <WowheadLink
-                href={wowheadAchievementUrl(a.achievementId, locale.slug)}
-                name={a.name}
-              />
-            ) : (
-              a.name
-            )}
+            <WowheadHover kind="achievement" id={a.achievementId} name={a.name} />
           </th>
-          <td>{award(a)}</td>
+          <td>
+            <Award achievement={a} />
+          </td>
           {extra && <td data-num>{extra.cell(a)}</td>}
         </tr>
       ))}
