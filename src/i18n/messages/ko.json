@@ -629,5 +629,10 @@
   "rewards.gearFilter": "직업별 장비 필터",
   "rewards.weapons": "무기",
   "rewards.tier.gladiator": "검투사",
-  "rewards.tier.elite": "정예"
+  "rewards.tier.elite": "정예",
+  "rewards.view3d": "{name} 3D로 보기",
+  "rewards.modelError": "3D 모델을 불러올 수 없습니다.",
+  "rewards.modelHint": "드래그하여 회전 · 스크롤하여 확대",
+  "rewards.close": "닫기",
+  "rewards.weaponType.2hSword": "양손 도검"
 }

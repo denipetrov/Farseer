@@ -1,0 +1,52 @@
+/* The model fills the dialog's body; the loading dots or the error over its middle */
+.viewer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.stage {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.2s;
+  cursor: grab;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage[data-ready] {
+  opacity: 1;
+}
+
+/* three.js draws into its canvas; its size comes from here, not from inline styles */
+.stage > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.hint {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-2);
+  left: 0;
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  text-align: center;
+  pointer-events: none;
+}

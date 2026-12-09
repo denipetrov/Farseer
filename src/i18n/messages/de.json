@@ -629,5 +629,10 @@
   "rewards.gearFilter": "Ausrüstung nach Klasse filtern",
   "rewards.weapons": "Waffen",
   "rewards.tier.gladiator": "Gladiator",
-  "rewards.tier.elite": "Elite"
+  "rewards.tier.elite": "Elite",
+  "rewards.view3d": "{name} in 3D ansehen",
+  "rewards.modelError": "Das 3D-Modell konnte nicht geladen werden.",
+  "rewards.modelHint": "Ziehen zum Drehen · Scrollen zum Zoomen",
+  "rewards.close": "Schließen",
+  "rewards.weaponType.2hSword": "Zweihandschwert"
 }

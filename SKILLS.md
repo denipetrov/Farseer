@@ -2327,9 +2327,85 @@ News (`nav.seasonsRewards`).
   Same-name arsenal pairs (BfA) get it too. A name found once or three times gets no emblem
   (season 5's Deadly / Hateful / Savage sets are different names). The rule is the user's;
   BfA's icon names (`…warfrontsalliance…` on the lower id) disagree with it.
-- **No set renders.** Wowhead's still renders are no option: its set ids are its own, its
-  filtered set search is behind a captcha, and the Midnight Gladiator sets are not in its
-  database (checked 2026-12-07). Pictures would have to be rendered by Soulseeker itself.
+- **Gear renders** (the user, 2026-12-09): their wow.export (0.2.21) exports, served from
+  Cloudflare R2 (bucket `rankwarden-gear`; `config.gearAssetsUrl` = `VITE_GEAR_ASSETS_URL`
+  locally, `runtimeConfig.gearAssetsUrl` in Helm; empty → no renders). Bucket layout
+  `sets/<class>/<season>/<model>.png|.obj|.mtl|.blend.json`, weapons
+  `sets/weapons/<season>/<type>/…`, item textures `item/objectcomponents/…`, and
+  `manifest.json` (every model + picture), which `gearRendersQuery` reads into
+  `findGearRenders`. The picture first, in the class card (cropped to the figure) or the
+  Weapons card (whole, with its type: `rewards.weaponType.*`); a click opens the model in a
+  dialog (`GearRender`), drawn by three.js, loaded only then (`GearModelViewer`, lazy chunk
+  ~160 KB gzip). The loader asks `gearAssetUrl` for each file a model names
+  (`/__gear__/<path>` → the bucket; a shared texture found from any depth). The bucket's
+  CORS policy must list every site origin. r2.dev is rate-limited: use a custom domain
+  before launch. Uploads: `upload-r2.mjs` in the wow-export-gear skill. A class-season wearing the very
+  outfit of another (a set kept two seasons; one set per armor type) is exported once: the
+  manifest's `same` (`{"paladin/26": "deathknight/26"}`) points it at that render
+  (`findGearRenders`). Nothing of it is in the
+  repo any more (dist 148 MB → 28 MB); the exports stay in `D:/Temp`.
+  - **Export as OBJ** (with "Apply current animation pose to exported geometry"; the
+    user's druid, 2026-12-09): `<model>.obj` + `.mtl`, preferred over a `.gltf` of the
+    same picture, loaded with three's MTLLoader/OBJLoader. Its items are placed, but a
+    quarter turn off around the upright axis (shoulders front and back): `turnItems` turns
+    the `Head_Item<id>` / `Shoulder (L|R)_Item<id>` groups back by 90° about the origin.
+    Only those: they hang on attachment points (a "collections" helm or shoulder too). The
+    pieces skinned to the body (chest, legs, hands, waist, feet; Midnight-era sets) come out
+    placed right, and turning them threw the DH S41 cuffs and tabard off the body (user,
+    2026-12-09). Checked against wow.export's own preview, all of S41 and S1.
+  - **Exporting them**: `.claude/skills/wow-export-gear/`, scripted through a bridge
+    injected into wow.export (`bridge/farseer-bridge.js`, `inject_js_end` in its
+    `package.json`; localhost-only, a per-launch token, no `Origin` allowed). wow.export's
+    NW.js build has no remote debugging, so CDP is out. It writes to
+    `D:/Temp/<class>/<season>/` and `D:/Temp/item/objectcomponents/`; the user copies those
+    into the project.
+    - One set per class and season: the Elite set, else the Gladiator set (the user,
+      2026-12-09).
+    - Items and looks come from the game's tables, exported as CSV from the Data tab: the
+      ensemble's spell → transmog set → item + appearance modifier (Elite = same items,
+      another modifier). `resolve-outfits.mjs`.
+    - The set list comes from Farseer's own page; the API token stays in the browser.
+    - Known wow.export issues: Midnight cloaks untextured (Back left bare); some
+      "collections" hood helms float (rogue/hunter S41). A helm whose lowest point is
+      above 1.75 in the OBJ is left off and that class exported again (the user,
+      2026-12-09); judged by height, not by name.
+  - **Item blend modes** (`lib/seasons/itemBlend.ts`; the druid's shoulders, 2026-12-09:
+    solid rectangles): the character OBJ draws every item piece opaque with the item's
+    texture, even its glow quads. Each item model's meta JSON (the M2 exported alone from
+    the Models tab, "Export M2 meta" on; kept in `D:/Temp/item/`; the upload turns
+    them into a `<model>.blend.json` beside each OBJ) says how each submesh blends: first texture
+    unit for it → `materials[].blendingMode`, as wow.export's preview does. Groups
+    `Slot_Item<id>_<n>` count _visible_ submeshes, so they're matched by triangle count in
+    order (`pieceBlends`). 1 → `alphaTest` 0.502, 2 → transparent, 3+ (additive/modulate
+    effects, textures the OBJ doesn't carry) → hidden. No meta → drawn as before. An item
+    worn as two models (a helm and its `collections` part: DH S36/S40, rogue S39) has both
+    numbered from 0 under the same names; `itemPieces` keys the second `<item>#1` by file
+    order (the viewer's meshes keep it), so its pieces aren't blended as the helm's.
+    A see-through piece drawn with one of the item's extra layers (texture type 3+, the
+    display's flames, smoke, swirls) gets `EFFECT_LAYER`: hidden, as an animation frozen
+    into a sheet would be (the S38 hunter's swirls, the S42 death knight's flames). The
+    pieces' textures themselves are corrected before the upload (`fix-materials.mjs` in
+    the skill): wow.export leaves type-0 textures out and mixes up the display's types.
+    Matching uses only the item's own models (another can share the mesh).
+    A piece whose alpha (its texture unit's colour and transparency tracks) averages under
+    half over the stand animation, or its own loop, gets `FADED_OUT`: hidden (the user's
+    review of the new previews, 2026-12-09). They are the warlock S3/S21 helms' wings
+    (alpha 0 at stand; they open in other animations) and the monk S14/S15 dragons (shown
+    5 s in 50), plus glow overlays. wow.export's preview, the stand's first frame, left
+    them out; its OBJ has them whole. The mage S17 crest, shown 10 s of 17, stays.
+    `frameGear` sizes the view by the visible meshes only.
+  - **Previews are drawn from the models** (the user, 2026-12-09): wow.export's preview
+    PNGs keep its texture and effect mistakes, so `render-previews.mjs` (skill) draws each
+    one again in Chrome with `lib/seasons/gearScene.ts`: the loader, lights and framing
+    `GearModelViewer` uses too (`loadGearModel`, `lightGearScene`, `frameGear`). Fix
+    the viewer's drawing there and both follow. Framed as wow.export's (1370x867, feet at
+    y≈749) so the card crop stays the same.
+  - **glTF exports don't attach items**: wow.export's character glTF takes the equipment
+    without attachment transforms (`get_equipment_geometry(false)` in its `app.js`). For a
+    glTF the viewer moves each piece onto its slot's bone (`attachItems`): right for a
+    helm and a hand weapon, wrong for shoulders. The 2h sword glTF also has the body's
+    texture (`data-1`). Re-export as OBJ.
+
 - The page glyph is `nav/hall-of-fame` (`REWARDS_ICON`) until the user's own icon.
 
 ## 12. Decision log

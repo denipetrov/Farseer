@@ -629,5 +629,10 @@
   "rewards.gearFilter": "按职业筛选装备",
   "rewards.weapons": "武器",
   "rewards.tier.gladiator": "角斗士",
-  "rewards.tier.elite": "精良"
+  "rewards.tier.elite": "精良",
+  "rewards.view3d": "以3D查看{name}",
+  "rewards.modelError": "无法加载3D模型。",
+  "rewards.modelHint": "拖动旋转 · 滚轮缩放",
+  "rewards.close": "关闭",
+  "rewards.weaponType.2hSword": "双手剑"
 }

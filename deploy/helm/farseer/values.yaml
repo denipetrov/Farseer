@@ -17,6 +17,9 @@ runtimeConfig:
   # Soulseeker's public host. Its CORS_ORIGINS must list every hostname in
   # `httpRoute.hostnames`, or each token request is refused with 403.
   soulseekerApiUrl: https://api.rankwarden.gg
+  # The gear renders (Cloudflare R2 bucket rankwarden-gear). Its CORS policy must list
+  # every site hostname. r2.dev is rate-limited: use a custom domain before launch.
+  gearAssetsUrl: https://pub-533bb3ea0dd14b47a470b37ce79da725.r2.dev
 
 # Used only with autoscaling off; with it on, the HPA owns the count.
 replicas: 2

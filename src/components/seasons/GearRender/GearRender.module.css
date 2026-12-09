@@ -1,0 +1,167 @@
+/*
+ * The render's picture as a button, untouched (no filter, no backing): a class's set cropped
+ * to its middle, where the figure stands; a weapon's whole, the blade reaching to the side
+ */
+.preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 18rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: zoom-in;
+  transition: border-color var(--transition-fast);
+}
+
+.preview > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview[data-wide] {
+  height: auto;
+}
+
+.preview[data-wide] > img {
+  height: auto;
+  object-fit: contain;
+}
+
+.preview:hover,
+.preview:focus-visible {
+  border-color: var(--color-trim-muted);
+}
+
+.preview:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* What a click does: a small tag in the corner, brighter on hover */
+.badge {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+.preview:hover > .badge,
+.preview:focus-visible > .badge {
+  border-color: var(--color-trim);
+  color: var(--color-text-highlight);
+}
+
+.caption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* The model over the page, the page dimmed behind */
+.dialog {
+  width: min(900px, calc(100vw - 2rem));
+  max-width: none;
+  height: min(820px, calc(100vh - 2rem));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border-muted);
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+}
+
+.wait {
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+
+/* The close button: an X of two lines, as the character overlay's */
+.close {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.close::before,
+.close::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  content: '';
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.close:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-highlight);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

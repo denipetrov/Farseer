@@ -235,6 +235,20 @@ main.page {
   font-weight: 700;
 }
 
+/* A card's weapon renders, each with its type under it */
+.renders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+}
+
+.render {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
 /* The weapons' glyph in a box the size of a class icon */
 .gearGlyph {
   display: inline-grid;

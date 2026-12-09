@@ -629,5 +629,10 @@
   "rewards.gearFilter": "Filtrer l'équipement par classe",
   "rewards.weapons": "Armes",
   "rewards.tier.gladiator": "Gladiateur",
-  "rewards.tier.elite": "Élite"
+  "rewards.tier.elite": "Élite",
+  "rewards.view3d": "Voir {name} en 3D",
+  "rewards.modelError": "Le modèle 3D n'a pas pu être chargé.",
+  "rewards.modelHint": "Glisser pour tourner · molette pour zoomer",
+  "rewards.close": "Fermer",
+  "rewards.weaponType.2hSword": "Épée à deux mains"
 }

@@ -629,5 +629,10 @@
   "rewards.gearFilter": "Filtrar o equipamento por classe",
   "rewards.weapons": "Armas",
   "rewards.tier.gladiator": "Gladiador",
-  "rewards.tier.elite": "Elite"
+  "rewards.tier.elite": "Elite",
+  "rewards.view3d": "Ver {name} em 3D",
+  "rewards.modelError": "Não foi possível carregar o modelo 3D.",
+  "rewards.modelHint": "Arraste para girar · role para ampliar",
+  "rewards.close": "Fechar",
+  "rewards.weaponType.2hSword": "Espada de duas mãos"
 }

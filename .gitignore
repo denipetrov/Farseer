@@ -10,3 +10,6 @@ dist
 
 # TanStack Router plugin scratch files (temporary copies while it regenerates the route tree)
 .tanstack/
+
+# wow.export gear export skill: runs on the author's machine only (D:/Temp, local wow.export)
+.claude/skills/wow-export-gear/

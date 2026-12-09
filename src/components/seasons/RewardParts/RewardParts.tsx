@@ -6,7 +6,10 @@ import { FactionIcon } from '@/components/icons/FactionIcon/FactionIcon';
 import { Muted, Page, PageTitle } from '@/components/pages/Page/Page';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
+import { GearRender } from '@/components/seasons/GearRender/GearRender';
+import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
+import type { GearRender as Render, WeaponRender } from '@/lib/seasons/gearRenders';
 import { classColorKey } from '@/lib/wow/classes';
 import { wowheadItemUrl } from '@/lib/character/talents';
 import tipStyles from '@/components/icons/WowheadTooltip.module.css';
@@ -330,11 +333,21 @@ function GearPieceRow({ piece: { item, faction } }: { piece: PvpGearPiece }) {
  * A card of gear under its heading (a class's sets, or the arsenals), in a Gladiator and an
  * Elite sub-section (the user, 2026-12-08); a tier the card has nothing of is left out
  */
-function GearCard({ head, tiers }: { head: ReactNode; tiers: PvpGearTiers }) {
+function GearCard({
+  head,
+  art,
+  tiers,
+}: {
+  head: ReactNode;
+  /** The render(s), between the heading and the tiers */
+  art?: ReactNode;
+  tiers: PvpGearTiers;
+}) {
   const { t } = useI18n();
   return (
     <li className={styles.gearCard}>
       <h3 className={styles.gearHead}>{head}</h3>
+      {art}
       {PVP_GEAR_TIERS.filter((tier) => tiers[tier].length > 0).map((tier) => (
         <div key={tier} className={styles.tier}>
           <h4 className={styles.tierTitle} data-tier={tier}>
@@ -355,16 +368,26 @@ function GearCard({ head, tiers }: { head: ReactNode; tiers: PvpGearTiers }) {
  * One class's sets (the user, 2026-12-08: per class, more intuitive): its icon and name in
  * its colour, then its Gladiator and Elite sets
  */
-export function ClassGearCard({ gear: { cls, sets } }: { gear: PvpClassGear }) {
+export function ClassGearCard({
+  gear: { cls, sets },
+  render,
+}: {
+  gear: PvpClassGear;
+  /** The set's render this season, where there is one (sets/<class>/<season>/) */
+  render: Render | null;
+}) {
   const { name } = useI18n();
+  const className = name('classes', cls.id, cls.name);
+  const first = sets.gladiator[0] ?? sets.elite[0];
   return (
     <GearCard
+      art={
+        render && <GearRender render={render} name={first ? pvpGearName(first.item) : className} />
+      }
       head={
         <>
           <ClassIcon cls={cls.slug} size="md" />
-          <span data-class-color={classColorKey(cls.slug)}>
-            {name('classes', cls.id, cls.name)}
-          </span>
+          <span data-class-color={classColorKey(cls.slug)}>{className}</span>
         </>
       }
       tiers={sets}
@@ -372,11 +395,38 @@ export function ClassGearCard({ gear: { cls, sets } }: { gear: PvpClassGear }) {
   );
 }
 
+/** A weapon render's type folder → its name; another type shows its folder name */
+const WEAPON_TYPES: Partial<Record<string, MessageKey>> = {
+  '2h_sword': 'rewards.weaponType.2hSword',
+};
+
 /** The arsenals, every class's: after the class cards */
-export function WeaponsCard({ weapons }: { weapons: PvpGearTiers }) {
+export function WeaponsCard({
+  weapons,
+  renders,
+}: {
+  weapons: PvpGearTiers;
+  /** The season's weapon renders, one per type (sets/weapons/<season>/<type>/) */
+  renders: readonly WeaponRender[];
+}) {
   const { t } = useI18n();
+  const type = (r: WeaponRender) => {
+    const key = WEAPON_TYPES[r.type];
+    return key ? t(key) : r.type.replaceAll('_', ' ');
+  };
   return (
     <GearCard
+      art={
+        renders.length > 0 && (
+          <div className={styles.renders}>
+            {renders.map((r) => (
+              <figure key={r.type} className={styles.render}>
+                <GearRender render={r} name={type(r)} caption={type(r)} wide />
+              </figure>
+            ))}
+          </div>
+        )
+      }
       head={
         <>
           <span className={styles.gearGlyph}>

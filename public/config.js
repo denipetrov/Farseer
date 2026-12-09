@@ -3,4 +3,5 @@
 // Locally, leave values empty to fall back to VITE_* variables from .env.local.
 window.__FARSEER_CONFIG__ = {
   soulseekerApiUrl: '',
+  gearAssetsUrl: '',
 };

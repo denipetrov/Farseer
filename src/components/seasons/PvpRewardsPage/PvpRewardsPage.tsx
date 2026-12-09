@@ -5,6 +5,7 @@ import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
 import { IconFilter } from '@/components/widgets/IconFilter/IconFilter';
 import { classTree } from '@/components/widgets/IconFilter/filterTrees';
 import type { ClassSlug } from '@/lib/wow/classes';
+import { classRender, gearRendersQuery, weaponRenders } from '@/lib/seasons/gearRenders';
 import { useI18n } from '@/i18n/useI18n';
 import {
   orderPvpAchievements,
@@ -54,6 +55,8 @@ export function PvpRewardsPage({
     placeholderData: keepPreviousData,
   });
   const seasons = useQuery(pvpSeasonsQuery());
+  // The renders' manifest (R2); none until it arrives, or if it can't be read
+  const renders = useQuery(gearRendersQuery()).data;
   const season = rewards.data?.season;
   const list = seasons.data?.seasons.find((s) => s.seasonId === season?.seasonId);
   const dates = pvpRegionDates(list);
@@ -173,9 +176,18 @@ export function PvpRewardsPage({
             {gear && (gear.classes.length > 0 || hasWeapons) ? (
               <GearGrid>
                 {gear.classes.map((g) => (
-                  <ClassGearCard key={g.cls.slug} gear={g} />
+                  <ClassGearCard
+                    key={g.cls.slug}
+                    gear={g}
+                    render={classRender(renders, g.cls.slug, season.seasonId)}
+                  />
                 ))}
-                {hasWeapons && <WeaponsCard weapons={gear.weapons} />}
+                {hasWeapons && (
+                  <WeaponsCard
+                    weapons={gear.weapons}
+                    renders={weaponRenders(renders, season.seasonId)}
+                  />
+                )}
               </GearGrid>
             ) : (
               <Empty>{t('rewards.noGear')}</Empty>

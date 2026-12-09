@@ -629,5 +629,10 @@
   "rewards.gearFilter": "Фильтр снаряжения по классу",
   "rewards.weapons": "Оружие",
   "rewards.tier.gladiator": "Гладиатор",
-  "rewards.tier.elite": "Элита"
+  "rewards.tier.elite": "Элита",
+  "rewards.view3d": "{name} в 3D",
+  "rewards.modelError": "Не удалось загрузить 3D-модель.",
+  "rewards.modelHint": "Перетащите, чтобы повернуть · колесо — масштаб",
+  "rewards.close": "Закрыть",
+  "rewards.weaponType.2hSword": "Двуручный меч"
 }

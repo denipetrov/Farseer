@@ -629,5 +629,10 @@
   "rewards.gearFilter": "Filter the gear by class",
   "rewards.weapons": "Weapons",
   "rewards.tier.gladiator": "Gladiator",
-  "rewards.tier.elite": "Elite"
+  "rewards.tier.elite": "Elite",
+  "rewards.view3d": "View {name} in 3D",
+  "rewards.modelError": "The 3D model could not be loaded.",
+  "rewards.modelHint": "Drag to turn · scroll to zoom",
+  "rewards.close": "Close",
+  "rewards.weaponType.2hSword": "Two-handed sword"
 }
