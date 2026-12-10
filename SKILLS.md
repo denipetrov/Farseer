@@ -2304,8 +2304,8 @@ News (`nav.seasonsRewards`).
   Seasonal Character Title", `rewards.words.*`) or a known label before the title ("Character
   Title:", "Seasonal Character Title:", "Title:"…; no space after a full-width colon); an
   unknown wording stays as sent. Every wording PvP 1–42 and Mythic+ SL 3 – MN 2 sent is
-  covered; add a key when a new one appears. Still English: the titles themselves, the
-  Vicious mounts (no item id), and the titles table (`/pvp/seasons`). The achievement
+  covered; add a key when a new one appears. Still English: the titles themselves and
+  the titles table (`/pvp/seasons`). The achievement
   tooltip has a translated reward line ("Récompense : Gladiateur venimeux &lt;Nom&gt;") if
   the titles are wanted later.
 - `HoverCard` places itself again whenever its size changes (ResizeObserver): a card
@@ -2324,8 +2324,13 @@ News (`nav.seasonsRewards`).
   season also has `viciousMounts` (Alliance, Horde; empty before 26) and `gear`
   (`gladiatorSets`, `eliteSets`, `gladiatorWeapons`, `eliteWeapons`: Blizzard's ensemble or
   arsenal items, each with its `classes` and `seasonIds`). The Vicious pair join the Mounts
-  grid after the achievements' mounts (`ViciousMountCard`: faction emblem, "Vicious mount";
-  no item id comes with them, so no tooltip or link).
+  grid after the achievements' mounts (`ViciousMountCard`: faction emblem, "Vicious mount").
+  Since Soulseeker 385db38 (the user, 2026-12-10) each carries `itemId`, the item that teaches
+  it, so it gets the Wowhead tooltip, link and translated name of a Gladiator mount.
+  `viciousMountItem` picks the item. Where Rankwarden can't tell a same-named pair's items
+  apart, `itemId` is null and `itemCandidateIds` holds both, ascending; then the first one is
+  used. That happens only for season 42's Lightbloom Boars, 275432/275433, whose Wowhead
+  tooltips match word for word, so only the link may open the other side's item.
 - **Gear by class** (the user, 2026-12-08: "much more intuitive"). Its own section, a card
   per class A–Z as the filter row (`pvpGearByClass` → `ClassGearCard`): the class icon and
   name in its colour (`data-class-color`), then a **Gladiator** and an **Elite** sub-section
@@ -2433,6 +2438,18 @@ News (`nav.seasonsRewards`).
     glTF the viewer moves each piece onto its slot's bone (`attachItems`): right for a
     helm and a hand weapon, wrong for shoulders. The 2h sword glTF also has the body's
     texture (`data-1`). Re-export as OBJ.
+  - **Mounts in 3D (exported, not wired up yet)**: the user tried the Venomous Gladiator's
+    Goredrake (2026-12-10) and found it good enough. `export-mounts.mjs` (skill, step 5)
+    writes one animated GLB per creature display, holding Stand (ID 0) and MountSpecial
+    (ID 94). When the viewer takes them, it needs:
+    - `GLTFLoader.setMeshoptDecoder` (the files are meshopt-compressed);
+    - an `AnimationMixer` loop;
+    - `AdditiveBlending` with `depthWrite = false` for materials whose
+      `userData.blend === 'add'`;
+    - framing over the whole clip, since MountSpecial can rear up out of a frame set on the
+      stand pose.
+
+    Particles and the glow's scrolling aren't in the files.
 
 - The page glyph is `nav/hall-of-fame` (`REWARDS_ICON`) until the user's own icon.
 

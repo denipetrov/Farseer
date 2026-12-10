@@ -1,5 +1,5 @@
 /**
- * Season rewards (Soulseeker b9d73a1, 77cdf81, e76880b): what a PvP or Mythic+ season's achievements
+ * Season rewards (Soulseeker b9d73a1, 77cdf81, e76880b, 385db38): what a PvP or Mythic+ season's achievements
  * awarded, as Blizzard describes them: a title, a mount (with its render), or another item;
  * for PvP also the Vicious mounts and the Gladiator and Elite gear. The same in
  * every region; the dates and the title cutoffs come from the season lists
@@ -53,6 +53,14 @@ export interface PvpRewardSeason {
 /** A Vicious mount: one per faction, won in rated games at Combatant or above */
 export interface PvpViciousMount extends SeasonMount {
   faction: 'ALLIANCE' | 'HORDE' | null;
+  /**
+   * The item that teaches it (Soulseeker 385db38), for its Wowhead tooltip and link, as a
+   * Gladiator mount's `item.id`; null where Rankwarden can't tell a same-named pair's items
+   * apart (every pair since Dragonflight it placed itself, season 42's included)
+   */
+  itemId: number | null;
+  /** When `itemId` is null: both items of the pair, ascending (one is the other side's); else [] */
+  itemCandidateIds: number[];
 }
 
 /** A class that can use a piece of gear, as Blizzard names it (English) */

@@ -24,6 +24,7 @@ import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { useWowheadName, useWowheadTooltip, type WowheadKind } from '@/lib/wowhead/wowheadTooltip';
 import {
   localRewardWords,
+  viciousMountItem,
   pvpGearName,
   REWARDS_ICON,
   type PvpClassGear,
@@ -284,16 +285,21 @@ export function MountCard({ mount, achievement }: AchievementMount) {
 }
 
 /**
- * A Vicious mount: its render, its name (no item id comes with it, so no tooltip), and its
- * faction's emblem with "Vicious mount"
+ * A Vicious mount: its render, its name with the tooltip of the item that teaches it (where
+ * Soulseeker knows it, see viciousMountItem), and its faction's emblem with "Vicious mount"
  */
 export function ViciousMountCard({ mount }: { mount: PvpViciousMount }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const item = viciousMountItem(mount);
+  // In the site's language: the item teaching the mount bears its name
+  const name = useWowheadName('item', item, mount.name, locale.slug);
   return (
     <li className={styles.card}>
       <MountArt mount={mount} />
       <div className={styles.caption}>
-        <span className={styles.name}>{mount.name}</span>
+        <span className={styles.name}>
+          <WowheadHover kind="item" id={item} name={name} />
+        </span>
         <span className={styles.sub}>
           {mount.faction && <FactionIcon faction={mount.faction} size="sm" />}
           {t('rewards.vicious')}

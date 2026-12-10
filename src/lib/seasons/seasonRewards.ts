@@ -9,6 +9,7 @@ import type { MplusSeason, PveRegion } from '@/api/pve';
 import type {
   PvpGearItem,
   PvpSeasonGear,
+  PvpViciousMount,
   SeasonAchievement,
   SeasonMount,
 } from '@/api/seasonRewards';
@@ -142,6 +143,16 @@ export function seasonMounts(achievements: readonly SeasonAchievement[]): Achiev
     seen.add(mount.id);
     return [{ mount, achievement }];
   });
+}
+
+/**
+ * The item a Vicious mount's name, tooltip and link come from: its own, else the first of a
+ * pair Rankwarden can't tell apart. The pair's items share name and tooltip (Wowhead's
+ * 275432 and 275433, season 42's boars, word for word), so either shows the right card; the
+ * link may open the other side's item. Null when none is known (a mount stored before).
+ */
+export function viciousMountItem(mount: PvpViciousMount): number | null {
+  return mount.itemId ?? mount.itemCandidateIds?.[0] ?? null;
 }
 
 /**

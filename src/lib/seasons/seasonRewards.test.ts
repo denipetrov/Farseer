@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PvpSeason } from '@/api/pvp';
 import type { MplusSeason } from '@/api/pve';
-import type { PvpGearItem, SeasonAchievement } from '@/api/seasonRewards';
+import type { PvpGearItem, PvpViciousMount, SeasonAchievement } from '@/api/seasonRewards';
 import {
   mplusAchievementScore,
   mplusKeystoneKey,
@@ -19,6 +19,7 @@ import {
   seasonMounts,
   validateMplusRewardsSearch,
   validatePvpRewardsSearch,
+  viciousMountItem,
 } from './seasonRewards';
 
 const cutoff = (rating: number, title: string | null) => ({
@@ -382,5 +383,29 @@ describe('PvP gear', () => {
     expect(f.get(147660)).toBe('ALLIANCE');
     expect(f.has(146543)).toBe(false);
     expect(f.has(146563)).toBe(false);
+  });
+});
+
+describe('viciousMountItem', () => {
+  const mount = (itemId: number | null, itemCandidateIds: number[]): PvpViciousMount => ({
+    id: 3002,
+    name: 'Vicious Lightbloom Boar',
+    faction: 'ALLIANCE',
+    itemId,
+    itemCandidateIds,
+    creatureDisplayId: 144739,
+    image: null,
+  });
+
+  it('takes the mount’s own item', () => {
+    expect(viciousMountItem(mount(25011, []))).toBe(25011);
+  });
+
+  it('takes the first of a pair Rankwarden can’t tell apart', () => {
+    expect(viciousMountItem(mount(null, [275432, 275433]))).toBe(275432);
+  });
+
+  it('has none for a mount stored before items were read', () => {
+    expect(viciousMountItem(mount(null, []))).toBeNull();
   });
 });
