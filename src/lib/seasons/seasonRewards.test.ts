@@ -13,6 +13,7 @@ import {
   pvpGearByClass,
   pvpGearClasses,
   pvpGearName,
+  localRewardWords,
   pvpRegionDates,
   pvpTitles,
   seasonMounts,
@@ -235,6 +236,31 @@ describe('Mythic+', () => {
   });
 });
 
+describe('reward words', () => {
+  const fr = (key: string) =>
+    ({
+      'rewards.words.characterTitle': 'Titre de personnage :',
+      'rewards.words.seasonalTitle': 'Titre de personnage saisonnier :',
+      'rewards.words.title': '头衔：',
+      'rewards.words.pennantTitle': 'Récompense : fanion et titre de personnage saisonnier',
+    })[key] ?? key;
+
+  it('translates the fixed parts, the title as sent', () => {
+    expect(localRewardWords('Character Title: Venomous Gladiator', fr)).toBe(
+      'Titre de personnage : Venomous Gladiator',
+    );
+    expect(localRewardWords('Seasonal Character Title: Duelist', fr)).toBe(
+      'Titre de personnage saisonnier : Duelist',
+    );
+    expect(localRewardWords('Reward: Pennant & Seasonal Character Title', fr)).toBe(
+      'Récompense : fanion et titre de personnage saisonnier',
+    );
+    // A full-width colon takes no space after it
+    expect(localRewardWords('Title: The Venomous', fr)).toBe('头衔：The Venomous');
+    expect(localRewardWords('Something new: X', fr)).toBe('Something new: X');
+  });
+});
+
 describe('PvP gear', () => {
   const item = (name: string, itemId = 1): PvpGearItem => ({
     itemId,
@@ -243,6 +269,7 @@ describe('PvP gear', () => {
     seasonIds: [42],
     description: null,
     useText: null,
+    faction: null,
   });
 
   it('drops the ensemble and arsenal prefixes', () => {
@@ -253,6 +280,13 @@ describe('PvP gear', () => {
       'Elite Venomous Gladiator’s Weapons',
     );
     expect(pvpGearName(item('Gladiator’s Plate Armor'))).toBe('Gladiator’s Plate Armor');
+    // In the site's language (Wowhead's names): its own prefix, up to the first colon
+    const warrior = item('Ensemble: Elite Venomous Gladiator’s Warrior Armor');
+    expect(
+      pvpGearName(warrior, 'Ensemble : armure de guerrier du gladiateur venimeux d’élite'),
+    ).toBe('Armure de guerrier du gladiateur venimeux d’élite');
+    expect(pvpGearName(warrior, '套装：精英剧毒角斗士的战士护甲')).toBe('精英剧毒角斗士的战士护甲');
+    expect(pvpGearName(item('Venomous Gladiator’s Tabard'), 'Tabard : x')).toBe('Tabard : x');
   });
 
   it('lays the sets out by class, A–Z, the arsenals apart', () => {
@@ -272,6 +306,7 @@ describe('PvP gear', () => {
       eliteSets: [plate(31, true)],
       gladiatorWeapons: [item('Arsenal: Weapons', 40)],
       eliteWeapons: [],
+      gladiatorTabards: [],
     };
     const all = pvpGearByClass(gear);
     expect(all.classes.map((c) => c.cls.slug)).toEqual(['deathknight', 'mage', 'warrior']);
@@ -291,6 +326,49 @@ describe('PvP gear', () => {
     const mageOnly = pvpGearByClass(gear, 'mage');
     expect(mageOnly.classes.map((c) => c.cls.slug)).toEqual(['mage']);
     expect(mageOnly.weapons.gladiator).toHaveLength(1);
+  });
+
+  it('keeps the tabards apart, with the faction Soulseeker names', () => {
+    // Season 42: one per faction under one name, the Alliance's id the lower (the name-pair
+    // rule would read it the other way round)
+    const tabard = (itemId: number, faction: 'ALLIANCE' | 'HORDE') => ({
+      ...item('Venomous Gladiator’s Tabard', itemId),
+      faction,
+    });
+    const gear = {
+      gladiatorSets: [],
+      eliteSets: [],
+      gladiatorWeapons: [],
+      eliteWeapons: [],
+      gladiatorTabards: [tabard(272005, 'ALLIANCE'), tabard(272006, 'HORDE')],
+    };
+    expect(pvpGearByClass(gear).tabards.map((p) => [p.item.itemId, p.faction])).toEqual([
+      [272005, 'ALLIANCE'],
+      [272006, 'HORDE'],
+    ]);
+    expect(
+      pvpGearByClass({ ...gear, gladiatorTabards: [item('Gladiator’s Tabard', 7)] }).tabards,
+    ).toEqual([{ item: item('Gladiator’s Tabard', 7), faction: undefined }]);
+  });
+
+  it('takes a set’s faction from Soulseeker where it names one', () => {
+    const named = {
+      ...item('Ensemble: Cruel Gladiator’s Plate Armor', 11),
+      classes: [{ id: 1, name: 'Warrior' }],
+      faction: 'ALLIANCE' as const,
+    };
+    const other = { ...named, itemId: 12, faction: null };
+    const gear = {
+      gladiatorSets: [named, other],
+      eliteSets: [],
+      gladiatorWeapons: [],
+      eliteWeapons: [],
+      gladiatorTabards: [],
+    };
+    expect(pvpGearByClass(gear).classes[0]!.sets.gladiator.map((p) => p.faction)).toEqual([
+      'ALLIANCE',
+      'ALLIANCE',
+    ]);
   });
 
   it('reads a same-name pair as Horde (lower id) and Alliance (higher)', () => {

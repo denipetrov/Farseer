@@ -1,5 +1,5 @@
 /**
- * Season rewards (Soulseeker b9d73a1, 77cdf81): what a PvP or Mythic+ season's achievements
+ * Season rewards (Soulseeker b9d73a1, 77cdf81, e76880b): what a PvP or Mythic+ season's achievements
  * awarded, as Blizzard describes them: a title, a mount (with its render), or another item;
  * for PvP also the Vicious mounts and the Gladiator and Elite gear. The same in
  * every region; the dates and the title cutoffs come from the season lists
@@ -41,10 +41,13 @@ export interface SeasonAchievement {
 export interface PvpRewardSeason {
   /** Blizzard's PvP season id, as `GET /pvp/seasons` has it */
   seasonId: number;
-  /** "Midnight Season 2"; null where nothing names it (the seasons before 16, for now) */
+  /** The season's word on its gear and titles: "Wrathful", "Venomous"; null for the first (plain "Gladiator") */
   label: string | null;
-  /** "Midnight"; null with the label */
-  expansion: string | null;
+  /**
+   * The expansion, in Blizzard's numbering (1 The Burning Crusade … 11 Midnight; the raid
+   * catalogue's too); null until Rankwarden has set it
+   */
+  expansionId: number | null;
 }
 
 /** A Vicious mount: one per faction, won in rated games at Combatant or above */
@@ -63,10 +66,10 @@ export interface PvpGearClass {
  * appearance ("Ensemble: Venomous Gladiator's Warrior Armor", "Arsenal: … Weapons")
  */
 export interface PvpGearItem {
-  /** Blizzard's item id of the ensemble or arsenal */
+  /** Blizzard's item id of the ensemble, arsenal or tabard */
   itemId: number;
   name: string;
-  /** One class since Dragonflight, an armour type's classes before; empty for arsenals */
+  /** One class since Dragonflight, an armour type's classes before; empty for arsenals and tabards */
   classes: PvpGearClass[];
   /** Every season it was earned in, oldest first: some span two */
   seasonIds: number[];
@@ -74,14 +77,22 @@ export interface PvpGearItem {
   description: string | null;
   /** Blizzard's Use text; null if none */
   useText: string | null;
+  /** The side it is for: some seasons' tabards come one per faction; null when either can use it */
+  faction: 'ALLIANCE' | 'HORDE' | null;
 }
 
-/** A season's gear by kind, each in class order (arsenals by item id); empty where none */
+/**
+ * A season's gear by kind, each in class order (arsenals and tabards by item id); empty where
+ * none. One look per class: a Gladiator set or arsenal an Elite one replaces is left out, so a
+ * season with Elite gear for every class has no Gladiator sets or arsenal.
+ */
 export interface PvpSeasonGear {
   gladiatorSets: PvpGearItem[];
   eliteSets: PvpGearItem[];
   gladiatorWeapons: PvpGearItem[];
   eliteWeapons: PvpGearItem[];
+  /** From season 6, with gaps (none for 9–12, 19, 20); one per faction in some seasons, Alliance first */
+  gladiatorTabards: PvpGearItem[];
 }
 
 export interface PvpSeasonRewards extends PvpRewardSeason {
@@ -107,7 +118,8 @@ export interface MplusRewardSeason {
   name: string;
   /** Blizzard's label, from the PvP season that opened with it: "Midnight Season 2" */
   label: string | null;
-  expansion: string | null;
+  /** The expansion, in Blizzard's numbering (11 Midnight) */
+  expansionId: number | null;
 }
 
 export interface MplusSeasonRewards extends MplusRewardSeason {

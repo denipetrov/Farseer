@@ -287,8 +287,17 @@ const ROLE_LABEL: Record<ReturnType<typeof roleSlug>, MessageKey> = {
   ranged: 'role.rangedDps',
 };
 
-/** Raider.io's expansion ids that have a translated name (`expansion.<id>`). */
+/**
+ * The expansion ids that have a translated name (`expansion.<id>`): Raider.io's and
+ * Blizzard's numbering alike (1 The Burning Crusade … 11 Midnight). The older ones name the
+ * season rewards' PvP seasons.
+ */
 export const EXPANSION_LABELS: Record<number, MessageKey> = {
+  1: 'expansion.1',
+  2: 'expansion.2',
+  3: 'expansion.3',
+  4: 'expansion.4',
+  5: 'expansion.5',
   6: 'expansion.6',
   7: 'expansion.7',
   8: 'expansion.8',
@@ -298,11 +307,15 @@ export const EXPANSION_LABELS: Record<number, MessageKey> = {
 };
 
 /**
- * Each expansion's logo (`icons/expansions/`), by Raider.io's expansion id. The folder also
- * holds the older expansions (vanilla … wod) and `tlt` / `forever`, for when the catalogue
- * reaches them.
+ * Each expansion's logo (`icons/expansions/`), by expansion id (as `EXPANSION_LABELS`). The
+ * folder also holds `vanilla`, `tlt` and `forever`, unused.
  */
 export const EXPANSION_ART: Record<number, string> = {
+  1: 'expansions/tbc',
+  2: 'expansions/wotlk',
+  3: 'expansions/cataclysm',
+  4: 'expansions/mop',
+  5: 'expansions/wod',
   6: 'expansions/legion',
   7: 'expansions/bfa',
   8: 'expansions/shadowlands',

@@ -2267,16 +2267,23 @@ sets as cards): one page per mode, `/pvp/seasons` and `/pve/seasons`, in both me
 News (`nav.seasonsRewards`).
 
 - **Data.** Soulseeker b9d73a1 (PvP extended in 77cdf81, below): `GET /pvp/season-rewards` and `GET /pve/season-rewards`
-  (`src/api/seasonRewards.ts`), always with `includeSeasons=true` for the dropdown;
+  (`src/api/seasonRewards.ts`), always with `includeSeasons=true` for the picker;
   `?season=42` / `?season=season-mn-2` in the URL, none for the newest. A season is a list
   of **achievements** (`name`, Blizzard's `reward` text, and the `title`, `mount` or `item`
   it gives), the same in every region. The dates and title cutoffs come from the season
   lists the other pages load (`/pvp/seasons`, `/pve/mplus-seasons`); helpers in
   `lib/seasons/seasonRewards.ts`.
-- **Picker:** a season's `label` ("Midnight Season 2"), grouped by `expansion`. PvP seasons
-  before 27 have neither: "Season {n}" under "Earlier seasons" (`rewards.seasonN`,
-  `rewards.earlier`); they are not on `/pvp/seasons` either, so their dates and titles
-  sections are left out. Mythic+ falls back to Raider.io's `name`.
+- **Picker** (the user, 2026-12-10: expansion icons, the season labels below, in place of the
+  dropdown): `SeasonPicker`, an `IconFilter` of the expansions' logos (`seasonTree`), and
+  under the open one its seasons by `label` as text buttons (`FilterOption.text`). Works as
+  `RaidPicker`: clicking a logo only opens its row; a season navigates. **Oldest first**,
+  left to right (TBC … Midnight, Galactic before Venomous; the user), though Soulseeker sends
+  newest first. Soulseeker e76880b: `expansionId` in Blizzard's numbering (1 TBC … 11
+  Midnight; the same ids as the raid catalogue, so `EXPANSION_LABELS` / `EXPANSION_ART`
+  in pveNav cover 1–11). PvP's `label` is the season's word ("Wrathful"; null for season
+  1: "Season {n}"); Mythic+'s "Midnight Season 2", else Raider.io's `name`. A season with
+  no `expansionId` yet goes under a last "Earlier seasons" choice. PvP seasons before 27
+  are not on `/pvp/seasons`, so their dates and titles sections are left out.
 - **Both pages:** the mounts (one card per mount, from the achievements that award one;
   Blizzard renders as they come) and the achievements table (the user, 2026-12-08). Every
   name shows Wowhead's tooltip on hover (`lib/wowhead/wowheadTooltip.ts`, `HoverIcon text`),
@@ -2286,6 +2293,21 @@ News (`nav.seasonsRewards`).
   Gladiator_"), then the item on its own line; an item alone stands for itself. PvP adds
   the titles with each region's rating; Mythic+ the top 0.1% cutoff per region and a Score
   column.
+- **Names in the site's language** (the user, 2026-12-10): Soulseeker's names are English, so
+  every achievement and item name (achievements, reward items, mounts by the item that
+  teaches them, sets, arsenals, tabards, the 3D dialog's title) is Wowhead's tooltip `name`
+  in the site's language (`useWowheadName`, the same cached request as the tooltip and the
+  gear icon; none asked in English), else the English one. A set's translated prefix
+  ("Ensemble :", "套装：") is dropped up to its first colon and the rest capitalised
+  (`pvpGearName(item, local)`). Blizzard's `reward` words are fixed text (the user,
+  2026-12-10): `localRewardWords` translates a known whole phrase ("Reward: Pennant &
+  Seasonal Character Title", `rewards.words.*`) or a known label before the title ("Character
+  Title:", "Seasonal Character Title:", "Title:"…; no space after a full-width colon); an
+  unknown wording stays as sent. Every wording PvP 1–42 and Mythic+ SL 3 – MN 2 sent is
+  covered; add a key when a new one appears. Still English: the titles themselves, the
+  Vicious mounts (no item id), and the titles table (`/pvp/seasons`). The achievement
+  tooltip has a translated reward line ("Récompense : Gladiateur venimeux &lt;Nom&gt;") if
+  the titles are wanted later.
 - `HoverCard` places itself again whenever its size changes (ResizeObserver): a card
   measured before its tooltip settled floated far above its anchor.
 - **PvP rewards in rank order** (the user, 2026-12-08): highest first, in the PvP
@@ -2317,11 +2339,17 @@ News (`nav.seasonsRewards`).
   URL as `?class=mage` (kept when the season changes): that class's card and the Weapons
   card. A class with no set that season is **disabled** (the user, 2026-12-08: Demon Hunter
   before Legion; `pvpGearClasses`, `FilterOption.disabled`: faint, no hover, the art
-  untouched). A picked class the season lacks counts as no pick there, and stays in the URL
+  untouched). The Tabards card stays too. A picked class the season lacks counts as no pick there, and stays in the URL
   for the next season. No filter when no set names classes. It follows the data: BfA's mail
   sets list Evoker (Blizzard added it), so Evoker is enabled there.
-- **Gear factions by item id** (the user, 2026-12-08; Blizzard sends no faction, and none
-  will come). BfA and Legion sell a set twice, a Horde and an Alliance look under one name:
+- **Tabards** (Soulseeker e76880b, the user, 2026-12-10: next to the weapons): `gear.gladiatorTabards`
+  → a last **Tabards** card (`TabardsCard`, under "Gladiator"; headed by the guild tabard
+  glyph of the header's faction, `nav/guild-<faction>`: the user, 2026-12-10). From season 6, with gaps; one per faction in some seasons, **with
+  `faction` sent** (season 42's Alliance tabard has the lower id, so the pair rule below
+  must not touch them). Soulseeker now sends one look per class: a Gladiator set or
+  arsenal an Elite one replaces is left out.
+- **Gear factions by item id** (the user, 2026-12-08; where Soulseeker sends no `faction`;
+  one it sends wins). BfA and Legion sell a set twice, a Horde and an Alliance look under one name:
   of two items of one name in the season's gear, the **lower id is Horde, the higher
   Alliance** (`pvpGearFactions`, from all the gear, so the filter never splits a pair).
   Same-name arsenal pairs (BfA) get it too. A name found once or three times gets no emblem
@@ -2414,6 +2442,7 @@ Newest first.
 
 | Date       | Decision                                                                              | Why                                                                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-10 | Seasons & Rewards: an expansion → season picker, oldest first; a Tabards card         | The user's request, with Soulseeker e76880b's `expansionId`, season words and tabards. Two rows as the raid pages (the user's pick over columns).                          |
 | 2026-12-08 | PvP rewards: Vicious mounts in the Mounts grid; gear as ensemble tiles by kind        | Soulseeker 77cdf81 sends them per season. The ensemble/arsenal item is Blizzard's own id, so Wowhead gives its icon, tooltip and page.                                     |
 | 2026-12-07 | Seasons & Rewards show achievements, mounts and titles; no set cards                  | Soulseeker b9d73a1 sends a season as its achievements and dropped the sets. Wowhead set renders cannot cover new seasons (own ids, captcha search, Midnight sets missing). |
 | 2026-12-07 | Twitch widget: streams from Soulseeker; the player autoplays muted                    | The Twitch token needs a client secret, so it stays on the server. Muted autoplay as on the user's reference; browsers block autoplay with sound.                          |

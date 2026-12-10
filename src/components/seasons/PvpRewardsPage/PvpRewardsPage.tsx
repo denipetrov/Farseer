@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { pvpSeasonsQuery } from '@/api/pvp';
 import { pvpSeasonRewardsQuery } from '@/api/seasonRewards';
-import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
 import { IconFilter } from '@/components/widgets/IconFilter/IconFilter';
 import { classTree } from '@/components/widgets/IconFilter/filterTrees';
 import type { ClassSlug } from '@/lib/wow/classes';
@@ -33,14 +32,16 @@ import {
   TitleName,
   ViciousMountCard,
   WeaponsCard,
+  TabardsCard,
 } from '../RewardParts/RewardParts';
+import { SeasonPicker } from '../SeasonPicker/SeasonPicker';
 
 /**
- * PvP Seasons & Rewards (the user, 2026-12-07): a season from the dropdown (`?season=42`;
- * none: the newest), its dates and titles in each region (`GET /pvp/seasons`), and what its
+ * PvP Seasons & Rewards (the user, 2026-12-07): a season from the picker, expansion → season
+ * by its name (`?season=42`; none: the newest), its dates and titles in each region (`GET /pvp/seasons`), and what its
  * achievements award, its mounts (the achievements', then the Vicious pair) and its
- * Gladiator and Elite gear (`GET /pvp/season-rewards`). The seasons before 27 have no dates or
- * cutoffs; those before 16 no label.
+ * Gladiator and Elite gear and its tabards (`GET /pvp/season-rewards`). The seasons before 27
+ * have no dates or cutoffs.
  */
 export function PvpRewardsPage({
   search,
@@ -72,6 +73,7 @@ export function PvpRewardsPage({
   const gear = season ? pvpGearByClass(season.gear, pick) : null;
   const classed = gearClasses.size > 0;
   const hasWeapons = !!gear && gear.weapons.gladiator.length + gear.weapons.elite.length > 0;
+  const hasTabards = !!gear && gear.tabards.length > 0;
   const number = (n: number) => n.toLocaleString(locale.htmlLang);
 
   return (
@@ -82,14 +84,15 @@ export function PvpRewardsPage({
         rewards.data?.seasons &&
         season && (
           <>
-            <SeasonSelect
-              options={rewards.data.seasons.map((s) => ({
-                value: s.seasonId,
+            <SeasonPicker
+              seasons={rewards.data.seasons.map((s) => ({
+                id: String(s.seasonId),
+                // The first season has no word of its own (plain "Gladiator")
                 label: s.label ?? t('rewards.seasonN', { n: s.seasonId }),
-                group: s.expansion ?? t('rewards.earlier'),
+                expansionId: s.expansionId,
               }))}
-              value={season.seasonId}
-              onChange={(v) => onSearch({ ...search, season: v })}
+              value={String(season.seasonId)}
+              onPick={(id) => onSearch({ ...search, season: Number(id) })}
             />
             {season.provisional && <Badge tone="live">{t('rewards.provisional')}</Badge>}
           </>
@@ -145,7 +148,7 @@ export function PvpRewardsPage({
             </FactsRow>
           )}
 
-          <RewardSection icon="nav/leaderboards" title={t('rewards.mounts')}>
+          <RewardSection icon="nav/mounts" title={t('rewards.mounts')}>
             {mounts.length || vicious.length ? (
               <RewardGrid>
                 {mounts.map((m) => (
@@ -173,7 +176,7 @@ export function PvpRewardsPage({
                 onChange={([cls]) => onSearch({ ...search, class: cls as ClassSlug | undefined })}
               />
             )}
-            {gear && (gear.classes.length > 0 || hasWeapons) ? (
+            {gear && (gear.classes.length > 0 || hasWeapons || hasTabards) ? (
               <GearGrid>
                 {gear.classes.map((g) => (
                   <ClassGearCard
@@ -188,6 +191,7 @@ export function PvpRewardsPage({
                     renders={weaponRenders(renders, season.seasonId)}
                   />
                 )}
+                {hasTabards && <TabardsCard tabards={gear.tabards} />}
               </GearGrid>
             ) : (
               <Empty>{t('rewards.noGear')}</Empty>

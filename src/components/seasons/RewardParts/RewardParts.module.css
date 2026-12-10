@@ -21,17 +21,19 @@ main.page {
   margin: 0;
 }
 
+/*
+ * The season picker the page's full width, as the sections below it (the user, 2026-12-10);
+ * the season's badge under it, at its own size
+ */
 .controls {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-3);
-  max-width: 100%;
 }
 
-.controls > select {
-  max-width: 100%;
-  text-overflow: ellipsis;
+.controls > :not(.badge) {
+  align-self: stretch;
 }
 
 .message {

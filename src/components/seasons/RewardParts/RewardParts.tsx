@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
-import type { PvpViciousMount, SeasonAchievement, SeasonMount } from '@/api/seasonRewards';
+import type {
+  PvpGearItem,
+  PvpViciousMount,
+  SeasonAchievement,
+  SeasonMount,
+} from '@/api/seasonRewards';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { FactionIcon } from '@/components/icons/FactionIcon/FactionIcon';
@@ -9,14 +14,16 @@ import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { GearRender } from '@/components/seasons/GearRender/GearRender';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
+import { usePreferences } from '@/preferences/PreferencesProvider';
 import type { GearRender as Render, WeaponRender } from '@/lib/seasons/gearRenders';
 import { classColorKey } from '@/lib/wow/classes';
 import { wowheadItemUrl } from '@/lib/character/talents';
 import tipStyles from '@/components/icons/WowheadTooltip.module.css';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
-import { useWowheadTooltip, type WowheadKind } from '@/lib/wowhead/wowheadTooltip';
+import { useWowheadName, useWowheadTooltip, type WowheadKind } from '@/lib/wowhead/wowheadTooltip';
 import {
+  localRewardWords,
   pvpGearName,
   REWARDS_ICON,
   type PvpClassGear,
@@ -253,15 +260,24 @@ function MountArt({ mount }: { mount: SeasonMount }) {
  * achievement that awards it
  */
 export function MountCard({ mount, achievement }: AchievementMount) {
+  const { locale } = useI18n();
   const item = achievement.item;
+  // In the site's language: the item teaching the mount bears its name
+  const name = useWowheadName('item', item?.id, mount.name, locale.slug);
+  const by = useWowheadName(
+    'achievement',
+    achievement.achievementId,
+    achievement.name,
+    locale.slug,
+  );
   return (
     <li className={styles.card}>
       <MountArt mount={mount} />
       <div className={styles.caption}>
         <span className={styles.name}>
-          <WowheadHover kind="item" id={item?.id} name={mount.name} />
+          <WowheadHover kind="item" id={item?.id} name={name} />
         </span>
-        <span className={styles.sub}>{achievement.name}</span>
+        <span className={styles.sub}>{by}</span>
       </div>
     </li>
   );
@@ -303,13 +319,20 @@ function ItemIcon({ id, name }: { id: number; name: string }) {
   );
 }
 
+/** A set's, arsenal's or tabard's name in the site's language, Blizzard's prefix dropped */
+function useGearName(item: PvpGearItem | undefined): string | null {
+  const { locale } = useI18n();
+  const local = useWowheadName('item', item?.itemId, item?.name ?? '', locale.slug);
+  return item ? pvpGearName(item, local === item.name ? undefined : local) : null;
+}
+
 /**
  * A set or arsenal in its card: its icon, its name (Wowhead's tooltip, a link to its page)
  * without Blizzard's "Ensemble:" prefix, its faction's emblem where it is one of a Horde and
  * Alliance pair, and the seasons it spans
  */
 function GearPieceRow({ piece: { item, faction } }: { piece: PvpGearPiece }) {
-  const name = pvpGearName(item);
+  const name = useGearName(item) ?? item.name;
   const spans = item.seasonIds.length > 1 && item.description;
   return (
     <li className={styles.piece}>
@@ -378,12 +401,10 @@ export function ClassGearCard({
 }) {
   const { name } = useI18n();
   const className = name('classes', cls.id, cls.name);
-  const first = sets.gladiator[0] ?? sets.elite[0];
+  const first = useGearName((sets.gladiator[0] ?? sets.elite[0])?.item);
   return (
     <GearCard
-      art={
-        render && <GearRender render={render} name={first ? pvpGearName(first.item) : className} />
-      }
+      art={render && <GearRender render={render} name={first ?? className} />}
       head={
         <>
           <ClassIcon cls={cls.slug} size="md" />
@@ -441,10 +462,36 @@ export function WeaponsCard({
 }
 
 /**
+ * The season's Gladiator tabards (the user, 2026-12-10: beside the weapons): one, or an
+ * Alliance and a Horde one, each with its faction's emblem. Headed by the guild tabard glyph
+ * (the user, 2026-12-10) of the faction picked in the header.
+ */
+export function TabardsCard({ tabards }: { tabards: readonly PvpGearPiece[] }) {
+  const { t } = useI18n();
+  const { faction } = usePreferences().preferences;
+  return (
+    <GearCard
+      head={
+        <>
+          <span className={styles.gearGlyph}>
+            <NavGlyph icon={`nav/guild-${faction}`} size="lg" />
+          </span>
+          <span>{t('rewards.tabards')}</span>
+        </>
+      }
+      tiers={{ gladiator: [...tabards], elite: [] }}
+    />
+  );
+}
+
+/**
  * Blizzard's words for a reward with its title in the title colour ("Character Title:
  * **Venomous Gladiator**"); the title alone where the words are missing or don't name it
  */
-function RewardWords({ words, title }: { words: string | null; title: string | null }) {
+function RewardWords({ words: sent, title }: { words: string | null; title: string | null }) {
+  const { t } = useI18n();
+  // Its fixed parts in the site's language ("Titre de personnage : Venomous Gladiator")
+  const words = sent && localRewardWords(sent, t);
   if (!title) return <span>{words}</span>;
   const at = words ? words.lastIndexOf(title) : -1;
   if (!words || at < 0)
@@ -478,9 +525,23 @@ function Award({ achievement: a }: { achievement: SeasonAchievement }) {
   return (
     <span className={styles.award}>
       {(words || a.title) && <RewardWords words={words} title={a.title} />}
-      {a.item && <WowheadHover kind="item" id={a.item.id} name={a.item.name} />}
+      {a.item && <AwardItem item={a.item} />}
     </span>
   );
+}
+
+/** A reward item by its name in the site's language, with its tooltip and link */
+function AwardItem({ item }: { item: { id: number; name: string } }) {
+  const { locale } = useI18n();
+  const name = useWowheadName('item', item.id, item.name, locale.slug);
+  return <WowheadHover kind="item" id={item.id} name={name} />;
+}
+
+/** An achievement by its name in the site's language, with its tooltip */
+function AchievementName({ achievement: a }: { achievement: SeasonAchievement }) {
+  const { locale } = useI18n();
+  const name = useWowheadName('achievement', a.achievementId, a.name, locale.slug);
+  return <WowheadHover kind="achievement" id={a.achievementId} name={name} />;
 }
 
 /**
@@ -512,7 +573,7 @@ export function AchievementTable({
       {achievements.map((a, i) => (
         <tr key={a.achievementId ?? `n${i}`}>
           <th scope="row">
-            <WowheadHover kind="achievement" id={a.achievementId} name={a.name} />
+            <AchievementName achievement={a} />
           </th>
           <td>
             <Award achievement={a} />

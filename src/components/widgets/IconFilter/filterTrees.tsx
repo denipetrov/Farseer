@@ -76,6 +76,59 @@ export function classSpecRoleTree(name: GameName, t: Translate): FilterOption[] 
   ];
 }
 
+/** `seasonTree`'s top choice for the seasons with no expansion */
+export const SEASONS_ELSEWHERE = 'earlier';
+
+/** A season for `seasonTree`: its value, its name, its expansion (null: unknown yet) */
+export interface SeasonChoice {
+  id: string;
+  label: string;
+  expansionId: number | null;
+}
+
+/** An expansion's choice in the top row: its logo, its name without one */
+function expansionChoice(id: number, t: Translate): Omit<FilterOption, 'children'> {
+  const key = EXPANSION_LABELS[id];
+  const label = key ? t(key) : `#${id}`;
+  const art = EXPANSION_ART[id] ? iconUrl(EXPANSION_ART[id]) : undefined;
+  return {
+    id: String(id),
+    label,
+    wide: true,
+    icon: art ? <img src={art} alt="" draggable={false} /> : <span>{label}</span>,
+  };
+}
+
+/**
+ * Expansion → its seasons by name (the season rewards pages; the user, 2026-12-10: in place
+ * of the dropdown), oldest first, left to right (the user, 2026-12-10: The Burning Crusade
+ * first, Galactic before Venomous); given newest first, as Soulseeker sends them. Seasons with
+ * no expansion yet go last, under "Earlier seasons".
+ */
+export function seasonTree(seasons: readonly SeasonChoice[], t: Translate): FilterOption[] {
+  const byExpansion = new Map<number | null, SeasonChoice[]>();
+  for (const s of [...seasons].reverse())
+    byExpansion.set(s.expansionId, [...(byExpansion.get(s.expansionId) ?? []), s]);
+  const known = [...byExpansion].filter(([id]) => id !== null) as [number, SeasonChoice[]][];
+  const unknown = byExpansion.get(null);
+  const children = (list: readonly SeasonChoice[]) =>
+    list.map((s) => ({ id: s.id, label: s.label, icon: null, text: true }));
+  return [
+    ...known.map(([id, list]) => ({ ...expansionChoice(id, t), children: children(list) })),
+    ...(unknown
+      ? [
+          {
+            id: SEASONS_ELSEWHERE,
+            label: t('rewards.earlier'),
+            icon: null,
+            text: true,
+            children: children(unknown),
+          },
+        ]
+      : []),
+  ];
+}
+
 /**
  * Expansion → its raids (→ their bosses, `withBosses`; the raid pages; the user, 2026-11-29),
  * newest first as the
@@ -92,14 +145,8 @@ export function raidTree(
   for (const raid of raids)
     byExpansion.set(raid.expansionId, [...(byExpansion.get(raid.expansionId) ?? []), raid]);
   return [...byExpansion].map(([id, list]) => {
-    const key = EXPANSION_LABELS[id];
-    const label = key ? t(key) : `#${id}`;
-    const art = EXPANSION_ART[id] ? iconUrl(EXPANSION_ART[id]) : undefined;
     return {
-      id: String(id),
-      label,
-      wide: true,
-      icon: art ? <img src={art} alt="" draggable={false} /> : <span>{label}</span>,
+      ...expansionChoice(id, t),
       children: list.map((raid) => {
         const src = raidIconUrl(raid);
         const name = raidName(names, raid);

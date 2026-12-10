@@ -12,6 +12,7 @@ import type {
   SeasonAchievement,
   SeasonMount,
 } from '@/api/seasonRewards';
+import type { MessageKey } from '@/i18n/messages';
 import { EXPERIENCE_ORDER, type ExperienceKey } from '@/lib/pvp/pvpCharacter';
 import { CLASSES, type ClassSlug, type WowClass } from '@/lib/wow/classes';
 import { CLASSES_AZ } from '@/lib/wow/gameOrder';
@@ -180,6 +181,47 @@ export function mplusTopCutoffs(
   });
 }
 
+/**
+ * Blizzard's reward words, which come in English, by their fixed parts (the user, 2026-12-10:
+ * static text, so translated): a whole phrase ("Reward: Pennant & Seasonal Character Title"),
+ * or a label before a title or a name ("Character Title: Venomous Gladiator"). Every wording
+ * Soulseeker sent for PvP 1–42 and Mythic+ SL 3 – MN 2 is here.
+ */
+const REWARD_PHRASES: Record<string, MessageKey> = {
+  'Reward: Pennant & Seasonal Character Title': 'rewards.words.pennantTitle',
+  'Reward: Legend Pennant & Seasonal Character Title': 'rewards.words.legendPennantTitle',
+  'Reward: Seasonal Character Title': 'rewards.words.seasonalTitleReward',
+  'Reward: Gladiator Mount & Seasonal Character Title': 'rewards.words.mountTitle',
+  'Reward: Gladiator Mount, Customization, Seasonal Character Title':
+    'rewards.words.mountCustomizationTitle',
+  'Mount Reward: Vicious Saddle': 'rewards.words.viciousSaddle',
+};
+/** Longest first, so "Seasonal Character Title:" is not read as "Character Title:" */
+const REWARD_LABELS: readonly [string, MessageKey][] = [
+  ['Seasonal Character Title:', 'rewards.words.seasonalTitle'],
+  ['Character Title:', 'rewards.words.characterTitle'],
+  ['Weapon Illusion:', 'rewards.words.illusion'],
+  ['Title:', 'rewards.words.title'],
+  ['Mount:', 'rewards.words.mount'],
+];
+
+/**
+ * Reward words in the site's language: a known phrase translated whole, a known label
+ * translated before the rest as sent (a title, a name); anything else as sent. A label
+ * ending in a full-width colon ("头衔：") takes no space after it.
+ */
+export function localRewardWords(words: string, t: (key: MessageKey) => string): string {
+  const phrase = REWARD_PHRASES[words];
+  if (phrase) return t(phrase);
+  for (const [label, key] of REWARD_LABELS) {
+    if (!words.startsWith(label)) continue;
+    const local = t(key);
+    const rest = words.slice(label.length).trimStart();
+    return local.endsWith('：') ? local + rest : `${local} ${rest}`;
+  }
+  return words;
+}
+
 /** A PvP season achievement's rank by the title its English name starts with */
 const PVP_RANK_OF: Record<string, ExperienceKey> = {
   Gladiator: 'gladiator',
@@ -255,13 +297,14 @@ export interface PvpClassGear {
 /**
  * A season's gear laid out by class (the user, 2026-12-08): a card per class, A–Z as the
  * class filter, with its Gladiator and Elite sets apart (a set of an armour type, before
- * Dragonflight, under each of its classes), and the arsenals apart, as no class's. With a
- * class picked, that class's card alone; the arsenals stay.
+ * Dragonflight, under each of its classes), and the arsenals and the tabards apart, as no
+ * class's (the user, 2026-12-10: tabards beside the weapons). With a class picked, that
+ * class's card alone; the arsenals and tabards stay.
  */
 export function pvpGearByClass(
   gear: PvpSeasonGear,
   pick?: ClassSlug,
-): { classes: PvpClassGear[]; weapons: PvpGearTiers } {
+): { classes: PvpClassGear[]; weapons: PvpGearTiers; tabards: PvpGearPiece[] } {
   const factions = pvpGearFactions([
     ...gear.gladiatorSets,
     ...gear.eliteSets,
@@ -272,7 +315,7 @@ export function pvpGearByClass(
     items
       .filter(keep)
       .sort((a, b) => a.itemId - b.itemId)
-      .map((item): PvpGearPiece => ({ item, faction: factions.get(item.itemId) }));
+      .map((item): PvpGearPiece => ({ item, faction: item.faction ?? factions.get(item.itemId) }));
   const classes = CLASSES_AZ.filter((c) => !pick || c.slug === pick)
     .map((cls) => {
       const own = (i: PvpGearItem) => i.classes.some((c) => c.id === cls.id);
@@ -285,6 +328,12 @@ export function pvpGearByClass(
   return {
     classes,
     weapons: { gladiator: pieces(gear.gladiatorWeapons), elite: pieces(gear.eliteWeapons) },
+    // Soulseeker names their faction (a pair shares its name, the Alliance's id the lower):
+    // as sent, Alliance first
+    tabards: (gear.gladiatorTabards ?? []).map((item) => ({
+      item,
+      faction: item.faction ?? undefined,
+    })),
   };
 }
 
@@ -300,8 +349,9 @@ export function pvpGearClasses(gear: PvpSeasonGear): Set<ClassSlug> {
 }
 
 /**
- * Which faction each of a pair is for (the user, 2026-12-08). BfA and Legion sell a set
- * twice, a Horde and an Alliance look under one name, and Blizzard sends no faction: of two
+ * Which faction each of a pair is for (the user, 2026-12-08), where Soulseeker sends none
+ * (its `faction` is for the tabards). BfA and Legion sell a set twice, a Horde and an Alliance
+ * look under one name, and Blizzard sends no faction: of two
  * items of one name, the lower item id is Horde's, the higher Alliance's. A name
  * found once (or more than twice) gets none.
  */
@@ -317,8 +367,18 @@ export function pvpGearFactions(items: readonly PvpGearItem[]): Map<number, 'HOR
   return factions;
 }
 
+const GEAR_PREFIX = /^(?:Ensemble|Arsenal): /;
+
 /**
  * A set's or arsenal's name without Blizzard's item prefix: "Venomous Gladiator's Warrior
- * Armor" from "Ensemble: Venomous Gladiator's Warrior Armor" (names arrive in English)
+ * Armor" from "Ensemble: Venomous Gladiator's Warrior Armor" (names arrive in English). With
+ * `local`, the name in the site's language (Wowhead's), its prefix dropped the same way: up
+ * to its first colon ("Ensemble : armure…", "套装：…"), only where the English one has one.
  */
-export const pvpGearName = (item: PvpGearItem) => item.name.replace(/^(?:Ensemble|Arsenal): /, '');
+export function pvpGearName(item: PvpGearItem, local?: string): string {
+  if (!local) return item.name.replace(GEAR_PREFIX, '');
+  if (!GEAR_PREFIX.test(item.name)) return local;
+  // "armure de guerrier…" once "Ensemble :" is gone: capitalised, as a name
+  const rest = local.replace(/^[^:：]+[:：]\s*/u, '');
+  return rest.charAt(0).toLocaleUpperCase() + rest.slice(1);
+}

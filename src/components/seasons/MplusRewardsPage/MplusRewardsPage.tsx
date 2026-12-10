@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { mplusSeasonsQuery } from '@/api/pve';
 import { mplusSeasonRewardsQuery } from '@/api/seasonRewards';
-import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
 import { useI18n } from '@/i18n/useI18n';
 import {
   mplusAchievementScore,
@@ -22,10 +21,11 @@ import {
   RewardsShell,
   RewardTable,
 } from '../RewardParts/RewardParts';
+import { SeasonPicker } from '../SeasonPicker/SeasonPicker';
 
 /**
- * Mythic+ Seasons & Rewards (the user, 2026-12-07): a season from the dropdown
- * (`?season=season-mn-2`; none: the newest), its dates and top 0.1% cutoff in each region
+ * Mythic+ Seasons & Rewards (the user, 2026-12-07): a season from the picker, expansion →
+ * season (`?season=season-mn-2`; none: the newest), its dates and top 0.1% cutoff in each region
  * (`GET /pve/mplus-seasons`), and what its achievements award, with the score a Keystone
  * tier takes, and the mounts (`GET /pve/season-rewards`).
  */
@@ -61,14 +61,14 @@ export function MplusRewardsPage({
         rewards.data?.seasons &&
         season && (
           <>
-            <SeasonSelect
-              options={rewards.data.seasons.map((s) => ({
-                value: s.slug,
+            <SeasonPicker
+              seasons={rewards.data.seasons.map((s) => ({
+                id: s.slug,
                 label: s.label ?? s.name,
-                group: s.expansion ?? t('rewards.earlier'),
+                expansionId: s.expansionId,
               }))}
               value={season.slug}
-              onChange={(v) => onSearch({ season: v })}
+              onPick={(id) => onSearch({ season: id })}
             />
             {season.provisional && <Badge tone="live">{t('rewards.provisional')}</Badge>}
           </>
@@ -124,7 +124,7 @@ export function MplusRewardsPage({
             )}
           </RewardSection>
 
-          <RewardSection icon="nav/leaderboards" title={t('rewards.mounts')}>
+          <RewardSection icon="nav/mounts" title={t('rewards.mounts')}>
             {mounts.length ? (
               <RewardGrid>
                 {mounts.map((m) => (

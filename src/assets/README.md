@@ -189,6 +189,10 @@ accent in both factions. No frame, no text.
 - `home.svg`: a hall with the hearthstone swirl (traced from the game's housing icon) in
   the doorway.
 - `search.svg`: a magnifying glass; the glass is a lighter shade with a highlight cut out.
+- `mounts.svg`: the season rewards' Mounts section. A phoenix in flight, traced from the
+  user's render (2026-12-10): the whole bird in a lighter shade, its gold body, near wing and
+  crest solid on top (the wing tips and tail plumes, magenta in the game, stay light), the
+  eye cut out.
 - `leaderboards.svg`: the logo's podium (1st solid with a star cut out and a crown above;
   2nd and 3rd in lighter shades).
 - `stats.svg`: a line graph (L axes, rising line with data points, area under it in a lighter

@@ -22,6 +22,8 @@ export interface FilterOption {
   wide?: boolean;
   /** Its name written beside the picture, where the picture alone does not say which */
   caption?: boolean;
+  /** Its name alone, no picture (a season: "Venomous"); `icon` is not drawn */
+  text?: boolean;
   /** Nothing to show for it here (a class with no set that season): shown, not pickable */
   disabled?: boolean;
 }
@@ -85,12 +87,13 @@ export function IconFilter({
               title={c.label}
               data-wide={c.wide || undefined}
               data-caption={c.caption || undefined}
+              data-text={c.text || undefined}
               // The rest of a row with a pick is dimmed (the user's design)
               data-dimmed={(picked !== undefined && picked !== c.id) || undefined}
               onClick={() => pick(level, c.id)}
             >
-              {c.icon}
-              {c.caption && <span className={styles.caption}>{c.label}</span>}
+              {!c.text && c.icon}
+              {(c.caption || c.text) && <span className={styles.caption}>{c.label}</span>}
             </button>,
           ])}
           {/* The ×, at the end of the deepest row, once something is picked */}
