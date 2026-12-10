@@ -50,3 +50,39 @@
   text-align: center;
   pointer-events: none;
 }
+
+/* A mount's clips: a row of small toggles over the model's top */
+.clips {
+  position: absolute;
+  top: var(--space-2);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.clip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.clip:hover,
+.clip:focus-visible {
+  border-color: var(--color-trim);
+  color: var(--color-text-highlight);
+}
+
+.clip[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-text-highlight);
+}

@@ -651,6 +651,12 @@
   "rewards.view3d": "{name} 3D로 보기",
   "rewards.modelError": "3D 모델을 불러올 수 없습니다.",
   "rewards.modelHint": "드래그하여 회전 · 스크롤하여 확대",
+  "rewards.animation": "애니메이션",
+  "rewards.clipStand": "대기",
+  "rewards.clipSpecial": "탈것 특수 동작",
   "rewards.close": "닫기",
+  "rewards.previousModel": "이전 모델",
+  "rewards.nextModel": "다음 모델",
+  "rewards.modelOf": "{index} / {count}",
   "rewards.weaponType.2hSword": "양손 도검"
 }

@@ -2438,18 +2438,32 @@ News (`nav.seasonsRewards`).
     glTF the viewer moves each piece onto its slot's bone (`attachItems`): right for a
     helm and a hand weapon, wrong for shoulders. The 2h sword glTF also has the body's
     texture (`data-1`). Re-export as OBJ.
-  - **Mounts in 3D (exported, not wired up yet)**: the user tried the Venomous Gladiator's
-    Goredrake (2026-12-10) and found it good enough. `export-mounts.mjs` (skill, step 5)
-    writes one animated GLB per creature display, holding Stand (ID 0) and MountSpecial
-    (ID 94). When the viewer takes them, it needs:
+  - **Weapons in 3D**: each season's arsenal weapons on their own, one GLB per look (skill
+    step 6), on R2 under `weapons/` (all approved 2026-12-10), listed by `weapons/index.json`,
+    which `weaponModels.ts` reads. The Weapons card shows
+    the season's 2h sword (a see-through PNG) and opens `ModelDialog kind="weapon"` with
+    `nav`: arrows and the arrow keys step round the looks, "n of m" beside the title, each
+    named by its first item (Wowhead's name in the site's language). `frameWeapon` looks at a
+    weapon's broad side. Seasons without them keep the character-held renders. Looks that are
+    the same weapon are one GLB and one entry (Touch of Defeat = Baton of Light); shields, bows
+    and off-hands are turned to face front in the GLB itself; 12 broken looks are left out. The
+    picture fills a box as tall as a class's set picture (18rem, caption included:
+    `GearRender fill`), so the Weapons card lines up with the class cards.
+  - **Mounts in 3D**: each season mount's animated GLB (Stand, ID 0, and MountSpecial,
+    ID 94) is `mounts/<displayId>.glb` in the gear bucket, listed in `manifest.json`
+    (`findGearRenders` → `mounts`, `mountModels.ts`). Exported and uploaded by the skill
+    (`export-mounts.mjs`, `upload-r2.mjs`); all 92 approved by the user on 2026-12-10. A
+    mount card with one shows a 3D badge and opens `ModelDialog kind="mount"`
+    (`GearModelViewer`, `mountScene.ts`), with Idle / Mount special buttons. The viewer:
     - `GLTFLoader.setMeshoptDecoder` (the files are meshopt-compressed);
-    - an `AnimationMixer` loop;
+    - an `AnimationMixer` loop, crossfading between the clips;
     - `AdditiveBlending` with `depthWrite = false` for materials whose
       `userData.blend === 'add'`;
-    - framing over the whole clip, since MountSpecial can rear up out of a frame set on the
-      stand pose.
+    - a frame per clip, eased between them, since MountSpecial can rear up out of a frame
+      set on the stand pose.
 
-    Particles and the glow's scrolling aren't in the files.
+    Particles and the glow's scrolling aren't in the files; the Soul Eaters and Frost Wyrms
+    lack their smoke and frost, left so by the user's choice.
 
 - The page glyph is `nav/hall-of-fame` (`REWARDS_ICON`) until the user's own icon.
 

@@ -13,3 +13,7 @@ dist
 
 # wow.export gear export skill: runs on the author's machine only (D:/Temp, local wow.export)
 .claude/skills/wow-export-gear/
+
+# Mount GLBs checked in 3D on the dev server before they go to R2 (stage-mounts.mjs, the
+# wow-export-gear skill); never committed
+public/temp/

@@ -651,6 +651,12 @@
   "rewards.view3d": "Voir {name} en 3D",
   "rewards.modelError": "Le modèle 3D n'a pas pu être chargé.",
   "rewards.modelHint": "Glisser pour tourner · molette pour zoomer",
+  "rewards.animation": "Animation",
+  "rewards.clipStand": "Au repos",
+  "rewards.clipSpecial": "Spécial de la monture",
   "rewards.close": "Fermer",
+  "rewards.previousModel": "Modèle précédent",
+  "rewards.nextModel": "Modèle suivant",
+  "rewards.modelOf": "{index} sur {count}",
   "rewards.weaponType.2hSword": "Épée à deux mains"
 }

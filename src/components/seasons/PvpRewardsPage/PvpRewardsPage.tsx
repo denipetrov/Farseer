@@ -187,6 +187,7 @@ export function PvpRewardsPage({
                 ))}
                 {hasWeapons && (
                   <WeaponsCard
+                    seasonId={season.seasonId}
                     weapons={gear.weapons}
                     renders={weaponRenders(renders, season.seasonId)}
                   />

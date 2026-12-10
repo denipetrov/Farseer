@@ -651,6 +651,12 @@
   "rewards.view3d": "{name} in 3D ansehen",
   "rewards.modelError": "Das 3D-Modell konnte nicht geladen werden.",
   "rewards.modelHint": "Ziehen zum Drehen · Scrollen zum Zoomen",
+  "rewards.animation": "Animation",
+  "rewards.clipStand": "Stehen",
+  "rewards.clipSpecial": "Reittier-Spezial",
   "rewards.close": "Schließen",
+  "rewards.previousModel": "Vorheriges Modell",
+  "rewards.nextModel": "Nächstes Modell",
+  "rewards.modelOf": "{index} von {count}",
   "rewards.weaponType.2hSword": "Zweihandschwert"
 }

@@ -163,16 +163,52 @@ export function frameGear(camera: PerspectiveCamera, root: Object3D, room = 1.15
   root.traverseVisible((o) => {
     if ((o as Mesh).isMesh) box.expandByObject(o, true);
   });
-  const centre = box.getCenter(new Vector3());
-  const size = box.getSize(new Vector3());
-  const distance =
-    (Math.max(size.y, size.z / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360)) * room;
-  camera.position.set(centre.x + distance + size.x / 2, centre.y, centre.z);
+  return frameBox(camera, box, room);
+}
+
+/** Puts the camera in front of a box (a WoW model faces +x), framing it with `room` around it */
+export function frameBox(camera: PerspectiveCamera, box: Box3, room = 1.15) {
+  const { centre, distance, reach } = boxFrame(camera, box, room);
+  camera.position.set(centre.x + reach, centre.y, centre.z);
   camera.near = distance / 100;
   camera.far = distance * 10;
   camera.lookAt(centre);
   camera.updateProjectionMatrix();
   return { centre, distance };
+}
+
+/**
+ * A weapon framed from its broad side (the user, 2026-12-10): the models lie along a
+ * horizontal axis, so the camera looks along the thinner horizontal one, the whole length
+ * and height in view at the canvas's aspect
+ */
+export function frameWeapon(camera: PerspectiveCamera, box: Box3, room = 1.1) {
+  const centre = box.getCenter(new Vector3());
+  const size = box.getSize(new Vector3());
+  const alongX = size.x <= size.z;
+  const width = alongX ? size.z : size.x;
+  const depth = alongX ? size.x : size.z;
+  const distance =
+    (Math.max(size.y, width / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360)) * room;
+  const reach = distance + depth / 2;
+  camera.position.set(centre.x + (alongX ? reach : 0), centre.y, centre.z + (alongX ? 0 : reach));
+  camera.near = distance / 100;
+  camera.far = distance * 10;
+  camera.lookAt(centre);
+  camera.updateProjectionMatrix();
+  return { centre, distance };
+}
+
+/**
+ * Where a camera looks to frame a box from the front, and from how far: `distance` from the
+ * box's front face (what the zoom limits go by), `reach` from its centre
+ */
+export function boxFrame(camera: PerspectiveCamera, box: Box3, room = 1.15) {
+  const centre = box.getCenter(new Vector3());
+  const size = box.getSize(new Vector3());
+  const distance =
+    (Math.max(size.y, size.z / camera.aspect) / 2 / Math.tan((camera.fov * Math.PI) / 360)) * room;
+  return { centre, distance, reach: distance + size.x / 2 };
 }
 
 /**

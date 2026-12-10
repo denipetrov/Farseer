@@ -38,6 +38,18 @@ describe('gear renders', () => {
     expect(weapons.get(1)?.map((w) => w.type)).toEqual(['2h_sword']);
   });
 
+  it('lists the mounts with a model, by creature display id', () => {
+    const { classes, mounts } = findGearRenders([
+      'mounts/100260.glb',
+      'mounts/106798.glb',
+      'mounts/readme.txt',
+      'sets/druid/1/humanmale_hd.obj',
+      'sets/druid/1/humanmale_hd.png',
+    ]);
+    expect([...mounts]).toEqual([100260, 106798]);
+    expect([...classes.keys()]).toEqual(['druid/1']);
+  });
+
   it('prefers an OBJ to a glTF of the same picture', () => {
     const { classes } = findGearRenders([
       'sets/druid/1/humanmale_hd.gltf',

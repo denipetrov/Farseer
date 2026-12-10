@@ -651,6 +651,12 @@
   "rewards.view3d": "{name} в 3D",
   "rewards.modelError": "Не удалось загрузить 3D-модель.",
   "rewards.modelHint": "Перетащите, чтобы повернуть · колесо — масштаб",
+  "rewards.animation": "Анимация",
+  "rewards.clipStand": "Стойка",
+  "rewards.clipSpecial": "Особое движение",
   "rewards.close": "Закрыть",
+  "rewards.previousModel": "Предыдущая модель",
+  "rewards.nextModel": "Следующая модель",
+  "rewards.modelOf": "{index} из {count}",
   "rewards.weaponType.2hSword": "Двуручный меч"
 }

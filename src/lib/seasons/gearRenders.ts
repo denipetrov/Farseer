@@ -7,6 +7,8 @@
  *   sets/<class>/<season>/<model>.png  + .obj (+ .mtl, .blend.json) or .gltf (+ .bin)
  *   sets/weapons/<season>/<type>/<model>.png + .obj or .gltf
  *   item/objectcomponents/…  helm, shoulder and other item textures every model shares
+ *   mounts/<displayId>.glb   a season mount's animated model (Stand and MountSpecial), by its
+ *                            creature display id (`mountModels.ts`)
  *   manifest.json            every model and its picture: what renders there are, and
  *                            `same`: a class's season wearing the set of an earlier one
  *                            ({"warrior/20": "warrior/19"}), exported once
@@ -32,10 +34,11 @@ export interface WeaponRender extends GearRender {
   type: string;
 }
 
-/** The renders found, by `<class>/<season>` and by season */
+/** The renders found, by `<class>/<season>` and by season; the mounts' display ids */
 export interface GearRenders {
   classes: Map<string, GearRender>;
   weapons: Map<number, WeaponRender[]>;
+  mounts: Set<number>;
 }
 
 /** The path under the bucket of a file a model names: slashes, `..` resolved */
@@ -62,10 +65,16 @@ export function findGearRenders(
   const have = new Set(paths);
   const classes = new Map<string, GearRender>();
   const weapons = new Map<number, WeaponRender[]>();
+  const mounts = new Set<number>();
   // An OBJ over a glTF of the same picture
   const better = (path: string, old: GearRender | undefined) =>
     !old || (old.model.endsWith('.gltf') && path.endsWith('.obj') && old.preview === pngOf(path));
   for (const path of [...paths].sort()) {
+    const mount = /^mounts\/(\d+)\.glb$/.exec(path);
+    if (mount) {
+      mounts.add(Number(mount[1]));
+      continue;
+    }
     const preview = pngOf(path);
     if (preview === path || !have.has(preview)) continue;
     const weapon = /^sets\/weapons\/(\d+)\/([^/]+)\/[^/]+\.(?:gltf|obj)$/.exec(path);
@@ -91,11 +100,11 @@ export function findGearRenders(
     const render = classes.get(from);
     if (render && !classes.has(key)) classes.set(key, render);
   }
-  return { classes, weapons };
+  return { classes, weapons, mounts };
 }
 
 /** A file's URL in the bucket */
-const assetUrl = (path: string, base = config.gearAssetsUrl) => `${base}/${path}`;
+export const assetUrl = (path: string, base = config.gearAssetsUrl) => `${base}/${path}`;
 const withUrl = <T extends GearRender>(r: T): T => ({ ...r, preview: assetUrl(r.preview) });
 
 /** Whether renders are configured at all (no bucket: the cards show none) */

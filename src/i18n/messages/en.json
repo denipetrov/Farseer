@@ -651,6 +651,12 @@
   "rewards.view3d": "View {name} in 3D",
   "rewards.modelError": "The 3D model could not be loaded.",
   "rewards.modelHint": "Drag to turn · scroll to zoom",
+  "rewards.animation": "Animation",
+  "rewards.clipStand": "Idle",
+  "rewards.clipSpecial": "Mount special",
   "rewards.close": "Close",
+  "rewards.previousModel": "Previous model",
+  "rewards.nextModel": "Next model",
+  "rewards.modelOf": "{index} of {count}",
   "rewards.weaponType.2hSword": "Two-handed sword"
 }

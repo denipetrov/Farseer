@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type {
   PvpGearItem,
   PvpViciousMount,
@@ -11,11 +11,13 @@ import { FactionIcon } from '@/components/icons/FactionIcon/FactionIcon';
 import { Muted, Page, PageTitle } from '@/components/pages/Page/Page';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
-import { GearRender } from '@/components/seasons/GearRender/GearRender';
+import { GearRender, ModelDialog } from '@/components/seasons/GearRender/GearRender';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import type { GearRender as Render, WeaponRender } from '@/lib/seasons/gearRenders';
+import { useMountModel } from '@/lib/seasons/mountModels';
+import { useSeasonWeapons, type SeasonWeapons } from '@/lib/seasons/weaponModels';
 import { classColorKey } from '@/lib/wow/classes';
 import { wowheadItemUrl } from '@/lib/character/talents';
 import tipStyles from '@/components/icons/WowheadTooltip.module.css';
@@ -243,16 +245,38 @@ function WowheadHover({
   );
 }
 
-/** A mount's render as Blizzard gives it (never filtered), in a square frame */
-function MountArt({ mount }: { mount: SeasonMount }) {
+/**
+ * A mount's render as Blizzard gives it (never filtered), in a square frame; where the mount
+ * has a 3D model (mountModels.ts), a button that opens it, as a gear render does
+ */
+function MountArt({ mount, name }: { mount: SeasonMount; name: string }) {
+  const { t } = useI18n();
+  const model = useMountModel(mount.creatureDisplayId);
+  const [open, setOpen] = useState(false);
+  const picture = mount.image ? (
+    <img src={mount.image} alt={model ? '' : name} loading="lazy" />
+  ) : (
+    <span className={styles.noArt} aria-hidden />
+  );
+  if (!model) return <div className={styles.art}>{picture}</div>;
   return (
-    <div className={styles.art}>
-      {mount.image ? (
-        <img src={mount.image} alt={mount.name} loading="lazy" />
-      ) : (
-        <span className={styles.noArt} aria-hidden />
+    <>
+      <button
+        type="button"
+        className={styles.art}
+        aria-label={t('rewards.view3d', { name })}
+        title={t('rewards.view3d', { name })}
+        onClick={() => setOpen(true)}
+      >
+        {picture}
+        <span className={styles.badge3d} aria-hidden>
+          3D
+        </span>
+      </button>
+      {open && (
+        <ModelDialog model={model} name={name} kind="mount" onClose={() => setOpen(false)} />
       )}
-    </div>
+    </>
   );
 }
 
@@ -273,7 +297,7 @@ export function MountCard({ mount, achievement }: AchievementMount) {
   );
   return (
     <li className={styles.card}>
-      <MountArt mount={mount} />
+      <MountArt mount={mount} name={name} />
       <div className={styles.caption}>
         <span className={styles.name}>
           <WowheadHover kind="item" id={item?.id} name={name} />
@@ -295,7 +319,7 @@ export function ViciousMountCard({ mount }: { mount: PvpViciousMount }) {
   const name = useWowheadName('item', item, mount.name, locale.slug);
   return (
     <li className={styles.card}>
-      <MountArt mount={mount} />
+      <MountArt mount={mount} name={name} />
       <div className={styles.caption}>
         <span className={styles.name}>
           <WowheadHover kind="item" id={item} name={name} />
@@ -427,33 +451,43 @@ const WEAPON_TYPES: Partial<Record<string, MessageKey>> = {
   '2h_sword': 'rewards.weaponType.2hSword',
 };
 
-/** The arsenals, every class's: after the class cards */
+/**
+ * The arsenals, every class's: after the class cards. Its art: the season's weapons on their
+ * own (the user, 2026-12-10), a picture of the 2h sword opening a dialog that steps through
+ * them all; else the weapon renders held by a character, as before.
+ */
 export function WeaponsCard({
+  seasonId,
   weapons,
   renders,
 }: {
+  seasonId: number;
   weapons: PvpGearTiers;
   /** The season's weapon renders, one per type (sets/weapons/<season>/<type>/) */
   renders: readonly WeaponRender[];
 }) {
   const { t } = useI18n();
+  const own = useSeasonWeapons(seasonId);
   const type = (r: WeaponRender) => {
     const key = WEAPON_TYPES[r.type];
     return key ? t(key) : r.type.replaceAll('_', ' ');
   };
+  const art = own ? (
+    <WeaponsArt weapons={own} />
+  ) : (
+    renders.length > 0 && (
+      <div className={styles.renders}>
+        {renders.map((r) => (
+          <figure key={r.type} className={styles.render}>
+            <GearRender render={r} name={type(r)} caption={type(r)} wide />
+          </figure>
+        ))}
+      </div>
+    )
+  );
   return (
     <GearCard
-      art={
-        renders.length > 0 && (
-          <div className={styles.renders}>
-            {renders.map((r) => (
-              <figure key={r.type} className={styles.render}>
-                <GearRender render={r} name={type(r)} caption={type(r)} wide />
-              </figure>
-            ))}
-          </div>
-        )
-      }
+      art={art}
       head={
         <>
           <span className={styles.gearGlyph}>
@@ -463,6 +497,45 @@ export function WeaponsCard({
         </>
       }
       tiers={weapons}
+    />
+  );
+}
+
+/** The 2h sword's picture; a click opens the season's weapons at it */
+function WeaponsArt({ weapons }: { weapons: SeasonWeapons }) {
+  const { t, locale } = useI18n();
+  const first = weapons.looks[weapons.start]!.items[0]!;
+  const name = useWowheadName('item', first.id, first.name, locale.slug);
+  return (
+    <div className={styles.renders}>
+      <figure className={styles.render} data-fill>
+        <GearRender
+          render={{ preview: weapons.preview, model: weapons.looks[weapons.start]!.model }}
+          name={t('rewards.weapons')}
+          caption={name}
+          fill
+          dialog={(close) => <WeaponsDialog weapons={weapons} onClose={close} />}
+        />
+      </figure>
+    </div>
+  );
+}
+
+/** The season's weapons in 3D, one at a time, the arrows stepping round them */
+function WeaponsDialog({ weapons, onClose }: { weapons: SeasonWeapons; onClose: () => void }) {
+  const { locale } = useI18n();
+  const [at, setAt] = useState(weapons.start);
+  const look = weapons.looks[at]!;
+  const first = look.items[0]!;
+  const name = useWowheadName('item', first.id, first.name, locale.slug);
+  const count = weapons.looks.length;
+  return (
+    <ModelDialog
+      model={look.model}
+      name={name}
+      kind="weapon"
+      nav={{ index: at, count, onStep: (by) => setAt((i) => (i + by + count) % count) }}
+      onClose={onClose}
     />
   );
 }

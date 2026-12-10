@@ -651,6 +651,12 @@
   "rewards.view3d": "Ver {name} em 3D",
   "rewards.modelError": "Não foi possível carregar o modelo 3D.",
   "rewards.modelHint": "Arraste para girar · role para ampliar",
+  "rewards.animation": "Animação",
+  "rewards.clipStand": "Parado",
+  "rewards.clipSpecial": "Especial da montaria",
   "rewards.close": "Fechar",
+  "rewards.previousModel": "Modelo anterior",
+  "rewards.nextModel": "Próximo modelo",
+  "rewards.modelOf": "{index} de {count}",
   "rewards.weaponType.2hSword": "Espada de duas mãos"
 }

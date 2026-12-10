@@ -651,6 +651,12 @@
   "rewards.view3d": "以3D查看{name}",
   "rewards.modelError": "无法加载3D模型。",
   "rewards.modelHint": "拖动旋转 · 滚轮缩放",
+  "rewards.animation": "动画",
+  "rewards.clipStand": "待机",
+  "rewards.clipSpecial": "坐骑特殊动作",
   "rewards.close": "关闭",
+  "rewards.previousModel": "上一个模型",
+  "rewards.nextModel": "下一个模型",
+  "rewards.modelOf": "{index} / {count}",
   "rewards.weaponType.2hSword": "双手剑"
 }
