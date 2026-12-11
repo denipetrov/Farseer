@@ -192,7 +192,7 @@ export function PvpRewardsPage({
                     renders={weaponRenders(renders, season.seasonId)}
                   />
                 )}
-                {hasTabards && <TabardsCard tabards={gear.tabards} />}
+                {hasTabards && <TabardsCard tabards={gear.tabards} renders={renders} />}
               </GearGrid>
             ) : (
               <Empty>{t('rewards.noGear')}</Empty>

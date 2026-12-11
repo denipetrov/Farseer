@@ -9,6 +9,10 @@ import { MplusTopRunsWidget } from '@/components/pve/mythic-plus/MplusTopRunsWid
 import { PveHomeRole } from '@/components/pve/mythic-plus/PveHomeRole/PveHomeRole';
 import { RaidHallWidget } from '@/components/pve/raids/RaidHallWidget/RaidHallWidget';
 import { RaidRankingsGroup } from '@/components/pve/raids/RaidRankingsWidget/RaidRankingsWidget';
+import {
+  MplusRewardsWidget,
+  RaidRewardsWidget,
+} from '@/components/seasons/RewardsWidgets/RewardsWidgets';
 import { TwitchWidget } from '@/components/twitch/TwitchWidget/TwitchWidget';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { useI18n } from '@/i18n/useI18n';
@@ -20,7 +24,8 @@ import { currentExpansionRaids } from '@/lib/pve/raids/raids';
  * Tanks. Raids: the newest raid's RWF Tracker, then the rankings of every raid of the current
  * expansion (the user, 2026-11-30), three, two or one a row as the width allows, a last row's
  * sharing its whole width. Above them all (the user, 2026-12-07): News, Blizzard's newest
- * forum posts, then the live WoW streams on Twitch.
+ * forum posts, then the live WoW streams on Twitch. Each section ends its grid with its
+ * rewards in brief (the user, 2026-12-11): the Mythic+ season's, the raid in progress's.
  */
 export const Route = createFileRoute('/$game/$locale/pve/')({
   component: function PveHome() {
@@ -42,11 +47,13 @@ export const Route = createFileRoute('/$game/$locale/pve/')({
             <PveHomeRole role="ranged" />
             <PveHomeRole role="healer" />
             <PveHomeRole role="tank" />
+            <MplusRewardsWidget />
           </WidgetGrid>
         </HomeSection>
         <HomeSection art="game-modes/raid" title={t('nav.raids')}>
           <WidgetGrid>
             <RaidHallWidget />
+            <RaidRewardsWidget />
           </WidgetGrid>
           <RaidRankingsGroup raids={currentExpansionRaids(raids ?? [])} />
         </HomeSection>

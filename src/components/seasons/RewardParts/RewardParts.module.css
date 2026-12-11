@@ -178,6 +178,52 @@ main.page {
   background: var(--color-surface);
 }
 
+/*
+ * The home widgets' compact cards (the user, 2026-12-11): smaller columns, a 4:3 frame for
+ * every picture (a mount's render, a set's, the weapons'), the name a size down
+ */
+.grid[data-compact] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3);
+}
+
+.card[data-compact] {
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.card[data-compact] > .art,
+.tileArt {
+  aspect-ratio: 4 / 3;
+}
+
+.card[data-compact] .name {
+  font-size: var(--font-size-sm);
+}
+
+/* PvP's three tiles: one row sharing the width, stacking when narrow */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A set's or the weapons' render filling its frame (GearRender fill) */
+.tileArt {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tileHead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 /* The render as it comes, cropped to one frame: never filtered or backed */
 .art {
   overflow: hidden;

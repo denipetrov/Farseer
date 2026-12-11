@@ -18,7 +18,12 @@ import { GearRender, ModelDialog } from '@/components/seasons/GearRender/GearRen
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { usePreferences } from '@/preferences/PreferencesProvider';
-import type { GearRender as Render, WeaponRender } from '@/lib/seasons/gearRenders';
+import {
+  tabardRender,
+  type GearRender as Render,
+  type GearRenders,
+  type WeaponRender,
+} from '@/lib/seasons/gearRenders';
 import { useMountModel } from '@/lib/seasons/mountModels';
 import { useSeasonWeapons, type SeasonWeapons } from '@/lib/seasons/weaponModels';
 import { classColorKey } from '@/lib/wow/classes';
@@ -230,8 +235,12 @@ export function RewardTable({ head, children }: { head: ReactNode; children: Rea
 }
 
 /** Cards in equal columns, as many as fit */
-export function RewardGrid({ children }: { children: ReactNode }) {
-  return <ul className={styles.grid}>{children}</ul>;
+export function RewardGrid({ children, compact }: { children: ReactNode; compact?: boolean }) {
+  return (
+    <ul className={styles.grid} data-compact={compact || undefined}>
+      {children}
+    </ul>
+  );
 }
 
 /** Wowhead's tooltip of an achievement or an item, asked for when the card opens */
@@ -326,7 +335,11 @@ function MountArt({ mount, name }: { mount: SeasonMount; name: string }) {
  * A mount: Blizzard's render, its name with the tooltip of the item that teaches it, and the
  * achievement that awards it
  */
-export function MountCard({ mount, achievement }: AchievementMount) {
+export function MountCard({
+  mount,
+  achievement,
+  compact,
+}: AchievementMount & { compact?: boolean }) {
   const { locale } = useI18n();
   const item = achievement.item;
   // In the site's language: the item teaching the mount bears its name
@@ -338,7 +351,7 @@ export function MountCard({ mount, achievement }: AchievementMount) {
     locale.slug,
   );
   return (
-    <li className={styles.card}>
+    <li className={styles.card} data-compact={compact || undefined}>
       <MountArt mount={mount} name={name} />
       <div className={styles.caption}>
         <span className={styles.name}>
@@ -556,6 +569,7 @@ function WeaponsArt({ weapons }: { weapons: SeasonWeapons }) {
           name={t('rewards.weapons')}
           caption={name}
           fill
+          wide
           dialog={(close) => <WeaponsDialog weapons={weapons} onClose={close} />}
         />
       </figure>
@@ -587,11 +601,28 @@ function WeaponsDialog({ weapons, onClose }: { weapons: SeasonWeapons; onClose: 
  * Alliance and a Horde one, each with its faction's emblem. Headed by the guild tabard glyph
  * (the user, 2026-12-10) of the faction picked in the header.
  */
-export function TabardsCard({ tabards }: { tabards: readonly PvpGearPiece[] }) {
+export function TabardsCard({
+  tabards,
+  renders,
+}: {
+  tabards: readonly PvpGearPiece[];
+  /** The bucket's renders: a tabard's own, where it has one (tabards/<itemId>/) */
+  renders?: GearRenders;
+}) {
   const { t } = useI18n();
   const { faction } = usePreferences().preferences;
+  const shown = tabards.flatMap((piece) => {
+    const render = tabardRender(renders, piece.item.itemId);
+    return render ? [{ piece, render }] : [];
+  });
+  // The picture: the tabard of the faction picked in the header, else the first
+  const start = Math.max(
+    0,
+    shown.findIndex((s) => s.piece.faction?.toLowerCase() === faction),
+  );
   return (
     <GearCard
+      art={shown.length > 0 && <TabardsArt shown={shown} start={start} />}
       head={
         <>
           <span className={styles.gearGlyph}>
@@ -601,6 +632,63 @@ export function TabardsCard({ tabards }: { tabards: readonly PvpGearPiece[] }) {
         </>
       }
       tiers={{ gladiator: [...tabards], elite: [] }}
+    />
+  );
+}
+
+interface ShownTabard {
+  piece: PvpGearPiece;
+  render: Render;
+}
+
+/** A tabard's name in the site's language, with its side ("… · Horde") where it is one's */
+function useTabardName({ piece }: ShownTabard): string {
+  const { t } = useI18n();
+  const name = useGearName(piece.item) ?? piece.item.name;
+  return piece.faction
+    ? `${name} · ${t(`faction.${piece.faction.toLowerCase() as 'horde' | 'alliance'}`)}`
+    : name;
+}
+
+/**
+ * The tabard's render (the user, 2026-12-11: on a bare body); a click opens it in 3D, the
+ * arrows switching between the Alliance and the Horde one, as the weapons'
+ */
+function TabardsArt({ shown, start }: { shown: ShownTabard[]; start: number }) {
+  const first = shown[start]!;
+  const name = useTabardName(first);
+  return (
+    <GearRender
+      render={first.render}
+      name={name}
+      dialog={(close) => <TabardsDialog shown={shown} start={start} onClose={close} />}
+    />
+  );
+}
+
+function TabardsDialog({
+  shown,
+  start,
+  onClose,
+}: {
+  shown: ShownTabard[];
+  start: number;
+  onClose: () => void;
+}) {
+  const [at, setAt] = useState(start);
+  const tabard = shown[at]!;
+  const name = useTabardName(tabard);
+  const count = shown.length;
+  return (
+    <ModelDialog
+      model={tabard.render.model}
+      name={name}
+      nav={
+        count > 1
+          ? { index: at, count, onStep: (by) => setAt((i) => (i + by + count) % count) }
+          : undefined
+      }
+      onClose={onClose}
     />
   );
 }
@@ -744,7 +832,15 @@ export function FeatTable({ feats }: { feats: readonly RaidFeat[] }) {
  * A mount a raid's boss drops: Blizzard's render, its name with the tooltip and link of the
  * item that teaches it, and the boss (its name in the site's language, from the catalogue)
  */
-export function RaidMountCard({ drop, raid }: { drop: RaidMountDrop; raid: Raid | undefined }) {
+export function RaidMountCard({
+  drop,
+  raid,
+  compact,
+}: {
+  drop: RaidMountDrop;
+  raid: Raid | undefined;
+  compact?: boolean;
+}) {
   const { locale, names } = useI18n();
   const name = useWowheadName(
     'item',
@@ -760,7 +856,7 @@ export function RaidMountCard({ drop, raid }: { drop: RaidMountDrop; raid: Raid 
     image: null,
   };
   return (
-    <li className={styles.card}>
+    <li className={styles.card} data-compact={compact || undefined}>
       <MountArt mount={mount} name={name} />
       <div className={styles.caption}>
         <span className={styles.name}>
@@ -771,6 +867,116 @@ export function RaidMountCard({ drop, raid }: { drop: RaidMountDrop; raid: Raid 
         </span>
       </div>
     </li>
+  );
+}
+
+/**
+ * The home's PvP widget's three tiles in a row (the user, 2026-12-11: the Gladiator mount, a
+ * class's set, the weapons), each a compact card
+ */
+export function RewardTiles({ children }: { children: ReactNode }) {
+  return <ul className={styles.tiles}>{children}</ul>;
+}
+
+/** A class's set as a compact card: its render, the class in its colour, the set's name */
+export function ClassSetTile({
+  gear: { cls, sets },
+  render,
+}: {
+  gear: PvpClassGear;
+  render: Render;
+}) {
+  const { name } = useI18n();
+  const className = name('classes', cls.id, cls.name);
+  const set = useGearName((sets.elite[0] ?? sets.gladiator[0])?.item);
+  return (
+    <li className={styles.card} data-compact>
+      <div className={styles.tileArt}>
+        <GearRender render={render} name={set ?? className} fill />
+      </div>
+      <div className={styles.caption}>
+        <span className={styles.name}>
+          <span className={styles.tileHead}>
+            <ClassIcon cls={cls.slug} size="sm" />
+            <span data-class-color={classColorKey(cls.slug)}>{className}</span>
+          </span>
+        </span>
+        {set && <span className={styles.sub}>{set}</span>}
+      </div>
+    </li>
+  );
+}
+
+/** The season's weapons as a compact card: the 2h sword's picture, stepping through them all */
+export function WeaponsTile({ weapons }: { weapons: SeasonWeapons }) {
+  const { t, locale } = useI18n();
+  const first = weapons.looks[weapons.start]!.items[0]!;
+  const name = useWowheadName('item', first.id, first.name, locale.slug);
+  return (
+    <li className={styles.card} data-compact>
+      <div className={styles.tileArt}>
+        <GearRender
+          render={{ preview: weapons.preview, model: weapons.looks[weapons.start]!.model }}
+          name={t('rewards.weapons')}
+          fill
+          wide
+          dialog={(close) => <WeaponsDialog weapons={weapons} onClose={close} />}
+        />
+      </div>
+      <div className={styles.caption}>
+        <span className={styles.name}>{t('rewards.weapons')}</span>
+        <span className={styles.sub}>{name}</span>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * A raid's feats and achievements in one table (the home's raid widget): Ahead of the Curve
+ * and Cutting Edge with their difficulty, then what the achievements award
+ */
+export function RaidAchievementTable({
+  feats,
+  achievements,
+}: {
+  feats: readonly RaidFeat[];
+  achievements: readonly SeasonAchievement[];
+}) {
+  const { t } = useI18n();
+  const ordered = [...feats].sort(
+    (a, b) => Number(a.kind === 'cutting-edge') - Number(b.kind === 'cutting-edge'),
+  );
+  return (
+    <RewardTable
+      head={
+        <>
+          <th scope="col">{t('rewards.achievement')}</th>
+          <th scope="col">{t('rewards.award')}</th>
+        </>
+      }
+    >
+      {ordered.map((f) => (
+        <tr key={f.achievementId}>
+          <th scope="row">
+            <AchievementName achievement={f} />
+          </th>
+          <td>
+            {t('rewards.feat')} ·{' '}
+            {t(f.kind === 'cutting-edge' ? 'difficulty.mythic' : 'difficulty.heroic')}
+          </td>
+        </tr>
+      ))}
+      {achievements.map((a, i) => (
+        <tr key={a.achievementId ?? `n${i}`}>
+          <th scope="row">
+            <AchievementName achievement={a} />
+          </th>
+          <td>
+            <Award achievement={a} />
+          </td>
+        </tr>
+      ))}
+    </RewardTable>
   );
 }
 

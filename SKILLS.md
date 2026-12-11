@@ -2307,6 +2307,22 @@ News (`nav.seasonsRewards`).
   `FeatTable`), the achievements that award something (`AchievementTable`, no score), and
   the bosses' mounts (`RaidMountCard`: the boss's name from the catalogue in the site's
   language). The live raid's badge says "Current raid".
+- **Tabards in 3D** (the user, 2026-12-11; skill step 7): each Gladiator tabard on a bare
+  Human male, `tabards/<itemId>/humanmale_hd.obj` + `.png` on R2 (`findGearRenders` →
+  `tabards`, `tabardRender`; the body's files once in `tabards/_shared/`). The Tabards card
+  shows the tabard of the faction picked in the header; its dialog's arrows switch to the
+  other side (`TabardsDialog`, as the weapons'), titled "<name> · Alliance/Horde".
+- **Home widgets** (the user, 2026-12-11; `RewardsWidgets/`): full-width, "Season Rewards ·
+  <season>" (raids: "Raid Rewards · <raid>") with "All rewards →" to the page (the raid's
+  `?raid=`). **PvP** (last on the PvP home): three compact tiles in a row (`RewardTiles`): the
+  Gladiator mount (the highest award's), one class's Elite set (`ClassSetTile`: a **random
+  class each visit**, of those with a render; the user's choice) and the weapons
+  (`WeaponsTile`, the 3D dialog with its arrows). **Mythic+** (end of the home's Mythic+
+  grid): the achievements table with the Score, then the mounts. **Raids** (after the RWF
+  Tracker): feats and achievements in one table (`RaidAchievementTable`: "Feat of Strength ·
+  Heroic/Mythic"), then the boss mounts. Compact cards: `MountCard`/`RaidMountCard compact`,
+  `RewardGrid compact`, every picture in a 4:3 frame. `GearRender fill` crops as a set's;
+  `fill wide` keeps a weapon whole (the page's weapons card passes both).
 - **Names in the site's language** (the user, 2026-12-10): Soulseeker's names are English, so
   every achievement and item name (achievements, reward items, mounts by the item that
   teaches them, sets, arsenals, tabards, the 3D dialog's title) is Wowhead's tooltip `name`
@@ -2466,8 +2482,9 @@ News (`nav.seasonsRewards`).
   - **Mounts in 3D**: each season mount's animated GLB (Stand, ID 0, and MountSpecial,
     ID 94) is `mounts/<displayId>.glb` in the gear bucket, listed in `manifest.json`
     (`findGearRenders` → `mounts`, `mountModels.ts`). Exported and uploaded by the skill
-    (`export-mounts.mjs`, `upload-r2.mjs`); all 92 approved by the user on 2026-12-10. A
-    mount card with one shows a 3D badge and opens `ModelDialog kind="mount"`
+    (`export-mounts.mjs`, `upload-r2.mjs`); all 92 approved by the user on 2026-12-10, the
+    19 raid mounts on 2026-12-11 (111). A mount card with one (the raids' too) shows a 3D
+    badge and opens `ModelDialog kind="mount"`
     (`GearModelViewer`, `mountScene.ts`), with Idle / Mount special buttons. The viewer:
     - `GLTFLoader.setMeshoptDecoder` (the files are meshopt-compressed);
     - an `AnimationMixer` loop, crossfading between the clips;

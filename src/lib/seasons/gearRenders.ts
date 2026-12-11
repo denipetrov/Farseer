@@ -9,9 +9,13 @@
  *   item/objectcomponents/…  helm, shoulder and other item textures every model shares
  *   mounts/<displayId>.glb   a season mount's animated model (Stand and MountSpecial), by its
  *                            creature display id (`mountModels.ts`)
+ *   tabards/<itemId>/<model>.png + .obj (+ .mtl)  a Gladiator tabard on a bare body (the user,
+ *                            2026-12-11), by the tabard's item id; the files every tabard
+ *                            shares (the body's) once, in tabards/_shared/, named `../_shared/…`
  *   manifest.json            every model and its picture: what renders there are, and
  *                            `same`: a class's season wearing the set of an earlier one
- *                            ({"warrior/20": "warrior/19"}), exported once
+ *                            ({"warrior/20": "warrior/19"}), exported once; `tabardSame`: a
+ *                            tabard with the same look as another ({"<itemId>": <itemId>})
  *
  * OBJ is preferred (the user's druid, 2026-12-09): wow.export's OBJ export applies the item
  * attachments ("Apply current animation pose"); its glTF leaves them at the origin.
@@ -34,11 +38,13 @@ export interface WeaponRender extends GearRender {
   type: string;
 }
 
-/** The renders found, by `<class>/<season>` and by season; the mounts' display ids */
+/** The renders found, by `<class>/<season>` and by season; the mounts' display ids; the tabards' */
 export interface GearRenders {
   classes: Map<string, GearRender>;
   weapons: Map<number, WeaponRender[]>;
   mounts: Set<number>;
+  /** By the tabard's item id */
+  tabards: Map<number, GearRender>;
 }
 
 /** The path under the bucket of a file a model names: slashes, `..` resolved */
@@ -61,11 +67,14 @@ const pngOf = (path: string) => path.replace(/\.(?:gltf|obj)$/, '.png');
 export function findGearRenders(
   paths: readonly string[],
   same: Readonly<Record<string, string>> = {},
+  /** A tabard staged as another's look (the same files): its item id → that one's */
+  tabardSame: Readonly<Record<string, number>> = {},
 ): GearRenders {
   const have = new Set(paths);
   const classes = new Map<string, GearRender>();
   const weapons = new Map<number, WeaponRender[]>();
   const mounts = new Set<number>();
+  const tabards = new Map<number, GearRender>();
   // An OBJ over a glTF of the same picture
   const better = (path: string, old: GearRender | undefined) =>
     !old || (old.model.endsWith('.gltf') && path.endsWith('.obj') && old.preview === pngOf(path));
@@ -77,6 +86,11 @@ export function findGearRenders(
     }
     const preview = pngOf(path);
     if (preview === path || !have.has(preview)) continue;
+    const tabard = /^tabards\/(\d+)\/[^/]+\.obj$/.exec(path);
+    if (tabard) {
+      tabards.set(Number(tabard[1]), { preview, model: path });
+      continue;
+    }
     const weapon = /^sets\/weapons\/(\d+)\/([^/]+)\/[^/]+\.(?:gltf|obj)$/.exec(path);
     if (weapon) {
       const season = Number(weapon[1]);
@@ -100,7 +114,11 @@ export function findGearRenders(
     const render = classes.get(from);
     if (render && !classes.has(key)) classes.set(key, render);
   }
-  return { classes, weapons, mounts };
+  for (const [item, from] of Object.entries(tabardSame)) {
+    const render = tabards.get(from);
+    if (render && !tabards.has(Number(item))) tabards.set(Number(item), render);
+  }
+  return { classes, weapons, mounts, tabards };
 }
 
 /** A file's URL in the bucket */
@@ -117,11 +135,12 @@ export const gearRendersQuery = () =>
     queryFn: async ({ signal }): Promise<GearRenders> => {
       const res = await fetch(assetUrl('manifest.json'), { signal });
       if (!res.ok) throw new Error(`gear manifest: ${res.status}`);
-      const { files, same } = (await res.json()) as {
+      const { files, same, tabardSame } = (await res.json()) as {
         files: string[];
         same?: Record<string, string>;
+        tabardSame?: Record<string, number>;
       };
-      return findGearRenders(files, same);
+      return findGearRenders(files, same, tabardSame);
     },
     enabled: gearRendersEnabled(),
     staleTime: 10 * 60_000,
@@ -135,6 +154,12 @@ export function classRender(
   seasonId: number,
 ): GearRender | null {
   const r = renders?.classes.get(`${cls}/${seasonId}`);
+  return r ? withUrl(r) : null;
+}
+
+/** A tabard's render (its picture and model), by its item id; null without one */
+export function tabardRender(renders: GearRenders | undefined, itemId: number): GearRender | null {
+  const r = renders?.tabards.get(itemId);
   return r ? withUrl(r) : null;
 }
 

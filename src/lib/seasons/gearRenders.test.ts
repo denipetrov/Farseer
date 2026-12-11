@@ -50,6 +50,31 @@ describe('gear renders', () => {
     expect([...classes.keys()]).toEqual(['druid/1']);
   });
 
+  it('lists the tabards with a model and picture, by item id', () => {
+    const { tabards, classes } = findGearRenders([
+      'tabards/272005/humanmale_hd.obj',
+      'tabards/272005/humanmale_hd.png',
+      'tabards/272006/humanmale_hd.obj',
+      'tabards/_shared/humanmale_hd_4531024.png',
+    ]);
+    expect([...tabards.keys()]).toEqual([272005]);
+    expect(tabards.get(272005)).toEqual({
+      preview: 'tabards/272005/humanmale_hd.png',
+      model: 'tabards/272005/humanmale_hd.obj',
+    });
+    expect(classes.size).toBe(0);
+  });
+
+  it("gives a tabard of the same look as another that one's render", () => {
+    const { tabards } = findGearRenders(
+      ['tabards/272005/humanmale_hd.obj', 'tabards/272005/humanmale_hd.png'],
+      {},
+      { '272007': 272005, '1': 999 },
+    );
+    expect(tabards.get(272007)?.model).toBe('tabards/272005/humanmale_hd.obj');
+    expect(tabards.has(1)).toBe(false);
+  });
+
   it('prefers an OBJ to a glTF of the same picture', () => {
     const { classes } = findGearRenders([
       'sets/druid/1/humanmale_hd.gltf',

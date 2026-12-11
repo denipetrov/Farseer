@@ -32,14 +32,21 @@
   object-fit: contain;
 }
 
-/* Whole, in the height its parent gives it: the season's weapons, as tall as a class's set */
+/* In the height its parent gives it: the season's weapons, as tall as a class's set; the home
+   widget's tiles */
 .preview[data-fill] {
   flex: 1;
   height: auto;
   min-height: 0;
 }
 
-.preview[data-fill] > img {
+/* Filling: a set's render cropped to its figure, a weapon's (wide) whole */
+.preview[data-fill] > img,
+.preview[data-fill][data-wide] > img {
+  height: 100%;
+}
+
+.preview[data-fill][data-wide] > img {
   object-fit: contain;
 }
 

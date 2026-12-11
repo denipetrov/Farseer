@@ -28,7 +28,10 @@ export function GearRender({
   /** A line under the picture (a weapon's type) */
   caption?: string;
   wide?: boolean;
-  /** Whole, filling the height its parent gives it (a season's weapons: a class card's height) */
+  /**
+   * Filling the height its parent gives it (a season's weapons: a class card's height; the
+   * home widget's tiles), cropped as a set's, or whole with `wide`
+   */
   fill?: boolean;
   dialog?: (close: () => void) => ReactNode;
 }) {
