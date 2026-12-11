@@ -24,8 +24,8 @@ describe('pickSlogans', () => {
     expect(seen.size).toBe(SLOGANS.length);
   });
 
-  it('has ten slogans, each with an English line', () => {
-    expect(SLOGANS).toHaveLength(10);
+  it('has two slogans, each with an English line', () => {
+    expect(SLOGANS).toHaveLength(2);
     for (const key of SLOGANS) expect((en as Record<string, string>)[key], key).toBeTruthy();
   });
 });

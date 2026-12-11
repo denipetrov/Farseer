@@ -326,12 +326,9 @@ listed (search, boards, rosters), use `<CharacterLine>`, the user's fixed order:
 the slogan below it, and the legal links on the right (stacked and centred at 820px and
 below).
 
-- **Slogans** (`src/lib/site/slogans.ts`, tested; the user, 2026-11-28): a pool of ten short
-  lines on the name and the site (`slogan.*`: Ours is the watch, Chaos is a ladder, The
-  ladder never sleeps, Every rank on watch, Rank is earned not given, Know the meta climb
-  the ladder, Every climb recorded, Cutoffs don't lie, Climb. Rank. Repeat., The archives
-  remember), translated into all 8 languages without quote marks. `SITE_SLOGANS` draws
-  two **different** ones once per site load: `hero` under the home page's wordmark,
+- **Slogans** (`src/lib/site/slogans.ts`, tested; the user, 2026-11-28): two lines (`slogan.*`: Ours is the watch, Chaos is a ladder; the
+  user cut the other eight on 2026-12-11), translated into all 8 languages without quote marks. `SITE_SLOGANS` draws
+  two **different** ones once per site load (so with two, one each, in random order): `hero` under the home page's wordmark,
   `footer` beside the footer logo, without quote marks (the user, 2026-11-28). Add one by adding its key to `SLOGANS` and
   every language file.
 - The footer slogan is grey (`--color-text-subtle`), in a handwritten font. Fonts are

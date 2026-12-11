@@ -2,21 +2,10 @@ import type { MessageKey } from '@/i18n/messages';
 
 /**
  * The site's slogans (the user, 2026-11-28): short lines playing on the name and the site
- * (the ladders, ranks, cutoffs, archives). One shows under the home page's wordmark and
+ * (the user cut the pool to these two, 2026-12-11). One shows under the home page's wordmark and
  * another beside the footer's logo, picked at random each time the site loads.
  */
-export const SLOGANS = [
-  'slogan.watch',
-  'slogan.chaos',
-  'slogan.ladder',
-  'slogan.rank',
-  'slogan.earned',
-  'slogan.meta',
-  'slogan.climb',
-  'slogan.cutoffs',
-  'slogan.repeat',
-  'slogan.archives',
-] as const satisfies readonly MessageKey[];
+export const SLOGANS = ['slogan.watch', 'slogan.chaos'] as const satisfies readonly MessageKey[];
 
 export type SloganKey = (typeof SLOGANS)[number];
 
