@@ -1,7 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { bossName, type Raid } from '@/api/pve';
 import type {
   PvpGearItem,
   PvpViciousMount,
+  RaidFeat,
+  RaidMountDrop,
   SeasonAchievement,
   SeasonMount,
 } from '@/api/seasonRewards';
@@ -41,27 +44,19 @@ import styles from './RewardParts.module.css';
 /** What both Seasons & Rewards pages share: the page, a section, the tables, the cards */
 
 /**
- * The page: its title and line, the season picker (once the seasons are in), then the
- * message, a placeholder while loading, or the season (dimmed while the next one loads)
+ * The page: its title and line, then its parts. With `children` alone, one part without a
+ * heading (`RewardsPart`'s props); with `parts`, those (the PvE page: Mythic+, then raids).
  */
 export function RewardsShell({
   title,
   intro,
-  controls,
-  message,
-  loading,
-  stale,
-  children,
+  parts,
+  ...part
 }: {
   title: string;
   intro: string;
-  controls: ReactNode;
-  /** An error to show in place of the season */
-  message: string | null;
-  loading: boolean;
-  stale: boolean;
-  children: ReactNode;
-}) {
+  parts?: ReactNode;
+} & Partial<PartProps>) {
   return (
     <Page className={styles.page}>
       <header className={styles.head}>
@@ -71,6 +66,43 @@ export function RewardsShell({
         </PageTitle>
         <Muted className={styles.intro}>{intro}</Muted>
       </header>
+      {parts ?? (
+        <RewardsPart
+          controls={part.controls}
+          message={part.message ?? null}
+          loading={part.loading ?? false}
+          stale={part.stale ?? false}
+        >
+          {part.children}
+        </RewardsPart>
+      )}
+    </Page>
+  );
+}
+
+interface PartProps {
+  /** The part's heading (a page of several parts): its glyph and name */
+  heading?: { icon: string; title: string };
+  /** The picker, once its choices are in */
+  controls: ReactNode;
+  /** An error to show in place of the choice */
+  message: string | null;
+  loading: boolean;
+  stale: boolean;
+  children: ReactNode;
+}
+
+/** A part's sections are a level below its heading */
+const SectionLevel = createContext<'h2' | 'h3'>('h2');
+
+/**
+ * One part of the page (the user, 2026-12-11: Mythic+ on top, raids under it): its heading,
+ * its picker, then the message, a placeholder while loading, or the choice's sections (dimmed
+ * while the next one loads)
+ */
+export function RewardsPart({ heading, controls, message, loading, stale, children }: PartProps) {
+  const content = (
+    <>
       {controls && <div className={styles.controls}>{controls}</div>}
       {message ? (
         <p className={styles.message} role="alert">
@@ -83,7 +115,16 @@ export function RewardsShell({
           {children}
         </div>
       )}
-    </Page>
+    </>
+  );
+  if (!heading) return content;
+  return (
+    <section className={styles.part}>
+      <SectionTitle icon={heading.icon} as="h2" className={styles.partTitle}>
+        {heading.title}
+      </SectionTitle>
+      <SectionLevel.Provider value="h3">{content}</SectionLevel.Provider>
+    </section>
   );
 }
 
@@ -122,9 +163,10 @@ export function RewardSection({
   title: string;
   children: ReactNode;
 }) {
+  const level = useContext(SectionLevel);
   return (
     <section className={styles.section}>
-      <SectionTitle icon={icon} as="h2">
+      <SectionTitle icon={icon} as={level}>
         {title}
       </SectionTitle>
       {children}
@@ -617,7 +659,11 @@ function AwardItem({ item }: { item: { id: number; name: string } }) {
 }
 
 /** An achievement by its name in the site's language, with its tooltip */
-function AchievementName({ achievement: a }: { achievement: SeasonAchievement }) {
+function AchievementName({
+  achievement: a,
+}: {
+  achievement: Pick<SeasonAchievement, 'achievementId' | 'name'>;
+}) {
   const { locale } = useI18n();
   const name = useWowheadName('achievement', a.achievementId, a.name, locale.slug);
   return <WowheadHover kind="achievement" id={a.achievementId} name={name} />;
@@ -661,6 +707,70 @@ export function AchievementTable({
         </tr>
       ))}
     </RewardTable>
+  );
+}
+
+/**
+ * A raid's Ahead of the Curve and Cutting Edge: each one's name (Wowhead's tooltip on hover)
+ * and its difficulty, Heroic or Mythic. They award the feat alone.
+ */
+export function FeatTable({ feats }: { feats: readonly RaidFeat[] }) {
+  const { t } = useI18n();
+  return (
+    <RewardTable
+      head={
+        <>
+          <th scope="col">{t('rewards.achievement')}</th>
+          <th scope="col">{t('difficulty.label')}</th>
+        </>
+      }
+    >
+      {[...feats]
+        // Heroic's Ahead of the Curve, then Mythic's Cutting Edge
+        .sort((a, b) => Number(a.kind === 'cutting-edge') - Number(b.kind === 'cutting-edge'))
+        .map((f) => (
+          <tr key={f.achievementId}>
+            <th scope="row">
+              <AchievementName achievement={f} />
+            </th>
+            <td>{t(f.kind === 'cutting-edge' ? 'difficulty.mythic' : 'difficulty.heroic')}</td>
+          </tr>
+        ))}
+    </RewardTable>
+  );
+}
+
+/**
+ * A mount a raid's boss drops: Blizzard's render, its name with the tooltip and link of the
+ * item that teaches it, and the boss (its name in the site's language, from the catalogue)
+ */
+export function RaidMountCard({ drop, raid }: { drop: RaidMountDrop; raid: Raid | undefined }) {
+  const { locale, names } = useI18n();
+  const name = useWowheadName(
+    'item',
+    drop.item.id,
+    drop.mount?.name ?? drop.item.name,
+    locale.slug,
+  );
+  const boss = raid?.encounters.find((e) => e.slug === drop.encounterSlug);
+  const mount: SeasonMount = drop.mount ?? {
+    id: 0,
+    name: drop.item.name,
+    creatureDisplayId: null,
+    image: null,
+  };
+  return (
+    <li className={styles.card}>
+      <MountArt mount={mount} name={name} />
+      <div className={styles.caption}>
+        <span className={styles.name}>
+          <WowheadHover kind="item" id={drop.item.id} name={name} />
+        </span>
+        <span className={styles.sub}>
+          {raid && boss ? bossName(names, raid, boss) : drop.encounterName}
+        </span>
+      </div>
+    </li>
   );
 }
 

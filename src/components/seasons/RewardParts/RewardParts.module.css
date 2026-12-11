@@ -59,6 +59,26 @@ main.page {
   opacity: 0.6;
 }
 
+/*
+ * A part of the page (PvE: Mythic+, then raids): its heading a size up from the sections',
+ * over a line in the trim, then its picker and sections as a page without parts has them
+ */
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.part + .part {
+  margin-top: var(--space-6);
+}
+
+.partTitle {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-trim-muted);
+  font-size: var(--font-size-lg);
+}
+
 /* Dates beside titles, stacking when narrow */
 .facts {
   display: grid;

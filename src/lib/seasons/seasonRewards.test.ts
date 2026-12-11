@@ -78,6 +78,13 @@ describe('search', () => {
     });
     expect(validateMplusRewardsSearch({ season: '../x' })).toEqual({ season: undefined });
   });
+
+  it("reads the raid part's raid by slug", () => {
+    expect(
+      validateMplusRewardsSearch({ season: 'season-mn-2', raid: 'The-Venomous-Abyss' }),
+    ).toEqual({ season: 'season-mn-2', raid: 'the-venomous-abyss' });
+    expect(validateMplusRewardsSearch({ raid: 'a/b' }).raid).toBeUndefined();
+  });
 });
 
 describe('PvP', () => {

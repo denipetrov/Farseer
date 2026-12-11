@@ -29,6 +29,8 @@ export interface PvpRewardsSearch {
 }
 export interface MplusRewardsSearch {
   season?: string;
+  /** The raid part's raid (`?raid=the-venomous-abyss`); none: the one in progress */
+  raid?: string;
 }
 
 export const validatePvpRewardsSearch = (search: Record<string, unknown>): PvpRewardsSearch => {
@@ -39,10 +41,17 @@ export const validatePvpRewardsSearch = (search: Record<string, unknown>): PvpRe
   };
 };
 
-export const validateMplusRewardsSearch = (search: Record<string, unknown>): MplusRewardsSearch => {
-  const s = typeof search.season === 'string' ? search.season.trim().toLowerCase() : '';
-  return { season: /^[a-z0-9][a-z0-9-]{0,63}$/.test(s) ? s : undefined };
+const slugParam = (v: unknown): string | undefined => {
+  const s = typeof v === 'string' ? v.trim().toLowerCase() : '';
+  return /^[a-z0-9][a-z0-9-]{0,63}$/.test(s) ? s : undefined;
 };
+
+export const validateMplusRewardsSearch = (
+  search: Record<string, unknown>,
+): MplusRewardsSearch => ({
+  season: slugParam(search.season),
+  raid: slugParam(search.raid),
+});
 
 /** The regions a season's dates and cutoffs are shown for, in this order */
 export const PVP_REWARD_REGIONS = ['us', 'eu', 'kr', 'tw'] as const;
@@ -68,8 +77,13 @@ export function pvpRegionDates(season: PvpSeason | undefined): RegionDates[] {
   });
 }
 
-/** A Mythic+ season's run in each region it has one; Raider.io's open end is null */
-export function mplusRegionDates(season: MplusSeason | undefined): RegionDates[] {
+/**
+ * A Mythic+ season's (or a raid's: the same `starts` and `ends`) run in each region it has
+ * one; Raider.io's open end is null
+ */
+export function mplusRegionDates(
+  season: Pick<MplusSeason, 'starts' | 'ends'> | undefined,
+): RegionDates[] {
   if (!season) return [];
   return MPLUS_REWARD_REGIONS.flatMap((region) => {
     const startsAt = season.starts[region];

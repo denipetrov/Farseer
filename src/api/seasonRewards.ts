@@ -1,5 +1,5 @@
 /**
- * Season rewards (Soulseeker b9d73a1, 77cdf81, e76880b, 385db38): what a PvP or Mythic+ season's achievements
+ * Season rewards (Soulseeker b9d73a1, 77cdf81, e76880b, 385db38, e717405): what a PvP or Mythic+ season's achievements
  * awarded, as Blizzard describes them: a title, a mount (with its render), or another item;
  * for PvP also the Vicious mounts and the Gladiator and Elite gear. The same in
  * every region; the dates and the title cutoffs come from the season lists
@@ -7,7 +7,8 @@
  *
  * Types mirror Soulseeker's `src/seasons/season-rewards.ts`,
  * `src/pvp/season-rewards/pvp-season-rewards.types.ts` and
- * `src/pve/season-rewards/mplus-season-rewards.types.ts`. Names arrive in English.
+ * `src/pve/season-rewards/mplus-season-rewards.types.ts`. Names arrive in English. A raid's
+ * rewards ride on the Mythic+ call (`raid`, `includeRaids`; `raid-rewards.types.ts`).
  */
 import { queryOptions } from '@tanstack/react-query';
 import { api } from '.';
@@ -139,9 +140,61 @@ export interface MplusSeasonRewards extends MplusRewardSeason {
   provisional: boolean;
 }
 
+/** A raid with rewards, for the raid picker; as `GET /pve/raids` has it */
+export interface RewardRaid {
+  slug: string;
+  /** Raider.io's name: "The Venomous Abyss" */
+  name: string;
+  shortName: string | null;
+  /** In Blizzard's numbering (11 Midnight) */
+  expansionId: number;
+  icon: string | null;
+}
+
+/** Ahead of the Curve (Heroic) or Cutting Edge (Mythic): the end boss killed while current */
+export type RaidFeatKind = 'ahead-of-the-curve' | 'cutting-edge';
+
+/** An Ahead of the Curve or Cutting Edge achievement: a feat, no other reward */
+export interface RaidFeat {
+  achievementId: number;
+  /** "Cutting Edge: Ula'tek" */
+  name: string;
+  kind: RaidFeatKind;
+  /** The boss, as Blizzard names it */
+  encounterName: string;
+}
+
+/** A mount a boss of the raid drops */
+export interface RaidMountDrop {
+  /** As `GET /pve/raids` lists the raid's bosses; null where Rankwarden matched none */
+  encounterId: number | null;
+  encounterSlug: string | null;
+  /** As Blizzard's Adventure Guide names the boss */
+  encounterName: string;
+  /** The item teaching the mount: its tooltip and Wowhead link */
+  item: { id: number; name: string };
+  /** Null where Blizzard's mount index has none by that name */
+  mount: SeasonMount | null;
+}
+
+/** What a raid awards */
+export interface RaidRewards extends RewardRaid {
+  /** Its achievements that award something: the end boss's Mythic title, pets, toys… */
+  achievements: SeasonAchievement[];
+  feats: RaidFeat[];
+  /** In the raid's boss order; a drop no boss matched last */
+  mounts: RaidMountDrop[];
+  /** While the raid runs: re-read each day */
+  provisional: boolean;
+}
+
 export interface MplusSeasonRewardsResponse {
   season: MplusSeasonRewards;
   seasons: MplusRewardSeason[] | null;
+  /** With `raid`: that raid's rewards */
+  raid: RaidRewards | null;
+  /** With `includeRaids=true`: every raid with rewards, newest first */
+  raids: RewardRaid[] | null;
 }
 
 /** Soulseeker keeps both an hour */
@@ -172,6 +225,24 @@ export const mplusSeasonRewardsQuery = (season: string | undefined) =>
       api.get<MplusSeasonRewardsResponse>(
         '/pve/season-rewards',
         { season, includeSeasons: true },
+        signal,
+      ),
+    staleTime: REWARDS_STALE,
+    gcTime: 24 * 60 * 60_000,
+  });
+
+/**
+ * One raid's rewards (`raid`: a slug, or none for the one in progress), with every raid for
+ * the picker. They ride on the Mythic+ call, its newest season along (a few KB); apart from
+ * the season's query, so picking a raid leaves the Mythic+ part as it is.
+ */
+export const raidRewardsQuery = (raid: string | undefined) =>
+  queryOptions({
+    queryKey: ['pve', 'raid-rewards', raid ?? 'current'],
+    queryFn: ({ signal }) =>
+      api.get<MplusSeasonRewardsResponse>(
+        '/pve/season-rewards',
+        { raid: raid ?? 'current', includeRaids: true },
         signal,
       ),
     staleTime: REWARDS_STALE,

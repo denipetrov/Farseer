@@ -2266,7 +2266,7 @@ Layout and behaviour:
 sets as cards): one page per mode, `/pvp/seasons` and `/pve/seasons`, in both menus above
 News (`nav.seasonsRewards`).
 
-- **Data.** Soulseeker b9d73a1 (PvP extended in 77cdf81, below): `GET /pvp/season-rewards` and `GET /pve/season-rewards`
+- **Data.** Soulseeker b9d73a1 (PvP extended in 77cdf81, below; raids in e717405): `GET /pvp/season-rewards` and `GET /pve/season-rewards`
   (`src/api/seasonRewards.ts`), always with `includeSeasons=true` for the picker;
   `?season=42` / `?season=season-mn-2` in the URL, none for the newest. A season is a list
   of **achievements** (`name`, Blizzard's `reward` text, and the `title`, `mount` or `item`
@@ -2293,6 +2293,20 @@ News (`nav.seasonsRewards`).
   Gladiator_"), then the item on its own line; an item alone stands for itself. PvP adds
   the titles with each region's rating; Mythic+ the top 0.1% cutoff per region and a Score
   column.
+- **PvE: Mythic+ then raids** (the user, 2026-12-11; Soulseeker e717405): `/pve/seasons` is
+  two parts (`RewardsShell parts`, each a `RewardsPart` with an h2 heading, its own picker,
+  loading and error; sections inside drop to h3 by context). Mythic+ as before
+  (`?season=`), then **Raids** (`RaidRewardsPart`, `?raid=<slug>`, none: Soulseeker's
+  `current`): its own query, `raidRewardsQuery` (the same endpoint with
+  `raid=…&includeRaids=true`), so picking a raid leaves the Mythic+ part alone; each picker
+  keeps the other's param, and a pick keeps the page's scroll (`resetScroll: false` in
+  the route; the user, 2026-12-11: picking a raid jumped to the top). Picker: `RaidRewardsPicker`, the catalogue's `raidTree` filtered
+  to the raids with rewards, **oldest first** left to right, as the seasons (the user,
+  2026-12-11; the raid pages stay newest first). Sections: the raid's dates (the catalogue's `starts`/`ends`, through
+  `mplusRegionDates`) beside **Feats of Strength** (AotC Heroic, then CE Mythic:
+  `FeatTable`), the achievements that award something (`AchievementTable`, no score), and
+  the bosses' mounts (`RaidMountCard`: the boss's name from the catalogue in the site's
+  language). The live raid's badge says "Current raid".
 - **Names in the site's language** (the user, 2026-12-10): Soulseeker's names are English, so
   every achievement and item name (achievements, reward items, mounts by the item that
   teaches them, sets, arsenals, tabards, the 3D dialog's title) is Wowhead's tooltip `name`

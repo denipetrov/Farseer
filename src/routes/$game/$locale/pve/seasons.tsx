@@ -2,7 +2,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { MplusRewardsPage } from '@/components/seasons/MplusRewardsPage/MplusRewardsPage';
 import { validateMplusRewardsSearch } from '@/lib/seasons/seasonRewards';
 
-/** Seasons & Rewards: a season's dates, titles and rewards (`?season`; none: the newest) */
+/**
+ * Seasons & Rewards: a Mythic+ season's and a raid's dates, titles and rewards (`?season`,
+ * `?raid`; none: the newest)
+ */
 export const Route = createFileRoute('/$game/$locale/pve/seasons')({
   validateSearch: validateMplusRewardsSearch,
   component: function Page() {
@@ -10,7 +13,9 @@ export const Route = createFileRoute('/$game/$locale/pve/seasons')({
     return (
       <MplusRewardsPage
         search={Route.useSearch()}
-        onSearch={(next) => void navigate({ search: next })}
+        // A picked season or raid stays where it is on the page (the user, 2026-12-11: the
+        // raid picker is far down; the router's reset jumped to the top)
+        onSearch={(next) => void navigate({ search: next, resetScroll: false })}
       />
     );
   },
