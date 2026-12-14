@@ -30,6 +30,8 @@
   --color-warning: #d29922;
   --color-danger: #f85149;
   --color-info: #58a6ff;
+  /* Rows of one player's characters on a board, lit together on hover (linkedRows.ts) */
+  --color-linked-row: rgb(63 185 80 / 0.16);
 
   /* Faction colours (always available, regardless of the active faction) */
   --color-horde: #cc0000;

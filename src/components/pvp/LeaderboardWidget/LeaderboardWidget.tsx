@@ -50,6 +50,7 @@ import {
 } from '@/components/widgets/Widget/Widget';
 import type { WidgetSize } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { PvpCharacterLink } from '@/components/character/characterLinks';
+import { accountKey, sharedAccounts, useLinkedRows } from '@/lib/ui/linkedRows';
 import styles from './LeaderboardWidget.module.css';
 
 /** PvP character pages exist for these regions only (Blizzard's PvP API has no China) */
@@ -231,6 +232,9 @@ export function LeaderboardWidget({
   const bracketArt = iconUrl(`pvp/brackets/${bracket}`);
   const failed = season.isError || board.isError;
   const entries = board.data?.entries;
+  // One player's characters light up together on hover (linkedRows.ts)
+  const shared = sharedAccounts(entries ?? []);
+  const linked = useLinkedRows();
   // Rows are numbered on from earlier pages: page 2 starts at 51
   const offset = onPageChange ? (page - 1) * ROWS[size] : 0;
   // Soulseeker serves rows up to 200,000 only: the last page offered is the last it serves
@@ -328,12 +332,13 @@ export function LeaderboardWidget({
               </tr>
             </thead>
             <ComparePicksContext.Provider value={marks}>
-              <tbody>
+              <tbody {...linked}>
                 {entries
                   ? entries.map((entry, i) => (
                       <tr
                         key={`${entry.region}-${entry.characterId}-${entry.bracket}`}
                         className={styles.row}
+                        data-account={accountKey(entry, shared)}
                       >
                         {columns.map((c) => (
                           <Cell

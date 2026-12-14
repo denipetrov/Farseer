@@ -314,6 +314,11 @@ export interface LeaderboardEntry {
   realmName?: string | null;
   /** The active loadout of each spec the character has one for; empty before enrichment */
   talentLoadouts?: LeaderboardTalentLoadout[];
+  /**
+   * The player account the character belongs to (opaque): rows with the same value are one
+   * player's. Null when linked to none, and always on an archived season.
+   */
+  accountId?: string | null;
 }
 
 /** One spec's active talent loadout */
@@ -500,6 +505,51 @@ export interface PvpHistoryEntry {
   earnedByThisCharacter: boolean;
 }
 
+/** One ladder an alt stands on this season, as Rankwarden stores it */
+export interface PvpAltBracket {
+  /** Ladder name: `3v3`, or `shuffle-mage-fire` on a spec ladder */
+  bracket: string;
+  family: '2v2' | '3v3' | 'rbg' | 'shuffle' | 'blitz' | null;
+  /** The ladder's class and spec on Solo Shuffle and Blitz; null elsewhere */
+  class: string | null;
+  spec: string | null;
+  specId: number | null;
+  rating: number;
+  previousRating: number | null;
+  rank: number | null;
+  /** Matches; rounds on Solo Shuffle and Blitz spec ladders */
+  played: number;
+  won: number;
+  lost: number;
+  fetchedAt: string | null;
+}
+
+/** A character of the same account, on a current PvP ladder (`/pvp/character`'s `alts`) */
+export interface PvpAlt {
+  region: string;
+  characterId: number;
+  characterName: string;
+  realmSlug: string;
+  realmName: string | null;
+  /** The character whose page this is */
+  current: boolean;
+  faction: string | null;
+  level: number | null;
+  gender: string | null;
+  class: string | null;
+  classId: number | null;
+  /** The active spec, and its hero talent tree */
+  spec: string | null;
+  specId: number | null;
+  heroTalents: string | null;
+  heroTalentId: number | null;
+  race: string | null;
+  raceId: number | null;
+  lastLoginAt: string | null;
+  /** Every ladder this season, by family, highest rating first within one */
+  brackets: PvpAltBracket[];
+}
+
 /** `GET /pvp/character` (Blizzard's, in the language asked) */
 export interface PvpCharacter {
   region: string;
@@ -544,6 +594,13 @@ export interface PvpCharacter {
   highestRatings: { '2v2': number | null; '3v3': number | null; '5v5': number | null } | null;
   equipment: { items: BlizzardItem[] } | null;
   pvpHistory: PvpHistoryEntry[];
+  /** The player account Rankwarden links the character to (opaque); null when none */
+  accountId?: string | null;
+  /**
+   * Every character of the account on a current PvP ladder, any region: this one first
+   * (`current`), then best rating first. Only when `accountId` is set.
+   */
+  alts?: PvpAlt[];
   /** When Blizzard was last asked */
   fetchedAt: string;
   /** Served past its freshness (Blizzard could not be asked) */

@@ -29,6 +29,7 @@ import {
 } from '@/components/pvp/character/PvpCharacterTabs/PvpCharacterTabs';
 import { PvpExperience } from '@/components/pvp/character/PvpExperience/PvpExperience';
 import { PvpSeasonStats } from '@/components/pvp/character/PvpSeasonStats/PvpSeasonStats';
+import { PvpAlts } from '@/components/pvp/character/PvpAlts/PvpAlts';
 import { PvpTalents } from '@/components/pvp/character/PvpTalents/PvpTalents';
 import styles from '@/components/pages/profileView.module.css';
 
@@ -128,6 +129,12 @@ export function PvpCharacterView({
           {show('experience') && (
             <div className={styles.part} data-part="experience">
               <PvpExperience data={data} />
+            </div>
+          )}
+          {/* The player's other characters: the summary's end, never in a comparison */}
+          {tab === 'summary' && !comparing && (data.alts?.length ?? 0) > 1 && (
+            <div className={styles.panel} data-part="alts">
+              <PvpAlts alts={data.alts!} />
             </div>
           )}
         </div>

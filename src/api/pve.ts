@@ -191,6 +191,35 @@ export interface MplusDungeonRun {
   role: string | null;
 }
 
+/** A character of the same account, on a current Mythic+ board (`/pve/character`'s `alts`) */
+export interface MplusAlt {
+  region: string;
+  characterName: string;
+  realmSlug: string;
+  realmName: string | null;
+  /** The character whose page this is */
+  current: boolean;
+  faction: string | null;
+  /** Raider.io season slug of its board */
+  season: string;
+  mythicScore: number;
+  previousMythicScore: number | null;
+  dungeonsCovered: number;
+  isFullyCovered: boolean;
+  profile: {
+    classId: number;
+    className: string;
+    specId: number | null;
+    specName: string | null;
+    raceId: number | null;
+    raceName: string | null;
+    level: number | null;
+    role: string | null;
+  };
+  /** Best run per dungeon, highest score first */
+  dungeonRuns: MplusDungeonRun[];
+}
+
 /** One row of `GET /pve/mplus-leaderboard` */
 export interface MplusLeaderboardEntry {
   rank: number;
@@ -215,6 +244,11 @@ export interface MplusLeaderboardEntry {
     role: string | null;
   } | null;
   dungeonRuns?: MplusDungeonRun[];
+  /**
+   * The player account the character belongs to (opaque): rows with the same value are one
+   * player's. Null when linked to none, and always on an archived season.
+   */
+  accountId?: string | null;
 }
 
 export interface MplusLeaderboardResponse {
@@ -740,6 +774,16 @@ export interface PveCharacter {
    * when it has none for the season
    */
   previousMythicScore?: number | null;
+  /**
+   * The player account the character is linked to on the region's current board (opaque;
+   * whole page only); null when it is on no current board or linked to none
+   */
+  accountId?: string | null;
+  /**
+   * Every character of the account on a current Mythic+ board, any region: this one first
+   * (`current`), then highest score first. Whole page only, and only with `accountId`.
+   */
+  alts?: MplusAlt[];
   /** `overall`, `class`, `tank`, `healer`, `dps`, `class_tank`…, `spec_<id>` (current season) */
   mythicPlusRanks?: Partial<Record<string, PveRank>> | null;
   mythicPlusBestRuns?: PveRun[];

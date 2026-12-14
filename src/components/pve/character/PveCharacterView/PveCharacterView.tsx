@@ -20,6 +20,7 @@ import { GearDetailed } from '@/components/character/gear/GearDetailed/GearDetai
 import { HeroTalentIcon } from '@/components/icons/HeroTalentIcon/HeroTalentIcon';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { RaceIcon } from '@/components/icons/RaceIcon/RaceIcon';
+import { MplusAlts } from '@/components/pve/character/MplusAlts/MplusAlts';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
@@ -178,6 +179,12 @@ export function PveCharacterView({
                   <p className={own.muted}>{t('pvpChar.noTalents')}</p>
                 )}
               </section>
+            </div>
+          )}
+          {/* The player's other characters: the summary's end, never in a comparison */}
+          {tab === 'summary' && !comparing && (data.alts?.length ?? 0) > 1 && (
+            <div className={styles.panel} data-part="alts">
+              <MplusAlts alts={data.alts!} />
             </div>
           )}
         </div>

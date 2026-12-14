@@ -76,6 +76,17 @@ Facts that shape the UI (the full list is in docs/soulseeker.md):
 - **`"stale": true`** on character and guild pages must be shown to the user.
 - **`isFullyCovered: false`** on the Mythic+ leaderboard means the score is partial. Flag it in the UI.
 - **503 + `Retry-After: 60`** means Soulseeker's upstream budget is spent. Show "try again shortly"; don't retry.
+- **`accountId`** (Soulseeker 79b2656): an opaque player account on every live character
+  row (`/pvp/leaderboard`, `/pvp/cutoffs`, `/pve/mplus-leaderboard`, `/search/suggestions`),
+  null when unlinked and always on archived seasons. Rows sharing one are one player's: the
+  PvP and M+ boards light them together on hover or focus (`lib/ui/linkedRows`: rows get
+  `data-account` only when their account has another row on the page; the body's handlers set
+  `data-linked` in the DOM, no re-render; `--color-linked-row`).
+- **`alts`** on `/pvp/character` and `/pve/character` (whole page), only with `accountId`:
+  the account's characters on current ladders or boards, any region, the page's own first
+  (`current: true`). `PvpAlts` and `MplusAlts` show them at the end of the **Summary** tab only
+  when there is more than one, never in a comparison. Locally no account is linked yet, so
+  to see them, add `accountId`/`alts` to the real answers in Playwright (`route.fetch()`).
 
 ---
 
@@ -1786,19 +1797,19 @@ The user's layout (2026-12-05): plain modules (no JSX), grouped like `src/compon
 each module's `*.test.ts` beside it. No folder per module and no barrels:
 `@/lib/pvp/honor`. A module goes in the narrowest group that holds every user.
 
-| Folder                                                           | Holds                                                                                                                                                |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site/`                                                          | The site's addresses and modes: `games`, `gameMode`, `site`, `sitePath`, `slogans`, and `classParams` (the class pages' URL checks, PvP and PvE)     |
-| `ui/`                                                            | Generic helpers: `cx`, `pagination`, `pageInput`, `relativeTime`, `filterPath` (IconFilter's logic), the hooks `useCooldown` and `useDebouncedValue` |
-| `assets/`                                                        | Asset lookup (`assets`), multi-colour SVGs (`inlineIcons`), and the asset-wide tests (`svgAssets`, `iconOptics`)                                     |
-| `wow/`                                                           | The game's data, any mode: classes, specs, races, factions, roles, regions, hero talents, `gameOrder`                                                |
-| `character/`                                                     | A character, either mode: gear, enchantments, talents and talent trees, the scenes and tree backgrounds, the Armory link, renames                    |
-| `compare/`                                                       | The compare page's model (characters and guilds)                                                                                                     |
-| `wowhead/`                                                       | Wowhead: item and spell lookups, the spell cache, the tooltip HTML                                                                                   |
-| `stats/`                                                         | Shared by the PvP and PvE stats pages and tier lists: `representation`, `fotm`, `tierRoles`                                                          |
-| `pvp/`                                                           | PvP only: the boards, archives, hero talent stats, the PvP character, ranks, honor, seasons, win rate, the localhost mocks (`devMocks`)              |
-| `pve/`                                                           | Shared by Mythic+ and raids: `mplusRun` (a run's or kill's group: talents, gear, roster order)                                                       |
-| `pve/mythic-plus/`, `pve/raids/`, `pve/guild/`, `pve/character/` | Mythic+ only (boards, runs, cutoffs, compositions, scores, the archives' `mplusParams`), raids, the guild page, the PvE character                    |
+| Folder                                                           | Holds                                                                                                                                                              |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `site/`                                                          | The site's addresses and modes: `games`, `gameMode`, `site`, `sitePath`, `slogans`, and `classParams` (the class pages' URL checks, PvP and PvE)                   |
+| `ui/`                                                            | Generic helpers: `cx`, `pagination`, `pageInput`, `relativeTime`, `filterPath` (IconFilter's logic), `linkedRows`, the hooks `useCooldown` and `useDebouncedValue` |
+| `assets/`                                                        | Asset lookup (`assets`), multi-colour SVGs (`inlineIcons`), and the asset-wide tests (`svgAssets`, `iconOptics`)                                                   |
+| `wow/`                                                           | The game's data, any mode: classes, specs, races, factions, roles, regions, hero talents, `gameOrder`                                                              |
+| `character/`                                                     | A character, either mode: gear, enchantments, talents and talent trees, the scenes and tree backgrounds, the Armory link, renames                                  |
+| `compare/`                                                       | The compare page's model (characters and guilds)                                                                                                                   |
+| `wowhead/`                                                       | Wowhead: item and spell lookups, the spell cache, the tooltip HTML                                                                                                 |
+| `stats/`                                                         | Shared by the PvP and PvE stats pages and tier lists: `representation`, `fotm`, `tierRoles`                                                                        |
+| `pvp/`                                                           | PvP only: the boards, archives, hero talent stats, the PvP character, ranks, honor, seasons, win rate, the localhost mocks (`devMocks`)                            |
+| `pve/`                                                           | Shared by Mythic+ and raids: `mplusRun` (a run's or kill's group: talents, gear, roster order)                                                                     |
+| `pve/mythic-plus/`, `pve/raids/`, `pve/guild/`, `pve/character/` | Mythic+ only (boards, runs, cutoffs, compositions, scores, the archives' `mplusParams`), raids, the guild page, the PvE character                                  |
 
 Known reach-overs: the talent components (`components/character/talents`) take the `Talent`
 types from `lib/pve/mplusRun`, and `lib/compare` reads the PvE and PvP character modules.
@@ -2552,6 +2563,7 @@ Newest first.
 
 | Date       | Decision                                                                              | Why                                                                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-14 | Boards light one player's rows together; character pages list the player's alts       | The user's request, with Soulseeker 79b2656's `accountId` and `alts` (accounts linked by Battle.net login). Alts on the Summary tab only, not a tab of their own.          |
 | 2026-12-10 | Seasons & Rewards: an expansion → season picker, oldest first; a Tabards card         | The user's request, with Soulseeker e76880b's `expansionId`, season words and tabards. Two rows as the raid pages (the user's pick over columns).                          |
 | 2026-12-08 | PvP rewards: Vicious mounts in the Mounts grid; gear as ensemble tiles by kind        | Soulseeker 77cdf81 sends them per season. The ensemble/arsenal item is Blizzard's own id, so Wowhead gives its icon, tooltip and page.                                     |
 | 2026-12-07 | Seasons & Rewards show achievements, mounts and titles; no set cards                  | Soulseeker b9d73a1 sends a season as its achievements and dropped the sets. Wowhead set renders cannot cover new seasons (own ids, captcha search, Midnight sets missing). |

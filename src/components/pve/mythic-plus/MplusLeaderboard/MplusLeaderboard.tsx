@@ -44,6 +44,7 @@ import {
   useComparePicks,
 } from '@/components/widgets/CompareToggle/comparePicks';
 import { CompareHeading, CompareToggle } from '@/components/widgets/CompareToggle/CompareToggle';
+import { accountKey, sharedAccounts, useLinkedRows } from '@/lib/ui/linkedRows';
 import styles from './MplusLeaderboard.module.css';
 
 /** Rows a page: the full board's 50, a home widget's 10 */
@@ -120,6 +121,9 @@ export function MplusLeaderboard({
     placeholderData: (previous) => previous,
   });
   const entries = board.data?.entries;
+  // One player's characters light up together on hover (linkedRows.ts)
+  const shared = sharedAccounts(entries ?? []);
+  const linked = useLinkedRows();
   // The season's best score anywhere (World #1 of the season shown): the score colours' top, so
   // they move with the season (mplusScoreColor.ts). The same query as the character page's.
   const top = useQuery(mplusLeaderboardQuery({ season: archive, pageSize: 1 })).data?.entries[0]
@@ -207,12 +211,13 @@ export function MplusLeaderboard({
               </tr>
             </thead>
             <ComparePicksContext.Provider value={marks}>
-              <tbody>
+              <tbody {...linked}>
                 {entries
                   ? entries.map((entry, i) => (
                       <Row
                         key={`${entry.region}-${entry.realmSlug}-${entry.characterName}`}
                         entry={entry}
+                        account={accountKey(entry, shared)}
                         place={offset + i + 1}
                         dungeons={dungeons}
                         top={top}
@@ -245,6 +250,7 @@ export function MplusLeaderboard({
 
 function Row({
   entry,
+  account,
   place,
   dungeons,
   top,
@@ -254,6 +260,8 @@ function Row({
   comparable,
 }: {
   entry: MplusLeaderboardEntry;
+  /** Its account, when another row on the page shares it (linkedRows.ts) */
+  account: string | undefined;
   /** The Compare column's mark */
   comparable: boolean;
   /** A finished season: no previous score, so no trend */
@@ -276,7 +284,7 @@ function Row({
   const runs = runsBySeasonDungeon(dungeons, entry.dungeonRuns);
 
   return (
-    <tr className={styles.row}>
+    <tr className={styles.row} data-account={account}>
       <td className={styles.place}>
         <TierPlace place={place} entry={entry} season={season} />
       </td>
