@@ -8,6 +8,8 @@ import { FactionToggle } from '@/components/layout/header/FactionToggle/FactionT
 import { AssetStyleToggle } from '@/components/layout/header/AssetStyleToggle/AssetStyleToggle';
 import { GameModeToggle } from '@/components/layout/header/GameModeToggle/GameModeToggle';
 import { LanguageSelect } from '@/components/layout/header/LanguageSelect/LanguageSelect';
+import { useAccount } from '@/api/account';
+import { AccountMenu } from '@/components/account/AccountMenu/AccountMenu';
 import styles from './MobileMenu.module.css';
 import { useSite } from '@/lib/site/site';
 
@@ -22,7 +24,8 @@ interface MobileMenuProps {
 /**
  * The mobile header's menu: a button (three bars) that opens a drawer from the left with
  * everything the desktop header shows beside the search, one below the other: the logo
- * (home), language, PvP / PvE, icon style and faction. Then the left menu (`children`).
+ * (home), the account (when login is on), language, PvP / PvE, icon style and faction. Then
+ * the left menu (`children`).
  *
  * A modal dialog: focus moves into it and stays there (Tab wraps), Escape, the backdrop,
  * the close button or any navigation closes it, focus returns to the menu button, and the
@@ -32,6 +35,7 @@ export function MobileMenu({ children }: MobileMenuProps) {
   const { t } = useI18n();
   const site = useSite();
   const [mode] = useGameMode();
+  const account = useAccount();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -143,6 +147,12 @@ export function MobileMenu({ children }: MobileMenuProps) {
                 {t('menu.title')}
               </h2>
 
+              {account.enabled && (
+                <section className={styles.section}>
+                  <h3 className={styles.label}>{t('account.menu')}</h3>
+                  <AccountMenu inline />
+                </section>
+              )}
               <section className={styles.section}>
                 <h3 className={styles.label}>{t('header.language')}</h3>
                 <LanguageSelect />

@@ -1,0 +1,136 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The Blizzard token ran out: the date of this list, and a login to refresh it */
+.stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-trim-muted);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*  [race][class]  Name               [faction]
+ *                 Level 80 · Realm · EU
+ *                 2410 Solo Shuffle  3125 Mythic+
+ *                 PvP  PvE  (or "not on this season's ladders")  */
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'icons text faction'
+    'icons foot foot';
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.icons {
+  display: flex;
+  grid-area: icons;
+  gap: var(--space-1);
+}
+
+.text {
+  display: flex;
+  grid-area: text;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faction {
+  display: flex;
+  grid-area: faction;
+  align-self: start;
+}
+
+.foot {
+  display: flex;
+  grid-area: foot;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.value {
+  color: var(--color-text-highlight);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.links {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.untracked {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.link {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--transition-fast);
+}
+
+.link:hover,
+.link:focus-visible {
+  border-color: var(--color-trim);
+  color: var(--color-text-highlight);
+}

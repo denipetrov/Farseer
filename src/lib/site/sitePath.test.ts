@@ -11,6 +11,10 @@ describe('canonical addresses: /<game>/<language>/…', () => {
     expect(at('/retail/en')).toBeNull();
   });
 
+  it('leaves the login callback alone: its address is registered exactly', () => {
+    expect(at('/auth/callback')).toBeNull();
+  });
+
   it('puts Retail in front of old links that start with a language', () => {
     expect(at('/en/pvp/leaderboards/3v3')).toBe('/retail/en/pvp/leaderboards/3v3');
     expect(at('/ko/pve')).toBe('/retail/ko/pve');

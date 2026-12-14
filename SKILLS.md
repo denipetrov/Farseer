@@ -85,7 +85,10 @@ Facts that shape the UI (the full list is in docs/soulseeker.md):
 src/api/
   index.ts              the app instances: `api`, `auth`; re-exports ApiError
   client.ts             createApiClient: bearer token, one renew + retry on 401
-  auth/tokenManager.ts  createTokenManager: anonymous grant, refresh, cross-tab safety
+  auth/tokenManager.ts  createTokenManager: anonymous grant, refresh, cross-tab safety,
+                        Battle.net code exchange and logout, subject() / subscribe()
+  auth/login.ts         Battle.net login: PKCE, the /oidc/auth address, the callback's checks
+  account.ts            useAccount, useLogin, logout, completeLogin, GET /me/characters
   errors.ts             ApiError { status, code, message, retryAfterSeconds?, issues? }
   queryClient.ts        QueryClient defaults and the retry policy
   session.ts            GET /session: the example to copy for new endpoints
@@ -134,6 +137,34 @@ These are tested in `tokenManager.test.ts` and `client.test.ts`. Keep them passi
    spend a grant (the limit is 10 per IP per minute). If storage is blocked, tokens stay in memory.
 7. **React Query retries** only network errors and 5xx other than 503. It never retries
    4xx, 429 or 503. 401s are handled by the client, not by React Query.
+8. **Battle.net login** (the user, 2026-12-14; Soulseeker's side is in its own `SKILLS.md`,
+   "Battle.net login", and its Swagger). The flow is
+   authorization code with PKCE S256 through Soulseeker's `/oidc/auth`. It comes back to
+   **`/auth/callback`**, the one address outside `/<game>/<lang>/`: it is registered
+   exactly, and `canonicalPath` leaves `/auth/…` alone.
+   - The verifier, the state and the page to return to wait in **sessionStorage**
+     (`farseer:login`). They are taken once, so a reload of the callback says "expired".
+   - `exchangeCode` and `logout` run under the same lock as a renewal, after any renewal
+     already in flight. Logout revokes the refresh token at `/oidc/token/revocation` (best
+     effort) and forgets the tokens. The next call starts a new anonymous session.
+   - Who is logged in comes from the token's `sub` (`tokenSubject`, read without
+     verifying, for the UI only): `bnet:…` is a user. `useAccount` follows
+     `auth.subscribe`, which fires in every tab. `/session` is asked only for users, for the
+     `battletag`.
+   - **All of it is off until `loginEnabled`** (runtime config, below). Turn it on only once
+     Soulseeker serves the login. Soulseeker built it locally on 2026-12-14; its
+     `/oidc/auth` accepts Farseer's request and goes on to `oauth.battle.net`.
+   - **My characters** shows each character's best PvP ladder (`pvp.brackets[0]`, labelled
+     `bracket.<kind>`) and Mythic+ score, and links to its pages only when `accessible`
+     (Soulseeker: on a current ladder or board and not hidden); otherwise "Not on this
+     season's ladders". `fetchedAt: null` (never read) shows the stale banner without the
+     "no characters" line.
+   - To try it before Soulseeker has it, fake only the login endpoints in Playwright. Replace
+     `/config.js` with `loginEnabled: true`, answer `/oidc/auth` with a 302 to the
+     callback, and answer the `authorization_code` grant, `/session` and `/me/characters`.
+     Refuse every other API call that carries the fake token, so it never reaches the real
+     API. Register that catch-all route **first** and pass the rest on with
+     `route.fallback()`: routes added later run first, and `continue()` skips the others.
 
 Soulseeker's real answers (probed on 2026-11-17):
 
@@ -271,6 +302,22 @@ Never give an ancestor of the header `overflow` other than `visible` either.
 
 The outer columns are `minmax(max-content, 1fr)`, so the search stays centred and is never
 covered. Below 1100px the search moves to a row of its own.
+
+**The account** (`components/account/AccountMenu`, only with `loginEnabled`) **ends** the
+right column, after the switches and a divider (the user, 2026-12-14). Icons, not text (option
+B of three mockups, the user, 2026-12-14): logged out, the login icon (`nav/login`,
+`LoginButton compact`: 40px square, accent border, label as `aria-label`/`title`). Logged
+in, the BattleTag's **name only** (max 11rem, ellipsis), whose menu opens the full
+`Name#1234` and My characters (`/<game>/<lang>/account`), then the logout icon
+(`nav/logout`, quieter border) as its own button. With it, three columns need up to about
+1535px. So `.inner[data-account]` puts the search on a row of its own **below 1540px**,
+the account staying top right. Measured 2026-12-14: no overflow from 821px to 1921px,
+logged out or in. In the mobile drawer it is the first section, shown open (`inline`),
+with Log out as a text row.
+
+- Measured 2026-12-14: without login the header already overflows from 1101px to about
+  1230px (1222px of content at 1101px). That predates the account, and the user hasn't
+  decided on it yet.
 
 **Mobile (820px and below)** the header is the menu button and the search, on one row
 (61px tall). Everything else (logo, language, PvP / PvE, icon style, faction) is in the
@@ -1999,6 +2046,10 @@ README. `src/assets/README.md` has the rules. The key concept:
   React by the redirects.
   `readPreferences` validates each field on its own and drops unknown keys.
 - **localStorage keys:** `farseer:preferences` and `farseer:auth`. Prefix new keys with `farseer:`.
+  sessionStorage: `farseer:login` (a Battle.net login under way).
+- **`loginEnabled`** (runtime config, else `VITE_LOGIN_ENABLED=true`; Helm
+  `runtimeConfig.loginEnabled: false`): shows Log in with Battle.net in the header and the
+  drawer. Off in Helm until Soulseeker ships the login to production.
 
 ---
 

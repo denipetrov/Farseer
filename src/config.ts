@@ -6,6 +6,8 @@ interface RuntimeConfig {
   soulseekerApiUrl?: string;
   /** Where the gear renders are served from (Cloudflare R2), no trailing slash */
   gearAssetsUrl?: string;
+  /** Show Log in with Battle.net (needs Soulseeker's login, SKILLS.md auth rule 8) */
+  loginEnabled?: boolean;
 }
 
 declare global {
@@ -22,4 +24,5 @@ export const config = {
     /\/+$/,
     '',
   ),
+  loginEnabled: runtime.loginEnabled ?? import.meta.env.VITE_LOGIN_ENABLED === 'true',
 };

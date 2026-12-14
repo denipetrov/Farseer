@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createTokenManager, type TokenManagerOptions } from './tokenManager';
+import { createTokenManager, tokenSubject, type TokenManagerOptions } from './tokenManager';
 import { ApiError } from '../errors';
 
 const TOKEN_URL = 'http://api.test/oidc/token';
+const REVOKE_URL = 'http://api.test/oidc/token/revocation';
+
+/** A JWT-shaped token with this subject (the signature is not checked client-side) */
+const jwt = (sub: string, n: number) =>
+  `h.${btoa(JSON.stringify({ sub })).replace(/=+$/, '')}.sig-${n}`;
 const KEY = 'test:auth';
 
 /** A token endpoint that behaves like Soulseeker's: refresh tokens rotate, reuse revokes. */
@@ -15,21 +20,41 @@ function fakeSoulseeker() {
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
+  // Once a code is exchanged, tokens carry the user's subject (as JWTs)
+  let user: string | null = null;
+  const revoked: string[] = [];
+
   const issue = () => {
     seq += 1;
     const refresh = `rt-${seq}`;
     liveRefreshTokens.add(refresh);
     return json(200, {
-      access_token: `at-${seq}`,
+      access_token: user ? jwt(user, seq) : `at-${seq}`,
       refresh_token: refresh,
       expires_in: 600,
       token_type: 'Bearer',
     });
   };
 
-  const fetch: typeof globalThis.fetch = async (_url, init) => {
+  const fetch: typeof globalThis.fetch = async (url, init) => {
     const form = new URLSearchParams(String(init?.body));
+    if (String(url) === REVOKE_URL) {
+      const rt = form.get('token')!;
+      calls.push(`revoke:${rt}`);
+      revoked.push(rt);
+      liveRefreshTokens.delete(rt);
+      user = null;
+      return new Response(null, { status: 200 });
+    }
     const grant = form.get('grant_type')!;
+    if (grant === 'authorization_code') {
+      calls.push(
+        `code:${form.get('code')}:${form.get('code_verifier')}:${form.get('redirect_uri')}`,
+      );
+      if (form.get('code') !== 'good-code') return json(400, { error: 'invalid_grant' });
+      user = 'bnet:42';
+      return issue();
+    }
     calls.push(grant === 'refresh_token' ? `refresh:${form.get('refresh_token')}` : 'anonymous');
     await Promise.resolve(); // let concurrent callers pile up
 
@@ -51,6 +76,7 @@ function fakeSoulseeker() {
   return {
     fetch,
     calls,
+    revoked,
     failNext: (status: number) => {
       failNextWith = status;
     },
@@ -192,5 +218,95 @@ describe('token manager', () => {
     expect(localStorage.getItem(KEY)).toBeNull();
     expect(await auth.getAccessToken()).toBe('at-2');
     expect(server.calls).toEqual(['anonymous', 'anonymous']);
+  });
+
+  describe('Battle.net login', () => {
+    const REDIRECT = 'http://localhost:5173/auth/callback';
+
+    it("swaps a code for the user's tokens and tells subscribers", async () => {
+      const auth = make();
+      await auth.getAccessToken();
+      expect(auth.subject()).toBeNull(); // the fake's anonymous tokens are not JWTs
+
+      let changes = 0;
+      auth.subscribe(() => (changes += 1));
+      await auth.exchangeCode('good-code', 'verifier', REDIRECT);
+
+      expect(auth.subject()).toBe('bnet:42');
+      expect(changes).toBe(1);
+      expect(await auth.getAccessToken()).toBe(jwt('bnet:42', 2));
+      expect(server.calls).toEqual(['anonymous', `code:good-code:verifier:${REDIRECT}`]);
+    });
+
+    it('keeps the user through a refresh, and the next tab sees them', async () => {
+      const auth = make();
+      await auth.exchangeCode('good-code', 'v', REDIRECT);
+      clock += 600_000;
+      expect(await auth.getAccessToken()).toBe(jwt('bnet:42', 2));
+      expect(make().subject()).toBe('bnet:42');
+    });
+
+    it('fails on a bad code and keeps the anonymous session', async () => {
+      const auth = make();
+      await auth.getAccessToken();
+      await expect(auth.exchangeCode('used-code', 'v', REDIRECT)).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(await auth.getAccessToken()).toBe('at-1');
+    });
+
+    it('logout revokes the refresh token, then the next call is anonymous', async () => {
+      const auth = make({ revocationUrl: REVOKE_URL });
+      await auth.exchangeCode('good-code', 'v', REDIRECT);
+      await auth.logout();
+
+      expect(server.revoked).toEqual(['rt-1']);
+      expect(auth.subject()).toBeNull();
+      expect(localStorage.getItem(KEY)).toBeNull();
+      expect(await auth.getAccessToken()).toBe('at-2');
+    });
+
+    it('logout forgets the tokens even when the revocation fails', async () => {
+      const auth = make({
+        revocationUrl: REVOKE_URL,
+        fetch: async (url, init) =>
+          String(url) === REVOKE_URL
+            ? Promise.reject(new TypeError('offline'))
+            : server.fetch(url, init),
+      });
+      await auth.exchangeCode('good-code', 'v', REDIRECT);
+      await auth.logout();
+      expect(auth.subject()).toBeNull();
+      expect(localStorage.getItem(KEY)).toBeNull();
+    });
+
+    it('a code exchange waits for a renewal in flight', async () => {
+      const auth = make({ locks: fakeLocks() });
+      await auth.getAccessToken();
+      clock += 600_000;
+      const renewal = auth.getAccessToken();
+      await auth.exchangeCode('good-code', 'v', REDIRECT);
+      await renewal;
+      expect(server.calls).toEqual(['anonymous', 'refresh:rt-1', `code:good-code:v:${REDIRECT}`]);
+      expect(auth.subject()).toBe('bnet:42');
+    });
+  });
+});
+
+describe('tokenSubject', () => {
+  it("reads a JWT's sub, base64url included", () => {
+    expect(tokenSubject(jwt('anon:1f-2a', 1))).toBe('anon:1f-2a');
+    const urlSafe = `h.${btoa(JSON.stringify({ sub: 'bnet:1', x: '>>>???' }))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '')}.s`;
+    expect(tokenSubject(urlSafe)).toBe('bnet:1');
+  });
+
+  it('is null for anything else', () => {
+    expect(tokenSubject(null)).toBeNull();
+    expect(tokenSubject('opaque')).toBeNull();
+    expect(tokenSubject('a.!!!.c')).toBeNull();
+    expect(tokenSubject(`h.${btoa('{"sub":3}')}.s`)).toBeNull();
   });
 });

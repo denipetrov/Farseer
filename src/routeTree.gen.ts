@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GameLocaleRouteRouteImport } from './routes/$game/$locale/route'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as GameLocaleIndexRouteImport } from './routes/$game/$locale/index'
+import { Route as GameLocaleAccountRouteImport } from './routes/$game/$locale/account'
 import { Route as GameLocalePrivacyRouteImport } from './routes/$game/$locale/privacy'
 import { Route as GameLocaleTermsRouteImport } from './routes/$game/$locale/terms'
 import { Route as GameLocalePveIndexRouteImport } from './routes/$game/$locale/pve/index'
@@ -73,9 +75,19 @@ const GameLocaleRouteRoute = GameLocaleRouteRouteImport.update({
   path: '/$game/$locale',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GameLocaleIndexRoute = GameLocaleIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocaleAccountRoute = GameLocaleAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => GameLocaleRouteRoute,
 } as any)
 const GameLocalePrivacyRoute = GameLocalePrivacyRouteImport.update({
@@ -365,6 +377,8 @@ const GameLocalePveMythicPlusArchivesSpecsClassSpecRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$game/$locale': typeof GameLocaleRouteRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
+  '/$game/$locale/account': typeof GameLocaleAccountRoute
   '/$game/$locale/privacy': typeof GameLocalePrivacyRoute
   '/$game/$locale/terms': typeof GameLocaleTermsRoute
   '/$game/$locale/': typeof GameLocaleIndexRoute
@@ -419,6 +433,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/$game/$locale/account': typeof GameLocaleAccountRoute
   '/$game/$locale/privacy': typeof GameLocalePrivacyRoute
   '/$game/$locale/terms': typeof GameLocaleTermsRoute
   '/$game/$locale': typeof GameLocaleIndexRoute
@@ -475,6 +491,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$game/$locale': typeof GameLocaleRouteRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
+  '/$game/$locale/account': typeof GameLocaleAccountRoute
   '/$game/$locale/privacy': typeof GameLocalePrivacyRoute
   '/$game/$locale/terms': typeof GameLocaleTermsRoute
   '/$game/$locale/': typeof GameLocaleIndexRoute
@@ -532,6 +550,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$game/$locale'
+    | '/auth/callback'
+    | '/$game/$locale/account'
     | '/$game/$locale/privacy'
     | '/$game/$locale/terms'
     | '/$game/$locale/'
@@ -586,6 +606,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth/callback'
+    | '/$game/$locale/account'
     | '/$game/$locale/privacy'
     | '/$game/$locale/terms'
     | '/$game/$locale'
@@ -641,6 +663,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$game/$locale'
+    | '/auth/callback'
+    | '/$game/$locale/account'
     | '/$game/$locale/privacy'
     | '/$game/$locale/terms'
     | '/$game/$locale/'
@@ -697,6 +721,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   GameLocaleRouteRoute: typeof GameLocaleRouteRouteWithChildren
+  AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -715,11 +740,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameLocaleRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$game/$locale/': {
       id: '/$game/$locale/'
       path: '/'
       fullPath: '/$game/$locale/'
       preLoaderRoute: typeof GameLocaleIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/account': {
+      id: '/$game/$locale/account'
+      path: '/account'
+      fullPath: '/$game/$locale/account'
+      preLoaderRoute: typeof GameLocaleAccountRouteImport
       parentRoute: typeof GameLocaleRouteRoute
     }
     '/$game/$locale/privacy': {
@@ -1076,6 +1115,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface GameLocaleRouteRouteChildren {
+  GameLocaleAccountRoute: typeof GameLocaleAccountRoute
   GameLocalePrivacyRoute: typeof GameLocalePrivacyRoute
   GameLocaleTermsRoute: typeof GameLocaleTermsRoute
   GameLocaleIndexRoute: typeof GameLocaleIndexRoute
@@ -1130,6 +1170,7 @@ interface GameLocaleRouteRouteChildren {
 }
 
 const GameLocaleRouteRouteChildren: GameLocaleRouteRouteChildren = {
+  GameLocaleAccountRoute: GameLocaleAccountRoute,
   GameLocalePrivacyRoute: GameLocalePrivacyRoute,
   GameLocaleTermsRoute: GameLocaleTermsRoute,
   GameLocaleIndexRoute: GameLocaleIndexRoute,
@@ -1211,6 +1252,7 @@ const GameLocaleRouteRouteWithChildren = GameLocaleRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   GameLocaleRouteRoute: GameLocaleRouteRouteWithChildren,
+  AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

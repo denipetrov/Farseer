@@ -12,10 +12,13 @@ import { DEFAULT_GAME, isGameEnabled, isGameSlug } from './games';
  * - `/retail` alone, or `/retail/pvp/…` (no language) → the preferred one put in
  *
  * `preferred` is the language to use when the address names none.
+ *
+ * `/auth/…` (the Battle.net login's callback) is left alone: its address is registered with
+ * Soulseeker exactly, so it can't carry a game or a language.
  */
 export function canonicalPath(pathname: string, preferred: LocaleSlug): string | null {
   const segments = pathname.split('/').filter(Boolean);
-  if (segments.length === 0) return null;
+  if (segments.length === 0 || segments[0] === 'auth') return null;
 
   let [first, ...rest] = segments as [string, ...string[]];
   let changed = false;

@@ -30,6 +30,9 @@ Every call needs a token, except `/health*` and `/oidc/*`.
    revokes the whole session. Run only one refresh at a time and share it between
    requests, so that two requests never refresh in parallel.
 4. Logout is `POST {api}/oidc/token/revocation`.
+5. Battle.net login is authorization code with PKCE through `/oidc/auth`; the user's own
+   routes (`GET /me/characters`) need the `account` scope. Soulseeker's `SKILLS.md`
+   ("Battle.net login") and Swagger (`/docs`) describe its side.
 
 | Answer                      | Front-end action                                                                                                   |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |

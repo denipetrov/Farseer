@@ -21,6 +21,10 @@ function setup(...responses: Response[]) {
     getAccessToken: vi.fn(async () => 'token-1'),
     handleUnauthorized: vi.fn(async () => 'token-2'),
     clear: vi.fn(),
+    exchangeCode: vi.fn(async () => undefined),
+    logout: vi.fn(async () => undefined),
+    subject: () => null,
+    subscribe: () => () => undefined,
   };
   const fetch = vi.fn<typeof globalThis.fetch>();
   for (const r of responses) fetch.mockResolvedValueOnce(r);

@@ -4,4 +4,5 @@
 window.__FARSEER_CONFIG__ = {
   soulseekerApiUrl: '',
   gearAssetsUrl: '',
+  // Battle.net login: leave unset locally to use VITE_LOGIN_ENABLED
 };

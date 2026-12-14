@@ -6,6 +6,8 @@ export interface Session {
   subject: string;
   anonymous: boolean;
   scopes: string[];
+  /** Logged in with Battle.net (`bnet:` subjects) */
+  battletag?: string;
 }
 
 export const sessionQuery = queryOptions({

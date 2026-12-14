@@ -12,6 +12,11 @@
  *   (Soulseeker allows 10 issuances per IP per minute).
  * - A dead session (refresh answers 400 invalid_grant) falls back to a new
  *   anonymous grant.
+ * - Battle.net login (SKILLS.md, auth rule 8) swaps an authorization code for a
+ *   user's tokens (`exchangeCode`), and logout revokes them (`logout`). Both
+ *   take the same lock as a renewal, so they never race one.
+ * - `subject()` is the token's `sub` (`anon:…` or `bnet:…`), and `subscribe`
+ *   tells when it changes, in this tab or another.
  */
 import { ApiError } from '../errors';
 
@@ -31,6 +36,8 @@ interface TokenResponse {
 export interface TokenManagerOptions {
   /** e.g. https://api.rankwarden.gg/oidc/token */
   tokenUrl: string;
+  /** e.g. https://api.rankwarden.gg/oidc/token/revocation (logout); none = forget only */
+  revocationUrl?: string;
   clientId: string;
   fetch?: typeof fetch;
   /** null = keep tokens in memory only */
@@ -47,8 +54,29 @@ export interface TokenManager {
   getAccessToken(): Promise<string>;
   /** The API answered 401 to `rejected`: returns the token to retry with. */
   handleUnauthorized(rejected: string): Promise<string>;
-  /** Forget the session locally (e.g. logout). */
+  /** Forget the session locally. */
   clear(): void;
+  /** Login: swap an authorization code (with its PKCE verifier) for the user's tokens. */
+  exchangeCode(code: string, codeVerifier: string, redirectUri: string): Promise<void>;
+  /** Logout: revoke the refresh token (best effort) and forget the session. */
+  logout(): Promise<void>;
+  /** The current token's subject: `anon:…`, `bnet:…`, or null (no token, or not a JWT). */
+  subject(): string | null;
+  /** Called whenever `subject()` changes; returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
+}
+
+/** A JWT's `sub`, read without verifying: only for the UI, the API checks the token. */
+export function tokenSubject(token: string | undefined | null): string | null {
+  const payload = token?.split('.')[1];
+  if (!payload) return null;
+  try {
+    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    const sub = (JSON.parse(json) as { sub?: unknown }).sub;
+    return typeof sub === 'string' ? sub : null;
+  } catch {
+    return null;
+  }
 }
 
 const ANONYMOUS_GRANT = 'urn:soulseeker:grant-type:anonymous';
@@ -56,6 +84,7 @@ const ANONYMOUS_GRANT = 'urn:soulseeker:grant-type:anonymous';
 export function createTokenManager(options: TokenManagerOptions): TokenManager {
   const {
     tokenUrl,
+    revocationUrl,
     clientId,
     fetch: fetchFn = (...args) => globalThis.fetch(...args),
     storage = null,
@@ -67,11 +96,23 @@ export function createTokenManager(options: TokenManagerOptions): TokenManager {
 
   let current: TokenSet | null = load();
   let inflight: Promise<TokenSet> | null = null;
+  const listeners = new Set<() => void>();
+  let lastSubject = tokenSubject(current?.accessToken);
 
-  // Another tab renewed: pick its tokens up so we never refresh with a used one.
+  function notify() {
+    const subject = tokenSubject(current?.accessToken);
+    if (subject === lastSubject) return;
+    lastSubject = subject;
+    for (const listener of listeners) listener();
+  }
+
+  // Another tab renewed, logged in or out: pick its tokens up so we never refresh
+  // with a used one, and tell the UI if the user changed.
   if (storage && typeof window !== 'undefined') {
     window.addEventListener('storage', (e) => {
-      if (e.key === storageKey) current = load();
+      if (e.key !== storageKey) return;
+      current = load();
+      notify();
     });
   }
 
@@ -101,7 +142,14 @@ export function createTokenManager(options: TokenManagerOptions): TokenManager {
     } catch {
       // storage full or disabled: memory still works for this tab
     }
+    notify();
     return tokens;
+  }
+
+  /** Runs `task` after any renewal in this tab, under the lock shared with other tabs */
+  async function exclusive<T>(task: () => Promise<T>): Promise<T> {
+    await inflight?.catch(() => undefined);
+    return locks ? locks.request(`${storageKey}:renew`, task) : task();
   }
 
   const isFresh = (t: TokenSet | null): t is TokenSet =>
@@ -171,6 +219,48 @@ export function createTokenManager(options: TokenManagerOptions): TokenManager {
 
     clear() {
       save(null);
+    },
+
+    exchangeCode(code, codeVerifier, redirectUri) {
+      return exclusive(async () => {
+        save(
+          await requestToken({
+            grant_type: 'authorization_code',
+            code,
+            code_verifier: codeVerifier,
+            redirect_uri: redirectUri,
+          }),
+        );
+      });
+    },
+
+    logout() {
+      return exclusive(async () => {
+        const latest = storage ? load() : current;
+        if (latest?.refreshToken && revocationUrl) {
+          // Revoking the refresh token ends the grant on Soulseeker's side. If that
+          // fails, the tokens are still forgotten here: the session then dies on its own.
+          await fetchFn(revocationUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+              client_id: clientId,
+              token: latest.refreshToken,
+              token_type_hint: 'refresh_token',
+            }),
+          }).catch(() => undefined);
+        }
+        save(null);
+      });
+    },
+
+    subject() {
+      return lastSubject;
+    },
+
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
   };
 }
