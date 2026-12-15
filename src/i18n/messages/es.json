@@ -538,6 +538,8 @@
   "character.copyLink": "Copiar el enlace de este personaje",
   "character.copyLinkShort": "Copiar enlace",
   "character.linkCopied": "Enlace copiado",
+  "character.noPvpData": "Sin datos JcJ: no figura en las clasificaciones JcJ de esta temporada",
+  "character.noPveData": "Sin datos JcE: no figura en la clasificación de Míticas+ de esta temporada",
   "guild.notFound": "No se encontró la hermandad.",
   "guild.sections": "Secciones de la hermandad",
   "guild.tab.raids": "Progreso de banda",

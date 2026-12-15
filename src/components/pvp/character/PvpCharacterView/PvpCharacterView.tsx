@@ -96,7 +96,11 @@ export function PvpCharacterView({
         {!comparing && (
           <div className={styles.tabs}>
             <PvpCharacterTabs tab={tab} onChange={setTab} />
-            <CharacterModeSwitch mode="pvp" who={{ region, realm, name: data.character.name }} />
+            <CharacterModeSwitch
+              mode="pvp"
+              who={{ region, realm, name: data.character.name }}
+              otherAvailable={data.hasPvEData}
+            />
           </div>
         )}
 

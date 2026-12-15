@@ -538,6 +538,8 @@
   "character.copyLink": "Link zu diesem Charakter kopieren",
   "character.copyLinkShort": "Link kopieren",
   "character.linkCopied": "Link kopiert",
+  "character.noPvpData": "Keine PvP-Daten: nicht in den PvP-Ranglisten dieser Saison",
+  "character.noPveData": "Keine PvE-Daten: nicht in der Mythisch+-Rangliste dieser Saison",
   "guild.notFound": "Gilde nicht gefunden.",
   "guild.sections": "Gildenbereiche",
   "guild.tab.raids": "Schlachtzugsfortschritt",

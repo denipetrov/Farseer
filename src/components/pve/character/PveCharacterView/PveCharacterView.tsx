@@ -134,7 +134,11 @@ export function PveCharacterView({
         {!comparing && (
           <div className={styles.tabs}>
             <PveCharacterTabs tab={tab} onChange={setTab} />
-            <CharacterModeSwitch mode="pve" who={{ region, realm, name: data.character.name }} />
+            <CharacterModeSwitch
+              mode="pve"
+              who={{ region, realm, name: data.character.name }}
+              otherAvailable={data.hasPvPData}
+            />
           </div>
         )}
 

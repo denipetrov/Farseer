@@ -538,6 +538,8 @@
   "character.copyLink": "复制此角色的链接",
   "character.copyLinkShort": "复制链接",
   "character.linkCopied": "链接已复制",
+  "character.noPvpData": "无PvP数据：未进入本赛季PvP排行榜",
+  "character.noPveData": "无PvE数据：未进入本赛季史诗钥石排行榜",
   "guild.notFound": "未找到公会。",
   "guild.sections": "公会分区",
   "guild.tab.raids": "团队副本进度",

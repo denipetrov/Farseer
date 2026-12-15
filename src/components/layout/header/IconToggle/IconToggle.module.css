@@ -39,7 +39,7 @@
     transform var(--transition-fast);
 }
 
-.option:hover img,
+.option:not(:disabled):hover img,
 .option[aria-checked='true'] img {
   opacity: 1;
 }
@@ -64,6 +64,15 @@
   background: var(--color-alliance);
 }
 
-.option:active img {
+/* Nothing behind it: fainter than an unchosen option, and no hover */
+.option:disabled {
+  cursor: not-allowed;
+}
+
+.option:disabled img {
+  opacity: 0.25;
+}
+
+.option:not(:disabled):active img {
   transform: scale(0.94);
 }

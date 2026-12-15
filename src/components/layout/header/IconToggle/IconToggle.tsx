@@ -11,6 +11,10 @@ export interface IconToggleOption<T extends string> {
   icon: string | undefined;
   /** The bar under the chosen option in this faction's colour; defaults to the accent */
   underline?: Faction;
+  /** Can't be chosen (nothing behind it): faded, skipped by the arrow keys */
+  disabled?: boolean;
+  /** The hover title, when it should say more than `label` (why it is disabled) */
+  title?: string;
 }
 
 interface IconToggleProps<T extends string> {
@@ -29,7 +33,8 @@ interface IconToggleProps<T extends string> {
  * rejected greyscale, glow, outlines and plates on the art (the dark Horde emblem
  * disappears or blurs under them).
  *
- * A radio group: Tab reaches the chosen option, arrow keys move the choice.
+ * A radio group: Tab reaches the chosen option, arrow keys move the choice. A disabled
+ * option is faded (opacity only, never a filter) and the arrow keys pass over it.
  */
 export function IconToggle<T extends string>({
   label,
@@ -44,7 +49,10 @@ export function IconToggle<T extends string>({
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!step) return;
     e.preventDefault();
-    const next = (index + step + options.length) % options.length;
+    let next = index;
+    do next = (next + step + options.length) % options.length;
+    while (options[next]!.disabled && next !== index);
+    if (next === index) return;
     onChange(options[next]!.value);
     refs.current[next]?.focus();
   };
@@ -65,7 +73,8 @@ export function IconToggle<T extends string>({
             role="radio"
             aria-checked={checked}
             aria-label={o.label}
-            title={o.label}
+            title={o.title ?? o.label}
+            disabled={o.disabled}
             tabIndex={checked ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}

@@ -538,6 +538,8 @@
   "character.copyLink": "이 캐릭터 링크 복사",
   "character.copyLinkShort": "링크 복사",
   "character.linkCopied": "링크 복사됨",
+  "character.noPvpData": "PvP 정보 없음: 이번 시즌 PvP 순위에 없습니다",
+  "character.noPveData": "PvE 정보 없음: 이번 시즌 쐐기돌 순위에 없습니다",
   "guild.notFound": "길드를 찾을 수 없습니다.",
   "guild.sections": "길드 항목",
   "guild.tab.raids": "공격대 진행도",

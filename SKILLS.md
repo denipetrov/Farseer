@@ -357,7 +357,7 @@ radio group (arrow keys move the choice). The art is **never filtered or backed*
 chosen, it is only fainter (60%, still in colour); the chosen one has a bar underneath, in
 the accent (mode, style) or the option's own `underline` colour (each faction its own). The
 user rejected greyscale, glow, drop-shadow outlines and a plate behind the art as making the
-emblems invisible, blurry or untrue to the files. Its icon size is the CSS var
+emblems invisible, blurry or untrue to the files. An option can be `disabled` (25%, no hover, arrow keys skip it) with its own `title`. Its icon size is the CSS var
 `--toggle-icon-size` on the group, so a layout can override it.
 
 **Showing a character** (`src/components/character/CharacterLine/CharacterLine.tsx`): everywhere a character is
@@ -664,6 +664,12 @@ below).
       live in `characterOverlayContext.ts`, and the links have their own file, so the run
       widget does not import the overlay (which imports the PvE view, which imports the
       run widget: a cycle).
+      The other side's button is **disabled** when the answer says there is nothing there:
+      the PvP answer's `hasPvEData` / the PvE answer's `hasPvPData` (Soulseeker 9be18a8,
+      read from Rankwarden: on the region's current Mythic+ board / PvP ladders; PvP is
+      always false in China). Absent (older answers) leaves it on. Disabled is faded to 25%
+      (opacity only), not clickable, skipped by the arrow keys, and its title says why
+      (`character.noPvpData` / `noPveData`).
   - **View:** `PveCharacterView` (page `/pve/character/...`, overlay h2) uses
     `pages/profileView.module.css` (with the PvP character and the guild) for its header,
     tabs and panels, so the views look

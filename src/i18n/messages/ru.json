@@ -538,6 +538,8 @@
   "character.copyLink": "Скопировать ссылку на персонажа",
   "character.copyLinkShort": "Копировать ссылку",
   "character.linkCopied": "Ссылка скопирована",
+  "character.noPvpData": "Нет данных PvP: персонажа нет в PvP-рейтингах этого сезона",
+  "character.noPveData": "Нет данных PvE: персонажа нет в рейтинге эпохальных+ этого сезона",
   "guild.notFound": "Гильдия не найдена.",
   "guild.sections": "Разделы гильдии",
   "guild.tab.raids": "Прогресс в рейдах",

@@ -597,6 +597,11 @@ export interface PvpCharacter {
   /** The player account Rankwarden links the character to (opaque); null when none */
   accountId?: string | null;
   /**
+   * Whether the character is on its region's current Mythic+ board (read from Rankwarden on
+   * every answer): false turns off the switch to its PvE page. Absent from older answers.
+   */
+  hasPvEData?: boolean;
+  /**
    * Every character of the account on a current PvP ladder, any region: this one first
    * (`current`), then best rating first. Only when `accountId` is set.
    */

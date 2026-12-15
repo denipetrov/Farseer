@@ -785,6 +785,12 @@ export interface PveCharacter {
    */
   accountId?: string | null;
   /**
+   * Whether the character is on a current PvP ladder in its region (read from Rankwarden on
+   * every answer; always false in China): false turns off the switch to its PvP page. Absent
+   * from older answers.
+   */
+  hasPvPData?: boolean;
+  /**
    * Every character of the account on a current Mythic+ board, any region: this one first
    * (`current`), then highest score first. Whole page only, and only with `accountId`.
    */

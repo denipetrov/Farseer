@@ -538,6 +538,8 @@
   "character.copyLink": "Copy a link to this character",
   "character.copyLinkShort": "Copy link",
   "character.linkCopied": "Link copied",
+  "character.noPvpData": "No PvP data: not on this season's PvP ladders",
+  "character.noPveData": "No PvE data: not on this season's Mythic+ board",
   "guild.notFound": "Guild not found.",
   "guild.sections": "Guild sections",
   "guild.tab.raids": "Raid Progression",

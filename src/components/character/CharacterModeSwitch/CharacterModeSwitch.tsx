@@ -10,24 +10,38 @@ import {
   type CharacterRef,
 } from '@/components/character/characterOverlayContext';
 
-/** The header's PvP / PvE art (GameModeToggle's) */
-const MODE_OPTIONS = GAME_MODES.map((mode) => ({
-  value: mode,
-  label: GAME_MODE_LABELS[mode],
-  icon: iconUrl(`game-modes/${mode}`),
-}));
-
 /**
  * A character's PvP / PvE switch, the header's art and look (IconToggle): in the overlay it
- * shows the other side in place; on a page it opens the other side's page
+ * shows the other side in place; on a page it opens the other side's page. `otherAvailable`
+ * false (the API's `hasPvEData` / `hasPvPData`: the character is on none of the other side's
+ * current boards) turns the other side's button off; unknown (older answers) leaves it on.
  */
-export function CharacterModeSwitch({ mode, who }: { mode: CharacterMode; who: CharacterRef }) {
+export function CharacterModeSwitch({
+  mode,
+  who,
+  otherAvailable,
+}: {
+  mode: CharacterMode;
+  who: CharacterRef;
+  otherAvailable?: boolean;
+}) {
   const site = useSite();
   const { t } = useI18n();
   const navigate = useNavigate();
   const switchInOverlay = useOverlaySwitch();
+  // The header's PvP / PvE art (GameModeToggle's)
+  const options = GAME_MODES.map((m) => {
+    const disabled = m !== mode && otherAvailable === false;
+    return {
+      value: m,
+      label: GAME_MODE_LABELS[m],
+      icon: iconUrl(`game-modes/${m}`),
+      disabled,
+      title: disabled ? t(m === 'pvp' ? 'character.noPvpData' : 'character.noPveData') : undefined,
+    };
+  });
   const go = (next: CharacterMode) => {
-    if (next === mode) return;
+    if (next === mode || options.find((o) => o.value === next)?.disabled) return;
     if (switchInOverlay) return switchInOverlay(next);
     const params = { ...site, ...who };
     void navigate(
@@ -40,7 +54,7 @@ export function CharacterModeSwitch({ mode, who }: { mode: CharacterMode; who: C
     <IconToggle
       label={t('header.gameMode')}
       value={mode}
-      options={MODE_OPTIONS}
+      options={options}
       onChange={go}
       size="md"
     />

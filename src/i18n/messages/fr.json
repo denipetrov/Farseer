@@ -538,6 +538,8 @@
   "character.copyLink": "Copier le lien de ce personnage",
   "character.copyLinkShort": "Copier le lien",
   "character.linkCopied": "Lien copié",
+  "character.noPvpData": "Aucune donnée JcJ : absent des classements JcJ de cette saison",
+  "character.noPveData": "Aucune donnée JcE : absent du classement Mythique+ de cette saison",
   "guild.notFound": "Guilde introuvable.",
   "guild.sections": "Sections de la guilde",
   "guild.tab.raids": "Progression en raid",

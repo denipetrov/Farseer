@@ -538,6 +538,8 @@
   "character.copyLink": "Copiar o link deste personagem",
   "character.copyLinkShort": "Copiar link",
   "character.linkCopied": "Link copiado",
+  "character.noPvpData": "Sem dados de JxJ: fora das classificações JxJ desta temporada",
+  "character.noPveData": "Sem dados de JxA: fora da classificação de Mítica+ desta temporada",
   "guild.notFound": "Guilda não encontrada.",
   "guild.sections": "Seções da guilda",
   "guild.tab.raids": "Progresso de raide",
