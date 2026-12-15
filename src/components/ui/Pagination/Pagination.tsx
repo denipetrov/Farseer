@@ -1,9 +1,18 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { useI18n } from '@/i18n/useI18n';
 import { pageWindow } from '@/lib/ui/pagination';
 import { typedPage } from '@/lib/ui/pageInput';
 import styles from './Pagination.module.css';
+
+/** A phone's width: fewer pages around the current one, no first/last arrows */
+const NARROW = '(max-width: 600px)';
+const subscribeNarrow = (onChange: () => void) => {
+  const query = window.matchMedia(NARROW);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
+const isNarrow = () => window.matchMedia(NARROW).matches;
 
 interface PaginationProps {
   page: number;
@@ -20,7 +29,9 @@ interface PaginationProps {
  * (`pageWindow`), next and last, with a summary ("Page 3 of 4,000 · 265,120 players"), and a
  * "Go to page" field for a page far from the current one (Enter, or its arrow button). The
  * arrows are the nav/page-* icons; there is no text to translate on any button. Buttons that
- * would go nowhere are disabled.
+ * would go nowhere are disabled. On a phone (600px and less: the user, 2026-12-15, the last
+ * arrow wrapped to a row of its own) one page each side of the current one, and no first and
+ * last arrows: the first and last pages are buttons already.
  */
 export function Pagination({
   page,
@@ -34,6 +45,7 @@ export function Pagination({
   const last = Math.max(1, totalPages);
   const inputId = useId();
   const [typed, setTyped] = useState('');
+  const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
 
   // "Go to page": a typed page, kept between 1 and the last; anything else does nothing
   const go = (e: FormEvent) => {
@@ -76,9 +88,9 @@ export function Pagination({
         )}
       </span>
       <span className={styles.controls}>
-        {arrow(1, t('pagination.first'), 'nav/page-first', page <= 1)}
+        {!narrow && arrow(1, t('pagination.first'), 'nav/page-first', page <= 1)}
         {arrow(page - 1, t('pagination.prev'), 'nav/page-prev', page <= 1)}
-        {pageWindow(page, last).map((item, i) =>
+        {pageWindow(page, last, narrow ? 1 : 2).map((item, i) =>
           item === 'gap' ? (
             <span key={`gap-${i}`} className={styles.gap} aria-hidden>
               …
@@ -97,7 +109,7 @@ export function Pagination({
           ),
         )}
         {arrow(page + 1, t('pagination.next'), 'nav/page-next', page >= last)}
-        {arrow(last, t('pagination.last'), 'nav/page-last', page >= last)}
+        {!narrow && arrow(last, t('pagination.last'), 'nav/page-last', page >= last)}
       </span>
       {last > 1 && (
         <form className={styles.goTo} onSubmit={go}>

@@ -117,10 +117,29 @@
   width: 5.5rem;
 }
 
+/* Every size's table is sized by its box: the column rules below ask how wide it is */
+.scroll {
+  container-type: inline-size;
+}
+
 /* The large table keeps its columns and scrolls sideways when the page is narrower */
 .scroll[data-size='large'] {
   overflow-x: auto;
-  container-type: inline-size;
+}
+
+/*
+ * The home widgets on a phone (the user, 2026-12-15): the win % and the faction go, so the
+ * name keeps room beside its four icons (at 392px it was cut to its first letter)
+ */
+@container (max-width: 30rem) {
+  .table:not([data-size='large']) .col-winRate,
+  .table:not([data-size='large']) .col-faction,
+  .table:not([data-size='large']) .th-winRate,
+  .table:not([data-size='large']) .th-faction,
+  .table:not([data-size='large']) .row > td.rate,
+  .table:not([data-size='large']) .row > td.faction {
+    display: none;
+  }
 }
 
 .table[data-size='large'] {

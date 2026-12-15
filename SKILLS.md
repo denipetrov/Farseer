@@ -315,16 +315,20 @@ The outer columns are `minmax(max-content, 1fr)`, so the search stays centred an
 covered. Below 1100px the search moves to a row of its own.
 
 **The account** (`components/account/AccountMenu`, only with `loginEnabled`) **ends** the
-right column, after the switches and a divider (the user, 2026-12-14). Icons, not text (option
-B of three mockups, the user, 2026-12-14): logged out, the login icon (`nav/login`,
-`LoginButton compact`: 40px square, accent border, label as `aria-label`/`title`). Logged
-in, the BattleTag's **name only** (max 11rem, ellipsis), whose menu opens the full
-`Name#1234` and My characters (`/<game>/<lang>/account`), then the logout icon
-(`nav/logout`, quieter border) as its own button. With it, three columns need up to about
-1535px. So `.inner[data-account]` puts the search on a row of its own **below 1540px**,
-the account staying top right. Measured 2026-12-14: no overflow from 821px to 1921px,
-logged out or in. In the mobile drawer it is the first section, shown open (`inline`),
-with Log out as a text row.
+right column, after the switches and a divider (the user, 2026-12-14). **One icon** for both
+states (the user, 2026-12-15): `nav/account`, the user's multi-colour art, drawn inline
+(`MULTI_COLOUR` in `inlineIcons.ts`), 40px, no frame, an accent bar under it while open (as
+IconToggle). Its panel opens on **hover** (mouse only; it stays 200ms after the pointer
+leaves, so the gap into the panel can be crossed). A click, tap or Enter opens it too, and
+never closes it; Escape, a click outside or focus leaving does. Logged out the panel holds
+Log in with Battle.net; logged in, the full `Name#1234`, My characters
+(`/<game>/<lang>/account`) and Log out. `.inner[data-account]` still puts the search on its
+own row **below 1540px**. Measured 2026-12-15: no overflow from 821px to 1921px, logged out
+or in. In the mobile drawer the account is the first section, shown open (`inline`): Log in
+with Battle.net, or the BattleTag with My characters and Log out as rows.
+
+- `account.svg` came in as UTF-16; it was re-saved as UTF-8 (the same text) because the SVG
+  tests and `?raw` imports read UTF-8. Do the same for any SVG the user adds.
 
 - Measured 2026-12-14: without login the header already overflows from 1101px to about
   1230px (1222px of content at 1101px). That predates the account, and the user hasn't
@@ -2084,6 +2088,20 @@ README. `src/assets/README.md` has the rules. The key concept:
   need a live service.
 
 ---
+
+### Phone-width traps (found 2026-12-15, at 440px)
+
+- **`.sr-only` inside a sideways-scrolling table** widened the whole page: absolutely placed
+  at its own spot, its containing block was outside the scroller, so the scroller didn't clip
+  it. `.sr-only` is now pinned `top: 0; left: 0`. To find such a cause, hide children one by
+  one until `document.documentElement.scrollWidth` fits (a scan of element rects missed it).
+- **A more specific rule beats the phone layout**: `.inner[data-account]` (account, below
+  1540px) outranked the 820px rule on `.inner`, and the menu button fell under the search.
+  Phone rules name both selectors.
+- **Percent heights in an auto grid row** resolve as the image's own size: the guild crest's
+  emblem (70%) spilled out of its stacked 10rem band; it takes a fixed 7rem there.
+- **Phone checks**: Playwright with `isMobile: true` (the page then grows to its widest
+  part, as a phone does), at 440 and 375px, `scrollWidth` against the width.
 
 ## 9. Traps on this machine (Windows)
 

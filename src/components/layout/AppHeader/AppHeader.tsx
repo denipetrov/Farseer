@@ -19,9 +19,9 @@ import { useSite } from '@/lib/site/site';
  * Desktop: left, the logo (home of the current game mode), the language dropdown and the
  * PvP / PvE switch; centre, the search; right, the icon style and faction switches. Three
  * grid columns, the outer two equal, so the search stays centred whatever the sides hold.
- * With Battle.net login on, the account (the login icon, or the BattleTag's menu and the
- * logout icon) ends the right, after the switches. It needs more room: below 1540px the
- * search moves to a row of its own, as below 1100px without it.
+ * With Battle.net login on, the account icon (`AccountMenu`: its panel opens on hover) ends
+ * the right, after the switches. Below 1540px the search then moves to a row of its own, as
+ * below 1100px without it.
  * Below 1100px the search moves to a row of its own.
  *
  * Mobile (820px and below): the menu button and the search only. Everything else is in the

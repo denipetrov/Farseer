@@ -122,12 +122,16 @@ function CharacterCard({ character: c }: { character: MyCharacter }) {
         )}
         {c.accessible ? (
           <span className={styles.links}>
-            <PvpCharacterLink {...ref} className={styles.link}>
-              {t('account.pvp')}
-            </PvpCharacterLink>
-            <PveCharacterLink {...ref} className={styles.link}>
-              {t('account.pve')}
-            </PveCharacterLink>
+            {c.pvp && (
+              <PvpCharacterLink {...ref} className={styles.link}>
+                {t('account.pvp')}
+              </PvpCharacterLink>
+            )}
+            {c.mplus && (
+              <PveCharacterLink {...ref} className={styles.link}>
+                {t('account.pve')}
+              </PveCharacterLink>
+            )}
           </span>
         ) : (
           <span className={styles.untracked}>{t('account.untracked')}</span>

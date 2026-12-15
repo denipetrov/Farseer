@@ -80,8 +80,15 @@ button {
 }
 
 /* Read by screen readers, not shown: labels and table headers the design leaves out */
+/*
+ * Read aloud, never seen. Pinned to the corner of what contains it: left at its own place, one
+ * inside a sideways-scrolling table (a column title) sat outside the scroller's clip and
+ * widened the whole page on phones (2026-12-15)
+ */
 .sr-only {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;

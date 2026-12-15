@@ -1,59 +1,43 @@
-/* The language dropdown's look (LanguageSelect.module.css), on the right of the header */
+/* The header's account: the icon, as the header's switches show theirs (IconToggle) */
 .wrap {
   position: relative;
-  display: flex;
   flex: none;
-  gap: var(--space-2);
 }
 
 .button {
-  --account-border: var(--color-trim-muted);
-
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: 11rem;
-  height: 40px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--account-border);
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--space-1);
+  border: 0;
   border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-highlight);
-  font-weight: 600;
+  background: transparent;
   cursor: pointer;
-  transition: border-color var(--transition-fast);
 }
 
-.button:hover,
-.button[aria-expanded='true'] {
-  --account-border: var(--color-trim);
+/* The user's art as drawn: no filter, nothing behind it */
+.icon {
+  display: block;
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
 }
 
-/* Log out: the login button's icon square, in the menu button's quieter border */
-.logout {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-highlight);
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
+.icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.logout:hover,
-.logout:focus-visible {
-  border-color: var(--color-trim);
-}
-
-.logout:disabled {
-  cursor: progress;
-  opacity: 0.7;
+/* Open: a bar underneath in the accent, as a chosen switch */
+.button[aria-expanded='true']::after {
+  content: '';
+  position: absolute;
+  right: 20%;
+  bottom: -2px;
+  left: 20%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-accent);
 }
 
 .tag {
@@ -74,26 +58,9 @@
   font-weight: 400;
 }
 
-/* A small chevron drawn with borders, pointing down (up when open) */
-.chevron {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-top: -3px;
-  border-right: 2px solid var(--color-text-subtle);
-  border-bottom: 2px solid var(--color-text-subtle);
-  transform: rotate(45deg);
-  transition: transform var(--transition-fast);
-}
-
-.button[aria-expanded='true'] .chevron {
-  margin-top: 3px;
-  transform: rotate(-135deg);
-}
-
 .panel {
   position: absolute;
-  top: calc(100% + var(--space-1));
+  top: calc(100% + var(--space-2));
   right: 0;
   z-index: 20;
   display: flex;
@@ -104,6 +71,11 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-md);
+}
+
+/* Logged out: Log in with Battle.net, the panel's width */
+.login {
+  width: 100%;
 }
 
 /* The full BattleTag, above the items */
@@ -147,34 +119,7 @@
   gap: var(--space-1);
 }
 
-.inline /* Log out: the login button's icon square, in the menu button's quieter border */
-.logout {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-highlight);
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
-}
-
-.logout:hover,
-.logout:focus-visible {
-  border-color: var(--color-trim);
-}
-
-.logout:disabled {
-  cursor: progress;
-  opacity: 0.7;
-}
-
-.tag {
+.inline .tag {
   padding: 0 var(--space-3) var(--space-1);
   color: var(--color-text-highlight);
   font-weight: 600;

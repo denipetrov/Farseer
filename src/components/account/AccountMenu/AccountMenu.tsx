@@ -2,11 +2,17 @@ import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
 import { logout, useAccount } from '@/api/account';
 import { useI18n } from '@/i18n/useI18n';
+import { inlineSvg } from '@/lib/assets/inlineIcons';
 import { splitBattletag } from '@/lib/site/battletag';
 import { useSite } from '@/lib/site/site';
 import { LoginButton } from '@/components/account/LoginButton/LoginButton';
-import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import styles from './AccountMenu.module.css';
+
+/** How long the panel stays after the pointer leaves, so it can cross the gap into it */
+const CLOSE_DELAY_MS = 200;
+
+/** The user's art in its own colours: drawn inline, as the menu's multi-colour icons */
+const ACCOUNT_ICON = inlineSvg('nav/account');
 
 interface AccountMenuProps {
   /** In the mobile drawer: the menu's items are shown open, one below the other */
@@ -14,12 +20,12 @@ interface AccountMenuProps {
 }
 
 /**
- * The header's account: the login icon when logged out; once logged in, the BattleTag's
- * name, opening the full BattleTag and My characters, and beside it the logout icon. In the
- * mobile drawer, all of it as text rows. Nothing while the feature is off (`config.loginEnabled`).
- *
- * A disclosure: the button toggles the panel; Escape, a click outside or choosing an item
- * closes it.
+ * The header's account (the user, 2026-12-15): one icon (`nav/account`, the user's
+ * multi-colour art, drawn as is), opening a panel on hover. Logged out, the panel holds Log in
+ * with Battle.net; logged in, the full BattleTag, My characters and Log out. A click, a tap or
+ * Enter opens it too (no hover on touch or keyboard); Escape, a click outside or focus leaving
+ * closes it. In the mobile drawer, all of it as rows, always open. Nothing while the feature
+ * is off (`config.loginEnabled`).
  */
 export function AccountMenu({ inline }: AccountMenuProps) {
   const { t } = useI18n();
@@ -29,11 +35,24 @@ export function AccountMenu({ inline }: AccountMenuProps) {
   const [leaving, setLeaving] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
   const panelId = useId();
+
+  const cancelClose = () => window.clearTimeout(closeTimer.current);
+  const show = () => {
+    cancelClose();
+    setOpen(true);
+  };
+  const hideSoon = () => {
+    cancelClose();
+    closeTimer.current = window.setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
+  };
+
+  useEffect(() => cancelClose, []);
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -41,37 +60,17 @@ export function AccountMenu({ inline }: AccountMenuProps) {
       setOpen(false);
       buttonRef.current?.focus();
     };
-    document.addEventListener('mousedown', onDown);
+    document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
 
   if (!enabled) return null;
-  if (!loggedIn) return <LoginButton label="account.login" compact={!inline} />;
 
   const tag = splitBattletag(battletag ?? '');
-  const leave = () => {
-    setLeaving(true);
-    void logout().finally(() => {
-      setLeaving(false);
-      setOpen(false);
-    });
-  };
-
-  const characters = (
-    <Link
-      className={styles.item}
-      to="/$game/$locale/account"
-      params={site}
-      onClick={() => setOpen(false)}
-    >
-      {t('account.characters')}
-    </Link>
-  );
-
   const name = battletag ? (
     <span className={styles.tag}>
       <span className={styles.name}>{tag.name}</span>
@@ -81,51 +80,82 @@ export function AccountMenu({ inline }: AccountMenuProps) {
     <span className={styles.tag}>{t('account.menu')}</span>
   );
 
+  const leave = () => {
+    setLeaving(true);
+    void logout().finally(() => {
+      setLeaving(false);
+      setOpen(false);
+    });
+  };
+
+  const items = loggedIn ? (
+    <>
+      <Link
+        className={styles.item}
+        to="/$game/$locale/account"
+        params={site}
+        onClick={() => setOpen(false)}
+      >
+        {t('account.characters')}
+      </Link>
+      <button type="button" className={styles.item} disabled={leaving} onClick={leave}>
+        {t('account.logout')}
+      </button>
+    </>
+  ) : null;
+
   if (inline) {
+    if (!loggedIn) return <LoginButton />;
     return (
       <div className={styles.inline} aria-label={t('account.menu')} role="group">
         {name}
-        {characters}
-        <button type="button" className={styles.item} disabled={leaving} onClick={leave}>
-          {t('account.logout')}
-        </button>
+        {items}
       </div>
     );
   }
 
   return (
-    <div ref={wrapRef} className={styles.wrap}>
+    <div
+      ref={wrapRef}
+      className={styles.wrap}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
       <button
         ref={buttonRef}
         type="button"
         className={styles.button}
         aria-expanded={open}
         aria-controls={panelId}
-        title={t('account.menu')}
-        onClick={() => setOpen((o) => !o)}
+        aria-label={battletag ? `${t('account.menu')}: ${battletag}` : t('account.menu')}
+        title={battletag ?? t('account.menu')}
+        // Opens only: with a mouse, hovering opened it already, and a click must not shut it
+        onClick={show}
       >
-        {/* Only the name here, to keep the header narrow: the full BattleTag heads the panel */}
-        <span className={styles.tag}>
-          <span className={styles.name}>{battletag ? tag.name : t('account.menu')}</span>
-        </span>
-        <span className={styles.chevron} aria-hidden />
+        {ACCOUNT_ICON && (
+          <span
+            aria-hidden
+            className={styles.icon}
+            // Our own file, bundled at build time: safe to insert as markup
+            dangerouslySetInnerHTML={{ __html: ACCOUNT_ICON }}
+          />
+        )}
       </button>
       {open && (
         <div id={panelId} className={styles.panel}>
-          {battletag && <div className={styles.panelTag}>{name}</div>}
-          {characters}
+          {loggedIn ? (
+            <>
+              {battletag && <div className={styles.panelTag}>{name}</div>}
+              {items}
+            </>
+          ) : (
+            <LoginButton className={styles.login} />
+          )}
         </div>
       )}
-      <button
-        type="button"
-        className={styles.logout}
-        aria-label={t('account.logout')}
-        title={t('account.logout')}
-        disabled={leaving}
-        onClick={leave}
-      >
-        <NavGlyph icon="nav/logout" />
-      </button>
     </div>
   );
 }

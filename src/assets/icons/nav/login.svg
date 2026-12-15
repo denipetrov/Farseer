@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
-  <!-- Log in: a rounded bracket in a lighter shade on the right, with a solid arrow going in. -->
-  <path fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
-        d="M36 8H49a7 7 0 0 1 7 7V49a7 7 0 0 1-7 7H36"/>
-  <path fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" d="M8 32H33"/>
-  <path stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M31 20.5L43.5 32L31 43.5Z"/>
-</svg>

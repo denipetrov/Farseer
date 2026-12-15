@@ -97,13 +97,17 @@
 
 .brand {
   display: flex;
+  min-width: 0;
   border-radius: var(--radius-md);
 }
 
+/* At most 44px tall, and narrower when the drawer is: the close button always fits beside it */
 .brand img {
   display: block;
   width: auto;
-  height: 44px;
+  max-width: 100%;
+  height: auto;
+  max-height: 44px;
 }
 
 /* An × drawn in the current colour */

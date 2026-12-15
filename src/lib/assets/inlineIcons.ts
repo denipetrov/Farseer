@@ -1,13 +1,17 @@
 /**
  * Icons whose SVG carries colours of its own besides `currentColor` (the bosses' fel-green
  * warglaives; the guild tabards' silver or gold border and emblem, the cloth in the row's
- * colour: the user, 2026-12-04). A mask would flatten them to the text colour, so they are
+ * colour: the user, 2026-12-04; the header's account, the user's art, 2026-12-15). A mask would flatten them to the text colour, so they are
  * drawn inline: `currentColor` still follows the text, and the other colours stay. Their source is
  * bundled, so only these are listed; `inlineIcons.test.ts` fails if an icon under `nav/`
  * has its own colours and is in neither list.
  */
 const MULTI_COLOUR = import.meta.glob<string>(
-  ['/src/assets/icons/nav/bosses.svg', '/src/assets/icons/nav/guild-*.svg'],
+  [
+    '/src/assets/icons/nav/account.svg',
+    '/src/assets/icons/nav/bosses.svg',
+    '/src/assets/icons/nav/guild-*.svg',
+  ],
   { query: '?raw', import: 'default', eager: true },
 );
 const sources = new Map(

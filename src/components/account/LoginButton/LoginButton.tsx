@@ -3,13 +3,12 @@ import { useLogin } from '@/api/account';
 import { useI18n } from '@/i18n/useI18n';
 import type { MessageKey } from '@/i18n/messages';
 import { cx } from '@/lib/ui/cx';
-import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import styles from './LoginButton.module.css';
 
 interface LoginButtonProps {
   /** Default: "Log in with Battle.net" */
   label?: MessageKey;
-  /** The header's: the login icon alone, the label for screen readers and on hover */
+  /** Smaller: a notice's button */
   compact?: boolean;
   className?: string;
 }
@@ -24,8 +23,6 @@ export function LoginButton({ label = 'account.loginWith', compact, className }:
       type="button"
       className={cx(styles.button, className)}
       data-compact={compact || undefined}
-      aria-label={compact ? t(label) : undefined}
-      title={compact ? t(label) : undefined}
       aria-busy={busy || undefined}
       disabled={busy}
       onClick={() => {
@@ -33,7 +30,7 @@ export function LoginButton({ label = 'account.loginWith', compact, className }:
         login().catch(() => setBusy(false));
       }}
     >
-      {compact ? <NavGlyph icon="nav/login" /> : t(label)}
+      {t(label)}
     </button>
   );
 }

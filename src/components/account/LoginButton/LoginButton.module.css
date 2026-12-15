@@ -30,6 +30,6 @@
 }
 
 .button[data-compact] {
-  width: 40px;
-  padding: 0;
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-sm);
 }
