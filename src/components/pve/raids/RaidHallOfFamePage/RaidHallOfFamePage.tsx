@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
-  bossIconUrl,
   bossName,
   raidBoardQuery,
   raidBossesQuery,
@@ -125,7 +124,7 @@ export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidS
         ) : (
           <ul className={styles.bosses} data-stale={bosses.isPlaceholderData || undefined}>
             {raid.encounters.map((boss) => {
-              const art = bossIconUrl(raid, boss);
+              const art = boss.iconUrl;
               const label = bossName(names, raid, boss);
               return (
                 <li key={boss.slug} className={styles.boss}>

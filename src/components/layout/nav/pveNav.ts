@@ -1,7 +1,7 @@
 import { linkOptions } from '@tanstack/react-router';
 import type { SiteParams } from '@/lib/site/site';
 import type { GameNamesResponse } from '@/api/gameNames';
-import { bossIconUrl, bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
+import { bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import type { GameName } from '@/i18n/useI18n';
 import type { MessageKey } from '@/i18n/messages';
 import { iconUrl } from '@/lib/assets/assets';
@@ -385,7 +385,7 @@ function raidsGroup(
               children: raid.encounters.map((boss) => ({
                 id: `raid-${raid.slug}-boss-${boss.slug}`,
                 label: { text: bossName(names, raid, boss) },
-                icon: { kind: 'image', src: bossIconUrl(raid, boss) },
+                icon: { kind: 'image', src: boss.iconUrl },
                 link: linkOptions({
                   to: '/$game/$locale/pve/raids/$raid/bosses/$boss',
                   params: { ...site, raid: raid.slug, boss: boss.slug },

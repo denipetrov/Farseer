@@ -12,7 +12,7 @@ const raid = (slug: string, expansionId: number, bosses: string[]): Raid => ({
   icon: slug === 'old' ? null : `icon_${slug}`,
   starts: {},
   ends: {},
-  encounters: bosses.map((b, i) => ({ id: i, slug: b, name: b })),
+  encounters: bosses.map((b, i) => ({ id: i, slug: b, name: b, iconUrl: null })),
 });
 
 const RAIDS = [

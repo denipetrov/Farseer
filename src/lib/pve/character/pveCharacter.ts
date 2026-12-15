@@ -176,7 +176,12 @@ export function raidDifficultyRows(
   const bySlug = new Map((bosses ?? []).map((b) => [b.slug, b]));
   const list: readonly RaidEncounter[] = encounters.length
     ? encounters
-    : (bosses ?? []).map((b, i) => ({ id: i, slug: b.slug, name: b.name }));
+    : (bosses ?? []).map((b, i) => ({
+        id: i,
+        slug: b.slug,
+        name: b.name,
+        iconUrl: b.iconUrl ?? null,
+      }));
   return RAID_DIFFICULTIES.map((difficulty) => {
     const rows = list.map((encounter) => {
       const kill = bySlug.get(encounter.slug)?.kills[difficulty];

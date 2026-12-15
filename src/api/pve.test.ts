@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import BOSS_ICONS from '@/data/bossIcons.json';
 import {
   RAID_ICON_FALLBACK,
-  bossIconUrl,
   isRunningIn,
   mplusSeasonsQuery,
   raidIconUrl,
@@ -54,33 +52,6 @@ describe('raid icons', () => {
     );
     expect(Object.keys(RAID_ICON_FALLBACK)).toHaveLength(5);
     expect(raidIconUrl({ slug: 'unknown', icon: null })).toBeNull();
-  });
-});
-
-describe('boss icons', () => {
-  const url = (icon: string) => `https://cdn.raiderio.net/images/wow/icons/large/${icon}.jpg`;
-
-  it("uses each boss's Mythic achievement icon", () => {
-    expect(bossIconUrl({ slug: 'the-venomous-abyss' }, { slug: 'the-lost-explorers' })).toBe(
-      url('inv_121_raid_achievement_tortollans'),
-    );
-  });
-
-  it("gives a re-release's bosses the original's icons", () => {
-    expect(bossIconUrl({ slug: 'fated-castle-nathria' }, { slug: 'fated-sludgefist' })).toBe(
-      bossIconUrl({ slug: 'castle-nathria' }, { slug: 'sludgefist' }),
-    );
-  });
-
-  it('is null for a boss without one', () => {
-    expect(bossIconUrl({ slug: 'blackrock-depths' }, { slug: 'lord-roccor' })).toBeNull();
-  });
-
-  it('holds only icon names', () => {
-    for (const [key, icon] of Object.entries(BOSS_ICONS)) {
-      expect(key, key).toMatch(/^[a-z0-9-]+\/[a-z0-9-]+$/);
-      expect(icon, key).toMatch(/^[a-z0-9_-]+$/);
-    }
   });
 });
 

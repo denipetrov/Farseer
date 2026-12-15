@@ -4,7 +4,7 @@
  * boss) follow the same shape: `{ id, label, icon, children? }`.
  */
 import type { GameNamesResponse } from '@/api/gameNames';
-import { bossIconUrl, bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
+import { bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
@@ -158,7 +158,7 @@ export function raidTree(
           icon: src ? <GameIcon src={src} label="" size="md" /> : <UnknownIcon label="" />,
           ...(withBosses && {
             children: raid.encounters.map((boss) => {
-              const art = bossIconUrl(raid, boss);
+              const art = boss.iconUrl;
               return {
                 id: boss.slug,
                 label: bossName(names, raid, boss),

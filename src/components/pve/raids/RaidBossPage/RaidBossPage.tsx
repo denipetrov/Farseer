@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Fragment, useState } from 'react';
 import {
-  bossIconUrl,
   bossName,
   raidBossesQuery,
   raidName,
@@ -76,7 +75,7 @@ export function RaidBossPage({
   const difficulty = search.difficulty ?? board.data?.difficulty ?? undefined;
   const rankings = [...(board.data?.bosses[0]?.bossRankings ?? [])].sort((a, b) => a.rank - b.rank);
   const name = bossName(names, raid, boss);
-  const art = bossIconUrl(raid, boss);
+  const art = boss.iconUrl;
   const dateTime = (iso: string) =>
     new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeStyle: 'short' }).format(
       new Date(iso),

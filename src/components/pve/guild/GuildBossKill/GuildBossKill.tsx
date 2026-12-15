@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { bossIconUrl, bossName, raidsQuery, type Raid } from '@/api/pve';
+import { bossName, raidsQuery, type Raid } from '@/api/pve';
 import { pveGuildBossQuery, type GuildRef } from '@/api/pveGuild';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
@@ -59,7 +59,7 @@ export function GuildBossKill({
   if (!data.kill || !data.roster.length) return <p className={run.message}>{t('guild.noKill')}</p>;
 
   const encounter = raid.encounters.find((e) => e.slug === boss);
-  const art = encounter ? bossIconUrl(raid, encounter) : null;
+  const art = encounter?.iconUrl ?? null;
   const roles = killRoles(data.roster);
   const ilvl = data.kill.itemLevelEquippedAvg;
   const deaths = killDeaths(data.pulls);

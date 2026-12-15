@@ -3,7 +3,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useId, useState, type CSSProperties } from 'react';
 import {
-  bossIconUrl,
   bossName,
   raidBossesQuery,
   raidIconUrl,
@@ -137,7 +136,7 @@ export function RaidHallWidget({
             style={{ '--count': count, '--half': half } as CSSProperties}
           >
             {raid.encounters.map((boss) => {
-              const icon = bossIconUrl(raid, boss);
+              const icon = boss.iconUrl;
               return (
                 <li key={boss.slug} className={styles.boss}>
                   {/* The world first's crest over its boss */}

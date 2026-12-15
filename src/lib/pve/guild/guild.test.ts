@@ -34,7 +34,7 @@ const raid = (slug: string, starts: string, ends: string | null): Raid =>
     expansionId: 11,
     starts: { eu: starts },
     ends: { eu: ends },
-    encounters: [{ id: 1, slug: 'boss', name: 'Boss' }],
+    encounters: [{ id: 1, slug: 'boss', name: 'Boss', iconUrl: null }],
   }) as unknown as Raid;
 
 const summary = {
@@ -88,7 +88,7 @@ describe('guild raids', () => {
 describe('raids from their kills', () => {
   const three = {
     ...raid('amir', '2023-11-14T04:00:00Z', '2024-04-23T04:00:00Z'),
-    encounters: ['a', 'b', 'c'].map((slug, id) => ({ id, slug, name: slug })),
+    encounters: ['a', 'b', 'c'].map((slug, id) => ({ id, slug, name: slug, iconUrl: null })),
   };
   const kill = (slug: string, at: string, worldRank: number | null = null, regionRank = 0) => ({
     slug,

@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Fragment, useRef, useState } from 'react';
 import {
-  bossIconUrl,
   bossName,
   raidBoardQuery,
   raidBossesQuery,
@@ -155,7 +154,7 @@ export function RaidRankingsPage({
                     {/* Each boss's icon over its column of tiles */}
                     <span className={styles.tiles}>
                       {raid.encounters.map((boss) => {
-                        const art = bossIconUrl(raid, boss);
+                        const art = boss.iconUrl;
                         const label = bossName(names, raid, boss);
                         return (
                           <span key={boss.slug} className={styles.headTile} title={label}>
@@ -282,7 +281,7 @@ function BossTile({ state, raid, index }: { state: BossState; raid: Raid; index:
         timeStyle: 'short',
       }).format(new Date(state.at)),
     });
-    const art = bossIconUrl(raid, boss);
+    const art = boss.iconUrl;
     return (
       <span className={styles.tile} data-state="killed" title={label} aria-label={label} role="img">
         {art ? <img src={art} alt="" loading="lazy" draggable={false} /> : '✓'}

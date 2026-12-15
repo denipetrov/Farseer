@@ -10,7 +10,6 @@
  * with `/i18n/names` (raids and bosses by slug, dungeons by slug, affixes by id).
  */
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import BOSS_ICONS from '@/data/bossIcons.json';
 import type { GameNamesResponse } from './gameNames';
 import { api } from '.';
 
@@ -26,6 +25,12 @@ export interface RaidEncounter {
   id: number;
   slug: string;
   name: string;
+  /**
+   * The boss's icon (its "Mythic: <boss>" achievement's) on Blizzard's render server, as
+   * Soulseeker finds it: null for a boss without one, and for a new raid's bosses until
+   * Soulseeker's next icon pass. Show the unknown icon then.
+   */
+  iconUrl: string | null;
 }
 
 export interface Raid {
@@ -800,6 +805,8 @@ export interface PveRaidBoss {
   /** The catalogue's encounter slug */
   slug: string;
   name: string;
+  /** As the catalogue's encounter gives it: the boss's icon, null when it has none */
+  iconUrl: string | null;
   kills: Partial<
     Record<'lfr' | 'normal' | 'heroic' | 'mythic', { count: number; lastKillAt: string | null }>
   >;
@@ -988,15 +995,6 @@ export const RAID_ICON_FALLBACK: Readonly<Record<string, string>> = {
  */
 export function raidIconUrl(raid: Pick<Raid, 'slug' | 'icon'>): string | null {
   return gameIconUrl(raid.icon ?? RAID_ICON_FALLBACK[raid.slug]);
-}
-
-/**
- * A boss's icon (its "Mythic: <boss>" achievement's) on Raider.io's image server, from
- * `src/data/bossIcons.json`, which `scripts/boss-icons.mjs` builds (by `<raid>/<boss>` slug).
- * Null for a boss without one (Blackrock Depths, a few others): show the unknown icon.
- */
-export function bossIconUrl(raid: Pick<Raid, 'slug'>, boss: Pick<RaidEncounter, 'slug'>) {
-  return gameIconUrl((BOSS_ICONS as Record<string, string>)[`${raid.slug}/${boss.slug}`]);
 }
 
 /** A game icon by its name (`achievement_zone_azjkahet`) or file id, as Raider.io serves it */

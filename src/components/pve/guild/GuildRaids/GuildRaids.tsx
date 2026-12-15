@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { bossIconUrl, bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
+import { bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import {
   pveGuildQuery,
   pveGuildRaidQuery,
@@ -279,7 +279,7 @@ function Bosses({
   return (
     <ul className={card.bosses}>
       {raid.encounters.map((boss) => {
-        const art = bossIconUrl(raid, boss);
+        const art = boss.iconUrl;
         const kill = kills.get(boss.slug);
         const label = (
           <span className={card.name}>

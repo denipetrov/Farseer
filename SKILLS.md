@@ -488,17 +488,13 @@ below).
     trims the square file's empty top and bottom.
     In a list with logos, every row's icon sits centred in the same 64px slot (`.wideSlot`),
     so Guild's icon and label line up with the expansions'.
-  - **Boss icons** are each boss's "Mythic: <boss>" achievement icon on Raider.io's server
-    (the user's example: The Lost Explorers → `inv_121_raid_achievement_tortollans`).
-    Raider.io's data names none, so `scripts/boss-icons.mjs` builds
-    `src/data/bossIcons.json` (`<raid>/<boss>` slug → icon) from Wowhead's search and checks
-    each on Raider.io; `bossIconUrl` reads it. Fated / Awakened bosses take the original's.
-    237 of 245 have one (2026-11-25): 223 found by the script, 14 given by the user
-    where the achievement names didn't match (Sikran, Dimensius, Kith'ix …). Missing (unknown
-    icon): the 8 Blackrock Depths bosses, an event raid with no Mythic achievements. Entries
-    added by hand stay: the script keeps what the file has. **Rerun it when a raid is added.** It keeps what the file has and only
-    searches the rest; Wowhead rate-limits (403), and the script then stops searching and
-    writes what it has. `NO_SEARCH=1` rebuilds without asking Wowhead.
+  - **Boss icons** come from the API: each catalogue encounter's `iconUrl` (`/pve/raids`,
+    `/pve/raid`, the guild and character answers), its "Mythic: <boss>" achievement icon on
+    Blizzard's render server. Soulseeker finds them in a background job and keeps them in
+    Redis (commit fee43dd, 2026-12-15), so a new raid's icons show without a Farseer
+    deploy. `iconUrl` is null for a boss without one, and for a new raid's bosses until
+    Soulseeker's next pass: show the unknown icon. Farseer keeps no boss-icon list or script
+    (`scripts/boss-icons.mjs` and `src/data/bossIcons.json` were removed 2026-12-15).
   - **Mythic+ and Raids** use the game-mode art, `game-modes/mplus.png` and
     `game-modes/raid.png` (the user's choice, 2026-11-25; their "Mythic+" / "Raid" lettering
     removed and the emblem enlarged to fill the 128px square), drawn 1.4× in the menu

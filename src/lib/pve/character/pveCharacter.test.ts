@@ -137,21 +137,27 @@ describe('raidProgress', () => {
 
 describe('raidDifficultyRows', () => {
   const encounters = [
-    { id: 1, slug: 'a', name: 'A' },
-    { id: 2, slug: 'b', name: 'B' },
-    { id: 3, slug: 'c', name: 'C' },
+    { id: 1, slug: 'a', name: 'A', iconUrl: null },
+    { id: 2, slug: 'b', name: 'B', iconUrl: null },
+    { id: 3, slug: 'c', name: 'C', iconUrl: null },
   ];
   const bosses = [
     {
       slug: 'b',
       name: 'B',
+      iconUrl: null,
       kills: {
         mythic: { count: 2, lastKillAt: '2026-11-20T00:00:00Z' },
         heroic: { count: 3, lastKillAt: '2026-09-01T00:00:00Z' },
       },
     },
-    { slug: 'a', name: 'A', kills: { heroic: { count: 1, lastKillAt: '2026-09-02T00:00:00Z' } } },
-    { slug: 'c', name: 'C', kills: {} },
+    {
+      slug: 'a',
+      name: 'A',
+      iconUrl: null,
+      kills: { heroic: { count: 1, lastKillAt: '2026-09-02T00:00:00Z' } },
+    },
+    { slug: 'c', name: 'C', iconUrl: null, kills: {} },
   ];
   const progress = {
     summary: '1/3 M',

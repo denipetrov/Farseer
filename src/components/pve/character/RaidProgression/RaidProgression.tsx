@@ -1,11 +1,4 @@
-import {
-  bossIconUrl,
-  bossName,
-  raidIconUrl,
-  raidName,
-  type PveRaidPart,
-  type Raid,
-} from '@/api/pve';
+import { bossName, raidIconUrl, raidName, type PveRaidPart, type Raid } from '@/api/pve';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { DifficultyIcon } from '@/components/pve/raids/raidParts/raidParts';
 import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
@@ -148,7 +141,7 @@ function RaidBlock({ raid, part, first }: { raid: Raid; part: PveRaidPart; first
             </summary>
             <ul className={card.bosses}>
               {row.bosses.map((b) => {
-                const art = bossIconUrl(raid, b.encounter);
+                const art = b.encounter.iconUrl;
                 return (
                   <li
                     key={b.encounter.slug}
