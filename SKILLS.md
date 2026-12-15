@@ -85,7 +85,8 @@ Facts that shape the UI (the full list is in docs/soulseeker.md):
 - **`alts`** on `/pvp/character` and `/pve/character` (whole page), only with `accountId`:
   the account's characters on current ladders or boards, any region, the page's own first
   (`current: true`). `PvpAlts` and `MplusAlts` show them at the end of the **Summary** tab only
-  when there is more than one, never in a comparison. Locally no account is linked yet, so
+  when there is more than one, never in a comparison. `MplusAlts` shows each alt's runs as
+  the leaderboard's dungeon tiles (`DungeonTiles` / `DungeonHeads`, the user, 2026-12-15). Locally no account is linked yet, so
   to see them, add `accountId`/`alts` to the real answers in Playwright (`route.fetch()`).
 
 ---
@@ -1219,7 +1220,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
     first talents have the highest row). Hero talents have `subTreeId > 0`; class and spec
     split by `posX` at the hero choice node
     (type 3), else the widest gap. No pace ("World Pace") or logs: not in the data.
-  - **The boards' tiles** (`MplusLeaderboard` `DungeonTile`) link to the run (with the board's
+  - **The boards' tiles** (`DungeonTiles`, shared by `MplusLeaderboard` and `MplusAlts`) link to the run (with the board's
     season) and show a hover card: key, under/over by `preciseClock` and share, score.
 - **Mythic+ Runs board** (`mythic-plus/runs?region&dungeon&page`, `MplusRunsPage.tsx` +
   `MplusRunsBoard.tsx`; the user's design of 2026-11-28, was Coming soon).

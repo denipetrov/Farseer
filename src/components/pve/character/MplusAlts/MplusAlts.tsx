@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
-import { mplusLeaderboardQuery, type MplusAlt } from '@/api/pve';
+import { mplusLeaderboardQuery, mplusSeasonsQuery, type MplusAlt } from '@/api/pve';
 import { PveCharacterLink } from '@/components/character/characterLinks';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { RaceIcon } from '@/components/icons/RaceIcon/RaceIcon';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
+import { DungeonHeads, DungeonTiles } from '@/components/pve/mythic-plus/DungeonTiles/DungeonTiles';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
@@ -24,14 +25,18 @@ const keys = (a: MplusAlt) => ({
  * account on a current Mythic+ board, any region (`alts` of `/pve/character`, this one first).
  * Above the table: how many characters, the best score and the highest key among them, their
  * timed best runs. A row per character: race, class, spec and role, the name (to its PvE page),
- * its score in Raider.io's colour on the season's scale, its highest key, timed runs and
- * dungeons covered. Shown only when the account has another character.
+ * its best run in each of the season's dungeons as the leaderboard's tiles (the user,
+ * 2026-12-15), and its score in Raider.io's colour on the season's scale. Shown only when the
+ * account has another character.
  */
 export function MplusAlts({ alts }: { alts: readonly MplusAlt[] }) {
   const { t, locale } = useI18n();
   const num = (n: number) => n.toLocaleString(locale.htmlLang);
   // The season's best score anywhere: the colour scale's top, as on the leaderboard
   const top = useQuery(mplusLeaderboardQuery({ pageSize: 1 })).data?.entries[0]?.mythicScore;
+  // Each alt's season's dungeons, for its tiles; the first alt's over the column
+  const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
+  const dungeonsOf = (slug: string) => seasons?.find((s) => s.slug === slug)?.dungeons ?? [];
   const colored = (score: number) => ({ '--score-color': scoreColor(score, top) }) as CSSProperties;
   const best = Math.max(0, ...alts.map((a) => a.mythicScore));
   const highest = Math.max(0, ...alts.map((a) => keys(a).highest));
@@ -70,16 +75,16 @@ export function MplusAlts({ alts }: { alts: readonly MplusAlt[] }) {
                 {t('alts.character')}
               </th>
               <th scope="col">{t('alts.spec')}</th>
+              <th scope="col">
+                <DungeonHeads dungeons={dungeonsOf(alts[0]?.season ?? '')} />
+                <span className="sr-only">{t('mplus.dungeons')}</span>
+              </th>
               <th scope="col">{t('mplus.score')}</th>
-              <th scope="col">{t('alts.highestKey')}</th>
-              <th scope="col">{t('alts.timedRuns')}</th>
-              <th scope="col">{t('alts.dungeons')}</th>
             </tr>
           </thead>
           <tbody>
             {alts.map((a) => {
               const p = a.profile;
-              const run = keys(a);
               return (
                 <tr
                   key={`${a.region}-${a.realmSlug}-${a.characterName}`}
@@ -121,13 +126,17 @@ export function MplusAlts({ alts }: { alts: readonly MplusAlt[] }) {
                     </span>
                   </td>
                   <td>
+                    <DungeonTiles
+                      dungeons={dungeonsOf(a.season)}
+                      runs={a.dungeonRuns}
+                      season={a.season}
+                    />
+                  </td>
+                  <td>
                     <span className={styles.score} style={colored(a.mythicScore)}>
                       {num(Math.round(a.mythicScore))}
                     </span>
                   </td>
-                  <td className={styles.strong}>{run.highest ? `+${num(run.highest)}` : '—'}</td>
-                  <td>{num(run.timed)}</td>
-                  <td className={styles.muted}>{num(a.dungeonsCovered)}</td>
                 </tr>
               );
             })}

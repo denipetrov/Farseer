@@ -51,7 +51,8 @@
 
 .table {
   width: 100%;
-  min-width: 44rem;
+  /* The eight 40px dungeon tiles take ~23rem of it */
+  min-width: 52rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -121,8 +122,7 @@
   text-decoration: underline;
 }
 
-.realm,
-.muted {
+.realm {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -136,10 +136,5 @@
 .score,
 .tile dd.score {
   color: var(--score-color, var(--color-text-highlight));
-  font-weight: 700;
-}
-
-.strong {
-  color: var(--color-text-highlight);
   font-weight: 700;
 }
