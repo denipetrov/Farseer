@@ -244,7 +244,7 @@ export function MplusRunsBoard({
                           </td>
                         )}
                         {large ? (
-                          <RoleCells run={run} />
+                          <RoleCells run={run} linked={!archive} />
                         ) : (
                           <td>
                             <span className={styles.names}>
@@ -253,7 +253,7 @@ export function MplusRunsBoard({
                                 ...rosterByRole(run.roster).healer,
                                 ...rosterByRole(run.roster).dps,
                               ].map((m) => (
-                                <Member key={m.rioCharacterId} member={m} />
+                                <Member key={m.rioCharacterId} member={m} linked={!archive} />
                               ))}
                             </span>
                           </td>
@@ -271,7 +271,12 @@ export function MplusRunsBoard({
                         <tr className={styles.details}>
                           {/* Every column, hidden ones too: a colSpan counts them */}
                           <td colSpan={12}>
-                            <MplusRunWidget runId={run.keystoneRunId} season={archive} permalink />
+                            <MplusRunWidget
+                              runId={run.keystoneRunId}
+                              season={archive}
+                              archived={!!archive}
+                              permalink
+                            />
                           </td>
                         </tr>
                       )}
@@ -318,7 +323,7 @@ function Level({ run }: { run: MplusRun }) {
  * The tank, the healer and each of the three damage dealers, a column each (the user,
  * 2026-11-28): the name, and under it the player's faction, class and spec
  */
-function RoleCells({ run }: { run: MplusRun }) {
+function RoleCells({ run, linked }: { run: MplusRun; linked: boolean }) {
   const { tank, healer, dps } = rosterByRole(run.roster);
   // Always five cells: a missing player (a role nobody filled) leaves its cell empty
   const cells = [tank[0], healer[0], dps[0], dps[1], dps[2]];
@@ -328,7 +333,7 @@ function RoleCells({ run }: { run: MplusRun }) {
         <td key={i} className={styles.player}>
           {m && (
             <>
-              <Member member={m} />
+              <Member member={m} linked={linked} />
               <PlayerIcons member={m} />
             </>
           )}
@@ -351,11 +356,14 @@ function PlayerIcons({ member: m }: { member: MplusRosterMember }) {
   );
 }
 
-/** A player: the name in the class colour, a link to the Mythic+ page unless hidden */
-function Member({ member: m }: { member: MplusRosterMember }) {
+/**
+ * A player: the name in the class colour, a link to the Mythic+ page unless hidden or on a
+ * finished season's board (the archives open no character: the user, 2026-12-15)
+ */
+function Member({ member: m, linked }: { member: MplusRosterMember; linked: boolean }) {
   const color = classColorKey(m.classId ?? m.className);
   const title = [m.specName, m.className].filter(Boolean).join(' ');
-  if (m.anonymized)
+  if (m.anonymized || !linked)
     return (
       <span className={styles.name} data-class-color={color} title={title}>
         {m.characterName}

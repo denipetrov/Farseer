@@ -1,0 +1,100 @@
+/* The favorite guilds: a row each, as the alts' tables */
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The current raid, over the table */
+.caption {
+  padding: var(--space-3) var(--space-4) 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border-muted);
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table .left {
+  text-align: left;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-4);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-4);
+}
+
+.row:last-child > td {
+  border-bottom: 0;
+}
+
+/* The star, then the guild as everywhere */
+.guild {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.link {
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  text-decoration: underline;
+}
+
+.standing {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.progress {
+  color: var(--color-text-highlight);
+  font-weight: 700;
+}
+
+/* The whole raid down at that difficulty */
+.progress[data-full] {
+  color: var(--color-success);
+}
+
+.ranks {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.none {
+  color: var(--color-text-subtle);
+}

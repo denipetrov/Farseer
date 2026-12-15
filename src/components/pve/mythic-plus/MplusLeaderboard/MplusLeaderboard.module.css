@@ -173,13 +173,19 @@
   gap: 2px;
 }
 
+/* The favorite star before the name, a little closer to it than the icons */
+.player > .star {
+  margin-right: calc(-1 * var(--space-1));
+}
+
 /* The name in the class colour (data-class-color, gameColors.css) */
 .nameLink {
   display: flex;
   min-width: 0;
 }
 
-.nameLink > a {
+.nameLink > a,
+.nameLink > .archivedName {
   overflow: hidden;
   color: var(--color-text-highlight);
   font-weight: 600;

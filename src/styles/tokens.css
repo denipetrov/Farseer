@@ -32,6 +32,8 @@
   --color-info: #58a6ff;
   /* Rows of one player's characters on a board, lit together on hover (linkedRows.ts) */
   --color-linked-row: rgb(63 185 80 / 0.16);
+  /* A favorite's star (FavoriteButton): gold, whichever faction's trim */
+  --color-favorite: #f2c14e;
 
   /* Faction colours (always available, regardless of the active faction) */
   --color-horde: #cc0000;

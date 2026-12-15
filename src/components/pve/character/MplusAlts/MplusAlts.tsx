@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
 import { mplusLeaderboardQuery, mplusSeasonsQuery, type MplusAlt } from '@/api/pve';
 import { PveCharacterLink } from '@/components/character/characterLinks';
+import { FavoriteName } from '@/components/favorites/FavoriteName/FavoriteName';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { RaceIcon } from '@/components/icons/RaceIcon/RaceIcon';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
@@ -27,7 +28,8 @@ const keys = (a: MplusAlt) => ({
  * timed best runs. A row per character: race, class, spec and role, the name (to its PvE page),
  * its best run in each of the season's dungeons as the leaderboard's tiles (the user,
  * 2026-12-15), and its score in Raider.io's colour on the season's scale. Shown only when the
- * account has another character.
+ * account has another character. Each name has its favorite star.
+ *
  */
 export function MplusAlts({ alts }: { alts: readonly MplusAlt[] }) {
   const { t, locale } = useI18n();
@@ -101,15 +103,27 @@ export function MplusAlts({ alts }: { alts: readonly MplusAlt[] }) {
                         size="md"
                       />
                       <span className={styles.who}>
-                        <PveCharacterLink
-                          className={styles.name}
-                          data-class-color={classColorKey(p.classId ?? p.className)}
-                          region={a.region}
-                          realm={a.realmSlug}
+                        <FavoriteName
+                          target={{
+                            kind: 'pve',
+                            character: {
+                              region: a.region,
+                              realm: a.realmSlug,
+                              name: a.characterName,
+                            },
+                          }}
                           name={a.characterName}
                         >
-                          {a.characterName}
-                        </PveCharacterLink>
+                          <PveCharacterLink
+                            className={styles.name}
+                            data-class-color={classColorKey(p.classId ?? p.className)}
+                            region={a.region}
+                            realm={a.realmSlug}
+                            name={a.characterName}
+                          >
+                            {a.characterName}
+                          </PveCharacterLink>
+                        </FavoriteName>
                         <span className={styles.realm}>
                           {a.realmName ?? a.realmSlug} · {regionLabel(t, a.region)}
                         </span>

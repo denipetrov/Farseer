@@ -47,6 +47,21 @@ describe('api client', () => {
     expect(authHeader(0)).toBe('Bearer token-1');
   });
 
+  it('posts a JSON body, and resends it after renewing the token', async () => {
+    const { api, fetch, authHeader } = setup(unauthorized('invalid_token'), json(200, { ok: 1 }));
+    const body = { characters: [{ region: 'eu', realmSlug: 'kazzak', characterName: 'Biba' }] };
+
+    expect(await api.post('/pvp/favorites', body)).toEqual({ ok: 1 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    for (const call of [0, 1]) {
+      const init = fetch.mock.calls[call]![1]!;
+      expect(init.method).toBe('POST');
+      expect(init.body).toBe(JSON.stringify(body));
+      expect((init.headers as Record<string, string>)['Content-Type']).toBe('application/json');
+    }
+    expect(authHeader(1)).toBe('Bearer token-2');
+  });
+
   it('on an expired token: renews once and retries with the new token', async () => {
     const { api, auth, fetch, authHeader } = setup(
       unauthorized('invalid_token'),

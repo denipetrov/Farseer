@@ -1,0 +1,62 @@
+/*
+ * The favorite star: an outline in the subtle text colour until starred, then filled gold
+ * with its facets shaded (nav/favorite, drawn inline). Its size follows --favorite-size,
+ * else the text (1em), so it sits on a name's line.
+ */
+.star {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  padding: 2px;
+  margin: -2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  line-height: 0;
+  vertical-align: middle;
+  transition: color var(--transition-fast);
+}
+
+.icon {
+  display: block;
+  width: var(--favorite-size, 1em);
+  height: var(--favorite-size, 1em);
+}
+
+.icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Not a favorite: only the outline */
+.star:not([aria-pressed='true']) svg [data-part='body'],
+.star:not([aria-pressed='true']) svg [data-part='facets'] {
+  display: none;
+}
+
+.star:hover,
+.star:focus-visible {
+  color: var(--color-favorite);
+}
+
+.star[aria-pressed='true'] {
+  color: var(--color-favorite);
+}
+
+.star:not(:disabled):active .icon {
+  transform: scale(0.88);
+}
+
+/* The list is full: a new star cannot be added (the reason on hover) */
+.star:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.star:disabled:hover {
+  color: var(--color-text-subtle);
+}

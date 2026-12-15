@@ -76,6 +76,12 @@ interface GuildAnswer {
 
 /** The guild page's header and raid progression */
 export interface PveGuildSummary extends GuildAnswer {
+  /**
+   * Raider.io's guild id, from Rankwarden (Soulseeker 6a07676): what a favorite guild is kept
+   * by. Null for a guild Rankwarden never ranked (then it cannot be starred); absent from older
+   * answers.
+   */
+  guildId?: number | null;
   guild: PveGuildBase;
   /** By raid slug: the current expansion's raids (and its tiers, as `tier-mn-1`) */
   raidProgression: Record<string, PveGuildRaidProgress>;

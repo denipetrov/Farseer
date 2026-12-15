@@ -88,6 +88,43 @@ Facts that shape the UI (the full list is in docs/soulseeker.md):
   when there is more than one, never in a comparison. `MplusAlts` shows each alt's runs as
   the leaderboard's dungeon tiles (`DungeonTiles` / `DungeonHeads`, the user, 2026-12-15). Locally no account is linked yet, so
   to see them, add `accountId`/`alts` to the real answers in Playwright (`route.fetch()`).
+- **Favorites** (Soulseeker 6a07676, the user, 2026-12-15): `POST /pvp/favorites`
+  `{ characters }` and `POST /pve/favorites` `{ characters, guilds }` (`api/favorites.ts`;
+  `api.post`, a JSON body: fifty names do not fit a URL). Characters go as
+  `{ region, realmSlug, characterName }`, guilds as Raider.io ids (`PveGuildRef.id` on the
+  raid boards, `guildId` on the guild summary: null for a guild Rankwarden never ranked, which
+  then gets no star). Answers keep the order asked; the rest is `notFound`, by
+  `characterKey` (`region/realm/name`, NFC + lowercase, as Soulseeker's
+  `mplusCharacterKey`). Favorite characters are `PvpAlt` / `MplusAlt` plus a little.
+  - **Stored** in the preferences (`farseer:preferences`, synced across tabs): three lists,
+    `pvpFavorites`, `pveFavorites` (both `CharacterRef`) and `guildFavorites` (`{ id, …ref }`),
+    each at most 50 (Soulseeker's limit), in the order starred; `lib/favorites/favorites.ts`
+    cleans and toggles them, `useFavorites` reads them. PvP and PvE are separate lists: a
+    star on a PvP board stars the PvP character.
+  - **The star** (`FavoriteButton`, `nav/favorite.svg`: a faceted star, imported `?raw` and
+    drawn inline; its facets are only black, so it is in neither `inlineIcons` list): outline
+    in the subtle text colour, gold `--color-favorite` on hover, filled and shaded when
+    starred. Its own button **before the name**, never inside the link (a button in an `<a>`
+    is invalid). At 50 it is disabled for new ones, the reason on hover. Placed on the PvP
+    boards (`LeaderboardWidget`), the Mythic+ boards (`MplusLeaderboard`), every raid guild
+    row (`RaidGuild`) and the Hall of Fame widget's kills, the alts' rows, and the PvP, PvE and
+    guild page headers (`.name > .star`, 0.7em), and `RunRoster` (a run's party and a guild's
+    boss kill, the user, 2026-12-15; none on a renamed character or unlinked row). Not on the
+    guild roster.
+  - **Archives have none** (the user, 2026-12-15): a finished season's rows (PvP archives,
+    Mythic+ characters and runs archives, a run opened there) show names only, no star and
+    no link to a character (`live` on PvP `PlayerCell`, `archived` on `MplusLeaderboard`,
+    `linked` on the runs board's `Member` and on `RunRoster`).
+  - **Pages** `/<game>/<lang>/pvp/favorites` and `/pve/favorites`, one look (the user,
+    2026-12-15): a leaderboard's rows, no summary tiles. PvP, `PvpFavoritesTable` (icons,
+    star, name and realm on one line; best rating per ladder; faction; last active); PvE, the
+    title over `PveFavoritesTable` (the same, with the dungeon tiles and score) and the title
+    over `FavoriteGuilds`. **Guilds' raid**: the current one by its dates (`latestRaid`), not
+    Soulseeker's `raid` (its catalogue's newest: The Worldcore, opening 2027-02-23, while The
+    Venomous Abyss was on). When they differ, the standing is read from that raid's boards,
+    world and each favorite's region per difficulty (`lib/favorites/raidStandings.ts`, as
+    Soulseeker reads it). Starred ones not found are listed under each (`FavoritesMissing`)
+    with their star, to be taken off.
 
 ---
 
@@ -315,15 +352,16 @@ Never give an ancestor of the header `overflow` other than `visible` either.
 The outer columns are `minmax(max-content, 1fr)`, so the search stays centred and is never
 covered. Below 1100px the search moves to a row of its own.
 
-**The account** (`components/account/AccountMenu`, only with `loginEnabled`) **ends** the
+**The account** (`components/account/AccountMenu`, always: Favorites need no login) **ends** the
 right column, after the switches and a divider (the user, 2026-12-14). **One icon** for both
 states (the user, 2026-12-15): `nav/account`, the user's multi-colour art, drawn inline
 (`MULTI_COLOUR` in `inlineIcons.ts`), 40px, no frame, an accent bar under it while open (as
 IconToggle). Its panel opens on **hover** (mouse only; it stays 200ms after the pointer
 leaves, so the gap into the panel can be crossed). A click, tap or Enter opens it too, and
 never closes it; Escape, a click outside or focus leaving does. Logged out the panel holds
-Log in with Battle.net; logged in, the full `Name#1234`, My characters
-(`/<game>/<lang>/account`) and Log out. `.inner[data-account]` still puts the search on its
+Log in with Battle.net (only with `loginEnabled`); logged in, the full `Name#1234`, My
+characters (`/<game>/<lang>/account`) and Log out. Either way, and with login off alone, a
+**Favorites** section links the PvP and PvE Favorites pages (each with its game-mode art). `.inner[data-account]` still puts the search on its
 own row **below 1540px**. Measured 2026-12-15: no overflow from 821px to 1921px, logged out
 or in. In the mobile drawer the account is the first section, shown open (`inline`): Log in
 with Battle.net, or the BattleTag with My characters and Log out as rows.

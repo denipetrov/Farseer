@@ -87,8 +87,40 @@
   font-weight: 600;
 }
 
+/* A part of the panel (Favorites; My characters and Log out): a rule between parts */
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.section + .section,
+.login + .section {
+  padding-top: var(--space-1);
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-trim-muted);
+}
+
+/* The section's name, small over its items */
+.label {
+  padding: var(--space-1) var(--space-3) 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The PvP / PvE art before each Favorites page, as the header's switch shows it */
+.mode {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
 .item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
   padding: var(--space-2) var(--space-3);
   border: 0;

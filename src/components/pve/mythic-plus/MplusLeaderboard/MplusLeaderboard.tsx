@@ -29,6 +29,7 @@ import { scoreColor } from '@/lib/pve/mythic-plus/mplusScoreColor';
 import { specIconUrl } from '@/lib/wow/specs';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { PveCharacterLink } from '@/components/character/characterLinks';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import {
   ComparePicksContext,
   useComparePicks,
@@ -287,15 +288,36 @@ function Row({
               <UnknownIcon label={t('unknown.spec')} />
             )}
           </span>
-          <span className={styles.nameLink}>
-            <PveCharacterLink
-              region={entry.region}
-              realm={entry.realmSlug}
+          {/* A finished season's row: the name only, no star and no link (the user, 2026-12-15) */}
+          {!archived && (
+            <FavoriteButton
+              className={styles.star}
+              target={{
+                kind: 'pve',
+                character: {
+                  region: entry.region,
+                  realm: entry.realmSlug,
+                  name: entry.characterName,
+                },
+              }}
               name={entry.characterName}
-              data-class-color={classColorKey(cls)}
-            >
-              {entry.characterName}
-            </PveCharacterLink>
+            />
+          )}
+          <span className={styles.nameLink}>
+            {archived ? (
+              <span className={styles.archivedName} data-class-color={classColorKey(cls)}>
+                {entry.characterName}
+              </span>
+            ) : (
+              <PveCharacterLink
+                region={entry.region}
+                realm={entry.realmSlug}
+                name={entry.characterName}
+                data-class-color={classColorKey(cls)}
+              >
+                {entry.characterName}
+              </PveCharacterLink>
+            )}
           </span>
           {!compact && <span className={styles.realm}>{entry.realmName}</span>}
         </span>

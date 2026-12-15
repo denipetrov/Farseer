@@ -3,6 +3,7 @@ import type { MplusRunMember } from '@/api/pve';
 import { GearLoadout, type GearView } from '@/components/character/gear/GearLoadout/GearLoadout';
 import { ItemIcon } from '@/components/character/gear/ItemIcon/ItemIcon';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { TalentIcon } from '@/components/character/talents/TalentIcon/TalentIcon';
@@ -44,6 +45,7 @@ export function RunRoster({
   roster,
   score = true,
   legacy = false,
+  linked = true,
 }: {
   roster: readonly RosterMember[];
   /** The season score column (a run's players have one) */
@@ -53,6 +55,8 @@ export function RunRoster({
    * full tree and no Wowhead link, neither reads them any more. Compact still works.
    */
   legacy?: boolean;
+  /** Off on a finished season's board (the archives open no character; the user, 2026-12-15) */
+  linked?: boolean;
 }) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
@@ -115,7 +119,7 @@ export function RunRoster({
                     <RoleIcon role={m.role} size="sm" />
                   </td>
                   <td className={styles.colPlayer}>
-                    <Player member={m} />
+                    <Player member={m} linked={linked} />
                   </td>
                   <td>
                     {/* A raid kill's are averages ("334.312"): one decimal at most */}
@@ -259,22 +263,36 @@ function LoadoutLink({ member: m, legacy }: { member: MplusRunMember; legacy: bo
   );
 }
 
-/** The player: spec icon, the name in the class colour linking to their Mythic+ page */
-function Player({ member: m }: { member: MplusRunMember }) {
+/**
+ * The player: spec icon, the favorite star (the user, 2026-12-15; none where the name opens
+ * nothing: the archives, a renamed character), the name in the class colour linking to
+ * their Mythic+ page
+ */
+function Player({ member: m, linked }: { member: MplusRunMember; linked: boolean }) {
   const { t } = useI18n();
   const c = m.character;
   const renamed = renamedCharacter(c.name);
   return (
     <span className={styles.player}>
       {c.spec && <SpecIcon spec={c.spec.id} cls={c.class.id} size="sm" />}
-      {renamed ? (
+      {!renamed && linked && (
+        <FavoriteButton
+          className={styles.star}
+          target={{
+            kind: 'pve',
+            character: { region: c.region.slug, realm: c.realm.slug, name: c.name },
+          }}
+          name={c.name}
+        />
+      )}
+      {renamed || !linked ? (
         // Renamed or moved since (the user, 2026-12-04): its old name, no page to open
         <span
           className={styles.name}
           data-class-color={classColorKey(c.class.id)}
-          title={t('run.renamed')}
+          title={renamed ? t('run.renamed') : undefined}
         >
-          {renamed}
+          {renamed ?? c.name}
         </span>
       ) : (
         <PveCharacterLink

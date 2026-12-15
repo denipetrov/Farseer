@@ -2,7 +2,9 @@ import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
 import { logout, useAccount } from '@/api/account';
 import { useI18n } from '@/i18n/useI18n';
+import { iconUrl } from '@/lib/assets/assets';
 import { inlineSvg } from '@/lib/assets/inlineIcons';
+import { GAME_MODE_LABELS } from '@/lib/site/gameMode';
 import { splitBattletag } from '@/lib/site/battletag';
 import { useSite } from '@/lib/site/site';
 import { LoginButton } from '@/components/account/LoginButton/LoginButton';
@@ -24,8 +26,11 @@ interface AccountMenuProps {
  * multi-colour art, drawn as is), opening a panel on hover. Logged out, the panel holds Log in
  * with Battle.net; logged in, the full BattleTag, My characters and Log out. A click, a tap or
  * Enter opens it too (no hover on touch or keyboard); Escape, a click outside or focus leaving
- * closes it. In the mobile drawer, all of it as rows, always open. Nothing while the feature
- * is off (`config.loginEnabled`).
+ * closes it. In the mobile drawer, all of it as rows, always open.
+ *
+ * Favorites (the user, 2026-12-15) are its own section, logged in or not: they live in this
+ * browser, not the account, so the menu is shown even while login is off
+ * (`config.loginEnabled`), then with Favorites alone.
  */
 export function AccountMenu({ inline }: AccountMenuProps) {
   const { t } = useI18n();
@@ -68,8 +73,6 @@ export function AccountMenu({ inline }: AccountMenuProps) {
     };
   }, [open]);
 
-  if (!enabled) return null;
-
   const tag = splitBattletag(battletag ?? '');
   const name = battletag ? (
     <span className={styles.tag}>
@@ -88,6 +91,24 @@ export function AccountMenu({ inline }: AccountMenuProps) {
     });
   };
 
+  const close = () => setOpen(false);
+  // The two Favorites pages, each with its half's art
+  const favorites = (
+    <div className={styles.section} role="group" aria-labelledby={`${panelId}-favorites`}>
+      <span className={styles.label} id={`${panelId}-favorites`}>
+        {t('favorites.menu')}
+      </span>
+      <Link className={styles.item} to="/$game/$locale/pvp/favorites" params={site} onClick={close}>
+        <img className={styles.mode} src={iconUrl('game-modes/pvp')} alt="" />
+        {GAME_MODE_LABELS.pvp}
+      </Link>
+      <Link className={styles.item} to="/$game/$locale/pve/favorites" params={site} onClick={close}>
+        <img className={styles.mode} src={iconUrl('game-modes/pve')} alt="" />
+        {GAME_MODE_LABELS.pve}
+      </Link>
+    </div>
+  );
+
   const items = loggedIn ? (
     <>
       <Link
@@ -105,11 +126,17 @@ export function AccountMenu({ inline }: AccountMenuProps) {
   ) : null;
 
   if (inline) {
-    if (!loggedIn) return <LoginButton />;
     return (
       <div className={styles.inline} aria-label={t('account.menu')} role="group">
-        {name}
-        {items}
+        {loggedIn ? (
+          <>
+            {name}
+            {items}
+          </>
+        ) : (
+          enabled && <LoginButton />
+        )}
+        {favorites}
       </div>
     );
   }
@@ -149,10 +176,14 @@ export function AccountMenu({ inline }: AccountMenuProps) {
           {loggedIn ? (
             <>
               {battletag && <div className={styles.panelTag}>{name}</div>}
-              {items}
+              {favorites}
+              <div className={styles.section}>{items}</div>
             </>
           ) : (
-            <LoginButton className={styles.login} />
+            <>
+              {enabled && <LoginButton className={styles.login} />}
+              {favorites}
+            </>
           )}
         </div>
       )}

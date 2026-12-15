@@ -35,11 +35,14 @@ export function MplusRunWidget({
   runId,
   season,
   permalink = false,
+  archived = false,
 }: {
   runId: number;
   season?: string;
   /** Inside another page (the runs board's opened row): a link to the run's own page */
   permalink?: boolean;
+  /** Opened on the archives' board: its players open no character (the user, 2026-12-15) */
+  archived?: boolean;
 }) {
   const site = useSite();
   const { t, locale } = useI18n();
@@ -144,7 +147,7 @@ export function MplusRunWidget({
         </ul>
       </header>
 
-      <RunRoster roster={data.roster} />
+      <RunRoster roster={data.roster} linked={!archived} />
     </WidgetFrame>
   );
 }

@@ -1,0 +1,159 @@
+/*
+ * The PvP favorites as a leaderboard's rows (LeaderboardWidget's look): 52px rows, a line
+ * under each in the header faction's trim, the player left, every other column centred.
+ */
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 60rem;
+  table-layout: fixed;
+  /* Borders on the cells, as the leaderboard's: they snap to the pixel on scaled displays */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.colRating {
+  width: 7.5rem;
+}
+
+.colFaction {
+  width: 5.5rem;
+}
+
+.colActive {
+  width: 8.5rem;
+}
+
+.head th {
+  padding: var(--space-3) 6px var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+  vertical-align: bottom;
+  hyphens: auto;
+}
+
+.head th:first-child {
+  padding-left: var(--space-4);
+}
+
+.head th:last-child {
+  padding-right: var(--space-4);
+}
+
+.head .thPlayer {
+  text-align: left;
+}
+
+.row {
+  height: 52px;
+}
+
+.row > td {
+  padding: 0 6px;
+  border-bottom: 1px solid var(--color-trim-muted);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.row:last-child > td {
+  border-bottom: 0;
+}
+
+.row > td:first-child {
+  padding-left: var(--space-4);
+  text-align: left;
+}
+
+.row > td:last-child {
+  padding-right: var(--space-4);
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.icons {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+/* One line: the star, the name, the realm (cut off first when narrow) */
+.who {
+  display: flex;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-width: 0;
+}
+
+.who > .star {
+  align-self: center;
+  margin-right: calc(-1 * var(--space-1));
+}
+
+/* In the class colour (data-class-color, gameColors.css) */
+.nameLink {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.nameLink > a {
+  overflow: hidden;
+  color: var(--color-text-highlight);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameLink > a:hover {
+  text-decoration: underline;
+}
+
+.realm {
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In its rank's colour (data-rank, gameColors.css) */
+.rating {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ratingValue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.none {
+  color: var(--color-text-subtle);
+}
+
+.faction > * {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.active {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}

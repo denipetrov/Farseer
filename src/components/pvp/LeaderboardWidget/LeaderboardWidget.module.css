@@ -394,6 +394,12 @@
   flex: 0 1 auto;
 }
 
+/* The favorite star before the name: centred on the line, a little closer than the realm */
+.who > .star {
+  align-self: center;
+  margin-right: calc(-1 * var(--space-1));
+}
+
 /* The realm beside the name (large size) */
 .realm {
   flex: none;

@@ -62,6 +62,14 @@
   overflow-wrap: anywhere;
 }
 
+/* The favorite star before the name, a little smaller than the letters */
+.name > .star {
+  --favorite-size: 0.7em;
+
+  margin-right: 0.3em;
+  vertical-align: 0.05em;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

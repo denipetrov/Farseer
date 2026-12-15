@@ -50,6 +50,7 @@ import {
 } from '@/components/widgets/Widget/Widget';
 import type { WidgetSize } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { PvpCharacterLink } from '@/components/character/characterLinks';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import { accountKey, sharedAccounts, useLinkedRows } from '@/lib/ui/linkedRows';
 import styles from './LeaderboardWidget.module.css';
 
@@ -441,6 +442,7 @@ function Cell({
         <PlayerCell
           entry={entry}
           withIcons={!archived}
+          live={!archived}
           withRace={size !== 'small'}
           withRealm={size === 'large'}
         />
@@ -494,10 +496,13 @@ function CompareCell({ entry }: { entry: LeaderboardEntry }) {
 function PlayerCell({
   entry,
   withIcons,
+  live,
   withRace,
   withRealm,
 }: {
   entry: LeaderboardEntry;
+  /** Off on a finished season's rows: the name only, no star and no link (the user, 2026-12-15) */
+  live: boolean;
   /** Off on a finished season's rows, which have no class, spec or race */
   withIcons: boolean;
   withRace: boolean;
@@ -512,7 +517,8 @@ function PlayerCell({
   const hero = entry.heroTalentId ?? entry.heroTalents;
   const name = entry.characterName ?? t('widget.unnamed');
   const classColor = classColorKey(cls);
-  const linkable = entry.characterName && entry.realmSlug && CHARACTER_REGIONS.has(entry.region);
+  const linkable =
+    live && entry.characterName && entry.realmSlug && CHARACTER_REGIONS.has(entry.region);
   const realm = entry.realmName ?? (entry.realmSlug ? realmLabel(entry.realmSlug) : null);
 
   return (
@@ -546,6 +552,20 @@ function PlayerCell({
         )}
         {/* One line: the realm drops out of sight when it does not fit beside the name */}
         <span className={styles.who}>
+          {linkable && (
+            <FavoriteButton
+              className={styles.star}
+              target={{
+                kind: 'pvp',
+                character: {
+                  region: entry.region,
+                  realm: entry.realmSlug!,
+                  name: entry.characterName!,
+                },
+              }}
+              name={entry.characterName!}
+            />
+          )}
           {linkable ? (
             <span className={styles.nameLink}>
               <PvpCharacterLink

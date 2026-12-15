@@ -30,6 +30,9 @@ describe('preferences storage', () => {
       pvpBoardRegions: { shuffle: 'eu', '3v3': 'us' },
       mplusBoardRegions: { healer: 'cn', melee: 'eu' },
       twitchFavorites: ['summit1g', 'guzu'],
+      pvpFavorites: [{ region: 'eu', realm: 'kazzak', name: 'Lesauceboss' }],
+      pveFavorites: [{ region: 'us', realm: 'area-52', name: 'Skollcat' }],
+      guildFavorites: [{ id: 1047044, region: 'eu', realm: 'tarren-mill', name: 'Echo' }],
     };
     writePreferences(prefs);
     expect(readPreferences()).toEqual(prefs);
@@ -57,6 +60,9 @@ describe('preferences storage', () => {
       pvpBoardRegions: {},
       mplusBoardRegions: {},
       twitchFavorites: [],
+      pvpFavorites: [],
+      pveFavorites: [],
+      guildFavorites: [],
     });
   });
 
@@ -76,6 +82,9 @@ describe('preferences storage', () => {
       pvpBoardRegions: {},
       mplusBoardRegions: {},
       twitchFavorites: [],
+      pvpFavorites: [],
+      pveFavorites: [],
+      guildFavorites: [],
     });
   });
 

@@ -48,6 +48,7 @@ import { useRaidTier } from '@/components/pve/character/useRaidTier';
 import { useSeasonScores } from '@/components/pve/character/useSeasonScores';
 // The PvP character's header, tabs and panels: the two views look alike
 import card from '@/components/pve/raidCard.module.css';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import styles from '@/components/pages/profileView.module.css';
 import own from './PveCharacterView.module.css';
 
@@ -275,6 +276,11 @@ function Header({
       </div>
       <div className={styles.identity}>
         <Heading className={styles.name} data-class-color={classColorKey(c.classId)}>
+          <FavoriteButton
+            className={styles.star}
+            target={{ kind: 'pve', character: { region, realm: data.realmSlug, name: c.name } }}
+            name={c.name}
+          />
           {c.name}
         </Heading>
         {/* Realm and guild, then the icons, then the buttons and when it was read (the

@@ -20,6 +20,7 @@ import { usePreferences } from '@/preferences/PreferencesProvider';
 import { GuildRaids } from '@/components/pve/guild/GuildRaids/GuildRaids';
 import { GuildRoster } from '@/components/pve/guild/GuildRoster/GuildRoster';
 import card from '@/components/pve/raidCard.module.css';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import styles from '@/components/pages/profileView.module.css';
 import own from './GuildView.module.css';
 
@@ -184,6 +185,17 @@ function Header({
       </div>
       <div className={styles.identity}>
         <Heading className={styles.name}>
+          {/* Only a guild Rankwarden knows can be starred: favorites are kept by its id */}
+          {data.guildId != null && (
+            <FavoriteButton
+              className={styles.star}
+              target={{
+                kind: 'guild',
+                guild: { id: data.guildId, region: data.region, realm: guild.realm, name: g.name },
+              }}
+              name={g.name}
+            />
+          )}
           <span className={styles.guild} data-guild-faction={faction}>
             {g.name}
           </span>

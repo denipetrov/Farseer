@@ -1,0 +1,12 @@
+/* The star, then the name; the name keeps its own font, colour and ellipsis */
+.line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.line > :last-child {
+  min-width: 0;
+}

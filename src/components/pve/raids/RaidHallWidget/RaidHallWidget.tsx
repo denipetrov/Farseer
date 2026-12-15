@@ -1,4 +1,5 @@
 import { GuildLink } from '@/components/character/characterLinks';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useId, useState, type CSSProperties } from 'react';
@@ -250,6 +251,15 @@ function Kill({ place, kill }: { place: number; kill: RaidBossKill | null }) {
   return (
     <li className={styles.kill}>
       {badge && <img src={badge} alt={t('hof.place', { place })} draggable={false} />}
+      {guild?.name && guild.realmSlug && guild.region && (
+        <FavoriteButton
+          target={{
+            kind: 'guild',
+            guild: { id: guild.id, region: guild.region, realm: guild.realmSlug, name: guild.name },
+          }}
+          name={guild.name}
+        />
+      )}
       {guild?.name && guild.realmSlug && guild.region ? (
         <GuildLink
           className={styles.guild}

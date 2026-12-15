@@ -2,6 +2,7 @@ import { GuildLink } from '@/components/character/characterLinks';
 import { Link, type LinkOptions } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import type { PveGuildRef } from '@/api/pve';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import { GuildLine } from '@/components/pve/guild/GuildLine/GuildLine';
 import { CompareToggle } from '@/components/widgets/CompareToggle/CompareToggle';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
@@ -94,8 +95,9 @@ export function Place({ place, size = 'md' }: { place: number; size?: 'sm' | 'md
 }
 
 /**
- * A guild as everywhere (logo, name, realm, faction), linking to its page when known.
- * `colored`: the name in its faction's colour.
+ * A guild as everywhere (logo, name, realm, faction), linking to its page when known, with
+ * its favorite star before it (the user, 2026-12-15). `colored`: the name in its faction's
+ * colour.
  */
 export function RaidGuild({
   guild,
@@ -120,14 +122,23 @@ export function RaidGuild({
   );
   if (!guild.name || !guild.realmSlug || !guild.region) return line;
   return (
-    <GuildLink
-      className={styles.guildLink}
-      region={guild.region}
-      realm={guild.realmSlug}
-      name={guild.name}
-    >
-      {line}
-    </GuildLink>
+    <span className={styles.guildRow}>
+      <FavoriteButton
+        target={{
+          kind: 'guild',
+          guild: { id: guild.id, region: guild.region, realm: guild.realmSlug, name: guild.name },
+        }}
+        name={guild.name}
+      />
+      <GuildLink
+        className={styles.guildLink}
+        region={guild.region}
+        realm={guild.realmSlug}
+        name={guild.name}
+      >
+        {line}
+      </GuildLink>
+    </span>
   );
 }
 

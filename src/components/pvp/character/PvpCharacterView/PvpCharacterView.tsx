@@ -31,6 +31,7 @@ import { PvpExperience } from '@/components/pvp/character/PvpExperience/PvpExper
 import { PvpSeasonStats } from '@/components/pvp/character/PvpSeasonStats/PvpSeasonStats';
 import { PvpAlts } from '@/components/pvp/character/PvpAlts/PvpAlts';
 import { PvpTalents } from '@/components/pvp/character/PvpTalents/PvpTalents';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import styles from '@/components/pages/profileView.module.css';
 
 /** How long Refresh waits after a refresh (the user, 2026-12-01: 3 seconds, no spamming) */
@@ -197,6 +198,11 @@ function Header({
       </div>
       <div className={styles.identity}>
         <Heading className={styles.name} data-class-color={classColorKey(c.class.id)}>
+          <FavoriteButton
+            className={styles.star}
+            target={{ kind: 'pvp', character: { region, realm: c.realm.slug, name: c.name } }}
+            name={c.name}
+          />
           {title}
         </Heading>
         {/* Realm and guild, then the icons, then the buttons and when it was read (the

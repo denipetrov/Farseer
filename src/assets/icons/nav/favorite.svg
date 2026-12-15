@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!--
+    A favourite character or guild: a faceted five-pointed star. Drawn inline (FavoriteButton),
+    so CSS sets its state: not a favourite, the outline only; a favourite, the body filled and
+    the right half of each arm shaded, as a cut gem. Standalone it shows the favourite.
+  -->
+  <path data-part="body" fill="currentColor" d="M32 5.5 L39.1 23.8 L58.6 24.8 L43.4 37.2 L48.5 56.2 L32 45.5 L15.5 56.2 L20.6 37.2 L5.4 24.8 L24.9 23.8Z"/>
+  <path data-part="facets" fill="#000" fill-opacity="0.28" d="M32 33.5 L32 5.5 L39.1 23.8Z M32 33.5 L58.6 24.8 L43.4 37.2Z M32 33.5 L48.5 56.2 L32 45.5Z M32 33.5 L15.5 56.2 L20.6 37.2Z M32 33.5 L5.4 24.8 L24.9 23.8Z"/>
+  <path data-part="outline" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M32 5.5 L39.1 23.8 L58.6 24.8 L43.4 37.2 L48.5 56.2 L32 45.5 L15.5 56.2 L20.6 37.2 L5.4 24.8 L24.9 23.8Z"/>
+</svg>

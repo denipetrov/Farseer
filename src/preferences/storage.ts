@@ -8,6 +8,7 @@ import { DEFAULT_GAME_MODE, isGameMode, type GameMode } from '@/lib/site/gameMod
 import { isLocaleSlug, type LocaleSlug } from '@/i18n/locales';
 import { isPvpBoard, isPvpBracket, type PvpBoard, type PvpBracket } from '@/lib/pvp/pvpBoards';
 import { favoriteLogins } from '@/lib/twitch/favorites';
+import { favoriteCharacters, favoriteGuilds, type FavoriteGuild } from '@/lib/favorites/favorites';
 
 export const STORAGE_KEY = 'farseer:preferences';
 
@@ -47,6 +48,13 @@ export interface Preferences {
    * (`lib/twitch/favorites.ts`); the live ones are shown first
    */
   twitchFavorites: string[];
+  /**
+   * Favorite characters and guilds, starred by their names (`lib/favorites/favorites.ts`):
+   * PvP characters, PvE characters, guilds; each at most fifty, in the order starred
+   */
+  pvpFavorites: CharacterRef[];
+  pveFavorites: CharacterRef[];
+  guildFavorites: FavoriteGuild[];
 }
 
 /** The PvE home's Mythic+ widgets, one per role (the user, 2026-11-28) */
@@ -74,6 +82,9 @@ export const defaultPreferences: Preferences = {
   pvpBoardRegions: {},
   mplusBoardRegions: {},
   twitchFavorites: [],
+  pvpFavorites: [],
+  pveFavorites: [],
+  guildFavorites: [],
 };
 
 const isFaction = (v: unknown): v is Faction => v === 'horde' || v === 'alliance';
@@ -135,6 +146,9 @@ export function readPreferences(): Preferences {
       pvpBoardRegions: boardRegions(parsed.pvpBoardRegions),
       mplusBoardRegions: mplusRegions(parsed.mplusBoardRegions),
       twitchFavorites: favoriteLogins(parsed.twitchFavorites),
+      pvpFavorites: favoriteCharacters(parsed.pvpFavorites),
+      pveFavorites: favoriteCharacters(parsed.pveFavorites),
+      guildFavorites: favoriteGuilds(parsed.guildFavorites),
     };
   } catch {
     return defaultPreferences;
