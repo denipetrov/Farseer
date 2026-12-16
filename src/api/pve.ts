@@ -49,6 +49,15 @@ export interface Raid {
   ends: Ends;
   /** Bosses in order */
   encounters: RaidEncounter[];
+  /**
+   * The current raid, as every route takes it when no raid is asked (Soulseeker 5725779: of
+   * the current expansion's raids open now, the one with the most bosses). One at most.
+   */
+  current: boolean;
+  /** A season re-release of an older raid (Fated, Awakened) */
+  rerelease: boolean;
+  /** A re-release's original raid; null when not catalogued, and on every other raid */
+  originalSlug: string | null;
 }
 
 export interface RaidsResponse {
@@ -101,6 +110,12 @@ export interface MplusDungeon {
   expansionIds: number[];
 }
 
+/** One step of a season's score colours: from this score up, this colour (`#ff8000`) */
+export interface MplusScoreColor {
+  score: number;
+  color: string;
+}
+
 export interface MplusSeason {
   slug: string;
   name: string;
@@ -115,6 +130,11 @@ export interface MplusSeason {
   dungeons: MplusDungeon[];
   /** Empty for a season without cutoffs (before TWW 3) */
   cutoffs: Partial<Record<PveRegion, MplusRegionCutoffs>>;
+  /**
+   * The season's score colours, highest first (Raider.io's, Soulseeker 5725779; 108–286
+   * steps): `scoreColor` reads them. Null where Raider.io has none.
+   */
+  scoreColors: MplusScoreColor[] | null;
   /** The archive holds characters or runs of it, in at least one region; false while live */
   hasArchivedData: boolean;
 }
@@ -1007,16 +1027,15 @@ export function raidIconUrl(raid: Pick<Raid, 'slug' | 'icon'>): string | null {
 export const gameIconUrl = (icon: string | undefined | null): string | null =>
   icon ? `https://cdn.raiderio.net/images/wow/icons/large/${encodeURIComponent(icon)}.jpg` : null;
 
-/** Re-releases of a raid: Shadowlands' "Fated" and Dragonflight's "Awakened" seasons */
-const RERELEASE = /^(awakened|fated)-/;
-
 /**
  * A raid's name in the page's language (`/i18n/names`), else Raider.io's English one. A
  * re-release keeps the English one ("Awakened Vault of the Incarnates", "Fated Castle
  * Nathria"): its translated name is the original raid's, and the two could not be told apart.
  */
-export const raidName = (names: GameNamesResponse | undefined, raid: Raid): string =>
-  (!RERELEASE.test(raid.slug) && names?.raids[raid.slug]?.name) || raid.name;
+export const raidName = (
+  names: GameNamesResponse | undefined,
+  raid: Pick<Raid, 'slug' | 'name'> & { rerelease?: boolean },
+): string => (!raid.rerelease && names?.raids[raid.slug]?.name) || raid.name;
 
 /** A boss's name in the page's language, else Raider.io's English one. */
 export const bossName = (

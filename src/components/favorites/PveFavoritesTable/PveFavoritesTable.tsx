@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
 import type { MplusFavorite } from '@/api/favorites';
-import { mplusLeaderboardQuery, mplusSeasonsQuery, type MplusDungeon } from '@/api/pve';
+import { mplusSeasonsQuery, type MplusDungeon, type MplusScoreColor } from '@/api/pve';
 import { PveCharacterLink } from '@/components/character/characterLinks';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
@@ -32,8 +32,7 @@ export function PveFavoritesTable({ characters }: { characters: readonly MplusFa
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
   const dungeonsOf = (slug: string): readonly MplusDungeon[] =>
     seasons?.find((s) => s.slug === slug)?.dungeons ?? [];
-  // The season's best score anywhere: the colour scale's top, as on the leaderboard
-  const top = useQuery(mplusLeaderboardQuery({ pageSize: 1 })).data?.entries[0]?.mythicScore;
+  const colorsOf = (slug: string) => seasons?.find((s) => s.slug === slug)?.scoreColors;
   return (
     <div className={styles.scroll}>
       <table className={styles.table}>
@@ -58,7 +57,12 @@ export function PveFavoritesTable({ characters }: { characters: readonly MplusFa
         </thead>
         <tbody>
           {characters.map((c) => (
-            <Row key={c.key} character={c} dungeons={dungeonsOf(c.season)} top={top} />
+            <Row
+              key={c.key}
+              character={c}
+              dungeons={dungeonsOf(c.season)}
+              colors={colorsOf(c.season)}
+            />
           ))}
         </tbody>
       </table>
@@ -69,11 +73,12 @@ export function PveFavoritesTable({ characters }: { characters: readonly MplusFa
 function Row({
   character: c,
   dungeons,
-  top,
+  colors,
 }: {
   character: MplusFavorite;
   dungeons: readonly MplusDungeon[];
-  top: number | undefined;
+  /** The season's score colours */
+  colors: readonly MplusScoreColor[] | null | undefined;
 }) {
   const { t, locale } = useI18n();
   const { assetStyle: style } = usePreferences().preferences;
@@ -134,7 +139,7 @@ function Row({
       {/* In its colour on the season's scale (--score-color: from the data) */}
       <td
         className={styles.score}
-        style={{ '--score-color': scoreColor(c.mythicScore, top) } as CSSProperties}
+        style={{ '--score-color': scoreColor(c.mythicScore, colors) } as CSSProperties}
       >
         {c.mythicScore.toLocaleString(locale.htmlLang, { maximumFractionDigits: 1 })}
       </td>

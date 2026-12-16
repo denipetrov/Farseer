@@ -15,8 +15,8 @@ import type {
 } from '@/api/seasonRewards';
 import type { MessageKey } from '@/i18n/messages';
 import { EXPERIENCE_ORDER, type ExperienceKey } from '@/lib/pvp/pvpCharacter';
-import { CLASSES, type ClassSlug, type WowClass } from '@/lib/wow/classes';
-import { CLASSES_AZ } from '@/lib/wow/gameOrder';
+import { allClasses, type ClassSlug, type WowClass } from '@/lib/wow/classes';
+import { classesAz } from '@/lib/wow/gameOrder';
 
 /** The menu's and the pages' glyph, until the user's own icon for it */
 export const REWARDS_ICON = 'nav/hall-of-fame';
@@ -37,7 +37,7 @@ export const validatePvpRewardsSearch = (search: Record<string, unknown>): PvpRe
   const n = Number(search.season);
   return {
     season: Number.isInteger(n) && n > 0 && n < 10_000 ? n : undefined,
-    class: CLASSES.find((c) => c.slug === search.class)?.slug,
+    class: allClasses().find((c) => c.slug === search.class)?.slug,
   };
 };
 
@@ -341,7 +341,8 @@ export function pvpGearByClass(
       .filter(keep)
       .sort((a, b) => a.itemId - b.itemId)
       .map((item): PvpGearPiece => ({ item, faction: item.faction ?? factions.get(item.itemId) }));
-  const classes = CLASSES_AZ.filter((c) => !pick || c.slug === pick)
+  const classes = classesAz()
+    .filter((c) => !pick || c.slug === pick)
     .map((cls) => {
       const own = (i: PvpGearItem) => i.classes.some((c) => c.id === cls.id);
       return {
@@ -370,7 +371,11 @@ export function pvpGearClasses(gear: PvpSeasonGear): Set<ClassSlug> {
   const ids = new Set(
     [...gear.gladiatorSets, ...gear.eliteSets].flatMap((i) => i.classes.map((c) => c.id)),
   );
-  return new Set(CLASSES.filter((c) => ids.has(c.id)).map((c) => c.slug));
+  return new Set(
+    allClasses()
+      .filter((c) => ids.has(c.id))
+      .map((c) => c.slug),
+  );
 }
 
 /**

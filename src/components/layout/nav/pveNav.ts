@@ -2,13 +2,13 @@ import { linkOptions } from '@tanstack/react-router';
 import type { SiteParams } from '@/lib/site/site';
 import type { GameNamesResponse } from '@/api/gameNames';
 import { bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
-import type { GameName } from '@/i18n/useI18n';
+import type { ExpansionName, GameName } from '@/i18n/useI18n';
 import type { MessageKey } from '@/i18n/messages';
 import { iconUrl } from '@/lib/assets/assets';
 import type { WowClass } from '@/lib/wow/classes';
 import { roleSlug } from '@/lib/wow/roles';
 import { ALL } from '@/lib/site/classParams';
-import { CLASSES_AZ, rolesAz, specsAz } from '@/lib/wow/gameOrder';
+import { classesAz, rolesAz, specsAz } from '@/lib/wow/gameOrder';
 import { REWARDS_ICON } from '@/lib/seasons/seasonRewards';
 import type { NavGroup, NavIcon, NavItem, NavLabel } from './navTypes';
 
@@ -50,6 +50,8 @@ export interface PveNavInput {
   name: GameName;
   /** Raid and boss names in the page's language */
   names: GameNamesResponse | undefined;
+  /** Expansion names in the page's language (`/expansions`) */
+  expansionName: ExpansionName;
   /** The raid catalogue (`/pve/raids`), while it loads, failed, or with its raids */
   raids: { status: 'pending' | 'error' | 'success'; data: Raid[] | undefined };
 }
@@ -70,7 +72,7 @@ export interface PveNavInput {
  * - News (Blizzard's forum posts) at the bottom (the user, 2026-12-06).
  * Page addresses did not move: Character is `/pve/character`, Stats `/pve/stats/mythic-plus/…`.
  */
-export function pveNav({ site, name, names, raids }: PveNavInput): NavItem[] {
+export function pveNav({ site, name, names, expansionName, raids }: PveNavInput): NavItem[] {
   return [
     {
       id: 'home',
@@ -86,7 +88,7 @@ export function pveNav({ site, name, names, raids }: PveNavInput): NavItem[] {
       link: linkOptions({ to: '/$game/$locale/pve/compare', params: site }),
     },
     mythicPlusGroup(site, name),
-    raidsGroup(site, names, raids),
+    raidsGroup(site, names, expansionName, raids),
     {
       id: 'seasons',
       label: 'nav.seasonsRewards',
@@ -241,7 +243,7 @@ function leaderboardsGroup(site: SiteParams, name: GameName, archive: boolean): 
         label: 'nav.mplusSpecs',
         icon: PVE_ICONS.mplusSpecs,
         // A class opens its whole board (`…/specs/<class>/all`); its arrow, its specs
-        children: CLASSES_AZ.map((c) => ({
+        children: classesAz().map((c) => ({
           id: id(`mplus-specs-${c.slug}`),
           label: className(c),
           icon: { kind: 'class', cls: c.slug },
@@ -259,7 +261,7 @@ function leaderboardsGroup(site: SiteParams, name: GameName, archive: boolean): 
         label: 'nav.mplusClassRoles',
         icon: PVE_ICONS.mplusClassRoles,
         // A class opens its whole board (`…/roles/<class>/all`); its arrow, its roles
-        children: CLASSES_AZ.map((c) => ({
+        children: classesAz().map((c) => ({
           id: id(`mplus-roles-${c.slug}`),
           label: className(c),
           icon: { kind: 'class', cls: c.slug },
@@ -288,26 +290,7 @@ const ROLE_LABEL: Record<ReturnType<typeof roleSlug>, MessageKey> = {
 };
 
 /**
- * The expansion ids that have a translated name (`expansion.<id>`): Raider.io's and
- * Blizzard's numbering alike (1 The Burning Crusade … 11 Midnight). The older ones name the
- * season rewards' PvP seasons.
- */
-export const EXPANSION_LABELS: Record<number, MessageKey> = {
-  1: 'expansion.1',
-  2: 'expansion.2',
-  3: 'expansion.3',
-  4: 'expansion.4',
-  5: 'expansion.5',
-  6: 'expansion.6',
-  7: 'expansion.7',
-  8: 'expansion.8',
-  9: 'expansion.9',
-  10: 'expansion.10',
-  11: 'expansion.11',
-};
-
-/**
- * Each expansion's logo (`icons/expansions/`), by expansion id (as `EXPANSION_LABELS`). The
+ * Each expansion's logo (`icons/expansions/`), by expansion id. The
  * folder also holds `vanilla`, `tlt` and `forever`, unused.
  */
 export const EXPANSION_ART: Record<number, string> = {
@@ -327,6 +310,7 @@ export const EXPANSION_ART: Record<number, string> = {
 function raidsGroup(
   site: SiteParams,
   names: GameNamesResponse | undefined,
+  expansionName: ExpansionName,
   raids: PveNavInput['raids'],
 ): NavGroup {
   const group = { id: 'raids', label: 'nav.raids', icon: PVE_ART.raids } as const;
@@ -354,7 +338,7 @@ function raidsGroup(
     children: [
       ...[...byExpansion].map(([expansionId, list]): NavGroup => ({
         id: `raids-x${expansionId}`,
-        label: EXPANSION_LABELS[expansionId] ?? { text: `#${expansionId}` },
+        label: { text: expansionName(expansionId) },
         ...(EXPANSION_ART[expansionId] && {
           icon: { kind: 'art', path: EXPANSION_ART[expansionId], wide: true } as NavIcon,
         }),

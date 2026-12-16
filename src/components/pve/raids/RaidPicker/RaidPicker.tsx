@@ -26,14 +26,14 @@ export function RaidPicker({
   /** The raid page a picked raid opens */
   page?: 'hall-of-fame' | 'rankings';
 }) {
-  const { t, names } = useI18n();
+  const { t, names, expansionName } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
   const catalogue = useQuery(raidsQuery()).data?.raids;
   const withBosses = !!boss;
   const tree = useMemo(
-    () => raidTree(catalogue ?? [], names, t, withBosses),
-    [catalogue, names, t, withBosses],
+    () => raidTree(catalogue ?? [], names, expansionName, withBosses),
+    [catalogue, names, expansionName, withBosses],
   );
   const current = [String(raid.expansionId), raid.slug, ...(boss ? [boss.slug] : [])];
   // The rows opened by clicks on this page; back to the page's own when it changes

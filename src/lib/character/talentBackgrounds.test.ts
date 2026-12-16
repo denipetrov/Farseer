@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { SPECS } from '@/lib/wow/specs';
+import { allSpecs } from '@/lib/wow/specs';
 import { talentBackgroundUrl } from './talentBackgrounds';
 
 describe('talentBackgroundUrl', () => {
   it('has a background for every spec', () => {
-    const missing = SPECS.filter((sp) => !talentBackgroundUrl(sp.id)).map(
-      (sp) => `${sp.classSlug}/${sp.slug}`,
-    );
+    const missing = allSpecs()
+      .filter((sp) => !talentBackgroundUrl(sp.id))
+      .map((sp) => `${sp.classSlug}/${sp.slug}`);
     expect(missing).toEqual([]);
   });
 

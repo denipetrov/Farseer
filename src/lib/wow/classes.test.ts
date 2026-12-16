@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ASSET_STYLES, hasStyledAsset, styledAssetNames } from '@/lib/assets/assets';
 import { palette } from '@/styles/palette';
-import { CLASSES, classColorVar, classIconUrl, resolveClass } from './classes';
+import { allClasses, classColorVar, classIconUrl, resolveClass } from './classes';
 
 describe('resolveClass', () => {
   // Every (classId, className, class slug) in Rankwarden's data, 2026-11-17
@@ -46,12 +46,12 @@ describe('resolveClass', () => {
 
 describe('class icons', () => {
   it.each(ASSET_STYLES)('every class has a %s icon', (style) => {
-    const missing = CLASSES.filter((c) => !hasStyledAsset('classes', style, c.slug));
+    const missing = allClasses().filter((c) => !hasStyledAsset('classes', style, c.slug));
     expect(missing.map((c) => c.slug)).toEqual([]);
   });
 
   it.each(ASSET_STYLES)('every %s file belongs to a class (no misspelt names)', (style) => {
-    const slugs = new Set<string>(CLASSES.map((c) => c.slug));
+    const slugs = new Set<string>(allClasses().map((c) => c.slug));
     expect(styledAssetNames('classes', style).filter((n) => !slugs.has(n))).toEqual([]);
   });
 
@@ -67,7 +67,11 @@ describe('class icons', () => {
 
 describe('classColorVar', () => {
   it('points at an existing class colour token for every class', () => {
-    for (const c of CLASSES) expect(palette.class).toHaveProperty(c.colorKey);
+    // gameColors.css names each colour after palette.ts's key in kebab case
+    const keys = new Set(
+      Object.keys(palette.class).map((k) => k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)),
+    );
+    for (const c of allClasses()) expect(keys).toContain(classColorVar(c)?.slice(18, -1));
     expect(classColorVar('deathknight')).toBe('var(--color-class-death-knight)');
     expect(classColorVar(12)).toBe('var(--color-class-demon-hunter)');
     expect(classColorVar('Mage')).toBe('var(--color-class-mage)');

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState, type CSSProperties } from 'react';
 import { ApiError } from '@/api/errors';
-import { mplusCutoffsQuery, mplusLeaderboardQuery, mplusSeasonsQuery } from '@/api/pve';
+import { mplusCutoffsQuery, mplusSeasonsQuery } from '@/api/pve';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { Page, PageTitle } from '@/components/pages/Page/Page';
 import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
@@ -80,11 +80,6 @@ export function MplusCutoffsPage({
     enabled: !archive || !!archived,
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
   });
-  // The season's #1: the top of the score colours, as on the boards
-  const top = useQuery({
-    ...mplusLeaderboardQuery({ season: archived, pageSize: 1 }),
-    enabled: !archive || !!archived,
-  }).data?.entries[0]?.mythicScore;
   const data = analysis.data;
   const missing = analysis.error instanceof ApiError && analysis.error.status === 404;
   const factions = data ? factionPopulations(data) : [];
@@ -103,7 +98,8 @@ export function MplusCutoffsPage({
     });
   const topLabel = (p: CutoffPercentile) => t('cut.topPercent', { percent: percent(p / 100) });
   // --score-color: the score's colour on the season's scale
-  const colored = (n: number) => ({ '--score-color': scoreColor(n, top) }) as CSSProperties;
+  const colored = (n: number) =>
+    ({ '--score-color': scoreColor(n, season?.scoreColors) }) as CSSProperties;
 
   const to = (r: (typeof MPLUS_BOARDS)[number]) => {
     const picked = { region: r === 'world' ? undefined : r };

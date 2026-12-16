@@ -18,8 +18,8 @@ interface ClassIconProps {
 
 /**
  * A round class icon in the user's chosen asset style (its rim is in the class colour).
- * Modern files pad the art, so they are scaled to fill the same circle as other icons.
- * Renders nothing for an unknown class.
+ * Modern files pad the art, so they are scaled to fill the same circle as other icons; Blizzard's
+ * icon (a class with no art yet) fills its square. Renders nothing for an unknown class.
  */
 export function ClassIcon({ cls, size }: ClassIconProps) {
   const { preferences } = usePreferences();
@@ -29,11 +29,12 @@ export function ClassIcon({ cls, size }: ClassIconProps) {
   if (!c || !url) return null;
 
   // The file shown may be the other style's (fallback): scale by the style actually used.
+  const other = preferences.assetStyle === 'modern' ? 'classic' : 'modern';
   const style = hasStyledAsset('classes', preferences.assetStyle, c.slug)
     ? preferences.assetStyle
-    : preferences.assetStyle === 'modern'
-      ? 'classic'
-      : 'modern';
+    : hasStyledAsset('classes', other, c.slug)
+      ? other
+      : null;
 
   return (
     <GameIcon
@@ -41,7 +42,7 @@ export function ClassIcon({ cls, size }: ClassIconProps) {
       label={name('classes', c.id, c.name)}
       size={size}
       shape="round"
-      padded={CLASS_ICON_ART_FILL[style] < 1}
+      padded={style != null && CLASS_ICON_ART_FILL[style] < 1}
     />
   );
 }

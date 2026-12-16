@@ -122,7 +122,10 @@ export function ArchivesPage({
 
       <div className={tabBar.bar} data-dense>
         <nav className={tabBar.group} aria-label={t('tabs.brackets')}>
-          {archiveBrackets(seasonId).map((b) => {
+          {archiveBrackets(
+            list.find((s) => s.seasonId === seasonId)!,
+            region,
+          ).map((b) => {
             const bArt = iconUrl(`pvp/brackets/${b}`);
             return (
               <Link

@@ -430,7 +430,7 @@ function Cell({
     case 'place':
       return (
         <td className={styles.place}>
-          {rankOfLadderRow(entry).id === 'rank-one' ? (
+          {rankOfLadderRow(entry, entry.bracket).id === 'rank-one' ? (
             <RankOnePlace place={place} />
           ) : (
             number(place)
@@ -450,7 +450,7 @@ function Cell({
     case 'rating':
       return (
         // In its rank's colour (pvpRank.ts): Duelist blue, Elite purple, Rank 1 orange…
-        <td className={styles.rating} data-rank={rankOfLadderRow(entry).id}>
+        <td className={styles.rating} data-rank={rankOfLadderRow(entry, entry.bracket).id}>
           {size === 'large' && !archived && <Trend entry={entry} />}
           {number(entry.rating)}
         </td>

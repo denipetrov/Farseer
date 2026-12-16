@@ -4,6 +4,7 @@ import {
   mplusLeaderboardQuery,
   type MplusDungeon,
   type MplusLeaderboardEntry,
+  type MplusScoreColor,
   type MplusSeason,
   type PveBoard,
 } from '@/api/pve';
@@ -115,10 +116,6 @@ export function MplusLeaderboard({
   // One player's characters light up together on hover (linkedRows.ts)
   const shared = sharedAccounts(entries ?? []);
   const linked = useLinkedRows();
-  // The season's best score anywhere (World #1 of the season shown): the score colours' top, so
-  // they move with the season (mplusScoreColor.ts). The same query as the character page's.
-  const top = useQuery(mplusLeaderboardQuery({ season: archive, pageSize: 1 })).data?.entries[0]
-    ?.mythicScore;
   const lastPage = board.data ? lastReachablePage(board.data.totalPages, pageSize) : null;
   const offset = (page - 1) * pageSize;
 
@@ -202,7 +199,7 @@ export function MplusLeaderboard({
                         account={accountKey(entry, shared)}
                         place={offset + i + 1}
                         dungeons={dungeons}
-                        top={top}
+                        colors={season?.scoreColors}
                         season={season}
                         compact={!large}
                         archived={!!archive}
@@ -235,7 +232,7 @@ function Row({
   account,
   place,
   dungeons,
-  top,
+  colors,
   season,
   compact,
   archived,
@@ -253,8 +250,8 @@ function Row({
   season: MplusSeason | undefined;
   /** A home widget's row: no realm, no dungeon tiles */
   compact: boolean;
-  /** The season's best score (World #1): the colour scale's top */
-  top: number | undefined;
+  /** The season's score colours */
+  colors: readonly MplusScoreColor[] | null | undefined;
 }) {
   const { t, locale } = useI18n();
   const { assetStyle: style } = usePreferences().preferences;
@@ -330,7 +327,7 @@ function Row({
       {/* In its colour on the season's scale (--score-color: from the data) */}
       <td
         className={styles.score}
-        style={{ '--score-color': scoreColor(entry.mythicScore, top) } as CSSProperties}
+        style={{ '--score-color': scoreColor(entry.mythicScore, colors) } as CSSProperties}
       >
         {!archived && <Trend score={entry.mythicScore} previous={entry.previousMythicScore} />}
         <span className={styles.scoreValue}>

@@ -13,8 +13,10 @@
  *
  * Every Soulseeker answer that names a race also carries Blizzard's id (`raceId`).
  *
- * Ids are complete as of Midnight Season 2 (checked against Rankwarden's data on
- * 2026-11-17). Faction-specific variants share one race: Pandaren 24/25/26,
+ * The ids and factions are Soulseeker's (`/races`, Blizzard's, read before the first page
+ * renders; `gameData.ts`), laid over the built-in list below, which also names each race's
+ * art: a race Blizzard adds, or a new id for one (a faction's own), needs no deploy (its
+ * portraits and crest do). Faction-specific variants share one race: Pandaren 24/25/26,
  * Dracthyr 52/70, Earthen 84/85, Haranir 86/91. Never read the faction from
  * these ids: Raider.io's Mythic+ data sends 24 for both sides, and 52, 84 and 86
  * for both too (checked 2026-11-19). The API sends the faction itself.
@@ -25,33 +27,8 @@ import type { Faction } from '@/styles/palette';
 
 export type Gender = 'male' | 'female';
 
-export type RaceSlug =
-  | 'human'
-  | 'orc'
-  | 'dwarf'
-  | 'nightelf'
-  | 'undead'
-  | 'tauren'
-  | 'gnome'
-  | 'troll'
-  | 'goblin'
-  | 'bloodelf'
-  | 'draenei'
-  | 'worgen'
-  | 'pandaren'
-  | 'nightborne'
-  | 'highmountain'
-  | 'voidelf'
-  | 'lightforged'
-  | 'zandalaritroll'
-  | 'kultiranhuman'
-  | 'darkirondwarf'
-  | 'vulpera'
-  | 'maghar'
-  | 'mechagnome'
-  | 'dracthyr'
-  | 'earthen'
-  | 'haranir';
+/** The art's name for a race (`nightelf`); a race added since: its name, letters only */
+export type RaceSlug = string;
 
 export interface Race {
   slug: RaceSlug;
@@ -70,7 +47,8 @@ export interface Race {
   crestName?: string;
 }
 
-export const RACES: readonly Race[] = [
+/** The races known before Soulseeker's list arrives, with their art's names */
+const SEED: readonly Race[] = [
   { slug: 'human', name: 'Human', ids: [1], faction: 'alliance' },
   { slug: 'orc', name: 'Orc', ids: [2], faction: 'horde' },
   { slug: 'dwarf', name: 'Dwarf', ids: [3], faction: 'alliance' },
@@ -114,13 +92,57 @@ export const RACES: readonly Race[] = [
 /** Letters only, lowercase: "Mag'har Orc" → "magharorc" */
 const fold = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
 
+let races: readonly Race[] = SEED;
 const byId = new Map<number, Race>();
 const byName = new Map<string, Race>();
-for (const race of RACES) {
-  race.ids.forEach((id) => byId.set(id, race));
-  byName.set(fold(race.name), race);
-  byName.set(race.slug, race);
+
+/** A race as Soulseeker lists it: one entry per id */
+export interface RaceRecord {
+  id: number;
+  /** English */
+  name: string;
+  faction: 'alliance' | 'horde' | 'neutral';
 }
+
+/**
+ * Puts Soulseeker's races in use over the built-in list. Each id joins the race of the same
+ * id or English name (its art), else starts a race of its own (no art yet). A race's
+ * faction is the one its ids share, none when both factions play it.
+ */
+export function setRaceTable(list: readonly RaceRecord[]): void {
+  const fromSeed = (r: Race): Race => ({ ...r, ids: [...r.ids] });
+  const merged = SEED.map(fromSeed);
+  const find = (rec: RaceRecord) =>
+    merged.find((r) => r.ids.includes(rec.id)) ??
+    merged.find((r) => fold(r.name) === fold(rec.name) || r.slug === fold(rec.name));
+  const sides = new Map<Race, Set<string>>();
+  for (const rec of list) {
+    let race = find(rec);
+    if (!race) {
+      race = { slug: fold(rec.name), name: rec.name, ids: [] };
+      merged.push(race);
+    }
+    if (!race.ids.includes(rec.id)) (race.ids as number[]).push(rec.id);
+    if (rec.faction !== 'neutral') sides.set(race, (sides.get(race) ?? new Set()).add(rec.faction));
+  }
+  for (const [race, set] of sides) {
+    const only = set.size === 1 ? ([...set][0] as Faction) : undefined;
+    if (only) race.faction = only;
+    else delete race.faction;
+  }
+  races = merged;
+  byId.clear();
+  byName.clear();
+  for (const race of races) {
+    race.ids.forEach((id) => byId.set(id, race));
+    byName.set(fold(race.name), race);
+    byName.set(race.slug, race);
+  }
+}
+setRaceTable([]);
+
+/** Every race */
+export const allRaces = (): readonly Race[] => races;
 
 /** Every shape the API uses for a race. */
 export type RaceInput =

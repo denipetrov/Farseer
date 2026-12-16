@@ -10,8 +10,9 @@
  *       token another tab already stored instead of refreshing again.
  * - Tokens are persisted, so a reload does not spend a new anonymous grant
  *   (Soulseeker allows 10 issuances per IP per minute).
- * - A dead session (refresh answers 400 invalid_grant) falls back to a new
- *   anonymous grant.
+ * - A refresh answering 400 invalid_grant first looks for tokens another tab stored
+ *   meanwhile (it used the same refresh token first: one use each); without them the
+ *   session is dead and falls back to a new anonymous grant.
  * - Battle.net login (SKILLS.md, auth rule 8) swaps an authorization code for a
  *   user's tokens (`exchangeCode`), and logout revokes them (`logout`). Both
  *   take the same lock as a renewal, so they never race one.
@@ -187,6 +188,14 @@ export function createTokenManager(options: TokenManagerOptions): TokenManager {
         // 400 invalid_grant: the session is gone (expired, revoked, or the token
         // was reused). Anything else (network, 429, 5xx) is passed on as is.
         if (!(err instanceof ApiError && err.status === 400)) throw err;
+        // A refresh token is good for one use (Soulseeker 4710625, 2026-12-16): another tab
+        // may have just used this one (no Web Locks, or a race). Its new tokens are then in
+        // storage: keep the session with them rather than drop to anonymous (a logout).
+        const stored = storage ? load() : null;
+        if (stored && isFresh(stored) && stored.refreshToken !== latest.refreshToken) {
+          current = stored;
+          return stored;
+        }
         save(null);
       }
     }

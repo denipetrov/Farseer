@@ -244,6 +244,8 @@ export interface PvpSeasonRegion {
   /** The cutoffs are final: the season is archived there */
   final: boolean;
   rewardsFetchedAt: string | null;
+  /** The ladder families with rated characters in this region (Soulseeker 5725779) */
+  brackets: PvpBracket[];
   /** The ladders with one cutoff for everyone; 2v2 has no title, Shuffle and Blitz are per spec */
   cutoffs: { '3v3': PvpCutoff | null; rbg: PvpCutoff | null };
 }
@@ -256,6 +258,11 @@ export interface PvpSeason {
   name: string | null;
   /** Live in at least one region */
   current: boolean;
+  /**
+   * The ladder families with rated characters in any region (`2v2`, `3v3`, `rbg`, `shuffle`,
+   * `blitz`; Soulseeker 5725779): live ladders for a running season, archived ones after
+   */
+  brackets: PvpBracket[];
   regions: Partial<Record<'us' | 'eu' | 'kr' | 'tw', PvpSeasonRegion>>;
 }
 

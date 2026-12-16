@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PvpSeason } from '@/api/pvp';
+import type { PvpSeason, PvpSeasonRegion } from '@/api/pvp';
 import { ladderReward, seasonDates, seasonLabel, seasonReward, seasonShortName } from './pvpSeason';
 
 const glad = (rating: number) => ({
@@ -17,12 +17,13 @@ const hero = (rating: number) => ({
     horde: { rating, title: 'Hero of the Horde: Midnight Season 2', achievementId: 3 },
   },
 });
-const run = (startsAt: string | null, endsAt: string | null, g: number) => ({
+const run = (startsAt: string | null, endsAt: string | null, g: number): PvpSeasonRegion => ({
   startsAt,
   endsAt,
   current: !endsAt,
   final: !!endsAt,
   rewardsFetchedAt: null,
+  brackets: ['2v2', '3v3', 'rbg', 'shuffle', 'blitz'],
   cutoffs: { '3v3': glad(g), rbg: hero(g - 400) },
 });
 
@@ -30,6 +31,7 @@ const live: PvpSeason = {
   seasonId: 42,
   name: 'Player vs. Player (Midnight Season 2)',
   current: true,
+  brackets: ['2v2', '3v3', 'rbg', 'shuffle', 'blitz'],
   regions: {
     us: run('2026-08-18T15:00:00.000Z', null, 2858),
     eu: run('2026-08-19T04:00:00.000Z', null, 2900),
@@ -39,6 +41,7 @@ const past: PvpSeason = {
   seasonId: 41,
   name: null,
   current: false,
+  brackets: ['2v2', '3v3', 'rbg', 'shuffle', 'blitz'],
   regions: {
     us: run('2026-03-17T15:00:00.000Z', '2026-08-11T05:00:00.000Z', 3154),
     eu: run('2026-03-18T04:00:00.000Z', '2026-08-11T20:00:00.000Z', 3100),

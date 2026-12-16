@@ -7,7 +7,7 @@ import {
   styledAssetUrl,
 } from '@/lib/assets/assets';
 import {
-  RACES,
+  allRaces,
   raceCrestUrl,
   raceIconFileName,
   raceIconUrl,
@@ -36,7 +36,7 @@ const KNOWN_EXTRA = new Set([
 
 /** Every portrait file a race needs in one style: one per gender, and per faction for a race both factions play. */
 const fileNames = (slug: string, style: 'modern' | 'classic') => {
-  const race = RACES.find((r) => r.slug === slug)!;
+  const race = allRaces().find((r) => r.slug === slug)!;
   const factions = race.faction ? [race.faction] : (['alliance', 'horde'] as const);
   return GENDERS.flatMap((g) => factions.map((f) => raceIconFileName(race, style, g, f)));
 };
@@ -117,12 +117,12 @@ describe('resolveGender', () => {
 
 describe('race icons', () => {
   it.each(ASSET_STYLES)('every race and gender has a %s icon (or is a known gap)', (style) => {
-    const missing = RACES.flatMap((r) =>
-      fileNames(r.slug, style).map((name) => `${style}/${name}`),
-    ).filter((key) => {
-      const [, name] = key.split('/');
-      return !hasStyledAsset('races', style, name!) && !KNOWN_MISSING.has(key);
-    });
+    const missing = allRaces()
+      .flatMap((r) => fileNames(r.slug, style).map((name) => `${style}/${name}`))
+      .filter((key) => {
+        const [, name] = key.split('/');
+        return !hasStyledAsset('races', style, name!) && !KNOWN_MISSING.has(key);
+      });
     expect(missing).toEqual([]);
   });
 
@@ -134,7 +134,7 @@ describe('race icons', () => {
   });
 
   it.each(ASSET_STYLES)('every %s file belongs to a race (no misspelt names)', (style) => {
-    const expected = new Set(RACES.flatMap((r) => fileNames(r.slug, style)));
+    const expected = new Set(allRaces().flatMap((r) => fileNames(r.slug, style)));
     const orphans = styledAssetNames('races', style).filter(
       (name) => !expected.has(name) && !KNOWN_EXTRA.has(`${style}/${name}`),
     );
@@ -206,12 +206,13 @@ describe('race icons', () => {
 describe('race crests', () => {
   const FACTIONS = ['alliance', 'horde'] as const;
   const crestFile = (slug: string) => {
-    const r = RACES.find((x) => x.slug === slug)!;
+    const r = allRaces().find((x) => x.slug === slug)!;
     return `${r.crestName ?? r.slug}-crest`;
   };
 
   it.each(FACTIONS)('every race %s can play has a crest in that folder', (faction) => {
-    const missing = RACES.filter((r) => !r.faction || r.faction === faction)
+    const missing = allRaces()
+      .filter((r) => !r.faction || r.faction === faction)
       .map((r) => crestFile(r.slug))
       .filter((file) => !iconNames(`races/crests/${faction}`).includes(file));
     expect(missing).toEqual([]);
@@ -219,7 +220,9 @@ describe('race crests', () => {
 
   it.each(FACTIONS)('every %s crest belongs to a race of that faction', (faction) => {
     const expected = new Set(
-      RACES.filter((r) => !r.faction || r.faction === faction).map((r) => crestFile(r.slug)),
+      allRaces()
+        .filter((r) => !r.faction || r.faction === faction)
+        .map((r) => crestFile(r.slug)),
     );
     expect(iconNames(`races/crests/${faction}`).filter((n) => !expected.has(n))).toEqual([]);
   });

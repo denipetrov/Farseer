@@ -211,6 +211,20 @@ describe('token manager', () => {
     expect(server.calls).toEqual(['anonymous', 'refresh:rt-1']);
   });
 
+  it('keeps the session when another tab used the refresh token first (no Web Locks)', async () => {
+    const tabA = make();
+    const tabB = make();
+    await tabA.getAccessToken();
+    await tabB.getAccessToken();
+
+    clock += 600_000; // both expired; both renew at once with rt-1, no lock between them
+    const [a, b] = await Promise.all([tabA.getAccessToken(), tabB.getAccessToken()]);
+
+    expect(a).toBe('at-2');
+    expect(b).toBe('at-2'); // B's rt-1 was spent: it adopts A's stored tokens, no logout
+    expect(server.calls).toEqual(['anonymous', 'refresh:rt-1', 'refresh:rt-1']);
+  });
+
   it('clear() forgets the session', async () => {
     const auth = make();
     await auth.getAccessToken();

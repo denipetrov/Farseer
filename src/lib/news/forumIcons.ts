@@ -3,7 +3,7 @@
  * icons mapped to the forums: a class's forum its class, PvP's the PvP art, and so on). A
  * forum not listed takes its group's icon; one with neither, the News glyph.
  */
-import { FORUM_CATEGORY_BY_ID } from '@/data/forum-categories';
+import { forumCategoryById } from './forumCategories';
 import type { ClassSlug } from '@/lib/wow/classes';
 
 export type ForumIcon =
@@ -31,7 +31,7 @@ const MIDNIGHT = logo('expansions/midnight');
 const FOREVER = logo('expansions/forever');
 const CLASSIC = logo('expansions/vanilla');
 
-/** By forum id (`src/data/forum-categories.ts`); groups cover their forums */
+/** By forum id (`/news/categories`); groups cover their forums */
 const ICONS: Record<number, ForumIcon> = {
   // Classes
   175: cls('deathknight'),
@@ -78,6 +78,6 @@ const NEWS = glyph('nav/news');
 export function forumIcon(id: number): ForumIcon {
   const own = ICONS[id];
   if (own) return own;
-  const parent = FORUM_CATEGORY_BY_ID.get(id)?.parentId;
+  const parent = forumCategoryById(id)?.parentId;
   return (parent != null && ICONS[parent]) || NEWS;
 }

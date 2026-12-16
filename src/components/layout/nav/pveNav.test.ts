@@ -9,6 +9,9 @@ const raid = (slug: string, expansionId: number, bosses: string[]): Raid => ({
   name: slug,
   shortName: null,
   expansionId,
+  current: false,
+  rerelease: false,
+  originalSlug: null,
   icon: slug === 'old' ? null : `icon_${slug}`,
   starts: {},
   ends: {},
@@ -27,6 +30,7 @@ const build = (raids: Parameters<typeof pveNav>[0]['raids']) =>
     site: { game: 'retail', locale: 'en' },
     name: (_kind, _key, fallback) => fallback,
     names: undefined,
+    expansionName: (id) => `expansion ${id}`,
     raids,
   });
 

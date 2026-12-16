@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { iconNames } from '@/lib/assets/assets';
 import { palette } from '@/styles/palette';
 import {
@@ -9,6 +9,8 @@ import {
   rankOfHistoryEntry,
   type PvpHistoryInput,
   rankOfLadderRow,
+  setPvpTiers,
+  type PvpTierBand,
 } from './pvpRank';
 
 const SEASON = 42;
@@ -158,5 +160,44 @@ describe('leaderboard row rank', () => {
     const colors = PVP_RANKS.map((r) => palette.rank[key(r.id) as keyof typeof palette.rank]);
     for (const c of colors) expect(c).toMatch(/^#[0-9a-f]{6}$/);
     expect(new Set(colors).size).toBe(PVP_RANKS.length);
+  });
+});
+
+describe("rankForRating: Blizzard's bands (/pvp/tiers)", () => {
+  // As Blizzard lists them, lowest first, each band overlapping the next by 25
+  const tiers = (top: number): PvpTierBand[] => [
+    { name: 'Unranked', minRating: 0, maxRating: 1000 },
+    { name: 'Combatant I', minRating: 975, maxRating: 1200 },
+    { name: 'Combatant II', minRating: 1175, maxRating: 1400 },
+    { name: 'Challenger I', minRating: 1375, maxRating: 1600 },
+    { name: 'Challenger II', minRating: 1575, maxRating: 1800 },
+    { name: 'Rival I', minRating: 1775, maxRating: 1950 },
+    { name: 'Rival II', minRating: 1925, maxRating: 2100 },
+    { name: 'Duelist', minRating: 2075, maxRating: top },
+    { name: 'Elite', minRating: top - 25, maxRating: null },
+  ];
+  afterEach(() => setPvpTiers({}));
+
+  it('starts a rank where the tier below it ends, I and II as one', () => {
+    setPvpTiers({ '3v3': tiers(2300) });
+    expect(rankForRating({ rating: 999 }).id).toBe('unranked');
+    expect(rankForRating({ rating: 1000 }).id).toBe('combatant');
+    expect(rankForRating({ rating: 1399 }).id).toBe('combatant');
+    expect(rankForRating({ rating: 1400 }).id).toBe('challenger');
+    expect(rankForRating({ rating: 2299 }).id).toBe('duelist');
+    expect(rankForRating({ rating: 2300 }).id).toBe('elite');
+  });
+
+  it("reads each ladder by its family's bands, 3v3's for the rest", () => {
+    setPvpTiers({ '3v3': tiers(2300), shuffle: tiers(2400) });
+    expect(rankForRating({ rating: 2350, bracket: 'shuffle-monk-mistweaver' }).id).toBe('duelist');
+    expect(rankForRating({ rating: 2350, bracket: '3v3' }).id).toBe('elite');
+    expect(rankForRating({ rating: 2350, bracket: 'blitz-mage-fire' }).id).toBe('elite');
+    expect(rankOfLadderRow({ rating: 2350 }, 'shuffle').id).toBe('duelist');
+  });
+
+  it("keeps the built-in bands for a family whose names it can't read", () => {
+    setPvpTiers({ '3v3': [...tiers(2500), { name: 'Mythic', minRating: 3000, maxRating: null }] });
+    expect(rankForRating({ rating: 2300 }).id).toBe('elite');
   });
 });

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { SPECS } from '@/lib/wow/specs';
+import { allSpecs } from '@/lib/wow/specs';
 import { TIER_ROLES, specInRole } from './tierRoles';
 
 const count = (role: (typeof TIER_ROLES)[number]) =>
-  SPECS.filter((sp) => specInRole({ class: sp.classSlug, spec: sp.slug }, role)).length;
+  allSpecs().filter((sp) => specInRole({ class: sp.classSlug, spec: sp.slug }, role)).length;
 
 describe('tier list role filter', () => {
   it('splits the specs: tanks, healers, and damage into melee and ranged', () => {
-    expect(count('all')).toBe(SPECS.length);
-    expect(count('tank') + count('healer') + count('dps')).toBe(SPECS.length);
+    expect(count('all')).toBe(allSpecs().length);
+    expect(count('tank') + count('healer') + count('dps')).toBe(allSpecs().length);
     expect(count('melee') + count('ranged')).toBe(count('dps'));
   });
 

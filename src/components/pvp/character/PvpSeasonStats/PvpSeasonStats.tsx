@@ -111,6 +111,7 @@ function Row({
     history: ladderHistory(data.pvpHistory, b.bracket),
     seasonId: data.seasonId,
     rankOneCutoff: cutoff,
+    bracket: b.bracket,
   });
   const inRankOne = rank.id === 'rank-one';
   const record = bracketRecord(b);
@@ -175,7 +176,7 @@ function Row({
         {highest != null && (
           <div>
             <dt>{t('pvpChar.highest')}</dt>
-            <dd data-rank={rankForRating({ rating: highest }).id}>{highest}</dd>
+            <dd data-rank={rankForRating({ rating: highest, bracket: b.bracket }).id}>{highest}</dd>
           </div>
         )}
       </dl>

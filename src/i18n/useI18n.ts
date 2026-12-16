@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
 import { useMemo } from 'react';
+import { expansionsQuery } from '@/api/gameData';
 import { gameNamesQuery, type GameNamesResponse } from '@/api/gameNames';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { DEFAULT_LOCALE, localeBySlug, resolveLocaleSlug, type Locale } from './locales';
@@ -20,7 +21,15 @@ export interface I18n {
   /** Game names from `/i18n/names`, by id or slug; English until they arrive */
   name: GameName;
   names: GameNamesResponse | undefined;
+  /**
+   * An expansion's name by `expansionId` (Soulseeker's `/expansions`, Blizzard's, loaded with
+   * the language's text): `#11` when it is unknown or the list failed
+   */
+  expansionName: ExpansionName;
 }
+
+/** An expansion's name by its id (0 Classic … 11 Midnight) */
+export type ExpansionName = (id: number) => string;
 
 /**
  * The current language, its text and its game names.
@@ -41,6 +50,7 @@ export function useI18n(): I18n {
   const locale = localeBySlug(slug);
 
   const { data: names } = useQuery(gameNamesQuery(locale.code));
+  const { data: expansions } = useQuery(expansionsQuery(locale.code));
 
   return useMemo<I18n>(
     () => ({
@@ -48,7 +58,8 @@ export function useI18n(): I18n {
       t: translator(locale.slug),
       names,
       name: (kind, key, fallback) => (key != null && names?.[kind][String(key)]) || fallback,
+      expansionName: (id) => expansions?.expansions.find((x) => x.id === id)?.name ?? `#${id}`,
     }),
-    [locale, names],
+    [locale, names, expansions],
   );
 }

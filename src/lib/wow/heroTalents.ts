@@ -8,8 +8,11 @@
  *
  * The id is preferred (Blizzard's, which Raider.io shares; names are localised on
  * /pvp/character with a locale). Names are matched loosely ("San'layn" = "sanlayn").
- * Every tree name is unique across classes. Ids checked against Rankwarden's
- * characters, 2026-11-19.
+ * Every tree name is unique across classes.
+ *
+ * The trees, and which spec takes which, are Soulseeker's only (`/classes-and-specs`,
+ * Blizzard's, read before the first page renders; `gameData.ts`): a tree Blizzard adds or
+ * moves needs no deploy (its icon does). Until they arrive no tree is known.
  *
  * Icons have one look: icons/hero-talents/<class-folder>/<tree-file>.png, where
  * the file is the name in kebab case without apostrophes ("san-layn" → "sanlayn").
@@ -25,57 +28,71 @@ export interface HeroTree {
   classSlug: ClassSlug;
 }
 
-const t = (id: number, name: string, classSlug: ClassSlug): HeroTree => ({ id, name, classSlug });
-
-export const HERO_TREES: readonly HeroTree[] = [
-  t(18, 'Voidweaver', 'priest'),
-  t(19, 'Archon', 'priest'),
-  t(20, 'Oracle', 'priest'),
-  t(21, 'Druid of the Claw', 'druid'),
-  t(22, 'Wildstalker', 'druid'),
-  t(23, 'Keeper of the Grove', 'druid'),
-  t(24, "Elune's Chosen", 'druid'),
-  t(31, "San'layn", 'deathknight'),
-  t(32, 'Rider of the Apocalypse', 'deathknight'),
-  t(33, 'Deathbringer', 'deathknight'),
-  t(34, 'Fel-Scarred', 'demonhunter'),
-  t(35, 'Aldrachi Reaver', 'demonhunter'),
-  t(124, 'Annihilator', 'demonhunter'),
-  t(126, 'Void-Scarred', 'demonhunter'),
-  t(36, 'Scalecommander', 'evoker'),
-  t(37, 'Flameshaper', 'evoker'),
-  t(38, 'Chronowarden', 'evoker'),
-  t(39, 'Sunfury', 'mage'),
-  t(40, 'Spellslinger', 'mage'),
-  t(41, 'Frostfire', 'mage'),
-  t(42, 'Sentinel', 'hunter'),
-  t(43, 'Pack Leader', 'hunter'),
-  t(44, 'Dark Ranger', 'hunter'),
-  t(48, 'Templar', 'paladin'),
-  t(49, 'Lightsmith', 'paladin'),
-  t(50, 'Herald of the Sun', 'paladin'),
-  t(51, 'Trickster', 'rogue'),
-  t(52, 'Fatebound', 'rogue'),
-  t(53, 'Deathstalker', 'rogue'),
-  t(54, 'Totemic', 'shaman'),
-  t(55, 'Stormbringer', 'shaman'),
-  t(56, 'Farseer', 'shaman'),
-  t(57, 'Soul Harvester', 'warlock'),
-  t(58, 'Hellcaller', 'warlock'),
-  t(59, 'Diabolist', 'warlock'),
-  t(60, 'Slayer', 'warrior'),
-  t(61, 'Mountain Thane', 'warrior'),
-  t(62, 'Colossus', 'warrior'),
-  t(64, 'Conduit of the Celestials', 'monk'),
-  t(65, 'Shado-Pan', 'monk'),
-  t(66, 'Master of Harmony', 'monk'),
-];
-
 /** Letters only, lowercase: "San'layn" → "sanlayn" */
 const fold = (v: string) => v.toLowerCase().replace(/[^a-z]/g, '');
 
-const byId = new Map(HERO_TREES.map((h) => [h.id, h]));
-const byName = new Map(HERO_TREES.map((h) => [fold(h.name), h]));
+let trees: readonly HeroTree[] = [];
+const byId = new Map<number, HeroTree>();
+const byName = new Map<string, HeroTree>();
+/** `<class>/<spec>` slugs → the spec's tree ids */
+const bySpec = new Map<string, readonly number[]>();
+
+/** Blizzard's placeholder trees ("Blue [DNT]": do not translate), never a player's */
+const PLACEHOLDER = /\[DNT\]/i;
+
+/**
+ * Puts Soulseeker's trees in use: each spec's (`/classes-and-specs`), by class.
+ *
+ * Soulseeker passes Blizzard's spec records on as they are (2026-12-16), which list more
+ * than a player can take: four placeholder druid trees (`Yellow [DNT]` …, left out) and the
+ * shaman's three trees twice more under new ids (70–75). A class's trees of one name are
+ * one tree, its lowest id (the one characters carry, 54–56); the others resolve to it.
+ */
+export function setHeroTreeTable(
+  specs: readonly { classSlug: ClassSlug; slug: string; heroTalents: readonly HeroTreeRef[] }[],
+): void {
+  const canonical = new Map<string, HeroTree>();
+  const aliases = new Map<number, string>();
+  for (const sp of specs) {
+    for (const h of sp.heroTalents) {
+      if (PLACEHOLDER.test(h.name)) continue;
+      const key = `${sp.classSlug}/${fold(h.name)}`;
+      aliases.set(h.id, key);
+      const had = canonical.get(key);
+      if (!had || h.id < had.id)
+        canonical.set(key, { id: h.id, name: h.name, classSlug: sp.classSlug });
+    }
+  }
+  bySpec.clear();
+  for (const sp of specs) {
+    const ids = sp.heroTalents.flatMap((h) => {
+      const key = aliases.get(h.id);
+      return key ? [canonical.get(key)!.id] : [];
+    });
+    bySpec.set(`${sp.classSlug}/${sp.slug}`, [...new Set(ids)]);
+  }
+  trees = [...canonical.values()].sort((a, b) => a.id - b.id);
+  byId.clear();
+  byName.clear();
+  for (const h of trees) byName.set(fold(h.name), h);
+  for (const [id, key] of aliases) byId.set(id, canonical.get(key)!);
+}
+
+/** A tree as Soulseeker lists it under a spec */
+export interface HeroTreeRef {
+  id: number;
+  name: string;
+}
+
+/** Every hero talent tree, by id */
+export const allHeroTrees = (): readonly HeroTree[] => trees;
+
+/**
+ * The trees a spec can take (`mage`, `fire` → their ids), so a tree nobody picked still
+ * shows at 0 (the hero talents page; the user, 2026-11-27). Empty when unknown.
+ */
+export const specHeroTrees = (classSlug: string, specSlug: string): readonly number[] =>
+  bySpec.get(`${classSlug}/${specSlug}`) ?? [];
 
 /** Every shape the API uses for a hero talent tree. */
 export type HeroTreeInput =
@@ -110,51 +127,3 @@ export function heroTreeIconUrl(input: HeroTreeInput): string | undefined {
     ? iconUrl(`hero-talents/${classFolder(classOfHeroTree(h))}/${heroTreeFile(h)}`)
     : undefined;
 }
-
-/**
- * The two hero talent trees each spec can take (`<class>/<spec>` slugs → tree ids), so a
- * tree nobody picked still shows at 0 (the hero talents page; the user, 2026-11-27). From
- * the game's tree list, checked against Rankwarden's data on every bracket (2026-11-27).
- */
-export const SPEC_HERO_TREES: Readonly<Record<string, readonly [number, number]>> = {
-  'deathknight/blood': [31, 33],
-  'deathknight/frost': [33, 32],
-  'deathknight/unholy': [31, 32],
-  'demonhunter/havoc': [35, 34],
-  'demonhunter/vengeance': [124, 35],
-  'demonhunter/devourer': [126, 124],
-  'druid/balance': [23, 24],
-  'druid/feral': [22, 21],
-  'druid/guardian': [24, 21],
-  'druid/restoration': [23, 22],
-  'evoker/augmentation': [36, 38],
-  'evoker/devastation': [36, 37],
-  'evoker/preservation': [37, 38],
-  'hunter/beastmastery': [43, 44],
-  'hunter/marksmanship': [42, 44],
-  'hunter/survival': [42, 43],
-  'mage/arcane': [39, 40],
-  'mage/fire': [39, 41],
-  'mage/frost': [40, 41],
-  'monk/brewmaster': [65, 66],
-  'monk/mistweaver': [64, 66],
-  'monk/windwalker': [65, 64],
-  'paladin/holy': [50, 49],
-  'paladin/protection': [49, 48],
-  'paladin/retribution': [48, 50],
-  'priest/discipline': [18, 20],
-  'priest/holy': [19, 20],
-  'priest/shadow': [18, 19],
-  'rogue/assassination': [53, 52],
-  'rogue/outlaw': [51, 52],
-  'rogue/subtlety': [51, 53],
-  'shaman/elemental': [55, 56],
-  'shaman/enhancement': [55, 54],
-  'shaman/restoration': [56, 54],
-  'warlock/affliction': [57, 58],
-  'warlock/demonology': [59, 57],
-  'warlock/destruction': [59, 58],
-  'warrior/arms': [60, 62],
-  'warrior/fury': [60, 61],
-  'warrior/protection': [61, 62],
-};

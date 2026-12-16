@@ -45,6 +45,7 @@ export function SideNav() {
           site,
           name: i18n.name,
           names: i18n.names,
+          expansionName: i18n.expansionName,
           raids: { status: raids.status, data: raids.data?.raids },
         })
       : pvpNav(site, i18n.name);

@@ -27,7 +27,7 @@ import { iconUrl } from '@/lib/assets/assets';
 import {
   RAID_DIFFICULTIES,
   firstKills,
-  latestRaid,
+  currentRaid,
   type RaidDifficulty,
   type RaidRegion,
 } from '@/lib/pve/raids/raids';
@@ -37,8 +37,8 @@ import { realmLabel } from '@/lib/wow/regions';
 import styles from './RaidHallWidget.module.css';
 
 /**
- * The "RWF Tracker" (race to world first), the Hall of Fame as a widget on the PvE home (the user, 2026-11-29): the newest raid with
- * at least three bosses (`latestRaid`), a progress bar (bosses killed of all, 1/8 … 8/8), and
+ * The "RWF Tracker" (race to world first), the Hall of Fame as a widget on the PvE home (the user, 2026-11-29): the current raid
+ * (`currentRaid`: Soulseeker's `current`, the tier's main raid open now), a progress bar (bosses killed of all, 1/8 … 8/8), and
  * a column a boss: the first killer's logo, the boss, and the first three guilds to kill it
  * in their faction colours, in the World at the hardest difficulty with kills (Soulseeker
  * picks it), or the one chosen in its dropdown (the user, 2026-11-29). A boss opens
@@ -60,7 +60,7 @@ export function RaidHallWidget({
   const { t, names } = useI18n();
   const site = useSite();
   const catalogue = useQuery(raidsQuery());
-  const raid = given ?? (catalogue.data ? latestRaid(catalogue.data.raids) : undefined);
+  const raid = given ?? (catalogue.data ? currentRaid(catalogue.data.raids) : undefined);
   const selectId = useId();
   // The difficulty chosen in the dropdown; none: Soulseeker's pick, the hardest with kills
   const [chosen, setPicked] = useState<RaidDifficulty>();

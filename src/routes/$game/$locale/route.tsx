@@ -1,8 +1,10 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { expansionsQuery } from '@/api/gameData';
 import { gameNamesQuery } from '@/api/gameNames';
 import { DEFAULT_LOCALE, localeBySlug, resolveLocaleSlug } from '@/i18n/locales';
 import { loadMessages } from '@/i18n/messages';
+import { loadGameData } from '@/lib/wow/gameData';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 
 /**
@@ -12,17 +14,25 @@ import { usePreferences } from '@/preferences/PreferencesProvider';
  *   missing game or language, another spelling of a language, a game not open yet).
  * - Before rendering, the language's own text is loaded (no flash of English); its game
  *   names (`/i18n/names`) are fetched in the background, English until they arrive.
+ * - The game's lists (classes, specs, hero talent trees, races: Soulseeker's, Blizzard's) are
+ *   read once a visit before anything else, here in `beforeLoad`, ahead of the class and spec
+ *   addresses' checks (`loadGameData`); the expansions' names come with the language's text.
  * - The URL's language is remembered and set as `<html lang>`.
  */
 export const Route = createFileRoute('/$game/$locale')({
-  beforeLoad: ({ params }) => {
+  beforeLoad: async ({ params, context }) => {
     // The root route has made the address canonical already
     const slug = resolveLocaleSlug(params.locale) ?? DEFAULT_LOCALE.slug;
+    await loadGameData(context.queryClient);
     return { locale: localeBySlug(slug) };
   },
   loader: async ({ context }) => {
     void context.queryClient.prefetchQuery(gameNamesQuery(context.locale.code));
-    await loadMessages(context.locale.slug);
+    await Promise.all([
+      loadMessages(context.locale.slug),
+      // Names the menus' and filters' expansions: without them, their logos alone
+      context.queryClient.ensureQueryData(expansionsQuery(context.locale.code)).catch(() => null),
+    ]);
   },
   component: LocaleLayout,
 });

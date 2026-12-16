@@ -1,11 +1,11 @@
 import { SPECIALIZATIONS } from '@denipetrov/spirit-link/constants';
 import { describe, expect, it } from 'vitest';
 import { iconNames } from '@/lib/assets/assets';
-import { CLASSES, resolveClass } from './classes';
-import { SPECS, classFolder, resolveSpec, specIconUrl } from './specs';
+import { allClasses, resolveClass } from './classes';
+import { allSpecs, classFolder, resolveSpec, specIconUrl } from './specs';
 
 describe('resolveSpec', () => {
-  it.each(SPECS.map((sp) => [sp.classSlug, sp.slug, sp.id, sp.name] as const))(
+  it.each(allSpecs().map((sp) => [sp.classSlug, sp.slug, sp.id, sp.name] as const))(
     '%s %s (id %i)',
     (cls, slug, id, name) => {
       expect(resolveSpec(id)?.slug).toBe(slug); // Mythic+ specId
@@ -40,9 +40,10 @@ describe('resolveSpec', () => {
   });
 
   it('has 40 specs with unique ids, and every class has some', () => {
-    expect(SPECS).toHaveLength(40);
-    expect(new Set(SPECS.map((sp) => sp.id)).size).toBe(40);
-    for (const c of CLASSES) expect(SPECS.some((sp) => sp.classSlug === c.slug)).toBe(true);
+    expect(allSpecs()).toHaveLength(40);
+    expect(new Set(allSpecs().map((sp) => sp.id)).size).toBe(40);
+    for (const c of allClasses())
+      expect(allSpecs().some((sp) => sp.classSlug === c.slug)).toBe(true);
   });
 
   it("is spirit-link's list, with Soulseeker's slugs", () => {
@@ -59,9 +60,13 @@ describe('resolveSpec', () => {
 
 describe('spec icons', () => {
   it('every spec has its icon, and every file is a spec', () => {
-    for (const sp of SPECS) expect(specIconUrl(sp.id)).toBeDefined();
-    for (const c of CLASSES) {
-      const slugs = new Set(SPECS.filter((sp) => sp.classSlug === c.slug).map((sp) => sp.slug));
+    for (const sp of allSpecs()) expect(specIconUrl(sp.id)).toBeDefined();
+    for (const c of allClasses()) {
+      const slugs = new Set(
+        allSpecs()
+          .filter((sp) => sp.classSlug === c.slug)
+          .map((sp) => sp.slug),
+      );
       expect(iconNames(`specs/${classFolder(c)}`).filter((n) => !slugs.has(n))).toEqual([]);
     }
   });

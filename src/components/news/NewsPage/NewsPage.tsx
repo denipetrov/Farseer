@@ -14,7 +14,13 @@ import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { Pagination } from '@/components/ui/Pagination/Pagination';
 import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
 import { useI18n } from '@/i18n/useI18n';
-import { categoryOptions, newsTopics, type NewsSearch, type NewsTopic } from '@/lib/news/news';
+import {
+  categoryOptions,
+  newsCategory,
+  newsTopics,
+  type NewsSearch,
+  type NewsTopic,
+} from '@/lib/news/news';
 import styles from './NewsPage.module.css';
 
 /** The filter's "All forums": no category */
@@ -37,8 +43,11 @@ export function NewsPage({
 }) {
   const { t } = useI18n();
   const page = search.page ?? 1;
+  // A group or a forum the list lacks is no filter: all of them
+  const category =
+    search.category != null && newsCategory(search.category) ? search.category : undefined;
   const news = useQuery({
-    ...newsPostsQuery({ page, categoryId: search.category }),
+    ...newsPostsQuery({ page, categoryId: category }),
     placeholderData: keepPreviousData,
   });
   const topics = newsTopics(news.data?.posts ?? []);
@@ -82,7 +91,7 @@ export function NewsPage({
           <SeasonSelect
             label={t('news.forum')}
             options={[{ value: ALL_FORUMS, label: t('news.allCategories') }, ...categoryOptions()]}
-            value={search.category ?? ALL_FORUMS}
+            value={category ?? ALL_FORUMS}
             onChange={(v) => onSearch({ category: v === ALL_FORUMS ? undefined : v })}
           />
         </span>

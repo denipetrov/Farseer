@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PvpHeroTalents } from '@/api/pvp';
-import { HERO_TREES, SPEC_HERO_TREES, resolveHeroTree } from '@/lib/wow/heroTalents';
-import { SPECS } from '@/lib/wow/specs';
+import { resolveHeroTree, specHeroTrees } from '@/lib/wow/heroTalents';
+import { allSpecs } from '@/lib/wow/specs';
 import { heroTalentCards, validateHeroTalentStatsSearch } from './heroTalentStats';
 
 const spec = (s: string, characters: number, trees: [number, string, number][]) => ({
@@ -35,19 +35,14 @@ const DATA: PvpHeroTalents = {
   ],
 };
 
-describe('SPEC_HERO_TREES', () => {
+describe('specHeroTrees (Soulseeker’s, the fixture)', () => {
   it('gives every spec two trees of its own class', () => {
-    for (const sp of SPECS) {
-      const trees = SPEC_HERO_TREES[`${sp.classSlug}/${sp.slug}`];
+    for (const sp of allSpecs()) {
+      const trees = specHeroTrees(sp.classSlug, sp.slug);
       expect(trees, sp.slug).toHaveLength(2);
-      for (const id of trees!)
+      for (const id of trees)
         expect(resolveHeroTree(id)?.classSlug, `${sp.slug} ${id}`).toBe(sp.classSlug);
     }
-  });
-
-  it('uses every tree', () => {
-    const used = new Set(Object.values(SPEC_HERO_TREES).flat());
-    expect(HERO_TREES.filter((h) => !used.has(h.id)).map((h) => h.name)).toEqual([]);
   });
 });
 

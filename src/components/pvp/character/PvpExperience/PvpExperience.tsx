@@ -1,4 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+import { expansionsQuery } from '@/api/gameData';
 import type { PvpCharacter, PvpHistoryEntry } from '@/api/pvp';
+import { EXPANSION_ART } from '@/components/layout/nav/pveNav';
 import { Hint } from '@/components/ui/Hint/Hint';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
@@ -11,6 +14,7 @@ import {
   type ExperienceKey,
 } from '@/lib/pvp/pvpCharacter';
 import { iconUrl } from '@/lib/assets/assets';
+import { expansionIdOf } from '@/lib/wow/expansions';
 import { PVP_RANKS, pvpRankIconUrl, type PvpRankId } from '@/lib/pvp/pvpRank';
 import styles from './PvpExperience.module.css';
 
@@ -36,35 +40,6 @@ const EXPERIENCE_ART: Record<ExperienceKey, PvpRankId> = {
   combatant: 'combatant',
 };
 
-/** The English expansion names Blizzard's titles use, as the site's expansion keys */
-const EXPANSIONS: Record<string, number> = {
-  Legion: 6,
-  'Battle for Azeroth': 7,
-  Shadowlands: 8,
-  Dragonflight: 9,
-  'The War Within': 10,
-  Midnight: 11,
-};
-
-/**
- * Each expansion's logo (icons/expansions), by the English name Blizzard's titles give it
- * ("Warlords" in the Warlords of Draenor titles; older ones as named)
- */
-const EXPANSION_ART: Record<string, string> = {
-  Midnight: 'expansions/midnight',
-  'The War Within': 'expansions/tww',
-  Dragonflight: 'expansions/dragonflight',
-  Shadowlands: 'expansions/shadowlands',
-  'Battle for Azeroth': 'expansions/bfa',
-  Legion: 'expansions/legion',
-  Warlords: 'expansions/wod',
-  'Warlords of Draenor': 'expansions/wod',
-  'Mists of Pandaria': 'expansions/mop',
-  Cataclysm: 'expansions/cataclysm',
-  'Wrath of the Lich King': 'expansions/wotlk',
-  'The Burning Crusade': 'expansions/tbc',
-};
-
 /**
  * The character's PvP experience (the user's design, 2026-12-01: three parts in one section):
  * - Rank One titles, by ladder: the Rank 1 emblem with the season's number on it;
@@ -73,7 +48,9 @@ const EXPANSION_ART: Record<string, string> = {
  * Titles are achievements, so account-wide; each says when another character earned it.
  */
 export function PvpExperience({ data }: { data: PvpCharacter }) {
-  const { t } = useI18n();
+  const { t, expansionName } = useI18n();
+  // Blizzard's titles name the expansion in English: matched to its id on the English list
+  const english = useQuery(expansionsQuery('en_US')).data?.expansions;
   const history = data.pvpHistory;
   const titles = rankOneTitles(history);
   // In a comparison the section is shown even without titles, level with the other side's
@@ -132,44 +109,46 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
       {seasons.length > 0 && (
         <section className={styles.part} data-row="history">
           <SectionTitle icon="nav/archives">{t('pvpChar.seasonHistory')}</SectionTitle>
-          {seasons.map((x) => (
-            <div key={x.expansion ?? ''} className={styles.expansion}>
-              <h4 className={styles.expansionName}>
-                {x.expansion && EXPANSION_ART[x.expansion] && (
-                  <img src={iconUrl(EXPANSION_ART[x.expansion]!)} alt="" draggable={false} />
-                )}
-                {x.expansion
-                  ? EXPANSIONS[x.expansion] != null
-                    ? t(`expansion.${EXPANSIONS[x.expansion]}` as 'expansion.11')
-                    : x.expansion
-                  : t('pvpChar.otherSeasons')}
-              </h4>
-              <ul className={styles.seasons}>
-                {x.seasons.map((s) => {
-                  const art = pvpRankIconUrl(s.rank);
-                  return (
-                    <li key={s.seasonNumber} className={styles.season}>
-                      {art && <img src={art} alt="" draggable={false} />}
-                      <span className={styles.seasonText}>
-                        <span className={styles.muted}>
-                          {t('pvpChar.season', { number: s.seasonNumber ?? '' })}
+          {seasons.map((x) => {
+            const id = x.expansion ? expansionIdOf(english, x.expansion) : null;
+            const art = id != null && EXPANSION_ART[id] ? iconUrl(EXPANSION_ART[id]) : undefined;
+            return (
+              <div key={x.expansion ?? ''} className={styles.expansion}>
+                <h4 className={styles.expansionName}>
+                  {art && <img src={art} alt="" draggable={false} />}
+                  {x.expansion
+                    ? id != null
+                      ? expansionName(id)
+                      : x.expansion
+                    : t('pvpChar.otherSeasons')}
+                </h4>
+                <ul className={styles.seasons}>
+                  {x.seasons.map((s) => {
+                    const art = pvpRankIconUrl(s.rank);
+                    return (
+                      <li key={s.seasonNumber} className={styles.season}>
+                        {art && <img src={art} alt="" draggable={false} />}
+                        <span className={styles.seasonText}>
+                          <span className={styles.muted}>
+                            {t('pvpChar.season', { number: s.seasonNumber ?? '' })}
+                          </span>
+                          <strong data-rank={s.rank.id} title={s.best.name}>
+                            {t(`pvpTier.${s.best.tier}` as 'pvpTier.elite')}
+                          </strong>
                         </span>
-                        <strong data-rank={s.rank.id} title={s.best.name}>
-                          {t(`pvpTier.${s.best.tier}` as 'pvpTier.elite')}
-                        </strong>
-                      </span>
-                      {!s.best.earnedByThisCharacter && (
-                        // The note on hover, focus or a tap: a mark, not a line of text
-                        <Hint text={t('pvpChar.otherCharacter')} className={styles.info}>
-                          <span aria-hidden>i</span>
-                        </Hint>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+                        {!s.best.earnedByThisCharacter && (
+                          // The note on hover, focus or a tap: a mark, not a line of text
+                          <Hint text={t('pvpChar.otherCharacter')} className={styles.info}>
+                            <span aria-hidden>i</span>
+                          </Hint>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
         </section>
       )}
     </div>

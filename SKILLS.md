@@ -119,11 +119,10 @@ Facts that shape the UI (the full list is in docs/soulseeker.md):
     2026-12-15): a leaderboard's rows, no summary tiles. PvP, `PvpFavoritesTable` (icons,
     star, name and realm on one line; best rating per ladder; faction; last active); PvE, the
     title over `PveFavoritesTable` (the same, with the dungeon tiles and score) and the title
-    over `FavoriteGuilds`. **Guilds' raid**: the current one by its dates (`latestRaid`), not
-    Soulseeker's `raid` (its catalogue's newest: The Worldcore, opening 2027-02-23, while The
-    Venomous Abyss was on). When they differ, the standing is read from that raid's boards,
-    world and each favorite's region per difficulty (`lib/favorites/raidStandings.ts`, as
-    Soulseeker reads it). Starred ones not found are listed under each (`FavoritesMissing`)
+    over `FavoriteGuilds`. **Guilds' raid**: Soulseeker's `raid` and each guild's `progress`
+    as they are. Since Soulseeker bea793b (2026-12-16) its current raid is the one open now by
+    its dates; before, it was the catalogue's newest (The Worldcore, opening 2027-02-23) and
+    Farseer read the raid boards itself (removed). Starred ones not found are listed under each (`FavoritesMissing`)
     with their star, to be taken off.
 
 ---
@@ -144,6 +143,7 @@ src/api/
   pvp.ts                PvP seasons, leaderboard, bracket list
   pve.ts                PvE catalogue: GET /pve/raids, GET /pve/mplus-seasons
   gameNames.ts          GET /i18n/names
+  gameData.ts           GET /classes-and-specs, /races, /expansions (the game's lists, live)
 ```
 
 ### Adding an endpoint
@@ -179,7 +179,9 @@ These are tested in `tokenManager.test.ts` and `client.test.ts`. Keep them passi
 4. **On a 401**, `handleUnauthorized(rejectedToken)` returns the current token if it was
    already renewed; otherwise it renews. The client retries **once**. It never retries
    when `WWW-Authenticate` says `insufficient_scope`.
-5. **When a refresh answers `400 invalid_grant`**, the manager clears the tokens and makes
+5. **When a refresh answers `400 invalid_grant`**, the manager first re-reads storage: a
+   refresh token is good for one use (Soulseeker 4710625), so another tab may have just used
+   it, and its fresh tokens are adopted (no logout). Otherwise it clears the tokens and makes
    a new anonymous grant. Any other failure (network, 429, 5xx) is thrown and the refresh
    token is kept.
 6. **Tokens are persisted** in localStorage under `farseer:auth`, so a reload doesn't
@@ -310,6 +312,37 @@ Through CORS, the browser can read the `retry-after` and `www-authenticate` head
 englishFallback)` looks up classes, specs, races, hero talents, affixes and dungeons by
   the ids the API sends; until the answer arrives, and for anything Blizzard has no name
   for, our English name is used. Icon labels (class, spec, race, hero talent) use it.
+- **The game's lists are live** (Soulseeker e91aebd, 2026-12-16; `src/api/gameData.ts`,
+  `src/lib/wow/gameData.ts`): `/classes-and-specs` and `/races`, in English, are read once a
+  visit in the `$locale` route's **`beforeLoad`** (ahead of the class and spec addresses'
+  checks; at most 4 s, then the page renders on what is built in) and laid over the tables:
+  `setClassTable`, `setSpecTable`, `setHeroTreeTable`, `setRaceTable`. So a class, spec,
+  hero talent tree or race Blizzard adds, or a tree moved between specs, needs **no deploy**;
+  only its own art does. Until then a class or spec shows **Blizzard's icon** (`iconUrl` on
+  `/classes-and-specs`, Soulseeker 5725779: `classIconUrl`/`specIconUrl` fall back to it, own
+  art first; `<ClassIcon>` doesn't pad it) and a class gets **Soulseeker's `color`**:
+  `lib/wow/classColors.ts` writes one `<style id="live-class-colors">` with the same two rules
+  `tokens.css`/`gameColors.css` hold, only for classes palette.ts lacks (hex checked). Still no
+  inline colours.
+  - The same visit-once read also takes **`/pvp/tiers`** (rank bands, `setPvpTiers`) and
+    **`/news/categories`** (the forum list, `setForumCategories`).
+  - Read the tables through functions (`allClasses()`, `allSpecs()`, `allHeroTrees()`,
+    `allRaces()`, `classesAz()`, `specHeroTrees()`), never a constant copied at import.
+  - Classes and specs keep a seed (13 classes; spirit-link's 40 specs, also the only source
+    of melee/ranged). Races keep the built-in list for their art's names (`iconName`,
+    `crestName`); Soulseeker adds ids and sets factions. Hero trees have **no** built-in
+    list: Soulseeker's only.
+  - **Hero tree cleaning** (`setHeroTreeTable`): drops `[DNT]` placeholders and folds same-name
+    trees within a class to the lowest id. Soulseeker cleans them itself since 5725779; the
+    guard stays harmless.
+  - Tests start from `src/test/gameData.json` (the answers on 2026-12-16, plus
+    `forumCategories`: the hand list the site kept until 5725779), applied by
+    `src/test/setup.ts`.
+- **Expansion names**: `/expansions?locale=` (Blizzard's), loaded by the `$locale` loader
+  with the language's text; `useI18n().expansionName(id)` (`#11` if unknown). No
+  `expansion.<id>` keys any more. Blizzard writes "Burning Crusade" (no "The").
+  `PvpExperience` matches the English names in titles to ids with `expansionIdOf` on the
+  English list. Logos stay in `EXPANSION_ART` (bundled).
 - **PvE catalogue**: `GET /pve/raids` (every raid with bosses, icon, `starts`/`ends` per
   region) and `GET /pve/mplus-seasons` (every season with dungeons and cutoffs, plus all
   affixes), in `src/api/pve.ts`. The PvE menu and many PvE pages need them, so
@@ -1369,14 +1402,12 @@ region&dungeon&role`, `PveRepresentationPage.tsx`; the user, 2026-11-28, was Com
     on the shield's face, smaller for long places); hover "Top 0.1% in Americas:
     4,092.8+". Judged by the **character's own region** (also on World). The season data
     has only those two cutoffs, so `fivepercent.png` is unused until a 5% cutoff exists.
-  - **Score colours** (`src/lib/pve/mythic-plus/mplusScoreColor.ts`, tested; the user, 2026-11-28):
-    the user's 167-step table (Raider.io's, for a season topped at 4350: orange from
-    4350, epic `#a335ee` 3450, rare `#0070dd` 3075, uncommon `#1eff00` 2200, white 200)
-    keeps its colours, but each threshold is **scaled by the season's current top /
-    4350**, so the colours move as the top climbs. The top is the World #1's score
-    (`mplusLeaderboardQuery({ pageSize: 1 })`, the character page's query too), the same
-    for every region; until it loads the table is used as is. Applied through the
-    `--score-color` custom property (data-only value).
+  - **Score colours** (`src/lib/pve/mythic-plus/mplusScoreColor.ts`, tested): the season's own
+    steps, `scoreColors` on `/pve/mplus-seasons` (Soulseeker 5725779, highest first, already
+    scaled to the season; null for a season without them: no colour). `scoreColor(score,
+season.scoreColors)`: the first step the score reaches. Replaced the hand table scaled
+    by the World #1's score (no top query any more). Applied through the `--score-color`
+    custom property (data-only value).
 - **Archives** (past seasons): `mythic-plus/archives/{characters,runs}`,
   `…/archives/specs/$class/$spec`, `…/archives/roles/$class/$role`,
   `…/archives/stats/{representation,compositions}` (no Cutoffs); `archives/` opens
@@ -1598,12 +1629,10 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
     spec" (`HERO_TALENT_TOPS` 10–500, **100 default**, the user's; `TopSelect` in `StatsControls`). The
     leaderboard's `IconFilter` (class → spec, roles) filters the cards on the client.
     - Rules in `src/lib/pvp/heroTalentStats.ts` (tested): a card per class in the answer's
-      order, each spec with **both its trees** (`SPEC_HERO_TREES` in `heroTalents.ts`, so
-      the untaken one shows at 0); a tree of another class is a data error and dropped (EU
+      order, each spec with **both its trees** (`specHeroTrees`, Soulseeker's, so the
+      untaken one shows at 0); a tree of another class is a data error and dropped (EU
       Shuffle has a Frost DK "Spellslinger"); specs with no players left out.
-    - `SPEC_HERO_TREES` was written from the game and checked against every (spec, tree)
-      pair in Rankwarden's data on all regions and brackets at top 500 (2026-11-27): no
-      mismatch but that one error. A test keeps every spec at two trees of its own class.
+    - A test keeps every spec at two trees of its own class (on the fixture).
     - Per spec: name (links to its ladder), rating range, covered / top, amber "⚠" and "Only N players on this ladder" when `characters < top`. **The ⚠
       shows whenever coverage isn't full** (`characters < top` or `covered < characters`):
       a button (`CoverageInfo`) whose hover, focus or click (held for touch until clicked
@@ -1650,9 +1679,10 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
   - **PvP Archives** (`/pvp/archives?season&bracket&role&region&page`, `ArchivesPage.tsx`;
     the user's design of 2026-11-27, was Coming soon): a finished season's ladder in the
     leaderboard pages' layout. Rules in `src/lib/pvp/archive.ts` (tested):
-    - **What exists** (probed 2026-11-27): 2v2/3v3/RBG from season 27, Shuffle from 34,
-      Blitz from 38; 22–26 are listed by `/pvp/seasons` but empty, so the dropdown starts
-      at 27. A bracket the season lacks falls back to 3v3.
+    - **What exists** comes from `/pvp/seasons` `brackets` (Soulseeker 5725779), per season and
+      per region (`regions.<r>.brackets`; KR had no RBG in 37): `archiveBrackets(season,
+region)`. A finished season with no brackets is left out of the dropdown (22–26). A
+      bracket the season lacks falls back to 3v3, else its first.
     - **Season dropdown** in place of the season's name in `SeasonInfo` (`seasonId` and
       `picker` props; "Ended" not "Ends"). Unnamed seasons are named from their 3v3 title
       (`seasonLabel`: "Sinful Gladiator: Shadowlands Season 1" → "Shadowlands Season 1").
@@ -1744,7 +1774,7 @@ class&spec&role`, `HeroTalentsPage.tsx`; the user's design of 2026-11-27, was Co
   `HomeSection` (`game-modes/mplus` art, "Mythic+", a trim rule); the raid widgets have
   their own (`game-modes/raid`, "Raids"): `RaidHallWidget` (titled "RWF Tracker", with a
   difficulty dropdown kept in the widget's state; its links carry the choice), the newest opened raid with 3+
-  bosses (`latestRaid`), a progress bar (bosses killed of all) and a column a boss: the first killer's logo, the
+  bosses (`currentRaid`: the raid Soulseeker marks `current`), a progress bar (bosses killed of all) and a column a boss: the first killer's logo, the
   boss, its World first three kills in faction colours (`--color-horde-text` /
   `--color-alliance-text`, readable on dark; `data-guild-faction`, never `data-faction`,
   which themes the page).
@@ -1971,9 +2001,9 @@ README. `src/assets/README.md` has the rules. The key concept:
 { style, faction })` or `<RaceIcon race gender faction />`. Unknown or neutral picks
     Alliance. Single-faction races have no suffix and ignore `faction`.
     `raceIconFileName()` builds the name; the tests use it for coverage.
-  - When a new race ships, add it to `RACES`, add its icons, and extend the id table in
-    `races.test.ts`. Get the real ids from Rankwarden's `mplus_characters.profile.raceId`
-    and `characters.profile.race`.
+  - A new race arrives from Soulseeker (`/races`, see "The game's lists are live"); add its
+    icons and, if its art's name differs from its English name letters-only, an entry in
+    `races.ts`'s seed.
 
 - **Race crests** are icons with a single look, at `icons/races/crests/<faction>/<name>-crest.png`.
   `raceCrestUrl(race, faction?)` and `<RaceCrest race faction />` give them; `iconUrl(path)`
@@ -1987,14 +2017,19 @@ README. `src/assets/README.md` has the rules. The key concept:
   - The thresholds came from the project owner, not from an API. Only tiers 1–21 have
     one. Tiers 22–33 are unmapped, so add a threshold before using them.
   - Below level 5, or with `honor: null`, there is no badge.
-- **PvP ranks** (`src/lib/pvp/pvpRank.ts`, `<PvpRankIcon rank />`). The bands came from the
-  project owner.
+- **PvP ranks** (`src/lib/pvp/pvpRank.ts`, `<PvpRankIcon rank />`). The bands are Blizzard's,
+  per ladder family, from `/pvp/tiers` (Soulseeker 5725779; `setPvpTiers`): a rank starts where
+  the tier below ends (bands overlap by 25), I and II fold by the name's first word, and a
+  family whose names don't read as ranks keeps the built-in bands (`PVP_RANKS` minRating,
+  also used until the answer). Pass the ladder as `bracket` (`shuffle-…` counts as shuffle);
+  without one, 3v3's bands.
   - **Past seasons:** `rankOfHistoryEntry(entry)` maps a `pvpHistory` entry's `tier`.
     Gladiator, Legend, Strategist and Battle Mender share the Gladiator icon; `rank-one` is
     any Rank 1 title. `bestRankInSeason(history, seasonId)` picks a season's best.
-  - **Current rating:** `rankForRating({ rating, history, seasonId, rankOneCutoff })`:
-    - below 1000 Unranked; Combatant from 1000; Challenger 1400; Rival 1800; Duelist 2100;
-    - from 2300, Rank 1 at or above the ladder's Rank 1 cutoff;
+  - **Current rating:** `rankForRating({ rating, history, seasonId, rankOneCutoff, bracket })`:
+    - the band (built in: below 1000 Unranked; Combatant 1000; Challenger 1400; Rival 1800;
+      Duelist 2100; Elite 2300);
+    - from Elite, Rank 1 at or above the ladder's Rank 1 cutoff;
     - else Gladiator if this character holds a Gladiator-type title for `seasonId`;
     - else Elite.
   - Achievements are account-wide. Titles with `earnedByThisCharacter: false` count only
@@ -2009,8 +2044,8 @@ README. `src/assets/README.md` has the rules. The key concept:
   (`src/lib/pve/character/pveCharacter.ts`: loadout first, profile as fallback). The header icon,
   the talent tree and the compare sets all use it. Example: 叶落初冬-World Tree showed
   Assassination with Subtlety talents (2026-12-04).
-- **Specs:** `src/lib/wow/specs.ts` builds `SPECS` from spirit-link's `SPECIALIZATIONS`
-  (ids, names, class ids, `role`, `subRole`). Never hand-maintain a spec table here. The
+- **Specs:** `src/lib/wow/specs.ts`: Soulseeker's `/classes-and-specs` over spirit-link's
+  `SPECIALIZATIONS` (the seed, and the sub-role). Never hand-maintain a spec table here. The
   slug is the name, letters only, as Soulseeker's ladders spell it. `resolveSpec(spec, cls?)` accepts:
   - an id (`specId`, Blizzard `activeSpec`);
   - a ladder name (`shuffle-mage-fire`);
@@ -2027,13 +2062,13 @@ README. `src/assets/README.md` has the rules. The key concept:
     no tank). Never send `role`/`subRole` together with `spec`.
   - Icons: `icons/roles/{tank,healer,dps,dps-melee,dps-ranged}.png`. `dps` is for a dps
     role whose sub-role is unknown.
-- **Hero talents:** `src/lib/wow/heroTalents.ts` holds all 41 trees, with Blizzard ids
-  taken from Rankwarden's `characters.profile.heroTalentTree`. It accepts a name (PvP
+- **Hero talents:** `src/lib/wow/heroTalents.ts` holds Soulseeker's trees (41 on
+  2026-12-16, after cleaning). It accepts a name (PvP
   boards' `heroTalents`), an id (`heroTalentId`), or `{ id, name }`; the id wins. Tree
   names are unique across classes. Mythic+ characters always have `heroTalents: null`.
-- When Blizzard adds a spec, update spirit-link and add the spec's icon. When it adds a
-  tree, add it to `HERO_TREES` with its id, plus its icon. The tests fail on a missing
-  icon or a file that matches nothing.
+- When Blizzard adds a spec or a tree, only its icon is needed here (and a spirit-link
+  release for a damage spec's melee/ranged). Refresh `src/test/gameData.json` to test it:
+  the tests fail on a missing icon or a file that matches nothing.
 - **Factions:** `src/lib/wow/factions.ts` maps `"horde"`/`"alliance"` (any case) and
   Blizzard's `{ type, name }`. Neutral and unknown values map to null.
   - `factionIconUrl()` and `<FactionIcon faction />` give the emblem.
@@ -2049,8 +2084,9 @@ README. `src/assets/README.md` has the rules. The key concept:
   - `{ id, name }` (Blizzard profile);
   - `null` for PvP characters Rankwarden hasn't enriched yet.
 
-  `classIconUrl()` and `<ClassIcon cls />` give the icon. `classColorVar()` gives
-  `var(--color-class-*)`, so class colours always come from the tokens.
+  `classIconUrl()` and `<ClassIcon cls />` give the icon (Blizzard's for a class with no art
+  yet). `classColorVar()` gives `var(--color-class-*)`, so class colours always come from the
+  tokens (a new class's from `classColors.ts`).
   - The icon file name is the slug.
   - Every icon is now `.png`; the asset glob still accepts jpg/jpeg/svg/webp.
 
@@ -2297,8 +2333,10 @@ Rules:
   - Images: `https` only, lazy-loaded.
   - Quotes (`aside.quote`) are kept. Scripts, styles, iframes, forms and media are dropped.
   - Never set the raw `html` directly.
-- **Forums** come from `src/data/forum-categories.ts` (the user's file, ids as in Soulseeker's
-  DB). The filter lists every sub-forum under its parent group. Many forums have no posts, so
+- **Forums** come from Soulseeker's `/news/categories` (5725779; `lib/news/forumCategories.ts`,
+  read once a visit with the game data). `?category=` accepts any id (the URL is checked
+  before the list is read); `NewsPage` treats a group or unknown id as all forums. The filter
+  lists every sub-forum under its parent group. Many forums have no posts, so
   an empty result is normal.
 - **URL:** `?category=` (a sub-forum id), `?page=` (only when above 1) and `?post=`.
   - `?post=` opens the topic that holds that post and scrolls to it. The widget's links use it.
@@ -2320,7 +2358,7 @@ Rules:
     - the `MIDNIGHT` constant (General Discussion, its Oceanic one, the PTRs, the bug report);
     - the MoP Classic (254) and TBC Classic (335, 350) entries;
     - any new forums: Blizzard adds and renames them with each expansion (new PTR forums,
-      "<Expansion> Bug Report"), so re-read `forum-categories.ts` for new ids.
+      "<Expansion> Bug Report"), so read `/news/categories` for new ids.
   - A forum without its own entry takes its group's icon, else the `nav/news` glyph.
   - `ForumIcon` (`newsParts`) draws them in a wide slot, 44×28 in rows and 64×40 on the
     widget. Logos are marked `wide` and cropped with `object-fit: cover`, as the menu does,
@@ -2397,7 +2435,7 @@ News (`nav.seasonsRewards`).
   `RaidPicker`: clicking a logo only opens its row; a season navigates. **Oldest first**,
   left to right (TBC … Midnight, Galactic before Venomous; the user), though Soulseeker sends
   newest first. Soulseeker e76880b: `expansionId` in Blizzard's numbering (1 TBC … 11
-  Midnight; the same ids as the raid catalogue, so `EXPANSION_LABELS` / `EXPANSION_ART`
+  Midnight; the same ids as the raid catalogue, so `expansionName` / `EXPANSION_ART`
   in pveNav cover 1–11). PvP's `label` is the season's word ("Wrathful"; null for season
   1: "Season {n}"); Mythic+'s "Midnight Season 2", else Raider.io's `name`. A season with
   no `expansionId` yet goes under a last "Earlier seasons" choice. PvP seasons before 27
@@ -2633,6 +2671,8 @@ Newest first.
 | 2026-11-24 | PvP and PvE homes at `/pvp` and `/pve`; `/` redirects to the remembered mode          | The user's header design: the mode switch decides the home, remembered in localStorage, PvP by default.                                                                    |
 | 2026-11-20 | Race portraits round, framed per faction; two-faction races per-faction files         | The user asked for faction borders (silver+red Horde, gold+blue Alliance). One frame per file, so Pandaren, Dracthyr, Earthen and Haranir need a file per faction.         |
 | 2026-11-19 | Specs, roles and sub-roles from spirit-link's `SPECIALIZATIONS`                       | One list shared with Soulseeker and Rankwarden, so role filters and labels can't drift from the API's.                                                                     |
+| 2026-12-16 | PvP rank bands, archive brackets, M+ score colours, current raid, forums live too     | Soulseeker 5725779, the user's request list: no redeploy for game data. New classes/specs show Blizzard's icon and colour until their art ships.                           |
+| 2026-12-16 | Classes, specs, hero trees, races and expansion names live from Soulseeker            | The user: no redeploy for game data. Read before the first render over built-in seeds; only art still needs a deploy.                                                      |
 | 2026-11-18 | Faction colours from the emblems; gold/silver trim for frames                         | The user asked for the logo colours. Alliance frames in gold and Horde in silver, as on the emblems.                                                                       |
 | 2026-11-17 | Icon families in `modern`/`classic` styles, chosen by the user                        | A general design concept, so one switch changes every icon family. A missing file falls back to the other style.                                                           |
 | 2026-11-17 | Vite alias `@` → `/src` (root-relative)                                               | An absolute alias path loaded modules twice on Windows (§9)                                                                                                                |

@@ -1,6 +1,6 @@
-import { CLASSES } from './classes';
+import { allClasses } from './classes';
 import { classRoleKinds, roleLabel, type RoleKind } from './roles';
-import { SPECS, type Spec } from './specs';
+import { allSpecs, type Spec } from './specs';
 
 /**
  * The menus list classes, specs and roles A–Z by their English names (the user's choice,
@@ -10,10 +10,13 @@ import { SPECS, type Spec } from './specs';
 export const byEnglishName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, 'en');
 
-export const CLASSES_AZ = [...CLASSES].sort(byEnglishName);
+/** Every class, A–Z: a function, so a class added at start (`gameData.ts`) is listed */
+export const classesAz = () => [...allClasses()].sort(byEnglishName);
 
 export const specsAz = (classSlug: string): Spec[] =>
-  SPECS.filter((sp) => sp.classSlug === classSlug).sort(byEnglishName);
+  allSpecs()
+    .filter((sp) => sp.classSlug === classSlug)
+    .sort(byEnglishName);
 
 /** A class's roles: Healer, Melee DPS, Ranged DPS, Tank */
 export const rolesAz = (classSlug: string): RoleKind[] =>

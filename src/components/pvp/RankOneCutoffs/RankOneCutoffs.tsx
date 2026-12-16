@@ -11,7 +11,7 @@ import {
 } from '@/api/pvp';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
-import { CLASSES_AZ, specsAz } from '@/lib/wow/gameOrder';
+import { classesAz, specsAz } from '@/lib/wow/gameOrder';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { regionLabel, roleText } from '@/i18n/labels';
 import type { MessageKey } from '@/i18n/messages';
@@ -162,7 +162,8 @@ function SpecCards({
 }) {
   const { t, name, locale } = useI18n();
   const bySpec = new Map(data.specs.map((s) => [`${s.class}-${s.spec}`, s]));
-  const cards = CLASSES_AZ.filter((c) => !filter.cls || c.slug === filter.cls)
+  const cards = classesAz()
+    .filter((c) => !filter.cls || c.slug === filter.cls)
     .map((c) => ({
       cls: c,
       specs: specsAz(c.slug)
@@ -197,7 +198,10 @@ function SpecCards({
                   >
                     <SpecIcon spec={sp.id} size="sm" />
                     <span className={styles.specName}>{name('specs', sp.id, sp.name)}</span>
-                    <span className={styles.rating} data-rank={rankForRating({ rating }).id}>
+                    <span
+                      className={styles.rating}
+                      data-rank={rankForRating({ rating, bracket }).id}
+                    >
                       {rating}
                     </span>
                   </SpecLink>

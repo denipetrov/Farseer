@@ -10,27 +10,13 @@
  *
  * The id is preferred when there is one; names and slugs are matched loosely
  * ("Death Knight", "deathknight" and "death-knight" are the same).
- * Ids checked against Rankwarden's data on 2026-11-17.
+ * The list is Soulseeker's (`/classes-and-specs`, Blizzard's, read at start; `gameData.ts`)
+ * over a built-in seed.
  */
 import { styledAssetUrl, type AssetStyle } from '@/lib/assets/assets';
-import type { palette } from '@/styles/palette';
 
-export type ClassSlug =
-  | 'warrior'
-  | 'paladin'
-  | 'hunter'
-  | 'rogue'
-  | 'priest'
-  | 'deathknight'
-  | 'shaman'
-  | 'mage'
-  | 'warlock'
-  | 'monk'
-  | 'druid'
-  | 'demonhunter'
-  | 'evoker';
-
-type PaletteClassKey = keyof typeof palette.class;
+/** Soulseeker's slug: the English name, letters only (`deathknight`); also the icon file name */
+export type ClassSlug = string;
 
 export interface WowClass {
   /** Soulseeker's slug; also the icon file name */
@@ -39,35 +25,68 @@ export interface WowClass {
   name: string;
   /** Blizzard class id */
   id: number;
-  /** Key in `palette.class` */
-  colorKey: PaletteClassKey;
+  /** Blizzard's icon, for a class with no art of its own (`/classes-and-specs`) */
+  iconUrl?: string | null;
+  /** Its colour, for a class palette.ts lacks (`/classes-and-specs`; `classColors.ts`) */
+  color?: string | null;
 }
 
-export const CLASSES: readonly WowClass[] = [
-  { slug: 'warrior', name: 'Warrior', id: 1, colorKey: 'warrior' },
-  { slug: 'paladin', name: 'Paladin', id: 2, colorKey: 'paladin' },
-  { slug: 'hunter', name: 'Hunter', id: 3, colorKey: 'hunter' },
-  { slug: 'rogue', name: 'Rogue', id: 4, colorKey: 'rogue' },
-  { slug: 'priest', name: 'Priest', id: 5, colorKey: 'priest' },
-  { slug: 'deathknight', name: 'Death Knight', id: 6, colorKey: 'deathKnight' },
-  { slug: 'shaman', name: 'Shaman', id: 7, colorKey: 'shaman' },
-  { slug: 'mage', name: 'Mage', id: 8, colorKey: 'mage' },
-  { slug: 'warlock', name: 'Warlock', id: 9, colorKey: 'warlock' },
-  { slug: 'monk', name: 'Monk', id: 10, colorKey: 'monk' },
-  { slug: 'druid', name: 'Druid', id: 11, colorKey: 'druid' },
-  { slug: 'demonhunter', name: 'Demon Hunter', id: 12, colorKey: 'demonHunter' },
-  { slug: 'evoker', name: 'Evoker', id: 13, colorKey: 'evoker' },
+/**
+ * The classes known before Soulseeker's list arrives (`/classes-and-specs`), and its floor:
+ * a class Blizzard adds is laid over them at start (`setClassTable`), so it needs no deploy
+ * (its icons and colour do).
+ */
+const SEED: readonly WowClass[] = [
+  { slug: 'warrior', name: 'Warrior', id: 1 },
+  { slug: 'paladin', name: 'Paladin', id: 2 },
+  { slug: 'hunter', name: 'Hunter', id: 3 },
+  { slug: 'rogue', name: 'Rogue', id: 4 },
+  { slug: 'priest', name: 'Priest', id: 5 },
+  { slug: 'deathknight', name: 'Death Knight', id: 6 },
+  { slug: 'shaman', name: 'Shaman', id: 7 },
+  { slug: 'mage', name: 'Mage', id: 8 },
+  { slug: 'warlock', name: 'Warlock', id: 9 },
+  { slug: 'monk', name: 'Monk', id: 10 },
+  { slug: 'druid', name: 'Druid', id: 11 },
+  { slug: 'demonhunter', name: 'Demon Hunter', id: 12 },
+  { slug: 'evoker', name: 'Evoker', id: 13 },
 ];
 
 /** Letters only, lowercase: "Death Knight" → "deathknight" */
 const fold = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
 
+let classes: readonly WowClass[] = [];
 const byId = new Map<number, WowClass>();
 const byName = new Map<string, WowClass>();
-for (const c of CLASSES) {
-  byId.set(c.id, c);
-  byName.set(fold(c.name), c); // also covers the slug: fold(name) === slug for every class
+
+/**
+ * Puts a class list in use, laid over the seed by id (Soulseeker's, at start; the tests'
+ * fixture). Read through functions, never a copied constant, so callers see the live list.
+ */
+export function setClassTable(list: readonly WowClass[]): void {
+  const merged = new Map(SEED.map((c) => [c.id, c]));
+  for (const c of list) {
+    merged.set(c.id, {
+      slug: c.slug,
+      name: c.name,
+      id: c.id,
+      iconUrl: c.iconUrl ?? null,
+      color: c.color ?? null,
+    });
+  }
+  classes = [...merged.values()].sort((a, b) => a.id - b.id);
+  byId.clear();
+  byName.clear();
+  for (const c of classes) {
+    byId.set(c.id, c);
+    byName.set(fold(c.name), c);
+    byName.set(c.slug, c);
+  }
 }
+setClassTable([]);
+
+/** Every class, by Blizzard id */
+export const allClasses = (): readonly WowClass[] => classes;
 
 /** Every shape the API uses for a class. */
 export type ClassInput =
@@ -100,12 +119,13 @@ export const CLASS_ICON_ART_FILL: Readonly<Record<AssetStyle, number>> = {
 };
 
 /**
- * Icon URL for an API class value, in the chosen style (falling back to the
- * other style when that one has no file). Undefined when the class is unknown.
+ * Icon URL for an API class value, in the chosen style (falling back to the other style when
+ * that one has no file, then to Blizzard's icon for a class with no art yet). Undefined when
+ * the class is unknown.
  */
 export function classIconUrl(input: ClassInput, { style }: { style: AssetStyle }) {
   const c = resolveClass(input);
-  return c ? styledAssetUrl('classes', style, c.slug) : undefined;
+  return c ? (styledAssetUrl('classes', style, c.slug) ?? c.iconUrl ?? undefined) : undefined;
 }
 
 /**
@@ -123,5 +143,7 @@ export function classColorVar(input: ClassInput): string | undefined {
  */
 export function classColorKey(input: ClassInput): string | undefined {
   const c = resolveClass(input);
-  return c ? c.colorKey.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`) : undefined;
+  // The English name in kebab case, as gameColors.css names them; a class added since gets
+  // its rule from Soulseeker's colour (classColors.ts)
+  return c ? c.name.toLowerCase().replace(/[^a-z]+/g, '-') : undefined;
 }

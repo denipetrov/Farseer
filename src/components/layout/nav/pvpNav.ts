@@ -3,7 +3,7 @@ import type { GameName } from '@/i18n/useI18n';
 import type { SiteParams } from '@/lib/site/site';
 import { ALL } from '@/lib/site/classParams';
 import { PVP_BRACKETS, type PvpBracket } from '@/api/pvp';
-import { CLASSES_AZ, specsAz } from '@/lib/wow/gameOrder';
+import { classesAz, specsAz } from '@/lib/wow/gameOrder';
 import { REWARDS_ICON } from '@/lib/seasons/seasonRewards';
 import type { NavGroup, NavItem } from './navTypes';
 
@@ -113,7 +113,7 @@ function bracketGroup(site: SiteParams, name: GameName, bracket: PvpBracket): Na
       params: { ...site, bracket },
     }),
     // A class opens its whole ladder (`…/<class>/all`); its arrow, its specs
-    children: CLASSES_AZ.map((c) => ({
+    children: classesAz().map((c) => ({
       id: `leaderboards-${bracket}-${c.slug}`,
       label: { text: name('classes', c.id, c.name) },
       icon: { kind: 'class', cls: c.slug },

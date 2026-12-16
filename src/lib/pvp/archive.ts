@@ -12,16 +12,18 @@ import { resolveClass } from '@/lib/wow/classes';
 import { resolveSpec } from '@/lib/wow/specs';
 
 /**
- * The PvP archives (finished seasons' ladders; the user, 2026-11-27). What Soulseeker holds,
- * probed on 2026-11-27 (US, every season): 2v2, 3v3 and RBG from season 27, Solo Shuffle
- * from 34, Blitz from 38; seasons 22–26 are listed but empty.
+ * The PvP archives (finished seasons' ladders; the user, 2026-11-27). Which ladders a season
+ * has is Soulseeker's (`brackets` on `/pvp/seasons`, per season and per region; 5725779):
+ * on 2026-12-16, 2v2, 3v3 and RBG from season 27, Solo Shuffle from 34, Blitz from 38, and no
+ * RBG in Korea in 37. Seasons with none (22–26) are not offered.
  */
-export const ARCHIVE_FIRST_SEASON = 27;
-const BRACKET_FIRST_SEASON: Partial<Record<PvpBracket, number>> = { shuffle: 34, blitz: 38 };
 
-/** The brackets a finished season has ladders for, in the menus' order */
-export const archiveBrackets = (seasonId: number): PvpBracket[] =>
-  PVP_BRACKETS.filter((b) => seasonId >= (BRACKET_FIRST_SEASON[b] ?? ARCHIVE_FIRST_SEASON));
+/** The brackets a finished season has ladders for, in a region (World: any), in the menus' order */
+export const archiveBrackets = (season: PvpSeason, region?: PvpBoard): PvpBracket[] => {
+  const own = region && region !== 'world' ? season.regions[region]?.brackets : undefined;
+  const has = new Set(own ?? season.brackets);
+  return PVP_BRACKETS.filter((b) => has.has(b));
+};
 
 /**
  * Archived Shuffle and Blitz are stored per spec ladder: Soulseeker serves them by spec
@@ -35,7 +37,7 @@ export const archiveFiltered = (bracket: PvpBracket) =>
 /** The finished seasons with ladders, newest first */
 export const archiveSeasons = (seasons: readonly PvpSeason[]): PvpSeason[] =>
   seasons
-    .filter((s) => !s.current && s.seasonId >= ARCHIVE_FIRST_SEASON)
+    .filter((s) => !s.current && s.brackets.length > 0)
     .sort((a, b) => b.seasonId - a.seasonId);
 
 /** The archives page's URL: all optional, invalid values dropped */
@@ -52,7 +54,7 @@ export interface ArchiveSearch {
 
 export const validateArchiveSearch = (search: Record<string, unknown>): ArchiveSearch => ({
   season:
-    Number.isInteger(Number(search.season)) && Number(search.season) >= ARCHIVE_FIRST_SEASON
+    Number.isInteger(Number(search.season)) && Number(search.season) > 0
       ? Number(search.season)
       : undefined,
   bracket: isPvpBracket(search.bracket) ? search.bracket : undefined,
@@ -80,7 +82,8 @@ export interface ArchiveView {
 
 /**
  * What the page shows for a URL: the season asked for when it is a finished one with
- * ladders (else the newest), the bracket asked for when that season has it (else 3v3), and
+ * ladders (else the newest), the bracket asked for when that season has it in the region
+ * (else 3v3, else its first), and
  * on Shuffle and Blitz the class and spec, or else the role (DPS when none). 2v2, 3v3 and
  * RBG take no filter.
  */
@@ -91,8 +94,13 @@ export function resolveArchive(
   const list = archiveSeasons(seasons);
   const season = list.find((s) => s.seasonId === search.season) ?? list[0];
   if (!season) return null;
-  const brackets = archiveBrackets(season.seasonId);
-  const bracket = search.bracket && brackets.includes(search.bracket) ? search.bracket : '3v3';
+  const brackets = archiveBrackets(season, search.region);
+  const bracket =
+    search.bracket && brackets.includes(search.bracket)
+      ? search.bracket
+      : brackets.includes('3v3')
+        ? '3v3'
+        : (brackets[0] ?? '3v3');
   const view: ArchiveView = { seasonId: season.seasonId, bracket };
   if (!archiveFiltered(bracket)) return view;
   if (search.class) return { ...view, cls: search.class, spec: search.spec };

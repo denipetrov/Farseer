@@ -84,9 +84,9 @@ export function PveFavoritesPage() {
         </SectionTitle>
         {!guildFavorites.length ? (
           <Muted>{t('favorites.emptyGuilds')}</Muted>
-        ) : guilds.length ? (
+        ) : guilds.length && data?.raid ? (
           <Panel className={styles.board}>
-            <FavoriteGuilds guilds={guilds} answerRaid={data!.raid} />
+            <FavoriteGuilds guilds={guilds} raid={data.raid} />
           </Panel>
         ) : (
           data?.notFound.guilds.length !== guildFavorites.length &&

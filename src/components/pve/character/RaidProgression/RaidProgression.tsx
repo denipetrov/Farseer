@@ -33,7 +33,7 @@ export function RaidProgression({
   failed: boolean;
   onTier: (key: string) => void;
 }) {
-  const { t, names } = useI18n();
+  const { t, names, expansionName } = useI18n();
   return (
     <section className={card.raids}>
       <header className={card.head}>
@@ -45,7 +45,7 @@ export function RaidProgression({
               options={tiers.map((x) => ({
                 value: x.key,
                 label: x.raids.map((r) => raidName(names, r)).join(', '),
-                group: t(`expansion.${x.expansionId}` as 'expansion.11'),
+                group: expansionName(x.expansionId),
               }))}
               value={tier.key}
               onChange={onTier}

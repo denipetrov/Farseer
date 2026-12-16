@@ -7,7 +7,9 @@
  *    when the character has that title this season, and to Rank 1 when the rating
  *    reaches the ladder's Rank 1 cutoff (season cutoffs from the API).
  *
- * Bands and the title → icon list were supplied by the project owner (2026-11-18).
+ * The title → icon list was supplied by the project owner (2026-11-18). The rating bands are
+ * Blizzard's, per ladder family, from Soulseeker's `GET /pvp/tiers` (read once a visit with the
+ * game data: `setPvpTiers`); `PVP_RANKS`' minRatings stand in until it answers.
  * Icons have one look (no modern/classic).
  */
 import { iconUrl } from '@/lib/assets/assets';
@@ -50,6 +52,56 @@ export const PVP_RANKS: readonly PvpRank[] = [
 
 const byId = new Map(PVP_RANKS.map((r) => [r.id, r]));
 const rank = (id: PvpRankId) => byId.get(id)!;
+
+/** One of Blizzard's tiers (Combatant I … Elite), as `/pvp/tiers` lists it, in English */
+export interface PvpTierBand {
+  name: string;
+  minRating: number;
+  maxRating: number | null;
+}
+
+/** Each band's entry rating, highest first; one list per ladder family */
+type Entries = readonly { id: PvpRankId; from: number }[];
+
+const RATED: ReadonlySet<PvpRankId> = new Set(
+  PVP_RANKS.filter((r) => r.minRating != null).map((r) => r.id),
+);
+const SEED: Entries = PVP_RANKS.filter((r) => r.minRating != null)
+  .map((r) => ({ id: r.id, from: r.minRating! }))
+  .reverse();
+let entries = new Map<string, Entries>();
+
+/**
+ * Takes Blizzard's bands (`/pvp/tiers` `brackets`, each lowest first). Neighbouring bands
+ * overlap by 25 (Combatant I 975–1200 after Unranked 0–1000): a rank starts where the tier
+ * below it ends, as the game names a rating; I and II fold into one rank by the name's first
+ * word. A family whose names don't all read as ranks keeps the built-in bands.
+ */
+export function setPvpTiers(brackets: Readonly<Record<string, readonly PvpTierBand[]>>): void {
+  const next = new Map<string, Entries>();
+  for (const [bracket, tiers] of Object.entries(brackets)) {
+    const list: { id: PvpRankId; from: number }[] = [];
+    let ok = tiers.length > 0;
+    tiers.forEach((tier, i) => {
+      const id = (tier.name.split(' ')[0] ?? '').toLowerCase() as PvpRankId;
+      if (!RATED.has(id)) ok = false;
+      if (list.at(-1)?.id === id) return;
+      list.push({ id, from: i === 0 ? 0 : (tiers[i - 1]?.maxRating ?? tier.minRating) });
+    });
+    if (ok) next.set(bracket, list.reverse());
+  }
+  entries = next;
+}
+
+/**
+ * The band a rating falls in on a ladder family (3v3's when none is given). A spec ladder
+ * (`shuffle-monk-mistweaver`) counts as its family.
+ */
+function bandOf(rating: number, bracket: string | undefined): PvpRank {
+  const family = bracket?.split('-')[0] ?? '3v3';
+  const list = entries.get(family) ?? entries.get('3v3') ?? SEED;
+  return rank((list.find((x) => rating >= x.from) ?? list.at(-1)!).id);
+}
 
 /**
  * Soulseeker's PvpHistoryEntry.tier → rank. Gladiator, Legend (Solo Shuffle),
@@ -110,12 +162,14 @@ export interface RatingRankInput {
   seasonId?: number | null;
   /** This ladder's Rank 1 cutoff rating from the season data; null when unknown */
   rankOneCutoff?: number | null;
+  /** The ladder (`2v2`, `3v3`, `rbg`, `shuffle-…`, `blitz-…`): its family's bands; 3v3's if absent */
+  bracket?: string | null;
 }
 
 /**
- * The rank for a current rating:
- *   < 1000 Unranked · 1000 Combatant · 1400 Challenger · 1800 Rival · 2100 Duelist
- *   2300+: Rank 1 at or above the Rank 1 cutoff; else Gladiator with this season's
+ * The rank for a current rating, by its ladder family's bands (built in: < 1000 Unranked ·
+ * 1000 Combatant · 1400 Challenger · 1800 Rival · 2100 Duelist · 2300 Elite):
+ *   Elite: Rank 1 at or above the Rank 1 cutoff; else Gladiator with this season's
  *   title earned by this character; else Elite.
  */
 export function rankForRating({
@@ -123,9 +177,10 @@ export function rankForRating({
   history,
   seasonId,
   rankOneCutoff,
+  bracket,
 }: RatingRankInput): PvpRank {
   const r = typeof rating === 'number' && Number.isFinite(rating) ? rating : 0;
-  const band = [...PVP_RANKS].reverse().find((x) => x.minRating != null && r >= x.minRating)!;
+  const band = bandOf(r, bracket ?? undefined);
   if (band.id !== 'elite') return band;
 
   if (rankOneCutoff != null && r >= rankOneCutoff) return rank('rank-one');
@@ -153,12 +208,15 @@ export const GLADIATOR_ROW_RATING = 2650;
  *   GLADIATOR_ROW_RATING (the row has no title history; the character page has the real one).
  * - Else Elite. Below 2300, the rating's band.
  */
-export function rankOfLadderRow(row: {
-  rating: number;
-  inTitleRange?: boolean;
-  won?: number | null;
-}): PvpRank {
-  const band = rankForRating({ rating: row.rating });
+export function rankOfLadderRow(
+  row: {
+    rating: number;
+    inTitleRange?: boolean;
+    won?: number | null;
+  },
+  bracket?: string | null,
+): PvpRank {
+  const band = rankForRating({ rating: row.rating, bracket });
   if (band.id !== 'elite') return band;
   if (row.inTitleRange) return rank('rank-one');
   if ((row.won ?? 0) >= GLADIATOR_ROW_WINS || row.rating >= GLADIATOR_ROW_RATING) {

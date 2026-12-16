@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
-import { mplusLeaderboardQuery, mplusSeasonsQuery, type MplusAlt } from '@/api/pve';
+import { mplusSeasonsQuery, type MplusAlt } from '@/api/pve';
 import { PveCharacterLink } from '@/components/character/characterLinks';
 import { FavoriteName } from '@/components/favorites/FavoriteName/FavoriteName';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
@@ -34,12 +34,18 @@ const keys = (a: MplusAlt) => ({
 export function MplusAlts({ alts }: { alts: readonly MplusAlt[] }) {
   const { t, locale } = useI18n();
   const num = (n: number) => n.toLocaleString(locale.htmlLang);
-  // The season's best score anywhere: the colour scale's top, as on the leaderboard
-  const top = useQuery(mplusLeaderboardQuery({ pageSize: 1 })).data?.entries[0]?.mythicScore;
   // Each alt's season's dungeons, for its tiles; the first alt's over the column
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
   const dungeonsOf = (slug: string) => seasons?.find((s) => s.slug === slug)?.dungeons ?? [];
-  const colored = (score: number) => ({ '--score-color': scoreColor(score, top) }) as CSSProperties;
+  // --score-color: the score's colour on its season's scale
+  const colored = (score: number, season: string | undefined) =>
+    ({
+      '--score-color': scoreColor(score, seasons?.find((s) => s.slug === season)?.scoreColors),
+    }) as CSSProperties;
+  const bestAlt = alts.reduce<MplusAlt | undefined>(
+    (top, a) => (!top || a.mythicScore > top.mythicScore ? a : top),
+    undefined,
+  );
   const best = Math.max(0, ...alts.map((a) => a.mythicScore));
   const highest = Math.max(0, ...alts.map((a) => keys(a).highest));
   const timed = alts.reduce((sum, a) => sum + keys(a).timed, 0);
@@ -54,7 +60,7 @@ export function MplusAlts({ alts }: { alts: readonly MplusAlt[] }) {
           <dt>{t('alts.characters')}</dt>
         </div>
         <div className={styles.tile}>
-          <dd className={styles.score} style={colored(best)}>
+          <dd className={styles.score} style={colored(best, bestAlt?.season)}>
             {num(Math.round(best))}
           </dd>
           <dt>{t('alts.bestScore')}</dt>
@@ -147,7 +153,7 @@ export function MplusAlts({ alts }: { alts: readonly MplusAlt[] }) {
                     />
                   </td>
                   <td>
-                    <span className={styles.score} style={colored(a.mythicScore)}>
+                    <span className={styles.score} style={colored(a.mythicScore, a.season)}>
                       {num(Math.round(a.mythicScore))}
                     </span>
                   </td>

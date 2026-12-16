@@ -10,7 +10,7 @@
  * The API also spells a role Raider.io's way on the PvE character:
  *   activeSpecRole: "TANK" | "HEALING" | "DPS"
  *
- * Each spec's role comes from spirit-link's `SPECIALIZATIONS` (see `specs.ts`).
+ * Each spec's role comes from the spec table (Soulseeker's over spirit-link's; `specs.ts`).
  *
  * Icons have one look: icons/roles/<file>.png
  *   tank, healer, dps (no sub-role known), dps-melee, dps-ranged
@@ -19,7 +19,7 @@ import { iconUrl } from '@/lib/assets/assets';
 import type { ClassInput } from '@/lib/wow/classes';
 import { resolveClass } from '@/lib/wow/classes';
 import {
-  SPECS,
+  allSpecs,
   SpecRole,
   SpecSubRole,
   resolveSpec,
@@ -104,7 +104,7 @@ export function specsMatching(filter: {
   const kind = resolveRoleKind(filter.role, filter.subRole);
   const cls = filter.class != null ? resolveClass(filter.class) : null;
   if (filter.class != null && !cls) return [];
-  return SPECS.filter(
+  return allSpecs().filter(
     (sp) =>
       (!cls || sp.classSlug === cls.slug) &&
       (!kind || sp.role === kind.role) &&

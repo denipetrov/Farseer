@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PvpSeason } from '@/api/pvp';
+import type { PvpBracket, PvpSeason } from '@/api/pvp';
 import type { MplusSeason } from '@/api/pve';
 import type { PvpGearItem, PvpViciousMount, SeasonAchievement } from '@/api/seasonRewards';
 import {
@@ -33,6 +33,7 @@ const pvpSeason = {
   seasonId: 42,
   name: 'Player vs. Player (Midnight Season 2)',
   current: true,
+  brackets: ['2v2', '3v3', 'rbg', 'shuffle', 'blitz'] as PvpBracket[],
   regions: {
     eu: {
       startsAt: '2026-08-19T00:00:00Z',
@@ -40,6 +41,7 @@ const pvpSeason = {
       current: true,
       final: false,
       rewardsFetchedAt: null,
+      brackets: ['2v2', '3v3', 'rbg', 'shuffle', 'blitz'] as PvpBracket[],
       cutoffs: {
         '3v3': cutoff(2982, 'Gladiator: Midnight Season 2'),
         rbg: {
@@ -59,6 +61,7 @@ const pvpSeason = {
       current: true,
       final: false,
       rewardsFetchedAt: null,
+      brackets: ['2v2', '3v3', 'rbg', 'shuffle', 'blitz'] as PvpBracket[],
       cutoffs: { '3v3': cutoff(2977, 'Gladiator: Midnight Season 2'), rbg: null },
     },
   },

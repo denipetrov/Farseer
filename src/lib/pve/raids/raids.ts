@@ -42,13 +42,11 @@ export function firstKills(rankings: readonly RaidBossKill[] | undefined): (Raid
 }
 
 /**
- * The newest raid with at least three bosses that has opened somewhere (the home's widget,
- * the user, 2026-11-29: the one- and two-boss raids beside a tier's main raid are passed
- * over). By its earliest regional start; ties go to the catalogue's order.
+ * The current raid (the home's widget): Soulseeker's pick (`current`, since 5725779), the
+ * tier's main raid open now; the one- and two-boss raids beside it are passed over.
  */
-export function latestRaid(raids: readonly Raid[], now: Date = new Date()): Raid | undefined {
-  return openedRaids(raids, now).filter((r) => r.encounters.length >= 3)[0];
-}
+export const currentRaid = (raids: readonly Raid[]): Raid | undefined =>
+  raids.find((r) => r.current);
 
 /** When a raid first opened anywhere (its earliest regional start) */
 const openedAt = (raid: Raid) =>

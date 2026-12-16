@@ -5,7 +5,7 @@ import {
   bossesDefeated,
   firstKills,
   currentExpansionRaids,
-  latestRaid,
+  currentRaid,
   openedRaids,
   raidTiers,
   validateRaidRankingsSearch,
@@ -44,7 +44,18 @@ describe('firstKills', () => {
   });
 });
 
-describe('latestRaid', () => {
+describe('currentRaid', () => {
+  it('is the raid Soulseeker marks current', () => {
+    const raids = [
+      { slug: 'a', current: false },
+      { slug: 'b', current: true },
+    ] as Raid[];
+    expect(currentRaid(raids)?.slug).toBe('b');
+    expect(currentRaid([raids[0]!])).toBeUndefined();
+  });
+});
+
+describe('openedRaids', () => {
   const raid = (slug: string, bosses: number, start: string) =>
     ({ slug, encounters: Array(bosses).fill({}), starts: { us: start } }) as Raid;
   const raids = [
@@ -53,11 +64,6 @@ describe('latestRaid', () => {
     raid('tier', 8, '2026-08-19'),
     raid('older', 9, '2026-03-18'),
   ];
-
-  it('is the newest opened raid with three or more bosses', () => {
-    expect(latestRaid(raids, new Date('2026-11-29'))?.slug).toBe('tier');
-    expect(latestRaid([raids[0]!], new Date('2026-11-29'))).toBeUndefined();
-  });
 
   it('lists the opened raids newest first, whatever their size', () => {
     expect(openedRaids(raids, new Date('2026-11-29')).map((r) => r.slug)).toEqual([

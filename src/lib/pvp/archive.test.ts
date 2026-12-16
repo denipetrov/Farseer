@@ -2,10 +2,22 @@ import { describe, expect, it } from 'vitest';
 import type { PvpSeason } from '@/api/pvp';
 import { archiveBrackets, archiveSeasons, resolveArchive, validateArchiveSearch } from './archive';
 
+/** The ladders Soulseeker listed on 2026-12-16 */
+const bracketsOf = (id: number): PvpSeason['brackets'] =>
+  id < 27
+    ? []
+    : [
+        '2v2',
+        '3v3',
+        'rbg',
+        ...(id >= 34 ? (['shuffle'] as const) : []),
+        ...(id >= 38 ? (['blitz'] as const) : []),
+      ];
 const season = (seasonId: number, current = false): PvpSeason => ({
   seasonId,
   name: null,
   current,
+  brackets: bracketsOf(seasonId),
   regions: {},
 });
 const SEASONS = [season(42, true), season(41), season(37), season(30), season(26), season(22)];
@@ -19,10 +31,29 @@ describe('archiveSeasons', () => {
 });
 
 describe('archiveBrackets', () => {
-  it('has Shuffle from season 34 and Blitz from 38', () => {
-    expect(archiveBrackets(30)).toEqual(['3v3', '2v2', 'rbg']);
-    expect(archiveBrackets(37)).toEqual(['shuffle', '3v3', '2v2', 'rbg']);
-    expect(archiveBrackets(41)).toEqual(['shuffle', '3v3', '2v2', 'blitz', 'rbg']);
+  it("lists the season's ladders in the menus' order", () => {
+    expect(archiveBrackets(season(30))).toEqual(['3v3', '2v2', 'rbg']);
+    expect(archiveBrackets(season(37))).toEqual(['shuffle', '3v3', '2v2', 'rbg']);
+    expect(archiveBrackets(season(41))).toEqual(['shuffle', '3v3', '2v2', 'blitz', 'rbg']);
+  });
+
+  it("takes a region's own ladders (Korea had no RBG in 37)", () => {
+    const s37: PvpSeason = {
+      ...season(37),
+      regions: {
+        kr: {
+          startsAt: null,
+          endsAt: null,
+          current: false,
+          final: true,
+          rewardsFetchedAt: null,
+          brackets: ['2v2', '3v3', 'shuffle'],
+          cutoffs: { '3v3': null, rbg: null },
+        },
+      },
+    };
+    expect(archiveBrackets(s37, 'kr')).toEqual(['shuffle', '3v3', '2v2']);
+    expect(archiveBrackets(s37, 'world')).toEqual(['shuffle', '3v3', '2v2', 'rbg']);
   });
 });
 
@@ -30,7 +61,7 @@ describe('validateArchiveSearch', () => {
   it('drops what is not valid', () => {
     expect(
       validateArchiveSearch({
-        season: '26',
+        season: 'x',
         bracket: 'arena',
         region: 'cn',
         role: 'support',

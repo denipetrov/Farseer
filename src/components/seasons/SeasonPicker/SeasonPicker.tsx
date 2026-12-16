@@ -73,8 +73,8 @@ export function SeasonPicker({
   value: string;
   onPick: (id: string) => void;
 }) {
-  const { t } = useI18n();
-  const tree = useMemo(() => seasonTree(seasons, t), [seasons, t]);
+  const { t, expansionName } = useI18n();
+  const tree = useMemo(() => seasonTree(seasons, t, expansionName), [seasons, t, expansionName]);
   const shown = seasons.find((s) => s.id === value);
   return (
     <ExpansionPicker
@@ -104,14 +104,18 @@ export function RaidRewardsPicker({
   value: string;
   onPick: (slug: string) => void;
 }) {
-  const { t, names } = useI18n();
+  const { t, names, expansionName } = useI18n();
   const catalogue = useQuery(raidsQuery()).data?.raids;
   const tree = useMemo(() => {
     const listed = new Set(raids.map((r) => r.slug));
     // The catalogue's raids (their bosses, dates and names), those with rewards; oldest first,
     // left to right, as the seasons above (the user, 2026-12-11)
-    return raidTree((catalogue ?? []).filter((r) => listed.has(r.slug)).reverse(), names, t);
-  }, [catalogue, raids, names, t]);
+    return raidTree(
+      (catalogue ?? []).filter((r) => listed.has(r.slug)).reverse(),
+      names,
+      expansionName,
+    );
+  }, [catalogue, raids, names, expansionName]);
   const shown = raids.find((r) => r.slug === value);
   return (
     <ExpansionPicker

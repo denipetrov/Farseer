@@ -152,7 +152,7 @@ function Rating({ best, alt }: { best: PvpAltBracket | undefined; alt: PvpAlt })
   const spec = best.specId ?? best.spec;
   return (
     <td
-      data-rank={rankForRating({ rating: best.rating }).id}
+      data-rank={rankForRating({ rating: best.rating, bracket: best.family }).id}
       title={t('alts.record', {
         won: best.won.toLocaleString(locale.htmlLang),
         lost: best.lost.toLocaleString(locale.htmlLang),

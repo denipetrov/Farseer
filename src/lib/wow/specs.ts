@@ -13,17 +13,24 @@
  * ambiguous (holy, frost, restoration, protection belong to two classes each),
  * so it needs the class.
  *
- * The spec list, ids, roles and sub-roles come from spirit-link's
- * `SPECIALIZATIONS`, the list Soulseeker and Rankwarden share, so a spec added
- * there arrives here with a package update. The slug is Soulseeker's: the name,
- * letters only (`Beast Mastery` → `beastmastery`).
+ * The spec list, ids and roles are Soulseeker's (`/classes-and-specs`, Blizzard's, read at
+ * start; `gameData.ts`), laid over spirit-link's `SPECIALIZATIONS` (the seed, and the
+ * melee/ranged split Blizzard does not give), so a spec Blizzard adds needs no deploy (until
+ * its art ships it shows Blizzard's icon). The slug is Soulseeker's: the name, letters only (`Beast Mastery` →
+ * `beastmastery`).
  *
  * Icons have one look: icons/specs/<class-folder>/<spec slug>.png, where the class
  * folder is the class name in kebab case (`death-knight`).
  */
 import { SPECIALIZATIONS, SpecRole, SpecSubRole } from '@denipetrov/spirit-link/constants';
 import { iconUrl } from '@/lib/assets/assets';
-import { resolveClass, type ClassInput, type ClassSlug, type WowClass } from '@/lib/wow/classes';
+import {
+  allClasses,
+  resolveClass,
+  type ClassInput,
+  type ClassSlug,
+  type WowClass,
+} from '@/lib/wow/classes';
 
 export { SpecRole, SpecSubRole };
 
@@ -39,26 +46,60 @@ export interface Spec {
   role: SpecRole;
   /** `melee` or `ranged` for damage dealers; null for tanks and healers */
   subRole: SpecSubRole | null;
+  /** Blizzard's icon, for a spec with no art of its own (`/classes-and-specs`) */
+  iconUrl?: string | null;
 }
 
 /** Letters only, lowercase: "Beast Mastery" → "beastmastery" */
 const fold = (v: string) => v.toLowerCase().replace(/[^a-z]/g, '');
 
-export const SPECS: readonly Spec[] = SPECIALIZATIONS.map((sp) => {
+/** spirit-link's specs: the seed, and the floor under Soulseeker's list */
+const SEED: readonly Spec[] = SPECIALIZATIONS.flatMap((sp) => {
   const cls = resolveClass(sp.classId);
-  if (!cls) throw new Error(`spirit-link spec ${sp.id} has unknown class id ${sp.classId}`);
-  return {
-    slug: fold(sp.name),
-    name: sp.name,
-    id: sp.id,
-    classSlug: cls.slug,
-    role: sp.role,
-    subRole: sp.subRole,
-  };
+  return cls
+    ? [
+        {
+          slug: fold(sp.name),
+          name: sp.name,
+          id: sp.id,
+          classSlug: cls.slug,
+          role: sp.role,
+          subRole: sp.subRole,
+        },
+      ]
+    : [];
 });
 
-const byId = new Map(SPECS.map((sp) => [sp.id, sp]));
-const byClassAndName = new Map(SPECS.map((sp) => [`${sp.classSlug}/${sp.slug}`, sp]));
+let specs: readonly Spec[] = SEED;
+const byId = new Map<number, Spec>();
+const byClassAndName = new Map<string, Spec>();
+
+/**
+ * Puts a spec list in use, laid over spirit-link's by id (Soulseeker's, at start; the tests'
+ * fixture). A spec keeps spirit-link's sub-role when the list has none (Blizzard has no
+ * melee/ranged). Specs of a class the class table lacks are left out.
+ */
+export function setSpecTable(list: readonly Spec[]): void {
+  const merged = new Map(SEED.map((sp) => [sp.id, sp]));
+  for (const sp of list) {
+    if (!resolveClass(sp.classSlug)) continue;
+    merged.set(sp.id, { ...sp, subRole: sp.subRole ?? merged.get(sp.id)?.subRole ?? null });
+  }
+  const order = new Map(allClasses().map((c, i) => [c.slug, i]));
+  specs = [...merged.values()].sort(
+    (a, b) => (order.get(a.classSlug) ?? 0) - (order.get(b.classSlug) ?? 0) || a.id - b.id,
+  );
+  byId.clear();
+  byClassAndName.clear();
+  for (const sp of specs) {
+    byId.set(sp.id, sp);
+    byClassAndName.set(`${sp.classSlug}/${sp.slug}`, sp);
+  }
+}
+setSpecTable([]);
+
+/** Every spec, by class */
+export const allSpecs = (): readonly Spec[] => specs;
 
 /** The icon folder of a class: its name in kebab case (`Death Knight` → `death-knight`). */
 export const classFolder = (c: WowClass) => c.name.toLowerCase().replace(/[^a-z]+/g, '-');
@@ -97,8 +138,12 @@ export function resolveSpec(input: SpecInput, cls?: ClassInput): Spec | null {
 /** The class a spec belongs to. */
 export const classOfSpec = (sp: Spec): WowClass => resolveClass(sp.classSlug)!;
 
-/** Icon URL for an API spec value (see `resolveSpec`), or undefined if unknown. */
+/**
+ * Icon URL for an API spec value (see `resolveSpec`): its own art, else Blizzard's icon (a spec
+ * added since the last deploy); undefined if unknown.
+ */
 export function specIconUrl(input: SpecInput, cls?: ClassInput): string | undefined {
   const sp = resolveSpec(input, cls);
-  return sp ? iconUrl(`specs/${classFolder(classOfSpec(sp))}/${sp.slug}`) : undefined;
+  if (!sp) return undefined;
+  return iconUrl(`specs/${classFolder(classOfSpec(sp))}/${sp.slug}`) ?? sp.iconUrl ?? undefined;
 }

@@ -2,16 +2,12 @@
  * News (the user, 2026-12-06; the Blue Tracker as on their reference): Blizzard's forum posts
  * as topics, the forum categories to filter by, and the page's URL.
  */
-import type { ForumPostPreview } from '@/api/news';
-import {
-  FORUM_CATEGORIES,
-  FORUM_CATEGORY_BY_ID,
-  type ForumCategory,
-} from '@/data/forum-categories';
+import type { ForumCategory, ForumPostPreview } from '@/api/news';
+import { allForumCategories, forumCategoryById } from './forumCategories';
 
 /** The page's URL, all optional, an invalid value dropped */
 export interface NewsSearch {
-  /** One forum category (a sub-forum: `src/data/forum-categories.ts`); absent: all of them */
+  /** One forum category (a sub-forum: `/news/categories`); absent: all of them */
   category?: number;
   page?: number;
   /** A post to open on arrival (the home widget's links) */
@@ -27,7 +23,9 @@ export const validateNewsSearch = (search: Record<string, unknown>): NewsSearch 
   const category = positive(search.category);
   const page = positive(search.page);
   return {
-    category: category && newsCategory(category) ? category : undefined,
+    // Any id: the list may not be read yet when the address is checked; one that isn't a
+    // sub-forum just lists no posts
+    category,
     page: page && page > 1 ? page : undefined,
     post: positive(search.post),
   };
@@ -38,17 +36,17 @@ export const validateNewsSearch = (search: Record<string, unknown>): NewsSearch 
  * Soulseeker filters by one category exactly, so they are no filter.
  */
 export const newsCategory = (id: number): ForumCategory | undefined => {
-  const c = FORUM_CATEGORY_BY_ID.get(id);
+  const c = forumCategoryById(id);
   return c && c.parentId != null ? c : undefined;
 };
 
 /** A post's forum category's name; the id when the list lacks it (a new sub-forum) */
-export const categoryName = (id: number): string => FORUM_CATEGORY_BY_ID.get(id)?.name ?? `#${id}`;
+export const categoryName = (id: number): string => forumCategoryById(id)?.name ?? `#${id}`;
 
 /** The filter's options: every sub-forum, under its group, in the forum's order */
 export function categoryOptions(): { value: number; label: string; group: string }[] {
-  return FORUM_CATEGORIES.flatMap((c) => {
-    const group = c.parentId != null ? FORUM_CATEGORY_BY_ID.get(c.parentId) : undefined;
+  return allForumCategories().flatMap((c) => {
+    const group = c.parentId != null ? forumCategoryById(c.parentId) : undefined;
     return group ? [{ value: c.id, label: c.name, group: group.name }] : [];
   });
 }

@@ -10,11 +10,11 @@ import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
-import { CLASSES_AZ, rolesAz, specsAz } from '@/lib/wow/gameOrder';
-import { EXPANSION_ART, EXPANSION_LABELS } from '@/components/layout/nav/pveNav';
+import { classesAz, rolesAz, specsAz } from '@/lib/wow/gameOrder';
+import { EXPANSION_ART } from '@/components/layout/nav/pveNav';
 import { roleText } from '@/i18n/labels';
 import type { Translate } from '@/i18n/messages';
-import type { GameName } from '@/i18n/useI18n';
+import type { ExpansionName, GameName } from '@/i18n/useI18n';
 import { roleKindOfSlug, roleSlug } from '@/lib/wow/roles';
 import { LADDER_ROLES } from '@/api/pvp';
 import type { FilterOption } from './IconFilter';
@@ -22,7 +22,7 @@ import { iconUrl } from '@/lib/assets/assets';
 
 /** The classes alone, one row (the season rewards' gear) */
 export function classTree(name: GameName): FilterOption[] {
-  return CLASSES_AZ.map((c) => ({
+  return classesAz().map((c) => ({
     id: c.slug,
     label: name('classes', c.id, c.name),
     icon: <ClassIcon cls={c.slug} size="md" />,
@@ -31,7 +31,7 @@ export function classTree(name: GameName): FilterOption[] {
 
 /** Class → spec, by Soulseeker's slugs (`mage` → `fire`) */
 export function classSpecTree(name: GameName): FilterOption[] {
-  return CLASSES_AZ.map((c) => ({
+  return classesAz().map((c) => ({
     id: c.slug,
     label: name('classes', c.id, c.name),
     icon: <ClassIcon cls={c.slug} size="md" />,
@@ -45,7 +45,7 @@ export function classSpecTree(name: GameName): FilterOption[] {
 
 /** Class → the roles it plays (`druid` → `healer`, `melee`, `ranged`, `tank`) */
 export function classRoleTree(name: GameName, t: Translate): FilterOption[] {
-  return CLASSES_AZ.map((c) => ({
+  return classesAz().map((c) => ({
     id: c.slug,
     label: name('classes', c.id, c.name),
     icon: <ClassIcon cls={c.slug} size="md" />,
@@ -87,9 +87,8 @@ export interface SeasonChoice {
 }
 
 /** An expansion's choice in the top row: its logo, its name without one */
-function expansionChoice(id: number, t: Translate): Omit<FilterOption, 'children'> {
-  const key = EXPANSION_LABELS[id];
-  const label = key ? t(key) : `#${id}`;
+function expansionChoice(id: number, expansionName: ExpansionName): Omit<FilterOption, 'children'> {
+  const label = expansionName(id);
   const art = EXPANSION_ART[id] ? iconUrl(EXPANSION_ART[id]) : undefined;
   return {
     id: String(id),
@@ -105,7 +104,11 @@ function expansionChoice(id: number, t: Translate): Omit<FilterOption, 'children
  * first, Galactic before Venomous); given newest first, as Soulseeker sends them. Seasons with
  * no expansion yet go last, under "Earlier seasons".
  */
-export function seasonTree(seasons: readonly SeasonChoice[], t: Translate): FilterOption[] {
+export function seasonTree(
+  seasons: readonly SeasonChoice[],
+  t: Translate,
+  expansionName: ExpansionName,
+): FilterOption[] {
   const byExpansion = new Map<number | null, SeasonChoice[]>();
   for (const s of [...seasons].reverse())
     byExpansion.set(s.expansionId, [...(byExpansion.get(s.expansionId) ?? []), s]);
@@ -114,7 +117,10 @@ export function seasonTree(seasons: readonly SeasonChoice[], t: Translate): Filt
   const children = (list: readonly SeasonChoice[]) =>
     list.map((s) => ({ id: s.id, label: s.label, icon: null, text: true }));
   return [
-    ...known.map(([id, list]) => ({ ...expansionChoice(id, t), children: children(list) })),
+    ...known.map(([id, list]) => ({
+      ...expansionChoice(id, expansionName),
+      children: children(list),
+    })),
     ...(unknown
       ? [
           {
@@ -137,7 +143,7 @@ export function seasonTree(seasons: readonly SeasonChoice[], t: Translate): Filt
 export function raidTree(
   raids: readonly Raid[],
   names: GameNamesResponse | undefined,
-  t: Translate,
+  expansionName: ExpansionName,
   /** A third row: the picked raid's bosses (a boss's page) */
   withBosses = false,
 ): FilterOption[] {
@@ -146,7 +152,7 @@ export function raidTree(
     byExpansion.set(raid.expansionId, [...(byExpansion.get(raid.expansionId) ?? []), raid]);
   return [...byExpansion].map(([id, list]) => {
     return {
-      ...expansionChoice(id, t),
+      ...expansionChoice(id, expansionName),
       children: list.map((raid) => {
         const src = raidIconUrl(raid);
         const name = raidName(names, raid);

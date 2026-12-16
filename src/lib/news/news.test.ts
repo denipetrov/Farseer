@@ -36,9 +36,10 @@ describe('news URL', () => {
     });
   });
 
-  it('drops a group, an unknown category, page 1 and anything malformed', () => {
-    expect(validateNewsSearch({ category: 170 })).toEqual({});
-    expect(validateNewsSearch({ category: 99999, page: 1, post: 'x' })).toEqual({});
+  it('drops page 1 and anything malformed', () => {
+    // Any forum id stays: the list may not be read yet (the page drops a group or unknown one)
+    expect(validateNewsSearch({ category: 170 })).toEqual({ category: 170 });
+    expect(validateNewsSearch({ category: 'x', page: 1, post: 'x' })).toEqual({});
     expect(validateNewsSearch({ page: -2, post: 1.5 })).toEqual({});
   });
 });

@@ -1,14 +1,11 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
 import type { GuildFavorite, GuildRaidStanding, PveFavoritesResponse } from '@/api/favorites';
-import { raidBoardQuery, raidName, raidsQuery } from '@/api/pve';
+import { raidName } from '@/api/pve';
 import { GuildLink } from '@/components/character/characterLinks';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import { GuildLine } from '@/components/pve/guild/GuildLine/GuildLine';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { guildStandings, standingBoards } from '@/lib/favorites/raidStandings';
-import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
-import { RAID_DIFFICULTIES, latestRaid, type RaidDifficulty } from '@/lib/pve/raids/raids';
+import { RAID_DIFFICULTIES, type RaidDifficulty } from '@/lib/pve/raids/raids';
 import styles from './FavoriteGuilds.module.css';
 
 /** Hardest first, as the answer orders a guild's progress */
@@ -20,41 +17,18 @@ const DIFFICULTIES: readonly RaidDifficulty[] = RAID_DIFFICULTIES;
  * difficulty: bosses killed of the raid's, and its world and region ranks. A guild on none of
  * the current raid's boards (they keep the top hundred) says so across the row.
  *
- * The current raid is the newest one open by its dates (`latestRaid`, as the home's), not
- * Soulseeker's `raid`, its catalogue's newest, which may not have opened yet: when the two
- * differ, the standing is read from the raid's boards (`raidStandings.ts`).
+ * The raid is Soulseeker's (`raid`): the one open now by its dates (Soulseeker bea793b,
+ * 2026-12-16; it used to be the catalogue's newest, not yet open).
  */
 export function FavoriteGuilds({
   guilds,
-  answerRaid,
+  raid,
 }: {
   guilds: readonly GuildFavorite[];
-  /** The raid Soulseeker's answer measured `progress` on */
-  answerRaid: PveFavoritesResponse['raid'];
+  /** The raid Soulseeker's answer measured `progress` on; null when it has none */
+  raid: NonNullable<PveFavoritesResponse['raid']>;
 }) {
   const { t, names } = useI18n();
-  const catalogue = useQuery(raidsQuery()).data?.raids;
-  const raid = catalogue ? latestRaid(catalogue) : undefined;
-  const fromAnswer = !!raid && answerRaid?.slug === raid.slug;
-  // The boards, only when the answer's raid is not the current one
-  const boards = standingBoards(guilds.map((g) => g.region));
-  const reads = RAID_DIFFICULTIES.flatMap((difficulty) =>
-    boards.map((region) => ({ difficulty, region })),
-  );
-  const results = useQueries({
-    queries: reads.map(({ difficulty, region }) => ({
-      ...raidBoardQuery({ raidSlug: raid?.slug ?? '', region, difficulty }),
-      enabled: !!raid && !fromAnswer,
-    })),
-  });
-  if (!raid) return <LoadingDots />;
-  const byBoard: Parameters<typeof guildStandings>[2] = {};
-  reads.forEach(({ difficulty, region }, i) => {
-    (byBoard[difficulty] ??= {})[region] = results[i]?.data;
-  });
-  const loading = !fromAnswer && results.some((r) => r.isPending);
-  const standings = (g: GuildFavorite): GuildRaidStanding[] =>
-    fromAnswer ? g.progress : guildStandings(g, raid.encounters, byBoard);
   const total = raid.encounters.length;
   return (
     <div className={styles.scroll}>
@@ -102,11 +76,7 @@ export function FavoriteGuilds({
                   </GuildLink>
                 </span>
               </td>
-              {loading ? (
-                <td colSpan={DIFFICULTIES.length} className={styles.none}>
-                  <LoadingDots />
-                </td>
-              ) : standings(g).length === 0 ? (
+              {g.progress.length === 0 ? (
                 <td colSpan={DIFFICULTIES.length} className={styles.none}>
                   {t('favorites.unranked')}
                 </td>
@@ -114,7 +84,7 @@ export function FavoriteGuilds({
                 DIFFICULTIES.map((d) => (
                   <Standing
                     key={d}
-                    standing={standings(g).find((p) => p.difficulty === d)}
+                    standing={g.progress.find((p) => p.difficulty === d)}
                     total={total}
                     region={g.region}
                   />

@@ -5,10 +5,41 @@
  *   hundred Rankwarden keeps (re-read every few hours; Soulseeker caches a page 5 minutes);
  * - `GET /news/forum-post?id`: one of them in full, read from the forum (cached an hour). Its
  *   `html` is the forum's own: show it only through `forumHtml` (lib/news/forumHtml.ts).
+ * - `GET /news/categories`: the forum's categories, in its order (lib/news/forumCategories.ts).
  * Types as Soulseeker's `src/news/news.types.ts`.
  */
 import { queryOptions } from '@tanstack/react-query';
 import { api, ApiError } from '.';
+
+/** A forum category, as `categoryId` on the posts names it */
+export interface ForumCategory {
+  id: number;
+  name: string;
+  slug: string;
+  /** The group it sits in; null for a group */
+  parentId: number | null;
+  /** The forum's badge colour (`#0088cc`); null when it has none */
+  color: string | null;
+  /** The colour of text drawn on `color` */
+  textColor: string | null;
+  /** The forum's order, lowest first; null when it gives none */
+  position: number | null;
+}
+
+export interface ForumCategoriesResponse {
+  /** In the forum's order */
+  categories: ForumCategory[];
+}
+
+/** Read once a visit, with the game data; Soulseeker caches the forum's answer */
+export const forumCategoriesQuery = () =>
+  queryOptions({
+    queryKey: ['news', 'categories'],
+    queryFn: ({ signal }) => api.get<ForumCategoriesResponse>('/news/categories', {}, signal),
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: 1,
+  });
 
 /** A post as the list shows it */
 export interface ForumPostPreview {
@@ -22,7 +53,7 @@ export interface ForumPostPreview {
   /** Posts in the topic, the original included (everyone's, not only Blizzard's) */
   postsCount: number;
   author: string;
-  /** The forum category (`src/data/forum-categories.ts`) */
+  /** The forum category (`/news/categories`) */
   categoryId: number;
   /** Discourse's post type: 1 regular, 2 moderator action, 3 small action, 4 whisper */
   postType: number;

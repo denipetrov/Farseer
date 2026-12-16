@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { iconNames } from '@/lib/assets/assets';
-import { CLASSES } from './classes';
-import { HERO_TREES, heroTreeFile, heroTreeIconUrl, resolveHeroTree } from './heroTalents';
+import { GAME_DATA } from '@/test/gameData';
+import { applyGameData } from './gameData';
+import { allClasses } from './classes';
+import {
+  allHeroTrees,
+  heroTreeFile,
+  heroTreeIconUrl,
+  resolveHeroTree,
+  setHeroTreeTable,
+} from './heroTalents';
 import { classFolder } from './specs';
 
 describe('resolveHeroTree', () => {
-  it.each(HERO_TREES.map((h) => [h.name, h.id] as const))('"%s" (id %i)', (name, id) => {
+  it.each(allHeroTrees().map((h) => [h.name, h.id] as const))('"%s" (id %i)', (name, id) => {
     expect(resolveHeroTree(name)?.id).toBe(id); // PvP boards: heroTalents
     expect(resolveHeroTree(id)?.name).toBe(name);
     expect(resolveHeroTree({ id, name })?.id).toBe(id); // Blizzard heroTalentTree
@@ -23,9 +31,38 @@ describe('resolveHeroTree', () => {
     }
   });
 
+  it('knows the trees Soulseeker lists (the fixture: 41, by id)', () => {
+    expect(allHeroTrees()).toHaveLength(41);
+    expect(allHeroTrees().map((h) => h.id)).toEqual(
+      [...allHeroTrees().map((h) => h.id)].sort((a, b) => a - b),
+    );
+  });
+
+  it('leaves out Blizzard’s placeholders and folds the shaman’s repeated ids into one tree', () => {
+    expect(resolveHeroTree('Blue [DNT]')).toBeNull();
+    expect(resolveHeroTree(9)).toBeNull();
+    for (const [id, same] of [
+      [70, 55],
+      [73, 55],
+      [71, 54],
+      [75, 56],
+    ] as const)
+      expect(resolveHeroTree(id)?.id).toBe(same);
+  });
+
+  it('takes a tree Soulseeker adds, with no deploy', () => {
+    setHeroTreeTable([
+      { classSlug: 'mage', slug: 'fire', heroTalents: [{ id: 999, name: 'Emberwright' }] },
+    ]);
+    expect(resolveHeroTree('Emberwright')).toMatchObject({ id: 999, classSlug: 'mage' });
+    // The fixture's trees again, for the other tests
+    applyGameData({ classes: GAME_DATA.classesAndSpecs });
+    expect(resolveHeroTree('Emberwright')).toBeNull();
+  });
+
   it('has unique ids and names', () => {
-    expect(new Set(HERO_TREES.map((h) => h.id)).size).toBe(HERO_TREES.length);
-    expect(new Set(HERO_TREES.map((h) => h.name)).size).toBe(HERO_TREES.length);
+    expect(new Set(allHeroTrees().map((h) => h.id)).size).toBe(allHeroTrees().length);
+    expect(new Set(allHeroTrees().map((h) => h.name)).size).toBe(allHeroTrees().length);
   });
 });
 
@@ -39,10 +76,12 @@ describe('hero talent icons', () => {
   });
 
   it('every tree has its icon, and every file is a tree of that class', () => {
-    for (const h of HERO_TREES) expect(heroTreeIconUrl(h.id)).toBeDefined();
-    for (const c of CLASSES) {
+    for (const h of allHeroTrees()) expect(heroTreeIconUrl(h.id)).toBeDefined();
+    for (const c of allClasses()) {
       const files = new Set(
-        HERO_TREES.filter((h) => h.classSlug === c.slug).map((h) => heroTreeFile(h)),
+        allHeroTrees()
+          .filter((h) => h.classSlug === c.slug)
+          .map((h) => heroTreeFile(h)),
       );
       expect(iconNames(`hero-talents/${classFolder(c)}`).filter((n) => !files.has(n))).toEqual([]);
     }

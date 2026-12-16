@@ -56,7 +56,7 @@ export function GuildRaids({
   expansion?: number | null;
   onExpansion?: (id: number) => void;
 }) {
-  const { t } = useI18n();
+  const { t, expansionName } = useI18n();
   const [ownChoice, setOwnChoice] = useState<number | null>(null);
   const chosen = onExpansion ? (sharedExpansion ?? null) : ownChoice;
   const setChosen = onExpansion ?? setOwnChoice;
@@ -74,7 +74,7 @@ export function GuildRaids({
               label={t('filter.expansion')}
               options={expansions.map((x) => ({
                 value: String(x.id),
-                label: t(`expansion.${x.id}` as 'expansion.11'),
+                label: expansionName(x.id),
               }))}
               value={String(expansion.id)}
               onChange={(v) => setChosen(Number(v))}

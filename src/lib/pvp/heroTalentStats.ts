@@ -11,7 +11,7 @@ import {
   type PvpHeroTalents,
 } from '@/api/pvp';
 import { resolveClass, type WowClass } from '@/lib/wow/classes';
-import { SPEC_HERO_TREES, resolveHeroTree, type HeroTree } from '@/lib/wow/heroTalents';
+import { resolveHeroTree, specHeroTrees, type HeroTree } from '@/lib/wow/heroTalents';
 import { resolveSpec, type Spec } from '@/lib/wow/specs';
 import { specInRole } from '@/lib/stats/tierRoles';
 
@@ -76,7 +76,7 @@ export interface ClassCard {
 
 /**
  * The answer as class cards, in its order (the game's), under the page's filter: a class
- * (and spec), or a role. Each spec lists its two trees (`SPEC_HERO_TREES`) with any other
+ * (and spec), or a role. Each spec lists its trees (`specHeroTrees`, Soulseeker's) with any other
  * tree of its class the data has; a tree of another class is a data error and is left
  * out. Specs nobody plays (no players read) are left out, and classes left with none.
  */
@@ -93,7 +93,7 @@ export function heroTalentCards(
       if (filter.spec && sp.slug !== filter.spec) return [];
       if (filter.role && !specInRole({ class: cls.slug, spec: sp.slug }, filter.role)) return [];
       const counts = new Map<number, number>();
-      for (const id of SPEC_HERO_TREES[`${cls.slug}/${sp.slug}`] ?? []) counts.set(id, 0);
+      for (const id of specHeroTrees(cls.slug, sp.slug)) counts.set(id, 0);
       for (const h of entry.heroTalents) {
         const tree = resolveHeroTree(h.id) ?? resolveHeroTree(h.name);
         if (tree && tree.classSlug === cls.slug)

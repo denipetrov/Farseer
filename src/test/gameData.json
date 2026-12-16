@@ -1,0 +1,1809 @@
+{
+  "classesAndSpecs": {
+    "locale": "en_US",
+    "builtAt": "2026-12-16T15:39:24.694Z",
+    "classes": [
+      {
+        "id": 6,
+        "slug": "deathknight",
+        "name": "Death Knight",
+        "specs": [
+          {
+            "id": 250,
+            "slug": "blood",
+            "name": "Blood",
+            "role": "tank",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 31,
+                "name": "San'layn"
+              },
+              {
+                "id": 33,
+                "name": "Deathbringer"
+              }
+            ]
+          },
+          {
+            "id": 251,
+            "slug": "frost",
+            "name": "Frost",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 32,
+                "name": "Rider of the Apocalypse"
+              },
+              {
+                "id": 33,
+                "name": "Deathbringer"
+              }
+            ]
+          },
+          {
+            "id": 252,
+            "slug": "unholy",
+            "name": "Unholy",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 31,
+                "name": "San'layn"
+              },
+              {
+                "id": 32,
+                "name": "Rider of the Apocalypse"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "slug": "demonhunter",
+        "name": "Demon Hunter",
+        "specs": [
+          {
+            "id": 1480,
+            "slug": "devourer",
+            "name": "Devourer",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 124,
+                "name": "Annihilator"
+              },
+              {
+                "id": 126,
+                "name": "Void-Scarred"
+              }
+            ]
+          },
+          {
+            "id": 577,
+            "slug": "havoc",
+            "name": "Havoc",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 34,
+                "name": "Fel-Scarred"
+              },
+              {
+                "id": 35,
+                "name": "Aldrachi Reaver"
+              }
+            ]
+          },
+          {
+            "id": 581,
+            "slug": "vengeance",
+            "name": "Vengeance",
+            "role": "tank",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 35,
+                "name": "Aldrachi Reaver"
+              },
+              {
+                "id": 124,
+                "name": "Annihilator"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "slug": "druid",
+        "name": "Druid",
+        "specs": [
+          {
+            "id": 102,
+            "slug": "balance",
+            "name": "Balance",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 11,
+                "name": "Blue [DNT]"
+              },
+              {
+                "id": 12,
+                "name": "Red [DNT]"
+              },
+              {
+                "id": 23,
+                "name": "Keeper of the Grove"
+              },
+              {
+                "id": 24,
+                "name": "Elune's Chosen"
+              }
+            ]
+          },
+          {
+            "id": 103,
+            "slug": "feral",
+            "name": "Feral",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 10,
+                "name": "Pink [DNT]"
+              },
+              {
+                "id": 11,
+                "name": "Blue [DNT]"
+              },
+              {
+                "id": 21,
+                "name": "Druid of the Claw"
+              },
+              {
+                "id": 22,
+                "name": "Wildstalker"
+              }
+            ]
+          },
+          {
+            "id": 104,
+            "slug": "guardian",
+            "name": "Guardian",
+            "role": "tank",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 9,
+                "name": "Yellow [DNT]"
+              },
+              {
+                "id": 10,
+                "name": "Pink [DNT]"
+              },
+              {
+                "id": 21,
+                "name": "Druid of the Claw"
+              },
+              {
+                "id": 24,
+                "name": "Elune's Chosen"
+              }
+            ]
+          },
+          {
+            "id": 105,
+            "slug": "restoration",
+            "name": "Restoration",
+            "role": "healer",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 9,
+                "name": "Yellow [DNT]"
+              },
+              {
+                "id": 12,
+                "name": "Red [DNT]"
+              },
+              {
+                "id": 22,
+                "name": "Wildstalker"
+              },
+              {
+                "id": 23,
+                "name": "Keeper of the Grove"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "slug": "evoker",
+        "name": "Evoker",
+        "specs": [
+          {
+            "id": 1473,
+            "slug": "augmentation",
+            "name": "Augmentation",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 36,
+                "name": "Scalecommander"
+              },
+              {
+                "id": 38,
+                "name": "Chronowarden"
+              }
+            ]
+          },
+          {
+            "id": 1467,
+            "slug": "devastation",
+            "name": "Devastation",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 36,
+                "name": "Scalecommander"
+              },
+              {
+                "id": 37,
+                "name": "Flameshaper"
+              }
+            ]
+          },
+          {
+            "id": 1468,
+            "slug": "preservation",
+            "name": "Preservation",
+            "role": "healer",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 37,
+                "name": "Flameshaper"
+              },
+              {
+                "id": 38,
+                "name": "Chronowarden"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "slug": "hunter",
+        "name": "Hunter",
+        "specs": [
+          {
+            "id": 253,
+            "slug": "beastmastery",
+            "name": "Beast Mastery",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 43,
+                "name": "Pack Leader"
+              },
+              {
+                "id": 44,
+                "name": "Dark Ranger"
+              }
+            ]
+          },
+          {
+            "id": 254,
+            "slug": "marksmanship",
+            "name": "Marksmanship",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 42,
+                "name": "Sentinel"
+              },
+              {
+                "id": 44,
+                "name": "Dark Ranger"
+              }
+            ]
+          },
+          {
+            "id": 255,
+            "slug": "survival",
+            "name": "Survival",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 42,
+                "name": "Sentinel"
+              },
+              {
+                "id": 43,
+                "name": "Pack Leader"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "slug": "mage",
+        "name": "Mage",
+        "specs": [
+          {
+            "id": 62,
+            "slug": "arcane",
+            "name": "Arcane",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 39,
+                "name": "Sunfury"
+              },
+              {
+                "id": 40,
+                "name": "Spellslinger"
+              }
+            ]
+          },
+          {
+            "id": 63,
+            "slug": "fire",
+            "name": "Fire",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 39,
+                "name": "Sunfury"
+              },
+              {
+                "id": 41,
+                "name": "Frostfire"
+              }
+            ]
+          },
+          {
+            "id": 64,
+            "slug": "frost",
+            "name": "Frost",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 40,
+                "name": "Spellslinger"
+              },
+              {
+                "id": 41,
+                "name": "Frostfire"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "slug": "monk",
+        "name": "Monk",
+        "specs": [
+          {
+            "id": 268,
+            "slug": "brewmaster",
+            "name": "Brewmaster",
+            "role": "tank",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 65,
+                "name": "Shado-Pan"
+              },
+              {
+                "id": 66,
+                "name": "Master of Harmony"
+              }
+            ]
+          },
+          {
+            "id": 270,
+            "slug": "mistweaver",
+            "name": "Mistweaver",
+            "role": "healer",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 64,
+                "name": "Conduit of the Celestials"
+              },
+              {
+                "id": 66,
+                "name": "Master of Harmony"
+              }
+            ]
+          },
+          {
+            "id": 269,
+            "slug": "windwalker",
+            "name": "Windwalker",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 64,
+                "name": "Conduit of the Celestials"
+              },
+              {
+                "id": 65,
+                "name": "Shado-Pan"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "slug": "paladin",
+        "name": "Paladin",
+        "specs": [
+          {
+            "id": 65,
+            "slug": "holy",
+            "name": "Holy",
+            "role": "healer",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 49,
+                "name": "Lightsmith"
+              },
+              {
+                "id": 50,
+                "name": "Herald of the Sun"
+              }
+            ]
+          },
+          {
+            "id": 66,
+            "slug": "protection",
+            "name": "Protection",
+            "role": "tank",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 48,
+                "name": "Templar"
+              },
+              {
+                "id": 49,
+                "name": "Lightsmith"
+              }
+            ]
+          },
+          {
+            "id": 70,
+            "slug": "retribution",
+            "name": "Retribution",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 48,
+                "name": "Templar"
+              },
+              {
+                "id": 50,
+                "name": "Herald of the Sun"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "slug": "priest",
+        "name": "Priest",
+        "specs": [
+          {
+            "id": 256,
+            "slug": "discipline",
+            "name": "Discipline",
+            "role": "healer",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 18,
+                "name": "Voidweaver"
+              },
+              {
+                "id": 20,
+                "name": "Oracle"
+              }
+            ]
+          },
+          {
+            "id": 257,
+            "slug": "holy",
+            "name": "Holy",
+            "role": "healer",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 19,
+                "name": "Archon"
+              },
+              {
+                "id": 20,
+                "name": "Oracle"
+              }
+            ]
+          },
+          {
+            "id": 258,
+            "slug": "shadow",
+            "name": "Shadow",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 18,
+                "name": "Voidweaver"
+              },
+              {
+                "id": 19,
+                "name": "Archon"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "slug": "rogue",
+        "name": "Rogue",
+        "specs": [
+          {
+            "id": 259,
+            "slug": "assassination",
+            "name": "Assassination",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 52,
+                "name": "Fatebound"
+              },
+              {
+                "id": 53,
+                "name": "Deathstalker"
+              }
+            ]
+          },
+          {
+            "id": 260,
+            "slug": "outlaw",
+            "name": "Outlaw",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 51,
+                "name": "Trickster"
+              },
+              {
+                "id": 52,
+                "name": "Fatebound"
+              }
+            ]
+          },
+          {
+            "id": 261,
+            "slug": "subtlety",
+            "name": "Subtlety",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 51,
+                "name": "Trickster"
+              },
+              {
+                "id": 53,
+                "name": "Deathstalker"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "slug": "shaman",
+        "name": "Shaman",
+        "specs": [
+          {
+            "id": 262,
+            "slug": "elemental",
+            "name": "Elemental",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 55,
+                "name": "Stormbringer"
+              },
+              {
+                "id": 56,
+                "name": "Farseer"
+              },
+              {
+                "id": 70,
+                "name": "Stormbringer"
+              },
+              {
+                "id": 72,
+                "name": "Farseer"
+              },
+              {
+                "id": 73,
+                "name": "Stormbringer"
+              },
+              {
+                "id": 75,
+                "name": "Farseer"
+              }
+            ]
+          },
+          {
+            "id": 263,
+            "slug": "enhancement",
+            "name": "Enhancement",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 54,
+                "name": "Totemic"
+              },
+              {
+                "id": 55,
+                "name": "Stormbringer"
+              },
+              {
+                "id": 70,
+                "name": "Stormbringer"
+              },
+              {
+                "id": 71,
+                "name": "Totemic"
+              },
+              {
+                "id": 73,
+                "name": "Stormbringer"
+              },
+              {
+                "id": 74,
+                "name": "Totemic"
+              }
+            ]
+          },
+          {
+            "id": 264,
+            "slug": "restoration",
+            "name": "Restoration",
+            "role": "healer",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 54,
+                "name": "Totemic"
+              },
+              {
+                "id": 56,
+                "name": "Farseer"
+              },
+              {
+                "id": 71,
+                "name": "Totemic"
+              },
+              {
+                "id": 72,
+                "name": "Farseer"
+              },
+              {
+                "id": 74,
+                "name": "Totemic"
+              },
+              {
+                "id": 75,
+                "name": "Farseer"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "slug": "warlock",
+        "name": "Warlock",
+        "specs": [
+          {
+            "id": 265,
+            "slug": "affliction",
+            "name": "Affliction",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 57,
+                "name": "Soul Harvester"
+              },
+              {
+                "id": 58,
+                "name": "Hellcaller"
+              }
+            ]
+          },
+          {
+            "id": 266,
+            "slug": "demonology",
+            "name": "Demonology",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 57,
+                "name": "Soul Harvester"
+              },
+              {
+                "id": 59,
+                "name": "Diabolist"
+              }
+            ]
+          },
+          {
+            "id": 267,
+            "slug": "destruction",
+            "name": "Destruction",
+            "role": "dps",
+            "subRole": "ranged",
+            "heroTalents": [
+              {
+                "id": 58,
+                "name": "Hellcaller"
+              },
+              {
+                "id": 59,
+                "name": "Diabolist"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "slug": "warrior",
+        "name": "Warrior",
+        "specs": [
+          {
+            "id": 71,
+            "slug": "arms",
+            "name": "Arms",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 60,
+                "name": "Slayer"
+              },
+              {
+                "id": 62,
+                "name": "Colossus"
+              }
+            ]
+          },
+          {
+            "id": 72,
+            "slug": "fury",
+            "name": "Fury",
+            "role": "dps",
+            "subRole": "melee",
+            "heroTalents": [
+              {
+                "id": 60,
+                "name": "Slayer"
+              },
+              {
+                "id": 61,
+                "name": "Mountain Thane"
+              }
+            ]
+          },
+          {
+            "id": 73,
+            "slug": "protection",
+            "name": "Protection",
+            "role": "tank",
+            "subRole": null,
+            "heroTalents": [
+              {
+                "id": 61,
+                "name": "Mountain Thane"
+              },
+              {
+                "id": 62,
+                "name": "Colossus"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "races": {
+    "locale": "en_US",
+    "builtAt": "2026-12-16T15:39:24.694Z",
+    "races": [
+      {
+        "id": 1,
+        "name": "Human",
+        "faction": "alliance",
+        "isAlliedRace": false,
+        "classIds": [1, 2, 3, 4, 5, 6, 8, 9, 10]
+      },
+      {
+        "id": 2,
+        "name": "Orc",
+        "faction": "horde",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 3,
+        "name": "Dwarf",
+        "faction": "alliance",
+        "isAlliedRace": false,
+        "classIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 4,
+        "name": "Night Elf",
+        "faction": "alliance",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 8, 9, 10, 11, 12]
+      },
+      {
+        "id": 5,
+        "name": "Undead",
+        "faction": "horde",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 8, 9, 10]
+      },
+      {
+        "id": 6,
+        "name": "Tauren",
+        "faction": "horde",
+        "isAlliedRace": false,
+        "classIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      },
+      {
+        "id": 7,
+        "name": "Gnome",
+        "faction": "alliance",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 8, 9, 10]
+      },
+      {
+        "id": 8,
+        "name": "Troll",
+        "faction": "horde",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      },
+      {
+        "id": 9,
+        "name": "Goblin",
+        "faction": "horde",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 10,
+        "name": "Blood Elf",
+        "faction": "horde",
+        "isAlliedRace": false,
+        "classIds": [1, 2, 3, 4, 5, 6, 8, 9, 10, 12]
+      },
+      {
+        "id": 11,
+        "name": "Draenei",
+        "faction": "alliance",
+        "isAlliedRace": false,
+        "classIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 22,
+        "name": "Worgen",
+        "faction": "alliance",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 8, 9, 10, 11]
+      },
+      {
+        "id": 24,
+        "name": "Pandaren",
+        "faction": "neutral",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 25,
+        "name": "Pandaren",
+        "faction": "alliance",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 26,
+        "name": "Pandaren",
+        "faction": "horde",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 27,
+        "name": "Nightborne",
+        "faction": "horde",
+        "isAlliedRace": true,
+        "classIds": [1, 3, 4, 5, 6, 8, 9, 10]
+      },
+      {
+        "id": 28,
+        "name": "Highmountain Tauren",
+        "faction": "horde",
+        "isAlliedRace": true,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      },
+      {
+        "id": 29,
+        "name": "Void Elf",
+        "faction": "alliance",
+        "isAlliedRace": true,
+        "classIds": [1, 3, 4, 5, 6, 8, 9, 10, 12]
+      },
+      {
+        "id": 30,
+        "name": "Lightforged Draenei",
+        "faction": "alliance",
+        "isAlliedRace": true,
+        "classIds": [1, 2, 3, 4, 5, 6, 8, 9, 10]
+      },
+      {
+        "id": 31,
+        "name": "Zandalari Troll",
+        "faction": "horde",
+        "isAlliedRace": true,
+        "classIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      },
+      {
+        "id": 32,
+        "name": "Kul Tiran",
+        "faction": "alliance",
+        "isAlliedRace": true,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      },
+      {
+        "id": 34,
+        "name": "Dark Iron Dwarf",
+        "faction": "alliance",
+        "isAlliedRace": true,
+        "classIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 35,
+        "name": "Vulpera",
+        "faction": "horde",
+        "isAlliedRace": true,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 36,
+        "name": "Mag'har Orc",
+        "faction": "horde",
+        "isAlliedRace": true,
+        "classIds": [1, 3, 4, 5, 6, 7, 8, 9, 10]
+      },
+      {
+        "id": 37,
+        "name": "Mechagnome",
+        "faction": "alliance",
+        "isAlliedRace": true,
+        "classIds": [1, 3, 4, 5, 6, 8, 9, 10]
+      },
+      {
+        "id": 52,
+        "name": "Dracthyr",
+        "faction": "alliance",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 8, 9, 13]
+      },
+      {
+        "id": 70,
+        "name": "Dracthyr",
+        "faction": "horde",
+        "isAlliedRace": false,
+        "classIds": [1, 3, 4, 5, 8, 9, 13]
+      },
+      {
+        "id": 84,
+        "name": "Earthen",
+        "faction": "horde",
+        "isAlliedRace": true,
+        "classIds": [1, 2, 3, 4, 5, 7, 8, 9, 10]
+      },
+      {
+        "id": 85,
+        "name": "Earthen",
+        "faction": "alliance",
+        "isAlliedRace": true,
+        "classIds": [1, 2, 3, 4, 5, 7, 8, 9, 10]
+      },
+      {
+        "id": 86,
+        "name": "Haranir",
+        "faction": "alliance",
+        "isAlliedRace": true,
+        "classIds": [1, 3, 4, 5, 7, 8, 9, 10, 11]
+      },
+      {
+        "id": 91,
+        "name": "Haranir",
+        "faction": "horde",
+        "isAlliedRace": true,
+        "classIds": [1, 3, 4, 5, 7, 8, 9, 10, 11]
+      }
+    ]
+  },
+  "expansions": {
+    "locale": "en_US",
+    "builtAt": "2026-12-16T15:39:24.694Z",
+    "expansions": [
+      {
+        "id": 11,
+        "journalId": 516,
+        "name": "Midnight"
+      },
+      {
+        "id": 10,
+        "journalId": 514,
+        "name": "The War Within"
+      },
+      {
+        "id": 9,
+        "journalId": 503,
+        "name": "Dragonflight"
+      },
+      {
+        "id": 8,
+        "journalId": 499,
+        "name": "Shadowlands"
+      },
+      {
+        "id": 7,
+        "journalId": 396,
+        "name": "Battle for Azeroth"
+      },
+      {
+        "id": 6,
+        "journalId": 395,
+        "name": "Legion"
+      },
+      {
+        "id": 5,
+        "journalId": 124,
+        "name": "Warlords of Draenor"
+      },
+      {
+        "id": 4,
+        "journalId": 74,
+        "name": "Mists of Pandaria"
+      },
+      {
+        "id": 3,
+        "journalId": 73,
+        "name": "Cataclysm"
+      },
+      {
+        "id": 2,
+        "journalId": 72,
+        "name": "Wrath of the Lich King"
+      },
+      {
+        "id": 1,
+        "journalId": 70,
+        "name": "Burning Crusade"
+      },
+      {
+        "id": 0,
+        "journalId": 68,
+        "name": "Classic"
+      }
+    ]
+  },
+  "forumCategories": {
+    "categories": [
+      {
+        "id": 170,
+        "name": "Community",
+        "slug": "community",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 0
+      },
+      {
+        "id": 171,
+        "name": "General Discussion",
+        "slug": "general-discussion",
+        "parentId": 170,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 1
+      },
+      {
+        "id": 173,
+        "name": "Oceanic General Discussion",
+        "slug": "oceanic-general-discussion",
+        "parentId": 170,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 2
+      },
+      {
+        "id": 261,
+        "name": "WoW Community Council",
+        "slug": "wow-community-council",
+        "parentId": 170,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 3
+      },
+      {
+        "id": 346,
+        "name": "WoW: Forever",
+        "slug": "wow-forever",
+        "parentId": null,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 4
+      },
+      {
+        "id": 347,
+        "name": "World of Warcraft: Forever General Discussion",
+        "slug": "world-of-warcraft-forever-general-discussion",
+        "parentId": 346,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 5
+      },
+      {
+        "id": 348,
+        "name": "WoW: Forever Community Connections",
+        "slug": "wow-forever-community-connections",
+        "parentId": 346,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 6
+      },
+      {
+        "id": 352,
+        "name": "WoW Forever Bug Report",
+        "slug": "wow-forever-bug-report",
+        "parentId": 346,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 7
+      },
+      {
+        "id": 197,
+        "name": "WoW Classic",
+        "slug": "wow-classic",
+        "parentId": null,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 8
+      },
+      {
+        "id": 172,
+        "name": "WoW Classic General Discussion",
+        "slug": "classic-discussion",
+        "parentId": 197,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 9
+      },
+      {
+        "id": 254,
+        "name": "Mists of Pandaria Classic Discussion",
+        "slug": "mop-classic-discussion",
+        "parentId": 197,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 10
+      },
+      {
+        "id": 199,
+        "name": "WoW Classic Bug Report",
+        "slug": "wow-classic-bug-report",
+        "parentId": 197,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 11
+      },
+      {
+        "id": 201,
+        "name": "WoW Classic New Guild Listings",
+        "slug": "wow-classic-lfg-lfm",
+        "parentId": 197,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 12
+      },
+      {
+        "id": 200,
+        "name": "Classic Connections 2004-2010 - Find People Here",
+        "slug": "classic-connections",
+        "parentId": 197,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 13
+      },
+      {
+        "id": 302,
+        "name": "Season of Discovery",
+        "slug": "season-of-discovery",
+        "parentId": 197,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 14
+      },
+      {
+        "id": 296,
+        "name": "WoW Classic Hardcore",
+        "slug": "wow-classic-hardcore",
+        "parentId": 197,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 15
+      },
+      {
+        "id": 335,
+        "name": "The Burning Crusade Classic",
+        "slug": "the-burning-crusade-classic",
+        "parentId": 197,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 16
+      },
+      {
+        "id": 23,
+        "name": "In Development",
+        "slug": "in-development",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 17
+      },
+      {
+        "id": 353,
+        "name": "Midnight: Eclipse PTR",
+        "slug": "midnight-1220-eclipse",
+        "parentId": 23,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 18
+      },
+      {
+        "id": 349,
+        "name": "WoW: Forever Beta Discussion",
+        "slug": "wow-forever-beta-discussion",
+        "parentId": 23,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 19
+      },
+      {
+        "id": 351,
+        "name": "Midnight: Echoes of the Worldcore PTR",
+        "slug": "midnight-1217-public-test-realm",
+        "parentId": 23,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 20
+      },
+      {
+        "id": 350,
+        "name": "Burning Crusade Classic Zul'Aman PTR",
+        "slug": "burning-crusade-classic-zulaman-ptr",
+        "parentId": 23,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 21
+      },
+      {
+        "id": 12,
+        "name": "Support",
+        "slug": "support",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 22
+      },
+      {
+        "id": 13,
+        "name": "Customer Support",
+        "slug": "customer-support",
+        "parentId": 12,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 23
+      },
+      {
+        "id": 15,
+        "name": "Technical Support",
+        "slug": "technical-support",
+        "parentId": 12,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 24
+      },
+      {
+        "id": 16,
+        "name": "Mac Technical Support",
+        "slug": "mac-technical-support",
+        "parentId": 12,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 25
+      },
+      {
+        "id": 17,
+        "name": "Midnight Bug Report",
+        "slug": "bug-report",
+        "parentId": 12,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 26
+      },
+      {
+        "id": 18,
+        "name": "Website Bug Report",
+        "slug": "website-bug-report",
+        "parentId": 12,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 27
+      },
+      {
+        "id": 19,
+        "name": "Mobile Bug Report",
+        "slug": "mobile-bug-report",
+        "parentId": 12,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 28
+      },
+      {
+        "id": 32,
+        "name": "Guides",
+        "slug": "guides",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 29
+      },
+      {
+        "id": 33,
+        "name": "New Player Help and Guides",
+        "slug": "new-player-help-guides",
+        "parentId": 32,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 30
+      },
+      {
+        "id": 34,
+        "name": "Returning Player Help & Discussions",
+        "slug": "returning-help",
+        "parentId": 32,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 31
+      },
+      {
+        "id": 35,
+        "name": "UI and Macro",
+        "slug": "ui-macro",
+        "parentId": 32,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 32
+      },
+      {
+        "id": 36,
+        "name": "Gameplay",
+        "slug": "gameplay",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 33
+      },
+      {
+        "id": 333,
+        "name": "Housing",
+        "slug": "housing",
+        "parentId": 36,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 34
+      },
+      {
+        "id": 344,
+        "name": "Housing Blueprints",
+        "slug": "housing-blueprints",
+        "parentId": 36,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 35
+      },
+      {
+        "id": 37,
+        "name": "Quests",
+        "slug": "quests",
+        "parentId": 36,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 36
+      },
+      {
+        "id": 38,
+        "name": "Professions",
+        "slug": "professions",
+        "parentId": 36,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 37
+      },
+      {
+        "id": 39,
+        "name": "Pet Battles",
+        "slug": "pet-battles",
+        "parentId": 36,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 38
+      },
+      {
+        "id": 40,
+        "name": "Dungeons, Raids and Scenarios",
+        "slug": "dungeons-raids-scenarios",
+        "parentId": 36,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 39
+      },
+      {
+        "id": 41,
+        "name": "Transmogrification",
+        "slug": "transmogrification",
+        "parentId": 36,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 40
+      },
+      {
+        "id": 42,
+        "name": "Achievements",
+        "slug": "achievements",
+        "parentId": 36,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 41
+      },
+      {
+        "id": 20,
+        "name": "PVP",
+        "slug": "pvp",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 42
+      },
+      {
+        "id": 187,
+        "name": "War Mode and World PvP",
+        "slug": "warmode-world-pvp",
+        "parentId": 20,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 43
+      },
+      {
+        "id": 21,
+        "name": "Arenas",
+        "slug": "arenas",
+        "parentId": 20,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 44
+      },
+      {
+        "id": 22,
+        "name": "Battlegrounds",
+        "slug": "battlegrounds",
+        "parentId": 20,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 45
+      },
+      {
+        "id": 47,
+        "name": "Lore",
+        "slug": "lore",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 46
+      },
+      {
+        "id": 48,
+        "name": "World's End Tavern: Role-play and Fan Fiction",
+        "slug": "worlds-end-tavern",
+        "parentId": 47,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 47
+      },
+      {
+        "id": 49,
+        "name": "Story Forum",
+        "slug": "story-forum",
+        "parentId": 47,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 48
+      },
+      {
+        "id": 50,
+        "name": "Off-Topic",
+        "slug": "off-topic",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 49
+      },
+      {
+        "id": 51,
+        "name": "Games, Gaming and Hardware",
+        "slug": "games-gaming-hardware",
+        "parentId": 50,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 50
+      },
+      {
+        "id": 52,
+        "name": "Movies, TV and Entertainment",
+        "slug": "movies-tv-entertainment",
+        "parentId": 50,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 51
+      },
+      {
+        "id": 189,
+        "name": "Books and Comics",
+        "slug": "books-and-comics",
+        "parentId": 50,
+        "color": "#bf1e2e",
+        "textColor": "#ffffff",
+        "position": 52
+      },
+      {
+        "id": 1,
+        "name": "Uncategorized",
+        "slug": "uncategorized",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 53
+      },
+      {
+        "id": 174,
+        "name": "Classes",
+        "slug": "classes",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 54
+      },
+      {
+        "id": 175,
+        "name": "Death Knight",
+        "slug": "death-knight",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 55
+      },
+      {
+        "id": 176,
+        "name": "Demon Hunter",
+        "slug": "demon-hunter",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 56
+      },
+      {
+        "id": 177,
+        "name": "Druid",
+        "slug": "druid",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 57
+      },
+      {
+        "id": 178,
+        "name": "Hunter",
+        "slug": "hunter",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 58
+      },
+      {
+        "id": 179,
+        "name": "Mage",
+        "slug": "mage",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 59
+      },
+      {
+        "id": 180,
+        "name": "Monk",
+        "slug": "monk",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 60
+      },
+      {
+        "id": 181,
+        "name": "Paladin",
+        "slug": "paladin",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 61
+      },
+      {
+        "id": 182,
+        "name": "Priest",
+        "slug": "priest",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 62
+      },
+      {
+        "id": 183,
+        "name": "Rogue",
+        "slug": "rogue",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 63
+      },
+      {
+        "id": 184,
+        "name": "Shaman",
+        "slug": "shaman",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 64
+      },
+      {
+        "id": 185,
+        "name": "Warlock",
+        "slug": "warlock",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 65
+      },
+      {
+        "id": 186,
+        "name": "Warrior",
+        "slug": "warrior",
+        "parentId": 174,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 66
+      },
+      {
+        "id": 275,
+        "name": "Evoker",
+        "slug": "evoker",
+        "parentId": 174,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 67
+      },
+      {
+        "id": 43,
+        "name": "Recruitment",
+        "slug": "recruitment",
+        "parentId": null,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 68
+      },
+      {
+        "id": 279,
+        "name": "WoW Group Finder Forums BETA – Find Other Players!",
+        "slug": "wow-group-finder-forums-%E2%80%93-find-other-players-here",
+        "parentId": 43,
+        "color": "#0088cc",
+        "textColor": "#ffffff",
+        "position": 69
+      },
+      {
+        "id": 44,
+        "name": "Guild Recruitment",
+        "slug": "guild-recruitment",
+        "parentId": 43,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 70
+      },
+      {
+        "id": 45,
+        "name": "Oceanic Guild Recruitment",
+        "slug": "oceanic-guild-recruitment",
+        "parentId": 43,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 71
+      },
+      {
+        "id": 46,
+        "name": "Communities Recruitment",
+        "slug": "communities-recruitment",
+        "parentId": 43,
+        "color": "#ab9364",
+        "textColor": "#ffffff",
+        "position": 72
+      }
+    ]
+  }
+}
