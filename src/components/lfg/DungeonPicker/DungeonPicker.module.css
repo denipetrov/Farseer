@@ -1,0 +1,63 @@
+/* Dungeon tiles: the icon over the short name (the leaderboard's column titles), as toggles */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tile {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 56px;
+  padding: var(--space-1) 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.tile > img {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+}
+
+.short {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tile:hover {
+  background: var(--color-surface-hover);
+}
+
+/* Picked: framed in the trim, as the icon filters */
+.tile[aria-pressed='true'] {
+  border-color: var(--color-trim);
+  background: var(--color-surface-hover);
+  color: var(--color-text-highlight);
+}
+
+.tile[data-dimmed] {
+  opacity: 0.4;
+}
+
+.tile[data-dimmed]:hover {
+  opacity: 0.8;
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

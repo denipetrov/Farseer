@@ -1,0 +1,17 @@
+/* A time: hour : minute (AM/PM), the form's selects side by side */
+.time {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.time > select {
+  flex: 1;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.colon {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}

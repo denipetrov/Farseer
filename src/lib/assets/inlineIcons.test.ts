@@ -32,6 +32,7 @@ describe('multi-colour icons', () => {
     expect(inlineSvg('nav/bosses')).toContain('#85bb6f');
     expect(inlineSvg('nav/guild-horde')).toContain('#8f8986');
     expect(inlineSvg('nav/guild-alliance')).toContain('#b67b11');
+    expect(inlineSvg('nav/lfg')).toContain('#6cc81a');
     expect(inlineSvg('nav/home')).toBeUndefined();
   });
 });

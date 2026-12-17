@@ -119,6 +119,14 @@ export function AccountMenu({ inline }: AccountMenuProps) {
       >
         {t('account.characters')}
       </Link>
+      <Link
+        className={styles.item}
+        to="/$game/$locale/account/groups"
+        params={site}
+        onClick={() => setOpen(false)}
+      >
+        {t('account.groups')}
+      </Link>
       <button type="button" className={styles.item} disabled={leaving} onClick={leave}>
         {t('account.logout')}
       </button>

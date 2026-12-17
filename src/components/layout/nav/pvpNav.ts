@@ -85,6 +85,12 @@ export function pvpNav(site: SiteParams, name: GameName): NavItem[] {
       link: linkOptions({ to: '/$game/$locale/pvp/seasons', params: site }),
     },
     {
+      id: 'lfg',
+      label: 'nav.lfg',
+      icon: 'nav/lfg',
+      link: linkOptions({ to: '/$game/$locale/pvp/lfg', params: site }),
+    },
+    {
       id: 'news',
       label: 'nav.news',
       icon: 'nav/news',

@@ -124,6 +124,77 @@ Facts that shape the UI (the full list is in docs/soulseeker.md):
     its dates; before, it was the catalogue's newest (The Worldcore, opening 2027-02-23) and
     Farseer read the raid boards itself (removed). Starred ones not found are listed under each (`FavoritesMissing`)
     with their star, to be taken off.
+- **Looking for group** (Soulseeker 18c86e4, the user, 2026-12-17; `api/lfg.ts`,
+  `lib/lfg/lfg.ts`, `components/lfg/`): players post listings as one of their characters,
+  others ask to join as one of theirs, the poster approves or rejects. Anyone can browse.
+  - **Pages** (the user's picks): `/pvp/lfg` (PvP: 2v2, 3v3, RBG) and `/pve/lfg` (Mythic+,
+    raid, guild as tabs; one type at a time, `?type`, Mythic+ by default), a leaderboard-style
+    table, each row opening `/<mode>/lfg/$id`; posting at `/<mode>/lfg/new` (a form page);
+    `/account/groups` (My groups: posted, then asked to join with pending / in group /
+    declined), in the account dropdown. Menu entry `lfg` before News, icon `nav/lfg`: a slit-pupilled
+    eye in a round frame, traced from the user's reference (their pick, variant B, 2026-12-17).
+    Frame and lid outline in `currentColor`, the green iris and pupil fixed, so it is drawn
+    inline (`MULTI_COLOUR` in `inlineIcons.ts`).
+  - **Writes**: `useLfgActions()` (create, remove, join, withdraw, decide): a listing the
+    answer carries replaces its cache entry; browse pages and My groups are read again.
+    `api.delete` (204, nothing to read) is the client's DELETE; Soulseeker's CORS allows it
+    since 2026-12-17 (it was GET/POST only).
+  - **The form** checks Soulseeker's rules first (`buildListing`: windows ≤ 24 h, ending in
+    the future and within 30 days, ≤ 20; message ≤ 500; Discord invites only; mythic ≤ 20;
+    guild hours differ), each problem under its field. Windows are local date + times; an end
+    at or before the start runs past midnight. Guild posts have a weekly schedule and an end
+    day instead of windows. Joining offers only characters in the listing's region (and
+    faction).
+  - **Browse rows** (the user, 2026-12-17): the leader without a faction icon
+    (`CharacterLine showFaction={false}`), their rating in the bracket after the name in its
+    rank's colour (`LeaderRating`, `afterName`); the listing's language and faction as columns
+    (either faction: both icons); seats as frames, a taken one with its player's spec, an open
+    one dashed (`SeatSlots`, `seatList`; over 10 seats the count). The leader's name opens the
+    character overlay on the page's side (`CharacterLine link={{ mode, realm }}`); a click
+    anywhere else on the row opens the listing (but for links, buttons and a text selection;
+    the listing's own link stays for keyboards and new tabs). The class filter is
+    Soulseeker's alone (it is to check the wanted roles too; the user, 2026-12-17).
+  - **Cancel** beside Post listing (the user, 2026-12-17): back to the browse page, on the
+    type being posted; the draft isn't kept. Both are icons only, the user's `nav/send` and
+    `nav/cancel` (`LfgButton icon` / `lfgButtonClass(tone, className, true)`: square), their
+    names in `aria-label` and `title`.
+  - **PvE form pickers** (the user, 2026-12-17): dungeons as tiles, the icon over the short
+    name (as the Mythic+ leaderboard's column titles), full name on hover, any number
+    (`DungeonPicker`); the raid as the raid pages' filter, the current expansion's logo open
+    and its raids with names (`IconFilter` + `raidTree`, `RaidChoice`); difficulty as an
+    `IconFilter` row with `DifficultyIcon`, always one picked. A guild's time zone is a
+    dropdown of every zone the browser knows (`lib/lfg/timeZones.ts`:
+    `Intl.supportedValuesOf('timeZone')`, "(UTC+02:00) Europe/Sofia", west to east; worked
+    out once per zone change, ~400 formatters).
+  - **Form controls** (the user, 2026-12-17): the character is picked from the My characters
+    cards (`CharacterPicker` over `MyCharacterCard`, shared with My characters; a hidden radio
+    under each card), when posting and when asking to join (one column in the join panel).
+    Faction starts at Either faction and doesn't follow the character. Selects draw the site's
+    chevron (`LfgField`; the browser's arrow sat against the edge). Dates and times are in the
+    **device's** format, not the site language's: `lib/lfg/deviceFormat.ts` (`Intl` with no
+    locale; browsers expose nothing closer to the OS settings), dd/mm/yyyy and 24 h when it
+    can't be read. `DateInput` shows the date as a button and opens the browser's calendar
+    (`showPicker` on a hidden date input); `TimeInput` is hour : minute (fives) and AM/PM on a
+    12-hour clock. Shown listings use the device's clock too (`formatSlot`, `deviceTime`,
+    `deviceDateTime`), words in the site's language.
+  - **Text is the players' own**: `message` and `note` rendered as text (`white-space:
+pre-line`), never HTML; Discord links open with `noopener noreferrer nofollow`.
+  - **A listing's page** (the user, 2026-12-17): the title on one line (`ListingWhat inline`:
+    "PvP · 3v3 Arena · 2,200+ rating", the eye centred); the poster's remove is the user's
+    `nav/delete-post` icon beside it (confirm first), no side panel then (the details take
+    the row). Looking for and the seats centred; seats as on the browse page (`SeatSlots`).
+    The message under a "Message" label. The group and the requests are tables
+    (`GroupTable`): the character (name opens the overlay, a Leader tag), item level, the
+    listing's own columns (the bracket's rating under the bracket's name in its rank's
+    colour; Mythic+ score in Raider.io's colour via `--score-color`; raid progress), BattleTag
+    and note when any row has one, joined/asked, the poster's buttons. `CardLine` is gone.
+    The poster's buttons are icons only (the user, 2026-12-17): `nav/check` approves (tone
+    `success`, green), `nav/close` rejects or removes (tone `danger`); names in `aria-label` and
+    `title`. "Requests to join" and My groups' "Your requests" head with `nav/pending` (a clock
+    with an exclamation badge, traced from the user's reference; the ring cut round the badge
+    by a `<mask>`). `check` and `close` are plain Carbon-style shapes drawn for this.
+  - Spacing tokens: there is no `--space-5` (1–4, 6, 8, 12); the LFG pages used it, so their
+    gaps were dropped.
 
 ---
 
@@ -2671,6 +2742,7 @@ Newest first.
 | 2026-11-24 | PvP and PvE homes at `/pvp` and `/pve`; `/` redirects to the remembered mode          | The user's header design: the mode switch decides the home, remembered in localStorage, PvP by default.                                                                    |
 | 2026-11-20 | Race portraits round, framed per faction; two-faction races per-faction files         | The user asked for faction borders (silver+red Horde, gold+blue Alliance). One frame per file, so Pandaren, Dracthyr, Earthen and Haranir need a file per faction.         |
 | 2026-11-19 | Specs, roles and sub-roles from spirit-link's `SPECIALIZATIONS`                       | One list shared with Soulseeker and Rankwarden, so role filters and labels can't drift from the API's.                                                                     |
+| 2026-12-17 | LFG split by mode, a page per listing, a form page, My groups under the account       | The user's picks: follows the PvP/PvE split; listings shareable by link; room for windows and spec picking.                                                                |
 | 2026-12-16 | PvP rank bands, archive brackets, M+ score colours, current raid, forums live too     | Soulseeker 5725779, the user's request list: no redeploy for game data. New classes/specs show Blizzard's icon and colour until their art ships.                           |
 | 2026-12-16 | Classes, specs, hero trees, races and expansion names live from Soulseeker            | The user: no redeploy for game data. Read before the first render over built-in seeds; only art still needs a deploy.                                                      |
 | 2026-11-18 | Faction colours from the emblems; gold/silver trim for frames                         | The user asked for the logo colours. Alliance frames in gold and Horde in silver, as on the emblems.                                                                       |

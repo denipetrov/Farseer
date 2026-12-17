@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { classColorKey, classIconUrl, type ClassInput } from '@/lib/wow/classes';
 import { factionIconUrl, type FactionInput } from '@/lib/wow/factions';
 import { heroTreeIconUrl, type HeroTreeInput } from '@/lib/wow/heroTalents';
@@ -16,6 +17,8 @@ import { RaceIcon } from '@/components/icons/RaceIcon/RaceIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import styles from '@/components/character/lineParts.module.css';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
+import { PveCharacterLink, PvpCharacterLink } from '@/components/character/characterLinks';
+import type { CharacterMode } from '@/components/character/characterOverlayContext';
 
 export interface CharacterLineProps {
   name: string;
@@ -40,6 +43,15 @@ export interface CharacterLineProps {
    * gives their hero talent, and it isn't needed there.
    */
   showHeroTalent?: boolean;
+  /** Whether the faction slot is shown (the LFG rows leave it out: the listing has its own) */
+  showFaction?: boolean;
+  /**
+   * Makes the name a link to the character (the overlay on desktop, its page on a phone), on
+   * this side; `realm` is the realm's slug (the line's `realm` may be its display name)
+   */
+  link?: { mode: CharacterMode; realm: string };
+  /** After the name (and guild) on the first line: the LFG leader's rating */
+  afterName?: ReactNode;
   size?: IconSize;
 }
 
@@ -54,7 +66,8 @@ export interface CharacterLineProps {
  * Every slot is always filled: an icon the data doesn't give (an unenriched PvP character
  * has no race, class or spec), or a value with no file, shows
  * `info/unknown.png`. So rows keep one shape and names line up in lists. The faction sits
- * at the far right of the row. The name is in the class colour.
+ * at the far right of the row (`showFaction={false}` leaves it out). The name is in the class
+ * colour.
  */
 export function CharacterLine({
   name,
@@ -68,6 +81,9 @@ export function CharacterLine({
   spec,
   heroTalent,
   showHeroTalent = true,
+  showFaction = true,
+  afterName,
+  link,
   size = 'sm',
 }: CharacterLineProps) {
   const { assetStyle: style } = usePreferences().preferences;
@@ -100,22 +116,55 @@ export function CharacterLine({
       </span>
       <span className={styles.text}>
         <span className={styles.first}>
-          <span className={styles.name} data-class-color={classColorKey(cls)}>
-            {name}
-          </span>
+          {link ? (
+            <NameLink link={link} region={region} name={name} cls={cls} />
+          ) : (
+            <span className={styles.name} data-class-color={classColorKey(cls)}>
+              {name}
+            </span>
+          )}
           {guild && <span className={styles.guild}>&lt;{guild}&gt;</span>}
+          {afterName}
         </span>
         <span className={styles.second}>
           {realmLabel(realm)} · {regionLabel(t, region)}
         </span>
       </span>
-      <span className={styles.end}>
-        {factionIconUrl(faction, { style }) ? (
-          <FactionIcon faction={faction} size={size} />
-        ) : (
-          unknown('unknown.faction')
-        )}
-      </span>
+      {showFaction && (
+        <span className={styles.end}>
+          {factionIconUrl(faction, { style }) ? (
+            <FactionIcon faction={faction} size={size} />
+          ) : (
+            unknown('unknown.faction')
+          )}
+        </span>
+      )}
     </span>
+  );
+}
+
+/** The name as a link to the character, on the side `link` names */
+function NameLink({
+  link,
+  region,
+  name,
+  cls,
+}: {
+  link: { mode: CharacterMode; realm: string };
+  region: string;
+  name: string;
+  cls?: ClassInput;
+}) {
+  const Linked = link.mode === 'pvp' ? PvpCharacterLink : PveCharacterLink;
+  return (
+    <Linked
+      region={region}
+      realm={link.realm}
+      name={name}
+      className={`${styles.name} ${styles.nameLink}`}
+      data-class-color={classColorKey(cls)}
+    >
+      {name}
+    </Linked>
   );
 }

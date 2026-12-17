@@ -21,6 +21,7 @@ describe('PvP menu', () => {
       'tier-list',
       'archives',
       'seasons',
+      'lfg',
       'news',
     ]);
   });

@@ -62,6 +62,15 @@ describe('api client', () => {
     expect(authHeader(1)).toBe('Bearer token-2');
   });
 
+  it('deletes, and reads nothing from a 204', async () => {
+    const { api, fetch } = setup(new Response(null, { status: 204 }));
+
+    await expect(api.delete('/lfg/listings/abcdefghijkl')).resolves.toBeUndefined();
+    const init = fetch.mock.calls[0]![1]!;
+    expect(init.method).toBe('DELETE');
+    expect(init.body).toBeUndefined();
+  });
+
   it('on an expired token: renews once and retries with the new token', async () => {
     const { api, auth, fetch, authHeader } = setup(
       unauthorized('invalid_token'),

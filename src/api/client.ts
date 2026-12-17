@@ -15,17 +15,22 @@ export interface ApiClientOptions {
 
 export interface ApiClient {
   get<T>(path: string, params?: QueryParams, signal?: AbortSignal): Promise<T>;
-  /** A JSON body, for reads too long for a URL (the favorites: up to fifty names) */
+  /** A JSON body: reads too long for a URL (the favorites), and writes (LFG) */
   post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T>;
+  /** Removes something (LFG: a listing, a request); Soulseeker answers 204 */
+  delete(path: string, signal?: AbortSignal): Promise<void>;
 }
+
+type Method = 'GET' | 'POST' | 'DELETE';
 
 export function createApiClient({ baseUrl, auth, fetch: fetchFn }: ApiClientOptions): ApiClient {
   const doFetch = fetchFn ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args));
 
-  const send = (url: URL, token: string, signal?: AbortSignal, body?: string) =>
+  const send = (url: URL, token: string, method: Method, signal?: AbortSignal, body?: string) =>
     doFetch(url, {
       signal,
-      ...(body !== undefined && { method: 'POST', body }),
+      ...(method !== 'GET' && { method }),
+      ...(body !== undefined && { body }),
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${token}`,
@@ -33,9 +38,14 @@ export function createApiClient({ baseUrl, auth, fetch: fetchFn }: ApiClientOpti
       },
     });
 
-  async function request<T>(url: URL, signal?: AbortSignal, body?: string): Promise<T> {
+  async function request<T>(
+    url: URL,
+    method: Method,
+    signal?: AbortSignal,
+    body?: string,
+  ): Promise<T> {
     let token = await auth.getAccessToken();
-    let res = await send(url, token, signal, body);
+    let res = await send(url, token, method, signal, body);
 
     // Expired or revoked token: renew and retry once. A scope problem would
     // not be fixed by a new token, so it is not retried.
@@ -44,10 +54,12 @@ export function createApiClient({ baseUrl, auth, fetch: fetchFn }: ApiClientOpti
       !res.headers.get('www-authenticate')?.includes('insufficient_scope')
     ) {
       token = await auth.handleUnauthorized(token);
-      res = await send(url, token, signal, body);
+      res = await send(url, token, method, signal, body);
     }
 
     if (!res.ok) throw await ApiError.fromResponse(res);
+    // No Content (a removal): nothing to read
+    if (res.status === 204) return undefined as T;
     return (await res.json()) as T;
   }
 
@@ -57,10 +69,13 @@ export function createApiClient({ baseUrl, auth, fetch: fetchFn }: ApiClientOpti
       for (const [key, value] of Object.entries(params ?? {})) {
         if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
       }
-      return request<T>(url, signal);
+      return request<T>(url, 'GET', signal);
     },
     post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
-      return request<T>(new URL(path, baseUrl), signal, JSON.stringify(body));
+      return request<T>(new URL(path, baseUrl), 'POST', signal, JSON.stringify(body));
+    },
+    delete(path: string, signal?: AbortSignal): Promise<void> {
+      return request<void>(new URL(path, baseUrl), 'DELETE', signal);
     },
   };
 }

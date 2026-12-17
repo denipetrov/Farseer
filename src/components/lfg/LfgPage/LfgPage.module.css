@@ -1,0 +1,164 @@
+/*
+ * LFG: the title with the create button, the type tabs (PvE), the filters beside the pages,
+ * the class filter, then the listings as a leaderboard's table (52px rows, trim lines)
+ */
+main.page {
+  gap: var(--space-4);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.intro {
+  margin: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.filter {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.filter > select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.message {
+  color: var(--color-text-muted);
+}
+
+.skeleton {
+  height: 20rem;
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.table {
+  width: 100%;
+  min-width: 72rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.colSeats {
+  width: 11rem;
+}
+
+.colPosted {
+  width: 8rem;
+}
+
+.headRow th {
+  padding: var(--space-3) 6px var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+.headRow th:first-child,
+.row > td:first-child {
+  padding-left: var(--space-4);
+}
+
+.headRow th:last-child,
+.row > td:last-child {
+  padding-right: var(--space-4);
+}
+
+.headRow th.left,
+.row > td.left {
+  text-align: left;
+}
+
+.row > td {
+  height: 52px;
+  padding: var(--space-2) 6px;
+  border-bottom: 1px solid var(--color-trim-muted);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.row:last-child > td {
+  border-bottom: 0;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover > td {
+  background: var(--color-surface-hover);
+}
+
+/* A full group: still listed, dimmed */
+.row[data-full] > td {
+  opacity: 0.6;
+}
+
+.open {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.open:hover span {
+  text-decoration: underline;
+}
+
+.posted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.bottom {
+  display: flex;
+  justify-content: flex-end;
+}

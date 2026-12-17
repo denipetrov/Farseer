@@ -96,6 +96,12 @@ export function pveNav({ site, name, names, expansionName, raids }: PveNavInput)
       link: linkOptions({ to: '/$game/$locale/pve/seasons', params: site }),
     },
     {
+      id: 'lfg',
+      label: 'nav.lfg',
+      icon: 'nav/lfg',
+      link: linkOptions({ to: '/$game/$locale/pve/lfg', params: site }),
+    },
+    {
       id: 'news',
       label: 'nav.news',
       icon: 'nav/news',

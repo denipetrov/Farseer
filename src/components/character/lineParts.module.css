@@ -59,6 +59,16 @@
   color: var(--color-alliance-text);
 }
 
+/* The name as a link to the character (CharacterLine `link`) */
+.nameLink {
+  text-decoration: none;
+}
+
+.nameLink:hover,
+.nameLink:focus-visible {
+  text-decoration: underline;
+}
+
 .guild {
   overflow: hidden;
   color: var(--color-text-muted);

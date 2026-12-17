@@ -48,6 +48,7 @@ describe('PvE menu', () => {
       'mplus',
       'raids',
       'seasons',
+      'lfg',
       'news',
     ]);
     expect(group(items, 'mplus').children.map((i) => i.id)).toEqual([
