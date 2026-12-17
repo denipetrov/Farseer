@@ -8,6 +8,12 @@ interface RuntimeConfig {
   gearAssetsUrl?: string;
   /** Show Log in with Battle.net (needs Soulseeker's login, SKILLS.md auth rule 8) */
   loginEnabled?: boolean;
+  /** Google Analytics 4 measurement id (`G-…`); empty = no analytics */
+  gaMeasurementId?: string;
+  /** AdSense publisher id (`ca-pub-…`); empty = no AdSense script, no consent banner */
+  adsenseClientId?: string;
+  /** AdSense ad unit ids of the home page's side rails; an empty one draws no rail */
+  adSlots?: { homeLeft?: string; homeRight?: string };
 }
 
 declare global {
@@ -25,4 +31,10 @@ export const config = {
     '',
   ),
   loginEnabled: runtime.loginEnabled ?? import.meta.env.VITE_LOGIN_ENABLED === 'true',
+  gaMeasurementId: runtime.gaMeasurementId || import.meta.env.VITE_GA_MEASUREMENT_ID || '',
+  adsenseClientId: runtime.adsenseClientId || import.meta.env.VITE_ADSENSE_CLIENT_ID || '',
+  adSlots: {
+    homeLeft: runtime.adSlots?.homeLeft || import.meta.env.VITE_AD_SLOT_HOME_LEFT || '',
+    homeRight: runtime.adSlots?.homeRight || import.meta.env.VITE_AD_SLOT_HOME_RIGHT || '',
+  },
 };

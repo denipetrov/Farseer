@@ -1,0 +1,74 @@
+/*
+ * The page in the middle, a rail on each side. Sized by the content area (container
+ * queries), not the window, so the left menu's width is already taken out.
+ *
+ * - Narrower than 1440px: no rails; the page alone, as before ads.
+ * - 1440px and wider: 160px rails (160×600); the page may shrink a little below its
+ *   1280px maximum.
+ * - 1912px and wider: 300px rails (300×600) beside the full 1280px page.
+ */
+.container {
+  container-type: inline-size;
+}
+
+.frame {
+  display: grid;
+  grid-template-areas: 'page';
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page {
+  grid-area: page;
+  min-width: 0;
+}
+
+.left,
+.right {
+  display: none;
+}
+
+@container (min-width: 1440px) {
+  .frame {
+    --rail-width: 160px;
+
+    grid-template-areas: 'left page right';
+    grid-template-columns: var(--rail-width) minmax(0, var(--layout-max-width)) var(--rail-width);
+    justify-content: center;
+    column-gap: var(--space-4);
+    /* Off the menu's border and the window's edge */
+    padding-inline: var(--space-4);
+  }
+
+  /* The rail spans the page's height, so its ad can travel the whole way down */
+  .left,
+  .right {
+    display: block;
+    padding-block: var(--space-8);
+  }
+
+  /*
+   * The ad, centred in the window's visible part (below the sticky header) and kept there
+   * while the page scrolls. A window too short for it puts it just below the header.
+   */
+  .sticky {
+    position: sticky;
+    top: max(
+      calc(var(--header-height, 90px) + var(--space-4)),
+      calc(50vh + var(--header-height, 90px) / 2 - 300px)
+    );
+  }
+
+  .left {
+    grid-area: left;
+  }
+
+  .right {
+    grid-area: right;
+  }
+}
+
+@container (min-width: 1912px) {
+  .frame {
+    --rail-width: 300px;
+  }
+}

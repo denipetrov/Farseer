@@ -3,6 +3,7 @@ import '@fontsource/ma-shan-zheng/400.css';
 import '@fontsource/nanum-pen-script/400.css';
 import { Link } from '@tanstack/react-router';
 import logoUrl from '@/assets/images/logo/rankwarden-logo.svg';
+import { consentSettingsAvailable, openConsentSettings } from '@/lib/google/google';
 import { useI18n } from '@/i18n/useI18n';
 import { useGameMode } from '@/preferences/useGameMode';
 import styles from './AppFooter.module.css';
@@ -11,7 +12,8 @@ import { SITE_SLOGANS } from '@/lib/site/slogans';
 
 /**
  * The site footer: the logo (home of the current game mode) with the slogan below it, and
- * the legal links: Privacy Policy and Terms of Service. Below, the copyright and the
+ * the legal links: Privacy Policy and Terms of Service, and Cookie settings (reopens Google's
+ * consent banner; only where AdSense is configured). Below, the copyright and the
  * Blizzard trademark notice (the year is the current one).
  *
  * The slogan, one of `SLOGANS` at random each load (never the home page's; the user,
@@ -45,6 +47,11 @@ export function AppFooter() {
           <Link to="/$game/$locale/terms" params={site}>
             {t('legal.terms')}
           </Link>
+          {consentSettingsAvailable() && (
+            <button type="button" className={styles.linkButton} onClick={openConsentSettings}>
+              {t('footer.cookieSettings')}
+            </button>
+          )}
         </nav>
       </div>
 

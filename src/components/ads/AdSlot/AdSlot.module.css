@@ -1,0 +1,20 @@
+/*
+ * An ad unit's box: as wide as its container, a skyscraper's height (160×600 or 300×600,
+ * by the container's width). AdSense picks an ad that fits this box.
+ */
+.slot {
+  display: block;
+  width: 100%;
+  height: 600px;
+}
+
+/* Development only: where an ad would be, without loading one */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--color-trim-muted);
+  border-radius: var(--radius-md);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+}

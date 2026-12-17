@@ -69,6 +69,17 @@
   font-size: var(--font-size-sm);
 }
 
+/* Cookie settings: a button (it opens the consent banner) dressed as the links beside it */
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.linkButton:hover,
 .legal a:hover,
 .legal a[data-status='active'] {
   color: var(--color-text-highlight);

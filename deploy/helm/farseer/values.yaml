@@ -23,6 +23,14 @@ runtimeConfig:
   # Log in with Battle.net. Turn on only once Soulseeker serves the login
   # (SKILLS.md, auth rule 8): the header then shows Log in / the BattleTag.
   loginEnabled: true
+  # Google Analytics 4 (the rankwarden.gg web stream) and AdSense. The AdSense script also
+  # brings Google's consent banner (Privacy & messaging). Ad units exist only once AdSense
+  # approves the site: put their ids in adSlots then; an empty slot draws no rail.
+  gaMeasurementId: G-LHP0T3SQ0B
+  adsenseClientId: ca-pub-4473131186027588
+  adSlots:
+    homeLeft: ''
+    homeRight: ''
 
 # Used only with autoscaling off; with it on, the HPA owns the count.
 replicas: 2
