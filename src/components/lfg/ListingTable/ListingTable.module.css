@@ -1,0 +1,278 @@
+/*
+ * Listings as a leaderboard's table (the browse page, My groups): 52px rows, trim lines;
+ * a row opens its listing
+ */
+.scroll {
+  /* The table's width decides which columns stay (below) */
+  container-type: inline-size;
+  overflow-x: auto;
+  /*
+   * Room each side for the bell over the table's left border (a scroll box clips what
+   * leaves it): padded, and pulled out by as much, so the table keeps its place and width
+   */
+  margin: 0 calc(-1 * var(--bell-room));
+  padding: 0 var(--bell-room);
+  --bell-room: 20px;
+}
+
+/* The frame on the table itself, so the scroll box's padding stays outside it */
+.table {
+  width: 100%;
+  min-width: 72rem;
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-lg);
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--color-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The last row's tints keep the frame's round corners */
+.row:last-child > td:first-child {
+  border-bottom-left-radius: var(--radius-lg);
+}
+
+.row:last-child > td:last-child {
+  border-bottom-right-radius: var(--radius-lg);
+}
+
+.colSeats {
+  width: 11rem;
+}
+
+.colPosted {
+  width: 8rem;
+}
+
+.headRow th {
+  padding: var(--space-3) 6px var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+/* Room on the left for the bell's inner half (every row, so the leaders line up) */
+.headRow th:first-child,
+.row > td:first-child {
+  padding-left: var(--space-6);
+}
+
+.headRow th:last-child,
+.row > td:last-child {
+  padding-right: var(--space-4);
+}
+
+.headRow th.left,
+.row > td.left {
+  text-align: left;
+}
+
+.row > td {
+  height: 52px;
+  padding: var(--space-2) 6px;
+  border-bottom: 1px solid var(--color-trim-muted);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.row:last-child > td {
+  border-bottom: 0;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover > td {
+  background: var(--color-surface-hover);
+}
+
+/* A full group: still listed, dimmed */
+.row[data-full] > td {
+  opacity: 0.6;
+}
+
+.open {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.open:hover span {
+  text-decoration: underline;
+}
+
+.posted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* My groups' mixed tables: the row's type over what it's for */
+.type {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/*
+ * The viewer's rows (theirs, or asked to join; the user, 2026-12-17): tinted in the accent
+ * (the faction chosen in the header), a bar of it down the left edge
+ */
+.row[data-mine] > td {
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.row[data-mine]:hover > td {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.row[data-mine] > td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+/*
+ * The poster's bell (the user, 2026-12-17): requests waiting on them, fixed over the table's
+ * left border at the row's middle, on a disc of the page's colour so the border doesn't
+ * cross it; the count in a badge on its corner
+ */
+.row > td:first-child {
+  position: relative;
+}
+
+.notify {
+  position: absolute;
+  top: 50%;
+  left: -1px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-warning);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-warning);
+  transform: translate(-50%, -50%);
+}
+
+.notifyCount {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* A request's standing (My groups) */
+.badge {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.badge[data-standing='approved'] {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.badge[data-standing='rejected'] {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.badge[data-standing='owner'] {
+  border-color: var(--color-accent);
+  color: var(--color-text-highlight);
+}
+
+/* A request's standing as its icon, framed in its tone (the approve/reject buttons' size) */
+.standing {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-highlight);
+}
+
+.standing[data-standing='approved'] {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.standing[data-standing='rejected'] {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+/*
+ * Narrower, the less needed columns go, in turn (the user, 2026-12-17): Language, then
+ * Faction, then When. The steps are the widest type's widths at each (Mythic+, its dungeon
+ * chips: 1234px all, 1137 without Language, 1073 without Faction, 910 without When), the
+ * table's least width each step's; narrower still, it scrolls.
+ */
+@container (max-width: 77.1rem) {
+  .table {
+    min-width: 71.1rem;
+  }
+
+  .colLanguage {
+    display: none;
+  }
+}
+
+@container (max-width: 71.1rem) {
+  .table {
+    min-width: 67.1rem;
+  }
+
+  .colFaction {
+    display: none;
+  }
+}
+
+@container (max-width: 67.1rem) {
+  .table {
+    min-width: 56.9rem;
+  }
+
+  .colWhen {
+    display: none;
+  }
+}
+
+/* A home widget's compact table (the user, 2026-12-17): no Language or Faction (nor Posted,
+ * left out in the markup), so it needs less room before it scrolls */
+.table[data-compact] {
+  min-width: 46rem;
+}
+
+.table[data-compact] .colLanguage,
+.table[data-compact] .colFaction {
+  display: none;
+}

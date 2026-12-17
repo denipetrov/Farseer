@@ -3,23 +3,22 @@ import { Link } from '@tanstack/react-router';
 import { useAccount } from '@/api/account';
 import { myGroupsQuery, type ListingView } from '@/api/lfg';
 import { useI18n } from '@/i18n/useI18n';
-import type { MessageKey } from '@/i18n/messages';
-import { modeOfType, seats, viewerStanding } from '@/lib/lfg/lfg';
+import { modeOfType, viewerStanding } from '@/lib/lfg/lfg';
 import { useSite } from '@/lib/site/site';
 import { LoginButton } from '@/components/account/LoginButton/LoginButton';
-import { CharacterLine } from '@/components/character/CharacterLine/CharacterLine';
 import { Muted, Page, PageTitle } from '@/components/pages/Page/Page';
 import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
-import { ListingWhat, ListingWhen } from '@/components/lfg/lfgParts/lfgParts';
-import { typeKey } from '@/lib/lfg/lfgText';
+import { lfgButtonClass } from '@/components/lfg/LfgButton/lfgButtonClass';
+import { ListingTable, StandingBadge } from '@/components/lfg/ListingTable/ListingTable';
 import styles from './MyGroupsPage.module.css';
 
 /**
  * My groups (the user, 2026-12-17; `/account/groups`): the listings the account posted (with
  * the requests waiting on each), then the ones it asked to join: pending, approved (the
- * groups it is in) or rejected. Each opens the listing's page, where everything is done.
+ * groups it is in) or rejected. Both as the browse page's table (the user, 2026-12-17), the
+ * edit button on the poster's rows, the standing on the requests'. A row opens the listing.
  */
 export function MyGroupsPage() {
   const { t } = useI18n();
@@ -48,7 +47,7 @@ export function MyGroupsPage() {
             {t('lfg.mine.posted')}
           </SectionTitle>
           {query.data.listings.length ? (
-            <List listings={query.data.listings} />
+            <PostedTable listings={query.data.listings} />
           ) : (
             <Muted>{t('lfg.mine.nonePosted')}</Muted>
           )}
@@ -58,7 +57,7 @@ export function MyGroupsPage() {
             {t('lfg.mine.joined')}
           </SectionTitle>
           {query.data.requests.length ? (
-            <List listings={query.data.requests} />
+            <RequestsTable listings={query.data.requests} />
           ) : (
             <Muted>{t('lfg.mine.noneJoined')}</Muted>
           )}
@@ -80,57 +79,56 @@ export function MyGroupsPage() {
   );
 }
 
-function List({ listings }: { listings: ListingView[] }) {
+/** The poster's own listings: the browse page's table, the requests waiting as the bell,
+ * and the edit button (Soulseeker db9bb97) at the row's end */
+function PostedTable({ listings }: { listings: ListingView[] }) {
+  const { t } = useI18n();
+  const site = useSite();
   return (
-    <ul className={styles.list}>
-      {listings.map((l) => (
-        <Item key={l.id} listing={l} />
-      ))}
-    </ul>
+    <ListingTable
+      listings={listings}
+      highlightMine={false}
+      showPosted={false}
+      extra={[
+        {
+          key: 'edit',
+          label: t('lfg.edit'),
+          cell: (l) => (
+            <Link
+              className={lfgButtonClass('plain', undefined, true)}
+              to={
+                modeOfType(l.type) === 'pvp'
+                  ? '/$game/$locale/pvp/lfg/$id/edit'
+                  : '/$game/$locale/pve/lfg/$id/edit'
+              }
+              params={{ ...site, id: l.id }}
+              aria-label={t('lfg.edit')}
+              title={t('lfg.edit')}
+            >
+              <NavGlyph icon="nav/edit" />
+            </Link>
+          ),
+        },
+      ]}
+    />
   );
 }
 
-function Item({ listing: l }: { listing: ListingView }) {
+/** The groups the account asked to join: the same table, each request's standing at the end */
+function RequestsTable({ listings }: { listings: ListingView[] }) {
   const { t } = useI18n();
-  const site = useSite();
-  const standing = viewerStanding(l);
-  const { taken, total } = seats(l);
-  const owner = l.owner.character;
   return (
-    <li className={styles.item}>
-      <Link
-        className={styles.link}
-        to={
-          modeOfType(l.type) === 'pvp' ? '/$game/$locale/pvp/lfg/$id' : '/$game/$locale/pve/lfg/$id'
-        }
-        params={{ ...site, id: l.id }}
-      >
-        <span className={styles.type}>{t(typeKey(l.type))}</span>
-        <ListingWhat listing={l} />
-      </Link>
-      <CharacterLine
-        name={owner.characterName}
-        realm={owner.realmName}
-        region={owner.region}
-        faction={owner.faction}
-        race={owner.race}
-        cls={owner.class}
-        spec={owner.spec}
-        showHeroTalent={false}
-        size="sm"
-      />
-      <ListingWhen listing={l} />
-      <span className={styles.status}>
-        <span className={styles.badge} data-standing={standing}>
-          {t(`lfg.standing.${standing}` as MessageKey)}
-        </span>
-        <span className={styles.seats}>
-          {l.full ? t('lfg.full') : `${taken}/${total}`}
-          {standing === 'owner' && l.pendingCount > 0 && (
-            <> · {t('lfg.pendingCount', { count: l.pendingCount })}</>
-          )}
-        </span>
-      </span>
-    </li>
+    <ListingTable
+      listings={listings}
+      highlightMine={false}
+      showPosted={false}
+      extra={[
+        {
+          key: 'status',
+          head: t('lfg.col.status'),
+          cell: (l) => <StandingBadge standing={viewerStanding(l)} />,
+        },
+      ]}
+    />
   );
 }

@@ -1,12 +1,14 @@
+import type { CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { ListingView, WantedSpec } from '@/api/lfg';
 import { gameNamesQuery } from '@/api/gameNames';
-import { mplusSeasonsQuery, raidName } from '@/api/pve';
+import { mplusSeasonsQuery, raidIconUrl, raidName, raidsQuery } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';
 import type { MessageKey } from '@/i18n/messages';
 import { deviceTime } from '@/lib/lfg/deviceFormat';
-import { formatSlot, nextSlot, seatList, slotIsLive } from '@/lib/lfg/lfg';
+import { formatSlot, nextSlot, seatList, slotIsLive, slotParts } from '@/lib/lfg/lfg';
 import { rankForRating } from '@/lib/pvp/pvpRank';
+import { GuildLink } from '@/components/character/characterLinks';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { FactionIcon } from '@/components/icons/FactionIcon/FactionIcon';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
@@ -19,16 +21,86 @@ import styles from './lfgParts.module.css';
  */
 
 /** A dungeon's name in the page's language, by its slug in the current seasons */
-function useDungeonName() {
+/** A listed dungeon: its name in the site's language, its short name and its icon */
+function useDungeon() {
   const { name } = useI18n();
   const seasons = useQuery(mplusSeasonsQuery());
   return (slug: string, english: string) => {
     for (const s of seasons.data?.seasons ?? []) {
       const d = s.dungeons.find((x) => x.slug === slug);
-      if (d) return name('dungeons', d.id, d.name ?? english);
+      if (d)
+        return {
+          name: name('dungeons', d.id, d.name ?? english),
+          short: d.shortName,
+          icon: d.iconUrl,
+        };
     }
-    return english;
+    return { name: english, short: null, icon: null };
   };
+}
+
+/**
+ * What a listing's page queues for, as pictures (the user, 2026-12-17): under the title,
+ * centred, the raid's or each dungeon's icon, large, its name below. Null for other types,
+ * and for Mythic+ "any dungeon".
+ */
+export function ListingArt({ listing }: { listing: ListingView }) {
+  const { locale } = useI18n();
+  const names = useQuery(gameNamesQuery(locale.code)).data;
+  const raids = useQuery({ ...raidsQuery(), enabled: listing.type === 'raid' }).data?.raids;
+  const dungeon = useDungeon();
+  let tiles: { key: string; name: string; icon: string | null }[] = [];
+  if (listing.type === 'mplus')
+    tiles = listing.details.dungeons.map((d) => {
+      const info = dungeon(d.slug, d.name);
+      return { key: d.slug, name: info.name, icon: info.icon };
+    });
+  else if (listing.type === 'raid') {
+    const raid = listing.details.raid;
+    const known = raids?.find((r) => r.slug === raid.slug);
+    tiles = [
+      {
+        key: raid.slug,
+        name: raidName(names, raid),
+        icon: raidIconUrl(known ?? { slug: raid.slug, icon: null }),
+      },
+    ];
+  }
+  if (!tiles.length) return null;
+  return (
+    <ul className={styles.art}>
+      {tiles.map((x) => (
+        <li key={x.key} className={styles.artTile}>
+          {x.icon && <img src={x.icon} alt="" draggable={false} />}
+          <span>{x.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The browse rows' dungeons (the user, 2026-12-17): each its icon over its short name, as
+ * the form's picker; the full name on hover.
+ */
+function DungeonChips({ dungeons }: { dungeons: readonly { slug: string; name: string }[] }) {
+  const dungeon = useDungeon();
+  return (
+    <span className={styles.dungeons}>
+      {dungeons.map((d) => {
+        const info = dungeon(d.slug, d.name);
+        return (
+          <span key={d.slug} className={styles.dungeon} title={info.name}>
+            {info.icon && <img src={info.icon} alt="" loading="lazy" draggable={false} />}
+            <span className={styles.dungeonShort} aria-hidden>
+              {info.short ?? info.name}
+            </span>
+            <span className={styles.srOnly}>{info.name}</span>
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
 /**
@@ -44,7 +116,7 @@ export function ListingWhat({
 }) {
   const { t, locale } = useI18n();
   const names = useQuery(gameNamesQuery(locale.code)).data;
-  const dungeon = useDungeonName();
+  const dungeon = useDungeon();
   const num = (n: number) => n.toLocaleString(locale.htmlLang);
 
   let main: string;
@@ -58,7 +130,7 @@ export function ListingWhat({
     case 'mplus': {
       const { dungeons, minKeyLevel } = listing.details;
       main = dungeons.length
-        ? dungeons.map((d) => dungeon(d.slug, d.name)).join(', ')
+        ? dungeons.map((d) => dungeon(d.slug, d.name).name).join(', ')
         : t('lfg.anyDungeon');
       if (minKeyLevel != null) extra = t('lfg.minKey', { level: minKeyLevel });
       break;
@@ -73,16 +145,34 @@ export function ListingWhat({
       main = `<${listing.details.guildName}>`;
       break;
   }
+  // A guild's name opens the guild overlay (the user, 2026-12-17)
+  const mainNode =
+    listing.type === 'guild' ? (
+      <GuildLink
+        className={styles.guildLink}
+        region={listing.region}
+        realm={listing.details.realmSlug}
+        name={listing.details.guildName}
+      >
+        {main}
+      </GuildLink>
+    ) : (
+      main
+    );
   if (inline)
     return (
       <span className={styles.inline}>
-        {main}
+        {mainNode}
         {extra && <span className={styles.inlineExtra}> · {extra}</span>}
       </span>
     );
   return (
     <span className={styles.what}>
-      <span className={styles.main}>{main}</span>
+      {listing.type === 'mplus' && listing.details.dungeons.length > 0 ? (
+        <DungeonChips dungeons={listing.details.dungeons} />
+      ) : (
+        <span className={styles.main}>{mainNode}</span>
+      )}
       {extra && <span className={styles.extra}>{extra}</span>}
     </span>
   );
@@ -103,8 +193,20 @@ function guildSchedule(
   };
 }
 
-/** When: the next window (with "Live now" while one is open), or the guild's week */
-export function ListingWhen({ listing, all = false }: { listing: ListingView; all?: boolean }) {
+/**
+ * When: the next window (with "Live now" while one is open), or the guild's week. `all`: every
+ * window (a listing's page). `compact`: the browse table's, the day over the hours and "+2"
+ * for the windows after it (the user, 2026-12-17).
+ */
+export function ListingWhen({
+  listing,
+  all = false,
+  compact = false,
+}: {
+  listing: ListingView;
+  all?: boolean;
+  compact?: boolean;
+}) {
   const { t, locale } = useI18n();
   if (listing.type === 'guild') {
     const g = guildSchedule(listing, t, locale.htmlLang);
@@ -113,6 +215,29 @@ export function ListingWhen({ listing, all = false }: { listing: ListingView; al
         <span className={styles.main}>{g.days}</span>
         <span className={styles.extra}>
           {g.hours} ({g.timeZone})
+        </span>
+      </span>
+    );
+  }
+  if (compact) {
+    const slot = nextSlot(listing.slots);
+    if (!slot) return null;
+    const { day, hours } = slotParts(slot, locale.htmlLang);
+    const more = listing.slots.length - 1;
+    return (
+      <span className={styles.what}>
+        <span className={styles.main}>
+          {slotIsLive(slot) && <span className={styles.live}>{t('lfg.liveNow')}</span>}
+          <time dateTime={slot.start}>{day}</time>
+        </span>
+        <span className={`${styles.extra} ${styles.nowrap}`}>
+          {hours}
+          {more > 0 && (
+            <span className={styles.more} title={t('lfg.moreSlots', { count: more })}>
+              {' '}
+              · +{more}
+            </span>
+          )}
         </span>
       </span>
     );
@@ -225,11 +350,34 @@ export function ListingLanguage({ listing }: { listing: ListingView }) {
   );
 }
 
-/** A PvP leader's rating in the listing's bracket, in its rank's colour; nothing without one */
+/**
+ * A PvP leader's current rating in the listing's bracket (the browse table's Rating column),
+ * in its rank's colour; a dash when Soulseeker has none
+ */
 export function LeaderRating({ listing }: { listing: ListingView }) {
   const { locale } = useI18n();
-  const rating = listing.owner.character.pvpRating;
-  if (listing.type !== 'pvp' || rating == null) return null;
+  const owner = listing.owner.character;
+  // Mythic+: the leader's season score in Raider.io's colour (the user, 2026-12-17)
+  if (listing.type === 'mplus') {
+    // No score, or 0 (no runs this season): a muted dash, as PvP's
+    if (!owner.mplusScore) return <span className={styles.extra}>–</span>;
+    return (
+      <span
+        className={styles.leaderScore}
+        // Raider.io's colour for the score: data, through a custom property
+        style={
+          owner.mplusScoreColor
+            ? ({ '--score-color': owner.mplusScoreColor } as CSSProperties)
+            : undefined
+        }
+      >
+        {owner.mplusScore.toLocaleString(locale.htmlLang, { maximumFractionDigits: 1 })}
+      </span>
+    );
+  }
+  const rating = owner.pvpRating;
+  if (listing.type !== 'pvp') return null;
+  if (rating == null) return <span className={styles.extra}>–</span>;
   const rank = rankForRating({ rating, bracket: listing.details.bracket });
   return (
     <span className={styles.leaderRating} data-rank={rank.id}>

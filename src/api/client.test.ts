@@ -71,6 +71,15 @@ describe('api client', () => {
     expect(init.body).toBeUndefined();
   });
 
+  it('puts a JSON body', async () => {
+    const { api, fetch } = setup(json(200, { id: 'x' }));
+
+    expect(await api.put('/lfg/listings/x', { a: 1 })).toEqual({ id: 'x' });
+    const init = fetch.mock.calls[0]![1]!;
+    expect(init.method).toBe('PUT');
+    expect(init.body).toBe('{"a":1}');
+  });
+
   it('on an expired token: renews once and retries with the new token', async () => {
     const { api, auth, fetch, authHeader } = setup(
       unauthorized('invalid_token'),

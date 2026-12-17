@@ -60,6 +60,11 @@ export interface MyCharacter {
   race: string | null;
   gender: 'male' | 'female' | null;
   faction: 'alliance' | 'horde' | null;
+  /**
+   * Its guild: the name and the guild's own realm (Soulseeker 6dd2ee9, read from the
+   * character's profile; what a guild listing takes); null when in none or not read
+   */
+  guild: { name: string; realmSlug: string } | null;
   /** The character pages know it (on a current ladder or board, not hidden): link only then */
   accessible: boolean;
   /** Its current PvP season, ladders highest rating first; null when on none */

@@ -7,6 +7,8 @@
  * - `GET /lfg/listings?type&region&…&page`: newest first, paged; every filter optional.
  * - `GET /lfg/listings/:id`: one listing, as the caller may see it (`viewer`, `pending`).
  * - `POST /lfg/listings`: post one (a Battle.net login; 5 live at most).
+ * - `PUT /lfg/listings/:id`: the poster edits it (db9bb97): the whole listing as posted; the
+ *   type, poster, bracket, raid and guild stay (422 when changed).
  * - `DELETE /lfg/listings/:id`: the poster removes it.
  * - `POST /lfg/listings/:id/requests`, `DELETE …/requests/mine`: ask to join; withdraw/leave.
  * - `POST /lfg/listings/:id/requests/:requestId/approve` | `reject` (reject also removes).
@@ -17,6 +19,7 @@
  */
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '.';
+import type { GenderInput } from '@/lib/wow/races';
 
 export type LfgRole = 'tank' | 'healer' | 'dps';
 export type LfgFaction = 'alliance' | 'horde';
@@ -67,6 +70,7 @@ export const LFG_LIMITS = {
  * read field is null when its source had nothing or failed.
  */
 export interface CharacterCard {
+  gender: GenderInput;
   region: LfgRegion;
   realmSlug: string;
   realmName: string;
@@ -315,6 +319,13 @@ export function useLfgActions() {
   return {
     create: useMutation({
       mutationFn: (body: CreateListingBody) => api.post<ListingView>('/lfg/listings', body),
+      onSuccess: refresh,
+    }),
+    /** `PUT /lfg/listings/:id` (Soulseeker db9bb97): the whole listing; type, poster, bracket,
+     * raid and guild can't change (422) */
+    edit: useMutation({
+      mutationFn: ({ id, body }: { id: string; body: CreateListingBody }) =>
+        api.put<ListingView>(listingPath(id), body),
       onSuccess: refresh,
     }),
     remove: useMutation({

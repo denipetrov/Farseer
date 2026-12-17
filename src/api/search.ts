@@ -11,6 +11,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { GameMode } from '@/lib/site/gameMode';
 import { api } from '.';
+import type { GenderInput } from '@/lib/wow/races';
 
 export interface CharacterSuggestion {
   characterName: string;
@@ -29,6 +30,7 @@ export interface CharacterSuggestion {
   raceId: number | null;
   /** Lowercase: `alliance` or `horde` */
   faction: string | null;
+  gender: GenderInput | null;
 }
 
 export interface GuildSuggestion {

@@ -16,15 +16,20 @@ import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { LfgButton } from '@/components/lfg/LfgButton/LfgButton';
+import { lfgButtonClass } from '@/components/lfg/LfgButton/lfgButtonClass';
 import { LfgField } from '@/components/lfg/LfgField/LfgField';
 import { CharacterPicker } from '@/components/lfg/CharacterPicker/CharacterPicker';
 import {
+  ListingArt,
   ListingWhat,
   ListingWhen,
   SeatSlots,
   WantedList,
 } from '@/components/lfg/lfgParts/lfgParts';
 import { GroupTable } from '@/components/lfg/GroupTable/GroupTable';
+import { GuildRaids } from '@/components/pve/guild/GuildRaids/GuildRaids';
+import { pveGuildQuery, type GuildRef } from '@/api/pveGuild';
+import { raidsQuery } from '@/api/pve';
 import { lfgErrorKey, typeKey } from '@/lib/lfg/lfgText';
 import { deviceDateTime } from '@/lib/lfg/deviceFormat';
 import styles from './ListingPage.module.css';
@@ -68,7 +73,7 @@ export function ListingPage({ id }: { id: string }) {
               {t(typeKey(l.type))} · <ListingWhat listing={l} inline />
             </span>
           </PageTitle>
-          {l.viewer.isOwner && <RemoveListing listing={l} />}
+          {l.viewer.isOwner && <OwnerActions listing={l} />}
         </div>
         <Muted className={styles.meta}>
           {regionLabel(t, l.region)}
@@ -80,6 +85,8 @@ export function ListingPage({ id }: { id: string }) {
           {t('lfg.endsAt', { when: deviceDateTime(l.expiresAt, locale.htmlLang) })}
         </Muted>
       </header>
+
+      <ListingArt listing={l} />
 
       <div className={styles.layout}>
         <Panel className={styles.details}>
@@ -145,7 +152,30 @@ export function ListingPage({ id }: { id: string }) {
           <GroupTable listing={l} kind="requests" />
         </section>
       )}
+
+      {l.type === 'guild' && (
+        <GuildProgress
+          guild={{ region: l.region, realm: l.details.realmSlug, name: l.details.guildName }}
+        />
+      )}
     </Page>
+  );
+}
+
+/**
+ * A guild listing's raid progress (the user, 2026-12-17): the guild overlay's Raid
+ * Progression, as it is there (expansions, raids, a row per difficulty, the bosses below)
+ */
+function GuildProgress({ guild }: { guild: GuildRef }) {
+  const { t } = useI18n();
+  const summary = useQuery(pveGuildQuery(guild));
+  const catalogue = useQuery(raidsQuery()).data?.raids;
+  if (summary.isError) return <Muted role="alert">{t('widget.unavailable')}</Muted>;
+  if (!summary.data) return <LoadingDots />;
+  return (
+    <div className={styles.guildProgress}>
+      <GuildRaids guild={guild} summary={summary.data} catalogue={catalogue} />
+    </div>
   );
 }
 
@@ -166,16 +196,30 @@ function BackLink({ listing }: { listing: ListingView }) {
 }
 
 /**
- * The poster's remove (the user, 2026-12-17: their delete-post icon beside the title, in
- * place of a side panel), after a confirm; then back to the browse page
+ * The poster's actions beside the title (the user, 2026-12-17, in place of a side panel), as
+ * their icons: edit (`edit.svg`: the edit page, Soulseeker db9bb97) and remove
+ * (`delete-post.svg`, after a confirm; then back to the browse page)
  */
-function RemoveListing({ listing: l }: { listing: ListingView }) {
+function OwnerActions({ listing: l }: { listing: ListingView }) {
   const { t } = useI18n();
   const { remove } = useLfgActions();
   const navigate = useNavigate();
   const site = useSite();
   return (
     <span className={styles.remove}>
+      <Link
+        className={lfgButtonClass('plain', undefined, true)}
+        to={
+          modeOfType(l.type) === 'pvp'
+            ? '/$game/$locale/pvp/lfg/$id/edit'
+            : '/$game/$locale/pve/lfg/$id/edit'
+        }
+        params={{ ...site, id: l.id }}
+        aria-label={t('lfg.edit')}
+        title={t('lfg.edit')}
+      >
+        <NavGlyph icon="nav/edit" />
+      </Link>
       <LfgButton
         tone="danger"
         icon

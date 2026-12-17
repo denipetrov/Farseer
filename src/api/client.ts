@@ -17,11 +17,13 @@ export interface ApiClient {
   get<T>(path: string, params?: QueryParams, signal?: AbortSignal): Promise<T>;
   /** A JSON body: reads too long for a URL (the favorites), and writes (LFG) */
   post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T>;
+  /** Replaces something with a JSON body (LFG: editing a listing) */
+  put<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T>;
   /** Removes something (LFG: a listing, a request); Soulseeker answers 204 */
   delete(path: string, signal?: AbortSignal): Promise<void>;
 }
 
-type Method = 'GET' | 'POST' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 export function createApiClient({ baseUrl, auth, fetch: fetchFn }: ApiClientOptions): ApiClient {
   const doFetch = fetchFn ?? ((...args: Parameters<typeof fetch>) => globalThis.fetch(...args));
@@ -73,6 +75,9 @@ export function createApiClient({ baseUrl, auth, fetch: fetchFn }: ApiClientOpti
     },
     post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
       return request<T>(new URL(path, baseUrl), 'POST', signal, JSON.stringify(body));
+    },
+    put<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+      return request<T>(new URL(path, baseUrl), 'PUT', signal, JSON.stringify(body));
     },
     delete(path: string, signal?: AbortSignal): Promise<void> {
       return request<void>(new URL(path, baseUrl), 'DELETE', signal);

@@ -48,3 +48,22 @@ span.characterCard {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
+
+/* Can't be picked here (a guild post: not in a guild): dimmed, no hover, the reason on it */
+label.character[data-unavailable] {
+  cursor: not-allowed;
+}
+
+label.character[data-unavailable] > .characterCard {
+  opacity: 0.45;
+}
+
+label.character[data-unavailable]:hover > .characterCard {
+  border-color: var(--color-trim-muted);
+}
+
+.reason {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-style: italic;
+}

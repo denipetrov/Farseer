@@ -51,6 +51,7 @@ import { Route as GameLocalePvpStatsHeroTalentsRouteImport } from './routes/$gam
 import { Route as GameLocalePvpStatsRepresentationRouteImport } from './routes/$game/$locale/pvp/stats/representation'
 import { Route as GameLocaleCharacterRegionRealmNameRouteImport } from './routes/$game/$locale/character/$region.$realm.$name'
 import { Route as GameLocaleGuildRegionRealmNameRouteImport } from './routes/$game/$locale/guild/$region.$realm.$name'
+import { Route as GameLocalePveLfgIdEditRouteImport } from './routes/$game/$locale/pve/lfg/$id_.edit'
 import { Route as GameLocalePveMythicPlusArchivesIndexRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/index'
 import { Route as GameLocalePveMythicPlusArchivesCharactersRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/characters'
 import { Route as GameLocalePveMythicPlusArchivesRunsRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/runs'
@@ -60,6 +61,7 @@ import { Route as GameLocalePveStatsMythicPlusCompositionsRouteImport } from './
 import { Route as GameLocalePveStatsMythicPlusCutoffsRouteImport } from './routes/$game/$locale/pve/stats/mythic-plus/cutoffs'
 import { Route as GameLocalePveStatsMythicPlusRepresentationRouteImport } from './routes/$game/$locale/pve/stats/mythic-plus/representation'
 import { Route as GameLocalePvpLeaderboardsBracketIndexRouteImport } from './routes/$game/$locale/pvp/leaderboards/$bracket/index'
+import { Route as GameLocalePvpLfgIdEditRouteImport } from './routes/$game/$locale/pvp/lfg/$id_.edit'
 import { Route as GameLocalePveCharacterRegionRealmNameRouteImport } from './routes/$game/$locale/pve/character/$region.$realm.$name'
 import { Route as GameLocalePveGuildRegionRealmNameRouteImport } from './routes/$game/$locale/pve/guild/$region.$realm.$name'
 import { Route as GameLocalePveMythicPlusArchivesStatsCompositionsRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/stats/compositions'
@@ -295,6 +297,11 @@ const GameLocaleGuildRegionRealmNameRoute =
     path: '/guild/$region/$realm/$name',
     getParentRoute: () => GameLocaleRouteRoute,
   } as any)
+const GameLocalePveLfgIdEditRoute = GameLocalePveLfgIdEditRouteImport.update({
+  id: '/pve/lfg/$id_/edit',
+  path: '/pve/lfg/$id/edit',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
 const GameLocalePveMythicPlusArchivesIndexRoute =
   GameLocalePveMythicPlusArchivesIndexRouteImport.update({
     id: '/pve/mythic-plus/archives/',
@@ -349,6 +356,11 @@ const GameLocalePvpLeaderboardsBracketIndexRoute =
     path: '/pvp/leaderboards/$bracket/',
     getParentRoute: () => GameLocaleRouteRoute,
   } as any)
+const GameLocalePvpLfgIdEditRoute = GameLocalePvpLfgIdEditRouteImport.update({
+  id: '/pvp/lfg/$id_/edit',
+  path: '/pvp/lfg/$id/edit',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
 const GameLocalePveCharacterRegionRealmNameRoute =
   GameLocalePveCharacterRegionRealmNameRouteImport.update({
     id: '/pve/character/$region/$realm/$name',
@@ -471,6 +483,7 @@ export interface FileRoutesByFullPath {
   '/$game/$locale/pvp/stats/': typeof GameLocalePvpStatsIndexRoute
   '/$game/$locale/character/$region/$realm/$name': typeof GameLocaleCharacterRegionRealmNameRoute
   '/$game/$locale/guild/$region/$realm/$name': typeof GameLocaleGuildRegionRealmNameRoute
+  '/$game/$locale/pve/lfg/$id/edit': typeof GameLocalePveLfgIdEditRoute
   '/$game/$locale/pve/mythic-plus/archives/characters': typeof GameLocalePveMythicPlusArchivesCharactersRoute
   '/$game/$locale/pve/mythic-plus/archives/runs': typeof GameLocalePveMythicPlusArchivesRunsRoute
   '/$game/$locale/pve/mythic-plus/run/$runId': typeof GameLocalePveMythicPlusRunRunIdRoute
@@ -478,6 +491,7 @@ export interface FileRoutesByFullPath {
   '/$game/$locale/pve/stats/mythic-plus/compositions': typeof GameLocalePveStatsMythicPlusCompositionsRoute
   '/$game/$locale/pve/stats/mythic-plus/cutoffs': typeof GameLocalePveStatsMythicPlusCutoffsRoute
   '/$game/$locale/pve/stats/mythic-plus/representation': typeof GameLocalePveStatsMythicPlusRepresentationRoute
+  '/$game/$locale/pvp/lfg/$id/edit': typeof GameLocalePvpLfgIdEditRoute
   '/$game/$locale/pve/mythic-plus/archives/': typeof GameLocalePveMythicPlusArchivesIndexRoute
   '/$game/$locale/pvp/leaderboards/$bracket/': typeof GameLocalePvpLeaderboardsBracketIndexRoute
   '/$game/$locale/pve/character/$region/$realm/$name': typeof GameLocalePveCharacterRegionRealmNameRoute
@@ -536,6 +550,7 @@ export interface FileRoutesByTo {
   '/$game/$locale/pvp/stats': typeof GameLocalePvpStatsIndexRoute
   '/$game/$locale/character/$region/$realm/$name': typeof GameLocaleCharacterRegionRealmNameRoute
   '/$game/$locale/guild/$region/$realm/$name': typeof GameLocaleGuildRegionRealmNameRoute
+  '/$game/$locale/pve/lfg/$id/edit': typeof GameLocalePveLfgIdEditRoute
   '/$game/$locale/pve/mythic-plus/archives/characters': typeof GameLocalePveMythicPlusArchivesCharactersRoute
   '/$game/$locale/pve/mythic-plus/archives/runs': typeof GameLocalePveMythicPlusArchivesRunsRoute
   '/$game/$locale/pve/mythic-plus/run/$runId': typeof GameLocalePveMythicPlusRunRunIdRoute
@@ -543,6 +558,7 @@ export interface FileRoutesByTo {
   '/$game/$locale/pve/stats/mythic-plus/compositions': typeof GameLocalePveStatsMythicPlusCompositionsRoute
   '/$game/$locale/pve/stats/mythic-plus/cutoffs': typeof GameLocalePveStatsMythicPlusCutoffsRoute
   '/$game/$locale/pve/stats/mythic-plus/representation': typeof GameLocalePveStatsMythicPlusRepresentationRoute
+  '/$game/$locale/pvp/lfg/$id/edit': typeof GameLocalePvpLfgIdEditRoute
   '/$game/$locale/pve/mythic-plus/archives': typeof GameLocalePveMythicPlusArchivesIndexRoute
   '/$game/$locale/pvp/leaderboards/$bracket': typeof GameLocalePvpLeaderboardsBracketIndexRoute
   '/$game/$locale/pve/character/$region/$realm/$name': typeof GameLocalePveCharacterRegionRealmNameRoute
@@ -603,6 +619,7 @@ export interface FileRoutesById {
   '/$game/$locale/pvp/stats/': typeof GameLocalePvpStatsIndexRoute
   '/$game/$locale/character/$region/$realm/$name': typeof GameLocaleCharacterRegionRealmNameRoute
   '/$game/$locale/guild/$region/$realm/$name': typeof GameLocaleGuildRegionRealmNameRoute
+  '/$game/$locale/pve/lfg/$id_/edit': typeof GameLocalePveLfgIdEditRoute
   '/$game/$locale/pve/mythic-plus/archives/characters': typeof GameLocalePveMythicPlusArchivesCharactersRoute
   '/$game/$locale/pve/mythic-plus/archives/runs': typeof GameLocalePveMythicPlusArchivesRunsRoute
   '/$game/$locale/pve/mythic-plus/run/$runId': typeof GameLocalePveMythicPlusRunRunIdRoute
@@ -610,6 +627,7 @@ export interface FileRoutesById {
   '/$game/$locale/pve/stats/mythic-plus/compositions': typeof GameLocalePveStatsMythicPlusCompositionsRoute
   '/$game/$locale/pve/stats/mythic-plus/cutoffs': typeof GameLocalePveStatsMythicPlusCutoffsRoute
   '/$game/$locale/pve/stats/mythic-plus/representation': typeof GameLocalePveStatsMythicPlusRepresentationRoute
+  '/$game/$locale/pvp/lfg/$id_/edit': typeof GameLocalePvpLfgIdEditRoute
   '/$game/$locale/pve/mythic-plus/archives/': typeof GameLocalePveMythicPlusArchivesIndexRoute
   '/$game/$locale/pvp/leaderboards/$bracket/': typeof GameLocalePvpLeaderboardsBracketIndexRoute
   '/$game/$locale/pve/character/$region/$realm/$name': typeof GameLocalePveCharacterRegionRealmNameRoute
@@ -671,6 +689,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/pvp/stats/'
     | '/$game/$locale/character/$region/$realm/$name'
     | '/$game/$locale/guild/$region/$realm/$name'
+    | '/$game/$locale/pve/lfg/$id/edit'
     | '/$game/$locale/pve/mythic-plus/archives/characters'
     | '/$game/$locale/pve/mythic-plus/archives/runs'
     | '/$game/$locale/pve/mythic-plus/run/$runId'
@@ -678,6 +697,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/pve/stats/mythic-plus/compositions'
     | '/$game/$locale/pve/stats/mythic-plus/cutoffs'
     | '/$game/$locale/pve/stats/mythic-plus/representation'
+    | '/$game/$locale/pvp/lfg/$id/edit'
     | '/$game/$locale/pve/mythic-plus/archives/'
     | '/$game/$locale/pvp/leaderboards/$bracket/'
     | '/$game/$locale/pve/character/$region/$realm/$name'
@@ -736,6 +756,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/pvp/stats'
     | '/$game/$locale/character/$region/$realm/$name'
     | '/$game/$locale/guild/$region/$realm/$name'
+    | '/$game/$locale/pve/lfg/$id/edit'
     | '/$game/$locale/pve/mythic-plus/archives/characters'
     | '/$game/$locale/pve/mythic-plus/archives/runs'
     | '/$game/$locale/pve/mythic-plus/run/$runId'
@@ -743,6 +764,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/pve/stats/mythic-plus/compositions'
     | '/$game/$locale/pve/stats/mythic-plus/cutoffs'
     | '/$game/$locale/pve/stats/mythic-plus/representation'
+    | '/$game/$locale/pvp/lfg/$id/edit'
     | '/$game/$locale/pve/mythic-plus/archives'
     | '/$game/$locale/pvp/leaderboards/$bracket'
     | '/$game/$locale/pve/character/$region/$realm/$name'
@@ -802,6 +824,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/pvp/stats/'
     | '/$game/$locale/character/$region/$realm/$name'
     | '/$game/$locale/guild/$region/$realm/$name'
+    | '/$game/$locale/pve/lfg/$id_/edit'
     | '/$game/$locale/pve/mythic-plus/archives/characters'
     | '/$game/$locale/pve/mythic-plus/archives/runs'
     | '/$game/$locale/pve/mythic-plus/run/$runId'
@@ -809,6 +832,7 @@ export interface FileRouteTypes {
     | '/$game/$locale/pve/stats/mythic-plus/compositions'
     | '/$game/$locale/pve/stats/mythic-plus/cutoffs'
     | '/$game/$locale/pve/stats/mythic-plus/representation'
+    | '/$game/$locale/pvp/lfg/$id_/edit'
     | '/$game/$locale/pve/mythic-plus/archives/'
     | '/$game/$locale/pvp/leaderboards/$bracket/'
     | '/$game/$locale/pve/character/$region/$realm/$name'
@@ -1128,6 +1152,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameLocaleGuildRegionRealmNameRouteImport
       parentRoute: typeof GameLocaleRouteRoute
     }
+    '/$game/$locale/pve/lfg/$id_/edit': {
+      id: '/$game/$locale/pve/lfg/$id_/edit'
+      path: '/pve/lfg/$id/edit'
+      fullPath: '/$game/$locale/pve/lfg/$id/edit'
+      preLoaderRoute: typeof GameLocalePveLfgIdEditRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
     '/$game/$locale/pve/mythic-plus/archives/': {
       id: '/$game/$locale/pve/mythic-plus/archives/'
       path: '/pve/mythic-plus/archives'
@@ -1189,6 +1220,13 @@ declare module '@tanstack/react-router' {
       path: '/pvp/leaderboards/$bracket'
       fullPath: '/$game/$locale/pvp/leaderboards/$bracket/'
       preLoaderRoute: typeof GameLocalePvpLeaderboardsBracketIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/lfg/$id_/edit': {
+      id: '/$game/$locale/pvp/lfg/$id_/edit'
+      path: '/pvp/lfg/$id/edit'
+      fullPath: '/$game/$locale/pvp/lfg/$id/edit'
+      preLoaderRoute: typeof GameLocalePvpLfgIdEditRouteImport
       parentRoute: typeof GameLocaleRouteRoute
     }
     '/$game/$locale/pve/character/$region/$realm/$name': {
@@ -1325,6 +1363,7 @@ interface GameLocaleRouteRouteChildren {
   GameLocalePvpStatsIndexRoute: typeof GameLocalePvpStatsIndexRoute
   GameLocaleCharacterRegionRealmNameRoute: typeof GameLocaleCharacterRegionRealmNameRoute
   GameLocaleGuildRegionRealmNameRoute: typeof GameLocaleGuildRegionRealmNameRoute
+  GameLocalePveLfgIdEditRoute: typeof GameLocalePveLfgIdEditRoute
   GameLocalePveMythicPlusArchivesCharactersRoute: typeof GameLocalePveMythicPlusArchivesCharactersRoute
   GameLocalePveMythicPlusArchivesRunsRoute: typeof GameLocalePveMythicPlusArchivesRunsRoute
   GameLocalePveMythicPlusRunRunIdRoute: typeof GameLocalePveMythicPlusRunRunIdRoute
@@ -1332,6 +1371,7 @@ interface GameLocaleRouteRouteChildren {
   GameLocalePveStatsMythicPlusCompositionsRoute: typeof GameLocalePveStatsMythicPlusCompositionsRoute
   GameLocalePveStatsMythicPlusCutoffsRoute: typeof GameLocalePveStatsMythicPlusCutoffsRoute
   GameLocalePveStatsMythicPlusRepresentationRoute: typeof GameLocalePveStatsMythicPlusRepresentationRoute
+  GameLocalePvpLfgIdEditRoute: typeof GameLocalePvpLfgIdEditRoute
   GameLocalePveMythicPlusArchivesIndexRoute: typeof GameLocalePveMythicPlusArchivesIndexRoute
   GameLocalePvpLeaderboardsBracketIndexRoute: typeof GameLocalePvpLeaderboardsBracketIndexRoute
   GameLocalePveCharacterRegionRealmNameRoute: typeof GameLocalePveCharacterRegionRealmNameRoute
@@ -1391,6 +1431,7 @@ const GameLocaleRouteRouteChildren: GameLocaleRouteRouteChildren = {
   GameLocaleCharacterRegionRealmNameRoute:
     GameLocaleCharacterRegionRealmNameRoute,
   GameLocaleGuildRegionRealmNameRoute: GameLocaleGuildRegionRealmNameRoute,
+  GameLocalePveLfgIdEditRoute: GameLocalePveLfgIdEditRoute,
   GameLocalePveMythicPlusArchivesCharactersRoute:
     GameLocalePveMythicPlusArchivesCharactersRoute,
   GameLocalePveMythicPlusArchivesRunsRoute:
@@ -1403,6 +1444,7 @@ const GameLocaleRouteRouteChildren: GameLocaleRouteRouteChildren = {
     GameLocalePveStatsMythicPlusCutoffsRoute,
   GameLocalePveStatsMythicPlusRepresentationRoute:
     GameLocalePveStatsMythicPlusRepresentationRoute,
+  GameLocalePvpLfgIdEditRoute: GameLocalePvpLfgIdEditRoute,
   GameLocalePveMythicPlusArchivesIndexRoute:
     GameLocalePveMythicPlusArchivesIndexRoute,
   GameLocalePvpLeaderboardsBracketIndexRoute:

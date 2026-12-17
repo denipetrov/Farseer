@@ -22,6 +22,8 @@ export interface FilterOption {
   wide?: boolean;
   /** Its name written beside the picture, where the picture alone does not say which */
   caption?: boolean;
+  /** The caption, when shorter than its name (a dungeon's "AA"; the name stays on hover) */
+  short?: string;
   /** Its name alone, no picture (a season: "Venomous"); `icon` is not drawn */
   text?: boolean;
   /** Nothing to show for it here (a class with no set that season): shown, not pickable */
@@ -93,7 +95,9 @@ export function IconFilter({
               onClick={() => pick(level, c.id)}
             >
               {!c.text && c.icon}
-              {(c.caption || c.text) && <span className={styles.caption}>{c.label}</span>}
+              {(c.caption || c.text) && (
+                <span className={styles.caption}>{c.short ?? c.label}</span>
+              )}
             </button>,
           ])}
           {/* The ×, at the end of the deepest row, once something is picked */}

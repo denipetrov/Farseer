@@ -266,6 +266,7 @@ function CharacterRow({ c, mode }: { c: CharacterSuggestion; mode: GameMode }) {
       cls={cls}
       spec={c.specId ?? c.specName}
       heroTalent={c.heroTalentId ?? c.heroTalents}
+      gender={c.gender}
       // PvE characters don't show a hero talent
       showHeroTalent={mode === 'pvp'}
     />

@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { raidIconUrl, raidName, raidsQuery } from '@/api/pve';
 import { useLfgActions, type CharacterCard, type ListingView } from '@/api/lfg';
 import { useI18n } from '@/i18n/useI18n';
 import { modeOfType } from '@/lib/lfg/lfg';
@@ -56,7 +58,7 @@ export function GroupTable({
       : (l.pending ?? []).map((r) => ({ ...r, at: r.requestedAt }));
 
   /** The listing's own columns: what matters for it */
-  const stats: { key: string; label: string; cell: (c: CharacterCard) => ReactNode }[] = [];
+  const stats: { key: string; label: ReactNode; cell: (c: CharacterCard) => ReactNode }[] = [];
   if (l.type === 'pvp') {
     const bracket = l.details.bracket;
     stats.push({
@@ -95,7 +97,17 @@ export function GroupTable({
   if (l.type === 'raid' || l.type === 'guild')
     stats.push({
       key: 'progress',
-      label: t('lfg.progress'),
+      // Which raid: the listing's, or (a guild's) the one Soulseeker read (the user, 2026-12-17)
+      label: (
+        <ProgressHead
+          raid={
+            l.type === 'raid'
+              ? l.details.raid.slug
+              : (members.find((m) => m.character.raidProgress)?.character.raidProgress?.raid ??
+                null)
+          }
+        />
+      ),
       cell: (c) => c.raidProgress?.summary ?? null,
     });
 
@@ -138,6 +150,7 @@ export function GroupTable({
                       race={c.race}
                       cls={c.class}
                       spec={c.spec}
+                      gender={c.gender}
                       showHeroTalent={false}
                       showFaction={false}
                       link={{ mode, realm: c.realmSlug }}
@@ -204,5 +217,24 @@ export function GroupTable({
         </p>
       )}
     </>
+  );
+}
+
+/** "Progress" over the raid it is in: its icon and name */
+function ProgressHead({ raid }: { raid: string | null }) {
+  const { t, names } = useI18n();
+  const catalogue = useQuery(raidsQuery()).data?.raids;
+  const known = raid ? catalogue?.find((r) => r.slug === raid) : undefined;
+  const icon = raid ? raidIconUrl(known ?? { slug: raid, icon: null }) : null;
+  return (
+    <span className={styles.progressHead}>
+      {t('lfg.progress')}
+      {raid && (
+        <span className={styles.progressRaid}>
+          {icon && <img src={icon} alt="" />}
+          {known ? raidName(names, known) : raid}
+        </span>
+      )}
+    </span>
   );
 }

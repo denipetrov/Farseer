@@ -109,3 +109,26 @@
   color: var(--color-danger);
   font-size: var(--font-size-sm);
 }
+
+/* The Progress column's head: the raid it is in below, in words (not the heads' capitals) */
+.progressHead {
+  display: inline-grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.progressRaid {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.progressRaid > img {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+}

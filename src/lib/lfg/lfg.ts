@@ -114,6 +114,28 @@ export function nextSlot(slots: readonly Slot[] | null, now = Date.now()): Slot 
 export const slotIsLive = (slot: Slot, now = Date.now()) =>
   Date.parse(slot.start) <= now && now < Date.parse(slot.end);
 
+/**
+ * A window in two short parts, for the browse table (the user, 2026-12-17: the full line took
+ * too much room): the start's day ("Fri, Dec 18") and the hours ("8:00 PM – 12:00 AM"; an end
+ * past midnight is the next day, windows being at most a day long). Visitor's time zone,
+ * words in `lang`, the device's clock.
+ */
+export function slotParts(
+  slot: Slot,
+  lang: string,
+  hour12 = deviceHour12(),
+): { day: string; hours: string } {
+  const start = new Date(slot.start);
+  const end = new Date(slot.end);
+  // "8:00 PM" on a 12-hour clock, "00:00" (not "0:00") on a 24-hour one
+  const hour = hour12 ? 'numeric' : '2-digit';
+  const time: Intl.DateTimeFormatOptions = { hour, minute: '2-digit', hour12 };
+  return {
+    day: start.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' }),
+    hours: `${start.toLocaleTimeString(lang, time)} – ${end.toLocaleTimeString(lang, time)}`,
+  };
+}
+
 /** "Thu 18 Dec, 19:00 – 23:00" in the visitor's time zone; the end's day too when it differs */
 export function formatSlot(slot: Slot, lang: string, hour12 = deviceHour12()): string {
   const start = new Date(slot.start);
@@ -201,6 +223,68 @@ export function emptyDraft(type: ListingType, now = new Date()): ListingDraft {
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     endsOn: localDate(inTwoWeeks),
   };
+}
+
+const clock = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+/**
+ * The form filled from a listing, to edit it (Soulseeker db9bb97): its windows in local date
+ * and times (those already over left out; tonight's default when none is left), a guild
+ * post's last day from its end. What can't change (type, poster, bracket, raid, guild) is
+ * carried as it is.
+ */
+export function draftFromListing(l: ListingView, now = new Date()): ListingDraft {
+  const o = l.owner.character;
+  const base: ListingDraft = {
+    ...emptyDraft(l.type, now),
+    character: ownCharacterKey({ region: o.region, realm: o.realmSlug, name: o.characterName }),
+    language: l.language ?? '',
+    faction: l.faction ?? '',
+    roles: [...l.roles],
+    specs: [...l.specs],
+    message: l.message,
+    discordUrl: l.discordUrl ?? '',
+  };
+  if (l.type !== 'guild') {
+    const left = l.slots.filter((s) => Date.parse(s.end) > now.getTime());
+    if (left.length)
+      base.slots = left.map((s) => {
+        const start = new Date(s.start);
+        return { date: localDate(start), start: clock(start), end: clock(new Date(s.end)) };
+      });
+  }
+  switch (l.type) {
+    case 'pvp':
+      return {
+        ...base,
+        bracket: l.details.bracket,
+        minRating: l.details.minRating == null ? '' : String(l.details.minRating),
+      };
+    case 'mplus':
+      return {
+        ...base,
+        dungeons: l.details.dungeons.map((d) => d.slug),
+        minKeyLevel: l.details.minKeyLevel == null ? '' : String(l.details.minKeyLevel),
+      };
+    case 'raid':
+      return {
+        ...base,
+        raid: l.details.raid.slug,
+        difficulty: l.details.difficulty,
+        groupSize: String(l.details.groupSize),
+      };
+    case 'guild':
+      return {
+        ...base,
+        guildName: l.details.guildName,
+        guildRealmSlug: l.details.realmSlug,
+        days: [...l.details.days],
+        hoursStart: l.details.hours.start,
+        hoursEnd: l.details.hours.end,
+        timeZone: l.details.timeZone,
+        endsOn: localDate(new Date(l.expiresAt)),
+      };
+  }
 }
 
 /** The key the form uses for a character */

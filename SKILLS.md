@@ -146,14 +146,62 @@ Facts that shape the UI (the full list is in docs/soulseeker.md):
     day instead of windows. Joining offers only characters in the listing's region (and
     faction).
   - **Browse rows** (the user, 2026-12-17): the leader without a faction icon
-    (`CharacterLine showFaction={false}`), their rating in the bracket after the name in its
-    rank's colour (`LeaderRating`, `afterName`); the listing's language and faction as columns
+    (`CharacterLine showFaction={false}`); on PvP a Rating column, the leader's rating in the
+    bracket in its rank's colour, on Mythic+ a Score column, the leader's season score in
+    Raider.io's colour (`LeaderRating`, a muted "–" with none, or a score of 0); Looking for four
+    icons a line and the seats five, at that width even with fewer (`.wanted`, `.seats`); When compact
+    (`ListingWhen compact`, `slotParts`): the next window's day over its hours and "· +N" for
+    the rest (all of them in the title), so dates don't crowd the table; the listing's language and faction as columns
     (either faction: both icons); seats as frames, a taken one with its player's spec, an open
     one dashed (`SeatSlots`, `seatList`; over 10 seats the count). The leader's name opens the
     character overlay on the page's side (`CharacterLine link={{ mode, realm }}`); a click
     anywhere else on the row opens the listing (but for links, buttons and a text selection;
     the listing's own link stays for keyboards and new tabs). The class filter is
     Soulseeker's alone (it is to check the wanted roles too; the user, 2026-12-17).
+  - **Browse filters** (the user, 2026-12-17): the site's usual ones, no dropdowns. One tab
+    bar: the PvE types (or PvP's brackets) on the left, the regions on the right (`tabBar`,
+    `data-dense`), each tab with its picture: Mythic+ and Raid the menu's game-mode art, Guild
+    `nav/guild-<faction>` (the visitor's), a bracket its `pvp/brackets/` art. Below, icon rows (`IconFilter`): the classes → specs with LFG's three roles
+    beside them (a role or a class, as the leaderboards); Mythic+ the season's dungeons (icon
+    and short name, `FilterOption.short`); raids the expansion → raid (`raidTree`) and the
+    difficulty. A browse row's dungeons are icons over their short names, four a line, the
+    full name on hover (`DungeonChips`); the listing page's title keeps the full names.
+  - **A listing's art** (the user, 2026-12-17): under a raid or Mythic+ listing's header,
+    centred, the raid's or each dungeon's icon at 64px with its name below (`ListingArt`;
+    dungeons from the seasons, a raid's icon from the catalogue else `RAID_ICON_FALLBACK`).
+    None for "any dungeon", PvP or guilds.
+  - **Guild listings** (the user, 2026-12-17): the guild's name (browse row, listing title)
+    opens the guild overlay (`GuildLink` in `ListingWhat`); in a browse row that name is not
+    inside the listing's link (no link in a link), the Spots cell (never hidden) is the row's
+    link instead.
+    A guild listing's page ends with the overlay's Raid Progression (`GuildRaids`, the
+    guild's summary and the raid catalogue). The group's Progress column names its raid
+    under the heading (icon and name: the listing's raid, or the slug Soulseeker read for a
+    guild's cards, `raidProgress.raid`).
+  - **My groups** (the user, 2026-12-17): both lists are the browse page's table
+    (`ListingTable`, shared: the browse page uses it too). Mixed types: the row's type over
+    what it's for, the heading "Listing", "Rating / Score" when both kinds are there. The
+    poster's rows: "(N waiting)" under the seats and the edit button at the end; the
+    requests': a Status column (`StandingBadge`: icons, not words: `nav/pending`, `nav/check`
+    in green, `nav/close` in red, framed; the word on hover and for screen readers). No Posted column there (`showPosted`): the
+    page is capped at ~1280px, and its own columns need the room.
+  - **Narrow tables** (the user, 2026-12-17): `ListingTable` drops Language, then Faction,
+    then When as its own width shrinks (container queries on `.scroll`, so the browse page
+    and My groups alike). The steps are the widest type's measured widths (Mythic+: 1234px all, 1137 without Language, 1073 without Faction, 910 without When); remeasure if a
+    column changes. Narrower still, it scrolls.
+  - **The viewer's rows** (the user, 2026-12-17): on the browse page, a listing the viewer
+    posted or asked to join (pending, approved or declined: `viewerStanding`, from the list's
+    own `viewer`) is tinted in the accent with a bar down its left edge, its standing on
+    hover (`data-mine`; off on My groups, `highlightMine={false}`, all theirs). The poster's
+    listings with requests waiting carry the user's `nav/notification` bell, fixed over the
+    table's left border at the row's middle (36px disc, warning colour, the count in a red
+    badge; the table carries its own frame and `.scroll` is padded so the bell isn't clipped), on both pages; it replaced My groups'
+    "(N waiting)".
+  - **Home widget** (the user, 2026-12-17): `LfgWidget type`, full width, last on the PvP
+    home and in the PvE home's Mythic+ and Raids sections. The type's newest 5 open listings
+    (`pageSize: 5`) as `ListingTable compact` (no Language, Faction or Posted; the viewer's
+    rows and the bell as on the browse page), "All listings →" (with the total when there
+    are more) and, logged in, Create listing. The body is padded 20px so the bell has room.
   - **Cancel** beside Post listing (the user, 2026-12-17): back to the browse page, on the
     type being posted; the draft isn't kept. Both are icons only, the user's `nav/send` and
     `nav/cancel` (`LfgButton icon` / `lfgButtonClass(tone, className, true)`: square), their
@@ -166,6 +214,19 @@ Facts that shape the UI (the full list is in docs/soulseeker.md):
     dropdown of every zone the browser knows (`lib/lfg/timeZones.ts`:
     `Intl.supportedValuesOf('timeZone')`, "(UTC+02:00) Europe/Sofia", west to east; worked
     out once per zone change, ~400 formatters).
+  - **Guild posts** (Soulseeker 6dd2ee9: `MyCharacter.guild`, `{ name, realmSlug }`, null in
+    none): only characters in a guild can post one; the others are shown dimmed, "Not in a
+    guild" (`CharacterPicker unavailable`). The guild name and realm come from the character
+    and are read-only. Switching to the Guild tab moves to the first character in a guild;
+    with none, a message and no Post.
+  - **Editing** (Soulseeker db9bb97: `PUT /lfg/listings/:id`, the whole listing; `api.put`,
+    `useLfgActions().edit`; CORS allows PUT since then): `/<mode>/lfg/$id/edit`
+    (`$id_.edit.tsx`, not nested under the listing's route; `ListingEditPage`), the poster
+    only. The form filled by `draftFromListing` (windows already over left out); no type
+    tabs; the poster, bracket, raid and guild shown but locked ("Can't be changed after
+    posting."), as Soulseeker answers 422 for them. Save is the send icon ("Save changes");
+    Cancel goes back to the listing. The user's `nav/edit` icon opens it: beside the delete
+    icon on the listing's title, and on the poster's rows in My groups.
   - **Form controls** (the user, 2026-12-17): the character is picked from the My characters
     cards (`CharacterPicker` over `MyCharacterCard`, shared with My characters; a hidden radio
     under each card), when posting and when asking to join (one column in the join panel).

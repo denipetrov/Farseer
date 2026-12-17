@@ -1,6 +1,6 @@
-import type { MouseEvent } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { useAccount } from '@/api/account';
 import {
   LFG_DIFFICULTIES,
@@ -8,12 +8,15 @@ import {
   LFG_ROLES,
   LISTING_BRACKETS,
   lfgListingsQuery,
-  type ListingView,
+  type LfgDifficulty,
+  type LfgRole,
+  type ListingBracket,
+  type ListingType,
 } from '@/api/lfg';
-import { gameNamesQuery } from '@/api/gameNames';
-import { mplusSeasonsQuery, raidName, raidsQuery } from '@/api/pve';
+import { mplusSeasonsQuery, raidsQuery } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';
-import { regionLabel } from '@/i18n/labels';
+import { regionLabel, roleText } from '@/i18n/labels';
+import { roleKindOfSlug } from '@/lib/wow/roles';
 import {
   listingsFilter,
   MODE_TYPES,
@@ -23,38 +26,32 @@ import {
 } from '@/lib/lfg/lfg';
 import { liveSeason } from '@/lib/pve/mythic-plus/mplusBoard';
 import { currentExpansionRaids } from '@/lib/pve/raids/raids';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { useSite } from '@/lib/site/site';
 import { LoginButton } from '@/components/account/LoginButton/LoginButton';
-import { CharacterLine } from '@/components/character/CharacterLine/CharacterLine';
 import { Muted, Page, PageTitle } from '@/components/pages/Page/Page';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { Pagination } from '@/components/ui/Pagination/Pagination';
-import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { IconFilter } from '@/components/widgets/IconFilter/IconFilter';
-import { classSpecTree } from '@/components/widgets/IconFilter/filterTrees';
+import { classSpecTree, raidTree } from '@/components/widgets/IconFilter/filterTrees';
+import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
+import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
+import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
+import { DifficultyIcon } from '@/components/pve/raids/raidParts/raidParts';
 import { lfgButtonClass } from '@/components/lfg/LfgButton/lfgButtonClass';
-import {
-  LeaderRating,
-  ListingFaction,
-  ListingLanguage,
-  ListingWhat,
-  ListingWhen,
-  SeatSlots,
-  WantedList,
-} from '@/components/lfg/lfgParts/lfgParts';
 import { typeKey } from '@/lib/lfg/lfgText';
-import { deviceDateTime } from '@/lib/lfg/deviceFormat';
+import { iconUrl } from '@/lib/assets/assets';
+import { usePreferences } from '@/preferences/PreferencesProvider';
+import { ListingTable } from '@/components/lfg/ListingTable/ListingTable';
 import styles from './LfgPage.module.css';
 
 const ALL = '';
 
 /**
  * Looking for group (the user, 2026-12-17): the open listings, newest first, as a leaderboard's
- * table, a row each: the poster (with their rating in the bracket), what it's for, its language
+ * table, a row each: the poster, their rating in the bracket (PvP), what it's for, its language
  * and faction, who it wants, the seats (a frame each, the players' specs in them), the next
- * window and when it was posted; the row opens the listing's page. PvP lists its groups (2v2, 3v3, RBG);
+ * window (the day over the hours) and when it was posted; the row opens the listing's page. PvP lists its groups (2v2, 3v3, RBG);
  * PvE one type at a time (Mythic+, raids, guilds: tabs). Anyone can browse; posting needs the
  * Battle.net login.
  */
@@ -67,7 +64,7 @@ export function LfgPage({
   search: LfgSearch;
   onSearch: (next: LfgSearch) => void;
 }) {
-  const { t, locale, name } = useI18n();
+  const { t, name, names, expansionName } = useI18n();
   const site = useSite();
   const { enabled, loggedIn } = useAccount();
   const type = searchType(mode, search);
@@ -76,67 +73,97 @@ export function LfgPage({
 
   const seasons = useQuery({ ...mplusSeasonsQuery(), enabled: type === 'mplus' });
   const raids = useQuery({ ...raidsQuery(), enabled: type === 'raid' });
-  const names = useQuery(gameNamesQuery(locale.code)).data;
 
   // A filter change goes back to page 1
   const set = (next: Partial<LfgSearch>) => onSearch({ ...search, ...next, page: undefined });
 
-  const select = <T extends string>(
-    label: string,
-    allLabel: string,
-    value: T | undefined,
-    options: { value: T; label: string }[],
-    key: keyof LfgSearch,
-  ) => (
-    <span className={styles.filter}>
-      <SeasonSelect<string>
-        label={label}
-        options={[{ value: ALL, label: allLabel }, ...options]}
-        value={value ?? ALL}
-        onChange={(v) => set({ [key]: v === ALL ? undefined : v })}
-      />
-    </span>
+  // The site's usual filters (the user, 2026-12-17): tabs for the region (and PvP's
+  // bracket), icon rows for the rest; the roles beside the classes, as the leaderboards
+  const whoTree = useMemo(
+    () => [
+      ...classSpecTree(name).map((c) => ({ ...c, group: 'class' })),
+      ...LFG_ROLES.flatMap((role) => {
+        const kind = roleKindOfSlug(role);
+        return kind
+          ? [
+              {
+                id: role,
+                label: roleText(t, kind),
+                icon: <RoleIcon role={kind.role} subRole={kind.subRole} size="md" />,
+                group: 'role',
+              },
+            ]
+          : [];
+      }),
+    ],
+    [name, t],
+  );
+  const pickWho = ([first, second]: string[]) =>
+    (LFG_ROLES as readonly string[]).includes(first ?? '')
+      ? set({ role: first as LfgRole, class: undefined, spec: undefined })
+      : set({ class: first, spec: second, role: undefined });
+
+  const raidOptions = useMemo(
+    () => raidTree(currentExpansionRaids(raids.data?.raids ?? []), names, expansionName),
+    [raids.data, names, expansionName],
   );
 
   const typeFilters = (() => {
     switch (type) {
-      case 'pvp':
-        return select(
-          t('lfg.bracket'),
-          t('lfg.allBrackets'),
-          search.bracket,
-          LISTING_BRACKETS.map((b) => ({ value: b, label: t(`bracket.${b}`) })),
-          'bracket',
-        );
       case 'mplus': {
         const season = liveSeason(seasons.data?.seasons, 'world');
-        const dungeons = (season?.dungeons ?? []).flatMap((d) =>
-          d.slug ? [{ value: d.slug, label: name('dungeons', d.id, d.name ?? d.slug) }] : [],
+        const dungeons = (season?.dungeons ?? []).flatMap((d) => {
+          if (!d.slug) return [];
+          const full = name('dungeons', d.id, d.name ?? d.slug);
+          return [
+            {
+              id: d.slug,
+              label: full,
+              short: d.shortName ?? undefined,
+              caption: true,
+              icon: d.iconUrl ? <GameIcon src={d.iconUrl} label="" size="md" /> : null,
+            },
+          ];
+        });
+        return (
+          <IconFilter
+            options={dungeons}
+            value={search.dungeon ? [search.dungeon] : []}
+            onChange={([d]) => set({ dungeon: d })}
+            levels={[t('lfg.dungeon')]}
+            label={t('lfg.dungeon')}
+          />
         );
-        return select(t('lfg.dungeon'), t('lfg.anyDungeon'), search.dungeon, dungeons, 'dungeon');
       }
-      case 'raid':
+      case 'raid': {
+        const expansion = raidOptions[0]?.id;
         return (
           <>
-            {select(
-              t('filter.raid'),
-              t('lfg.anyRaid'),
-              search.raid,
-              currentExpansionRaids(raids.data?.raids ?? []).map((r) => ({
-                value: r.slug,
-                label: raidName(names, r),
-              })),
-              'raid',
+            {expansion && (
+              <IconFilter
+                options={raidOptions}
+                // The expansion always open: its raids the choice
+                value={search.raid ? [expansion, search.raid] : [expansion]}
+                onChange={([, raid]) => set({ raid })}
+                levels={[t('filter.expansion'), t('filter.raid')]}
+                label={t('filter.raids')}
+              />
             )}
-            {select(
-              t('difficulty.label'),
-              t('lfg.anyDifficulty'),
-              search.difficulty,
-              LFG_DIFFICULTIES.map((d) => ({ value: d, label: t(`difficulty.${d}`) })),
-              'difficulty',
-            )}
+            <IconFilter
+              options={LFG_DIFFICULTIES.map((d) => ({
+                id: d,
+                label: t(`difficulty.${d}`),
+                caption: true,
+                icon: <DifficultyIcon difficulty={d} />,
+              }))}
+              value={search.difficulty ? [search.difficulty] : []}
+              onChange={([d]) => set({ difficulty: d as LfgDifficulty | undefined })}
+              levels={[t('difficulty.label')]}
+              label={t('difficulty.label')}
+            />
           </>
         );
+      }
       default:
         return null;
     }
@@ -150,6 +177,19 @@ export function LfgPage({
       unit="listings"
       onChange={(next) => onSearch({ ...search, page: next > 1 ? next : undefined })}
     />
+  );
+
+  const tab = (
+    label: string,
+    pressed: boolean,
+    onClick: () => void,
+    key = ALL,
+    icon: ReactNode = null,
+  ) => (
+    <button key={key} type="button" className={tabBar.tab} aria-pressed={pressed} onClick={onClick}>
+      {icon}
+      {label}
+    </button>
   );
 
   return (
@@ -179,9 +219,9 @@ export function LfgPage({
         </Muted>
       </header>
 
-      {MODE_TYPES[mode].length > 1 && (
-        <nav className={tabBar.bar} aria-label={t('lfg.types')}>
-          <div className={tabBar.group}>
+      <div className={tabBar.bar} data-dense>
+        {MODE_TYPES[mode].length > 1 ? (
+          <nav className={tabBar.group} aria-label={t('lfg.types')}>
             {MODE_TYPES[mode].map((ty) => (
               <button
                 key={ty}
@@ -198,41 +238,45 @@ export function LfgPage({
                   })
                 }
               >
+                <TypeIcon type={ty} />
                 {t(typeKey(ty))}
               </button>
             ))}
+          </nav>
+        ) : (
+          <div className={tabBar.group} role="group" aria-label={t('lfg.bracket')}>
+            {tab(t('lfg.allBrackets'), !search.bracket, () => set({ bracket: undefined }))}
+            {LISTING_BRACKETS.map((b) =>
+              tab(
+                t(`bracket.${b}`),
+                search.bracket === b,
+                () => set({ bracket: b }),
+                b,
+                <BracketIcon bracket={b} />,
+              ),
+            )}
           </div>
-        </nav>
-      )}
-
-      <div className={styles.controls}>
-        <div className={styles.filters}>
-          {select(
-            t('lfg.region'),
-            t('lfg.allRegions'),
-            search.region,
-            LFG_REGIONS.map((r) => ({ value: r, label: regionLabel(t, r) })),
-            'region',
+        )}
+        <div className={tabBar.group} role="group" aria-label={t('lfg.region')}>
+          {tab(t('lfg.allRegions'), !search.region, () => set({ region: undefined }))}
+          {LFG_REGIONS.map((r) =>
+            tab(regionLabel(t, r), search.region === r, () => set({ region: r }), r),
           )}
-          {select(
-            t('filter.role'),
-            t('lfg.anyRole'),
-            search.role,
-            LFG_ROLES.map((r) => ({ value: r, label: t(`role.${r}`) })),
-            'role',
-          )}
-          {typeFilters}
         </div>
-        {pager}
       </div>
 
-      <IconFilter
-        options={classSpecTree(name)}
-        value={[search.class, search.spec].filter((v) => v != null)}
-        onChange={([cls, spec]) => set({ class: cls, spec })}
-        levels={[t('filter.class'), t('filter.spec')]}
-        label={t('lfg.filterLabel')}
-      />
+      <WidgetGrid dense>
+        <IconFilter
+          options={whoTree}
+          value={search.role ? [search.role] : [search.class, search.spec].filter((v) => v != null)}
+          onChange={pickWho}
+          levels={[t('filter.classOrRole'), t('filter.spec')]}
+          label={t('lfg.filterLabel')}
+        />
+        {typeFilters}
+      </WidgetGrid>
+
+      {pager && <div className={styles.controls}>{pager}</div>}
 
       {listings.isError ? (
         <p className={styles.message} role="alert">
@@ -243,91 +287,27 @@ export function LfgPage({
       ) : !listings.data.listings.length ? (
         <p className={styles.message}>{t('lfg.empty')}</p>
       ) : (
-        <div className={styles.scroll}>
-          <table className={styles.table}>
-            <thead>
-              <tr className={styles.headRow}>
-                <th className={styles.left}>{t('lfg.col.leader')}</th>
-                <th className={styles.left}>{t(typeKey(type))}</th>
-                <th className={styles.left}>{t('lfg.col.language')}</th>
-                <th>{t('lfg.col.faction')}</th>
-                <th>{t('lfg.col.wanted')}</th>
-                <th className={styles.colSeats}>{t('lfg.col.seats')}</th>
-                <th className={styles.left}>{t('lfg.col.when')}</th>
-                <th className={styles.colPosted}>{t('lfg.col.posted')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {listings.data.listings.map((l) => (
-                <Row key={l.id} listing={l} mode={mode} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ListingTable listings={listings.data.listings} />
       )}
       {pager && <div className={styles.bottom}>{pager}</div>}
     </Page>
   );
 }
 
-function Row({ listing: l, mode }: { listing: ListingView; mode: LfgMode }) {
-  const { locale } = useI18n();
-  const site = useSite();
-  const navigate = useNavigate();
-  const owner = l.owner.character;
-  const to = mode === 'pvp' ? '/$game/$locale/pvp/lfg/$id' : '/$game/$locale/pve/lfg/$id';
-  const params = { ...site, id: l.id };
-  // The whole row opens the listing (the user, 2026-12-17), but for its own links (the
-  // leader's name: the overlay) and a click that ends a text selection. The listing's own
-  // link in the row stays: keyboards, new tabs, screen readers.
-  const openListing = (e: MouseEvent<HTMLTableRowElement>) => {
-    if ((e.target as Element).closest('a, button')) return;
-    if (window.getSelection()?.toString()) return;
-    void navigate({ to, params });
-  };
-  return (
-    <tr className={styles.row} data-full={l.full || undefined} onClick={openListing}>
-      <td className={styles.left}>
-        <CharacterLine
-          name={owner.characterName}
-          realm={owner.realmName}
-          region={owner.region}
-          faction={owner.faction}
-          race={owner.race}
-          cls={owner.class}
-          spec={owner.spec}
-          showHeroTalent={false}
-          showFaction={false}
-          link={{ mode, realm: owner.realmSlug }}
-          afterName={<LeaderRating listing={l} />}
-        />
-      </td>
-      <td className={styles.left}>
-        {/* The row's way in: the listing's own page */}
-        <Link className={styles.open} to={to} params={params}>
-          <ListingWhat listing={l} />
-        </Link>
-      </td>
-      <td className={styles.left}>
-        <ListingLanguage listing={l} />
-      </td>
-      <td>
-        <ListingFaction listing={l} />
-      </td>
-      <td>
-        <WantedList listing={l} />
-      </td>
-      <td>
-        <SeatSlots listing={l} />
-      </td>
-      <td className={styles.left}>
-        <ListingWhen listing={l} />
-      </td>
-      <td className={styles.posted}>
-        <time dateTime={l.createdAt} title={deviceDateTime(l.createdAt, locale.htmlLang)}>
-          {relativeTime(l.createdAt, locale.htmlLang)}
-        </time>
-      </td>
-    </tr>
-  );
+/**
+ * A type tab's picture (the user, 2026-12-17), the site's own: Mythic+ and raids the menu's
+ * game-mode art, guilds the menu's guild glyph in the visitor's faction.
+ */
+function TypeIcon({ type }: { type: ListingType }) {
+  const { faction } = usePreferences().preferences;
+  if (type === 'guild') return <NavGlyph icon={`nav/guild-${faction}`} />;
+  const art =
+    type === 'pvp' ? undefined : iconUrl(type === 'mplus' ? 'game-modes/mplus' : 'game-modes/raid');
+  return art ? <img className={styles.tabArt} src={art} alt="" aria-hidden /> : null;
+}
+
+/** A bracket tab's picture: the bracket's art, as the PvP boards' tabs */
+function BracketIcon({ bracket }: { bracket: ListingBracket }) {
+  const art = iconUrl(`pvp/brackets/${bracket}`);
+  return art ? <GameIcon src={art} label="" shape="round" /> : null;
 }

@@ -1,0 +1,47 @@
+/* The homes' LFG widget: the header's links, then the compact table */
+.what {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.create {
+  flex: none;
+}
+
+/* As the rewards widgets' "all" link */
+.all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent-strong);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.all:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.count {
+  color: var(--color-text-muted);
+}
+
+/* Room on the left for the poster's bell over the table's border (ListingTable's --bell-room) */
+.body {
+  padding: var(--space-3) 20px 20px;
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.skeleton {
+  height: 12rem;
+  background: var(--color-surface-raised);
+  opacity: 0.5;
+}

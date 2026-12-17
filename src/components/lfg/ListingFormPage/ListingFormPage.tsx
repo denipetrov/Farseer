@@ -8,17 +8,21 @@ import {
   LFG_ROLES,
   LISTING_BRACKETS,
   LISTING_LANGUAGES,
+  lfgListingQuery,
   useLfgActions,
   WEEKDAYS,
   type LfgRole,
   type ListingType,
+  type ListingView,
   type WantedSpec,
 } from '@/api/lfg';
+import { ApiError } from '@/api/errors';
 import { mplusSeasonsQuery, raidsQuery, type PveRegion } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';
 import type { MessageKey } from '@/i18n/messages';
 import {
   buildListing,
+  draftFromListing,
   emptyDraft,
   localDate,
   MODE_TYPES,
@@ -31,6 +35,8 @@ import { liveSeason } from '@/lib/pve/mythic-plus/mplusBoard';
 import { currentExpansionRaids } from '@/lib/pve/raids/raids';
 import { useSite } from '@/lib/site/site';
 import { classesAz, specsAz } from '@/lib/wow/gameOrder';
+import { realmLabel } from '@/lib/wow/regions';
+import { CharacterLine } from '@/components/character/CharacterLine/CharacterLine';
 import { LoginButton } from '@/components/account/LoginButton/LoginButton';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
@@ -101,25 +107,83 @@ export function ListingFormPage({ mode, type: initial }: { mode: LfgMode; type?:
   );
 }
 
+/**
+ * Edit a listing (Soulseeker db9bb97, the user, 2026-12-17): the same form, filled from it
+ * (`draftFromListing`). What Soulseeker keeps (the type, the poster, the bracket, the raid, the
+ * guild) is shown, not editable. Only the poster gets the form.
+ */
+export function ListingEditPage({ id, mode }: { id: string; mode: LfgMode }) {
+  const { t } = useI18n();
+  const { enabled, loggedIn } = useAccount();
+  const query = useQuery(lfgListingQuery(id));
+
+  let body;
+  if (!enabled || !loggedIn)
+    body = (
+      <>
+        <Muted>{t('lfg.loginToPostText')}</Muted>
+        {enabled && (
+          <div>
+            <LoginButton />
+          </div>
+        )}
+      </>
+    );
+  else if (query.isPending) body = <LoadingDots />;
+  else if (query.isError) {
+    const gone = query.error instanceof ApiError && query.error.status === 404;
+    body = <Muted role="alert">{t(gone ? 'lfg.error.gone' : 'widget.unavailable')}</Muted>;
+  } else if (!query.data.viewer.isOwner) body = <Muted role="alert">{t('lfg.notYours')}</Muted>;
+  else
+    body = (
+      <ListingForm mode={mode} initial={query.data.type} characters={[]} editing={query.data} />
+    );
+
+  return (
+    <Page className={styles.page}>
+      <header className={styles.head}>
+        <PageTitle className={styles.title}>
+          <NavGlyph icon="nav/edit" size="lg" />
+          <span>{t('lfg.edit')}</span>
+        </PageTitle>
+      </header>
+      {body}
+    </Page>
+  );
+}
+
+/** A guild post needs a character in a guild: its guild is the post's */
+const inGuild = (c: MyCharacter) => !!c.guild;
+
+/** The character's guild as the draft holds it (none: empty, which the form flags) */
+const guildOf = (c: MyCharacter | undefined) => ({
+  guildName: c?.guild?.name ?? '',
+  guildRealmSlug: c?.guild?.realmSlug ?? '',
+});
+
 function ListingForm({
   mode,
   initial,
   characters,
+  editing,
 }: {
   mode: LfgMode;
   initial: ListingType;
   characters: MyCharacter[];
+  /** Editing this listing: filled from it, its fixed parts locked, saved with PUT */
+  editing?: ListingView;
 }) {
   const { t } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
-  const { create } = useLfgActions();
-  const first = characters[0]!;
-  const [draft, setDraft] = useState<ListingDraft>(() => ({
-    ...emptyDraft(initial),
-    character: ownCharacterKey(first),
-    guildRealmSlug: first.realm,
-  }));
+  const { create, edit } = useLfgActions();
+  const save = editing ? edit : create;
+  const [draft, setDraft] = useState<ListingDraft>(() => {
+    if (editing) return draftFromListing(editing);
+    // A guild post opens on the first character in a guild
+    const first = (initial === 'guild' && characters.find(inGuild)) || characters[0]!;
+    return { ...emptyDraft(initial), character: ownCharacterKey(first), ...guildOf(first) };
+  });
   const [issues, setIssues] = useState<DraftIssue[]>([]);
   const set = (next: Partial<ListingDraft>) => setDraft((d) => ({ ...d, ...next }));
   const problem = (field: DraftIssue['field']) => {
@@ -128,7 +192,16 @@ function ListingForm({
   };
 
   const character = characters.find((c) => ownCharacterKey(c) === draft.character);
-  const region = (character?.region ?? 'us') as PveRegion;
+  const region = (editing?.region ?? character?.region ?? 'us') as PveRegion;
+  const pick = (c: MyCharacter) => set({ character: ownCharacterKey(c), ...guildOf(c) });
+  /** A tab: a guild post moves to a character in a guild when the picked one is in none */
+  const switchType = (type: ListingType) => {
+    const next =
+      type === 'guild' && character && !inGuild(character) ? characters.find(inGuild) : null;
+    set({ type, ...(next ? { character: ownCharacterKey(next), ...guildOf(next) } : {}) });
+    setIssues([]);
+  };
+  const noGuild = draft.type === 'guild' && !editing && !characters.some(inGuild);
   const seasons = useQuery({ ...mplusSeasonsQuery(), enabled: draft.type === 'mplus' });
   // ~400 zones, an Intl formatter each: worked out once, not on every keystroke
   const zones = useMemo(
@@ -141,13 +214,13 @@ function ListingForm({
     const built = buildListing(draft);
     setIssues(built.issues);
     if (!built.body) return;
-    create.mutate(built.body, {
-      onSuccess: (listing) =>
-        void navigate({
-          to: mode === 'pvp' ? '/$game/$locale/pvp/lfg/$id' : '/$game/$locale/pve/lfg/$id',
-          params: { ...site, id: listing.id },
-        }),
-    });
+    const done = (listing: ListingView) =>
+      void navigate({
+        to: mode === 'pvp' ? '/$game/$locale/pvp/lfg/$id' : '/$game/$locale/pve/lfg/$id',
+        params: { ...site, id: listing.id },
+      });
+    if (editing) edit.mutate({ id: editing.id, body: built.body }, { onSuccess: done });
+    else create.mutate(built.body, { onSuccess: done });
   };
 
   const typeFields = (() => {
@@ -155,9 +228,10 @@ function ListingForm({
       case 'pvp':
         return (
           <>
-            <LfgField label={t('lfg.bracket')}>
+            <LfgField label={t('lfg.bracket')} hint={editing ? t('lfg.form.locked') : undefined}>
               <select
                 value={draft.bracket}
+                disabled={!!editing}
                 onChange={(e) => set({ bracket: e.target.value as ListingDraft['bracket'] })}
               >
                 {LISTING_BRACKETS.map((b) => (
@@ -217,11 +291,12 @@ function ListingForm({
           <>
             <LfgField
               label={t('filter.raid')}
+              hint={editing ? t('lfg.form.locked') : undefined}
               error={problem('raid')}
               group
               className={styles.wide}
             >
-              <RaidChoice raid={draft.raid} onChange={(raid) => set({ raid })} />
+              <RaidChoice raid={draft.raid} locked={!!editing} onChange={(raid) => set({ raid })} />
             </LfgField>
             <LfgField label={t('difficulty.label')} group className={styles.wide}>
               <IconFilter
@@ -262,34 +337,19 @@ function ListingForm({
       case 'guild':
         return (
           <>
-            <LfgField label={t('lfg.form.guildName')} error={problem('guildName')}>
-              <input
-                value={draft.guildName}
-                maxLength={24}
-                onChange={(e) => set({ guildName: e.target.value })}
-              />
-            </LfgField>
+            {/* From the character's guild (Soulseeker 6dd2ee9): shown, not typed */}
             <LfgField
-              label={t('lfg.form.guildRealm')}
-              hint={t('lfg.form.guildHint')}
-              error={problem('guildRealmSlug')}
+              label={t('lfg.form.guildName')}
+              hint={t(editing ? 'lfg.form.locked' : 'lfg.form.fromCharacter')}
+              error={problem('guildName')}
             >
-              <select
-                value={draft.guildRealmSlug}
-                onChange={(e) => set({ guildRealmSlug: e.target.value })}
-              >
-                {[
-                  ...new Map(
-                    characters
-                      .filter((c) => c.region === character?.region)
-                      .map((c) => [c.realm, c.realmName]),
-                  ),
-                ].map(([slug, realmName]) => (
-                  <option key={slug} value={slug}>
-                    {realmName}
-                  </option>
-                ))}
-              </select>
+              <input value={draft.guildName} readOnly />
+            </LfgField>
+            <LfgField label={t('lfg.form.guildRealm')} error={problem('guildRealmSlug')}>
+              <input
+                value={draft.guildRealmSlug ? realmLabel(draft.guildRealmSlug) : ''}
+                readOnly
+              />
             </LfgField>
           </>
         );
@@ -409,7 +469,7 @@ function ListingForm({
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      {MODE_TYPES[mode].length > 1 && (
+      {!editing && MODE_TYPES[mode].length > 1 && (
         <div className={tabBar.bar} role="group" aria-label={t('lfg.types')}>
           <div className={tabBar.group}>
             {MODE_TYPES[mode].map((ty) => (
@@ -418,10 +478,7 @@ function ListingForm({
                 type="button"
                 className={tabBar.tab}
                 aria-pressed={ty === draft.type}
-                onClick={() => {
-                  set({ type: ty });
-                  setIssues([]);
-                }}
+                onClick={() => switchType(ty)}
               >
                 {t(typeKey(ty))}
               </button>
@@ -433,15 +490,28 @@ function ListingForm({
       <Section title={t('lfg.form.who')}>
         <LfgField
           label={t('lfg.form.character')}
+          hint={editing ? t('lfg.form.locked') : undefined}
           error={problem('character')}
           group
           className={styles.wide}
         >
-          <CharacterPicker
-            characters={characters}
-            value={draft.character}
-            onChange={(c) => set({ character: ownCharacterKey(c), guildRealmSlug: c.realm })}
-          />
+          {editing ? (
+            // The poster can't change: their character as the listing has it
+            <PosterLine listing={editing} />
+          ) : noGuild ? (
+            <Muted role="alert">{t('lfg.form.noGuildCharacters')}</Muted>
+          ) : (
+            <CharacterPicker
+              characters={characters}
+              value={draft.character}
+              onChange={pick}
+              unavailable={
+                draft.type === 'guild'
+                  ? (c) => (inGuild(c) ? null : t('lfg.form.noGuild'))
+                  : undefined
+              }
+            />
+          )}
         </LfgField>
         <LfgField label={t('lfg.form.language')}>
           <select
@@ -516,32 +586,45 @@ function ListingForm({
         <LfgButton
           type="submit"
           icon
-          disabled={create.isPending}
-          aria-label={t('lfg.form.post')}
-          title={t('lfg.form.post')}
+          disabled={save.isPending || noGuild}
+          aria-label={t(editing ? 'lfg.form.save' : 'lfg.form.post')}
+          title={t(editing ? 'lfg.form.save' : 'lfg.form.post')}
         >
           <NavGlyph icon="nav/send" />
         </LfgButton>
-        {/* Back to the browse page, on the type being posted; nothing is kept */}
-        <Link
-          className={lfgButtonClass('plain', undefined, true)}
-          aria-label={t('lfg.form.cancel')}
-          title={t('lfg.form.cancel')}
-          to={mode === 'pvp' ? '/$game/$locale/pvp/lfg' : '/$game/$locale/pve/lfg'}
-          params={site}
-          search={mode === 'pve' && draft.type !== MODE_TYPES.pve[0] ? { type: draft.type } : {}}
-        >
-          <NavGlyph icon="nav/cancel" />
-        </Link>
+        {/* Back where the form came from, nothing kept: the listing (editing), else the
+            browse page on the type being posted */}
+        {editing ? (
+          <Link
+            className={lfgButtonClass('plain', undefined, true)}
+            aria-label={t('lfg.form.cancel')}
+            title={t('lfg.form.cancel')}
+            to={mode === 'pvp' ? '/$game/$locale/pvp/lfg/$id' : '/$game/$locale/pve/lfg/$id'}
+            params={{ ...site, id: editing.id }}
+          >
+            <NavGlyph icon="nav/cancel" />
+          </Link>
+        ) : (
+          <Link
+            className={lfgButtonClass('plain', undefined, true)}
+            aria-label={t('lfg.form.cancel')}
+            title={t('lfg.form.cancel')}
+            to={mode === 'pvp' ? '/$game/$locale/pvp/lfg' : '/$game/$locale/pve/lfg'}
+            params={site}
+            search={mode === 'pve' && draft.type !== MODE_TYPES.pve[0] ? { type: draft.type } : {}}
+          >
+            <NavGlyph icon="nav/cancel" />
+          </Link>
+        )}
         {issues.length > 0 && (
           <p className={styles.error} role="alert">
             {t('lfg.form.fixProblems')}
           </p>
         )}
-        {create.isError && (
+        {save.isError && (
           <p className={styles.error} role="alert">
-            {t(lfgErrorKey(create.error))}
-            {create.error instanceof Error && create.error.message && ` (${create.error.message})`}
+            {t(lfgErrorKey(save.error))}
+            {save.error instanceof Error && save.error.message && ` (${save.error.message})`}
           </p>
         )}
       </div>
@@ -554,24 +637,56 @@ function ListingForm({
  * open, and its raids with their names under it. The expansion stays open; picking the picked
  * raid again unpicks it.
  */
-function RaidChoice({ raid, onChange }: { raid: string; onChange: (raid: string) => void }) {
+function RaidChoice({
+  raid,
+  locked = false,
+  onChange,
+}: {
+  raid: string;
+  /** Editing: the raid can't change; the others shown, not pickable */
+  locked?: boolean;
+  onChange: (raid: string) => void;
+}) {
   const { t, names, expansionName } = useI18n();
   const catalogue = useQuery(raidsQuery()).data?.raids;
   const current = useMemo(() => currentExpansionRaids(catalogue ?? []), [catalogue]);
-  const tree = useMemo(
-    () => raidTree(current, names, expansionName),
-    [current, names, expansionName],
-  );
+  const tree = useMemo(() => {
+    const all = raidTree(current, names, expansionName);
+    return locked
+      ? all.map((x) => ({
+          ...x,
+          children: x.children?.map((c) => ({ ...c, disabled: c.id !== raid })),
+        }))
+      : all;
+  }, [current, names, expansionName, locked, raid]);
   const expansion = tree[0]?.id;
   if (!expansion) return <LoadingDots />;
   return (
     <IconFilter
       options={tree}
       value={raid ? [expansion, raid] : [expansion]}
-      onChange={([, picked]) => onChange(picked ?? '')}
+      onChange={([, picked]) => !locked && onChange(picked ?? '')}
       levels={[t('filter.expansion'), t('filter.raid')]}
       label={t('filter.raids')}
       clearable={false}
+    />
+  );
+}
+
+/** The listing's poster, as its card has them (editing: the poster can't change) */
+function PosterLine({ listing }: { listing: ListingView }) {
+  const o = listing.owner.character;
+  return (
+    <CharacterLine
+      name={o.characterName}
+      realm={o.realmName}
+      region={o.region}
+      race={o.race}
+      cls={o.class}
+      spec={o.spec}
+      gender={o.gender}
+      showHeroTalent={false}
+      showFaction={false}
     />
   );
 }

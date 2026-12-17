@@ -83,3 +83,15 @@
   color: var(--color-danger);
   font-size: var(--font-size-sm);
 }
+
+/* Shown, not editable (a guild from the character; a listing's fixed parts when editing) */
+.field :is(input[readonly], select:disabled),
+.field :is(input[readonly], select:disabled):hover {
+  border-color: var(--color-trim-muted);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.field input[readonly]:focus-visible {
+  outline: none;
+}

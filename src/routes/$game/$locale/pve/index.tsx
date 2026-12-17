@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { raidsQuery } from '@/api/pve';
+import { LfgWidget } from '@/components/lfg/LfgWidget/LfgWidget';
 import { NewsWidget } from '@/components/news/NewsWidget/NewsWidget';
 import { HomeSection } from '@/components/pages/HomeSection/HomeSection';
 import { ModeHome } from '@/components/pages/ModeHome/ModeHome';
@@ -25,7 +26,8 @@ import { currentExpansionRaids } from '@/lib/pve/raids/raids';
  * expansion (the user, 2026-11-30), three, two or one a row as the width allows, a last row's
  * sharing its whole width. Above them all (the user, 2026-12-07): News, Blizzard's newest
  * forum posts, then the live WoW streams on Twitch. Each section ends its grid with its
- * rewards in brief (the user, 2026-12-11): the Mythic+ season's, the raid in progress's.
+ * rewards in brief (the user, 2026-12-11): the Mythic+ season's, the raid in progress's; and
+ * last (the user, 2026-12-17) its newest groups looking for players.
  */
 export const Route = createFileRoute('/$game/$locale/pve/')({
   component: function PveHome() {
@@ -48,6 +50,7 @@ export const Route = createFileRoute('/$game/$locale/pve/')({
             <PveHomeRole role="healer" />
             <PveHomeRole role="tank" />
             <MplusRewardsWidget />
+            <LfgWidget type="mplus" />
           </WidgetGrid>
         </HomeSection>
         <HomeSection art="game-modes/raid" title={t('nav.raids')}>
@@ -56,6 +59,9 @@ export const Route = createFileRoute('/$game/$locale/pve/')({
             <RaidRewardsWidget />
           </WidgetGrid>
           <RaidRankingsGroup raids={currentExpansionRaids(raids ?? [])} />
+          <WidgetGrid>
+            <LfgWidget type="raid" />
+          </WidgetGrid>
         </HomeSection>
       </ModeHome>
     );
