@@ -2695,6 +2695,11 @@ News (`nav.seasonsRewards`).
   manifest's `same` (`{"paladin/26": "deathknight/26"}`) points it at that render
   (`findGearRenders`). Nothing of it is in the
   repo any more (dist 148 MB → 28 MB); the exports stay in `D:/Temp`.
+  - **Watermark** (the user, 2026-12-17: as Wowhead's, the name in place of an icon):
+    behind every model (sets, weapons, mounts), "RANKWARDEN" in dark letters (black at 55%,
+    Georgia bold), rows staggered half a step, the layer tilted −20° and larger than the
+    viewer (`.viewer::before`, `inset: -50%`, the viewer `overflow: hidden`; the canvas over
+    it, `.stage` relative). The tile is an SVG data URL in the CSS, no file.
   - **Export as OBJ** (with "Apply current animation pose to exported geometry"; the
     user's druid, 2026-12-09): `<model>.obj` + `.mtl`, preferred over a `.gltf` of the
     same picture, loaded with three's MTLLoader/OBJLoader. Its items are placed, but a
