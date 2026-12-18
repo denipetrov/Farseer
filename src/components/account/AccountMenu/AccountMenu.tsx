@@ -101,11 +101,11 @@ export function AccountMenu({ inline }: AccountMenuProps) {
         {t('favorites.menu')}
       </span>
       <Link className={styles.item} to="/$game/$locale/pvp/favorites" params={site} onClick={close}>
-        <img className={styles.mode} src={iconUrl('game-modes/pvp')} alt="" />
+        <img loading="lazy" className={styles.mode} src={iconUrl('game-modes/pvp')} alt="" />
         {GAME_MODE_LABELS.pvp}
       </Link>
       <Link className={styles.item} to="/$game/$locale/pve/favorites" params={site} onClick={close}>
-        <img className={styles.mode} src={iconUrl('game-modes/pve')} alt="" />
+        <img loading="lazy" className={styles.mode} src={iconUrl('game-modes/pve')} alt="" />
         {GAME_MODE_LABELS.pve}
       </Link>
     </div>

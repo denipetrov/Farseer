@@ -82,7 +82,13 @@ export function MplusSeasonInfo({
             <dt>{t(tier === 'p999' ? 'mplus.factTop01' : 'mplus.factTop1')}</dt>
             <dd>
               {SHIELDS[tier] && (
-                <img className={styles.shield} src={SHIELDS[tier]} alt="" draggable={false} />
+                <img
+                  loading="lazy"
+                  className={styles.shield}
+                  src={SHIELDS[tier]}
+                  alt=""
+                  draggable={false}
+                />
               )}
               <span data-tier={tier}>{score(cutoffs[tier]!)}</span>
             </dd>

@@ -233,7 +233,13 @@ export function MplusRunsBoard({
                                   ? [a.name, a.description].filter(Boolean).join(': ')
                                   : String(id);
                                 return src ? (
-                                  <img key={id} src={src} alt={a?.name ?? ''} title={tip} />
+                                  <img
+                                    loading="lazy"
+                                    key={id}
+                                    src={src}
+                                    alt={a?.name ?? ''}
+                                    title={tip}
+                                  />
                                 ) : (
                                   <span key={id} title={tip}>
                                     {a?.name ?? id}

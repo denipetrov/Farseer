@@ -317,7 +317,7 @@ function Card({
   return (
     <section className={styles.card} data-kind={kind}>
       <h4 className={styles.cardTitle}>
-        {art && <img src={art} alt="" draggable={false} />}
+        {art && <img loading="lazy" src={art} alt="" draggable={false} />}
         <span>{title}</span>
         {badge && <span className={styles.badge}>{badge}</span>}
       </h4>
@@ -338,6 +338,7 @@ function Render({ src, scene }: { src: string | null; scene: string | undefined 
     <div className={styles.renderBox} data-scene={scene ? '' : undefined} style={backdrop}>
       {src && !failed && (
         <img
+          loading="lazy"
           className={styles.render}
           src={src}
           alt=""
@@ -487,7 +488,7 @@ function Enchant({ enchant: e }: { enchant: SlotEnchant }) {
       }}
       card={() => <ItemCard item={item ?? e.piece} />}
     >
-      {src && <img src={src} alt="" draggable={false} />}
+      {src && <img loading="lazy" src={src} alt="" draggable={false} />}
       <span>{name}</span>
     </HoverIcon>
   );
@@ -525,7 +526,7 @@ function ItemArt({ item }: { item: MplusRunItem }) {
   const { locale } = useI18n();
   const fallback = useItemTooltip(item.icon || !item.item_id ? null : item, locale.slug).data?.icon;
   const src = gameIconUrl(item.icon) ?? fallback;
-  return src ? <img src={src} alt="" draggable={false} /> : <span />;
+  return src ? <img loading="lazy" src={src} alt="" draggable={false} /> : <span />;
 }
 
 /** A gem's name in the site's language (Wowhead's), else Raider.io's stats */

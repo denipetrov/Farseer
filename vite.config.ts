@@ -52,5 +52,34 @@ export default defineConfig(({ command, mode }) => {
       alias: { '@': '/src' },
     },
     server: { port: 5173 },
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              // What every page loads before it can run (the route tree, the layout, the
+              // shared components: Rolldown's `$initial`) in two files, not ~140: the
+              // libraries (unchanged between most deploys, so still cached) and the app.
+              // Measured 2026-12-18: 157 module preloads and 47 stylesheets before the first
+              // paint on the PvP home. Pages' own code stays split and lazy.
+              codeSplitting: {
+                groups: [
+                  {
+                    name: 'vendor',
+                    // Not Start's own client packages: they import the app's route tree, and
+                    // a group takes its modules' imports along (the whole app, measured)
+                    test: (id) =>
+                      /node_modules[\\/]/.test(id) && !/[\\/]@tanstack[\\/](react-)?start/.test(id),
+                    tags: ['$initial'],
+                    priority: 2,
+                  },
+                  { name: 'app', tags: ['$initial'], priority: 1 },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
   };
 });

@@ -93,7 +93,7 @@ export function RaidHallWidget({
         </WidgetTitle>
         {raid && (
           <span className={styles.progress}>
-            {difficultyArt && <img src={difficultyArt} alt="" draggable={false} />}
+            {difficultyArt && <img loading="lazy" src={difficultyArt} alt="" draggable={false} />}
             {given ? (
               difficulty && <span>{t(`difficulty.${difficulty}`)}</span>
             ) : (
@@ -251,7 +251,9 @@ function Kill({ place, kill }: { place: number; kill: RaidBossKill | null }) {
 
   return (
     <li className={styles.kill}>
-      {badge && <img src={badge} alt={t('hof.place', { place })} draggable={false} />}
+      {badge && (
+        <img loading="lazy" src={badge} alt={t('hof.place', { place })} draggable={false} />
+      )}
       {guild?.name && guild.realmSlug && guild.region && (
         <FavoriteButton
           target={{

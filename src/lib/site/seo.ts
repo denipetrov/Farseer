@@ -58,7 +58,12 @@ export interface HeadContext {
 }
 
 type MetaTag =
-  { title: string } | { name: string; content: string } | { property: string; content: string };
+  | { title: string }
+  | { name: string; content: string }
+  | { property: string; content: string }
+  // JSON-LD, rendered by `HeadContent` as an escaped script; `name?: never` only lets it pass
+  // as a meta tag's props, which is how `head()` is typed
+  | { 'script:ld+json': Record<string, unknown>; name?: never };
 type LinkTag = { rel: string; href: string; hrefLang?: string };
 
 export interface PageOptions {
@@ -73,7 +78,21 @@ export interface PageOptions {
   canonicalPath?: string;
   /** Open Graph type: `profile` for a character */
   type?: 'website' | 'profile';
+  /**
+   * The pages between the mode's home and this one in its breadcrumb (a spec ladder's
+   * bracket ladder); the home and the page itself are added
+   */
+  crumbs?: Crumb[];
 }
+
+/** A page in a breadcrumb: its name, and its path after `/<game>/<lang>/` */
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+/** The site's logo for structured data (Google asks for 112 px or more) */
+const LOGO_PATH = '/apple-touch-icon.png';
 
 /** The page's language, from the address */
 export const headLocale = (ctx: HeadContext): Locale =>
@@ -101,7 +120,7 @@ function addressIn(ctx: HeadContext, slug: LocaleSlug, canonicalPath?: string): 
 export function pageHead(
   ctx: HeadContext,
   page: MetaPage,
-  { params, noindex = false, canonicalPath, type = 'website' }: PageOptions = {},
+  { params, noindex = false, canonicalPath, type = 'website', crumbs = [] }: PageOptions = {},
 ): { meta: MetaTag[]; links: LinkTag[] } {
   const locale = headLocale(ctx);
   const t = translator(locale.slug);
@@ -128,6 +147,7 @@ export function pageHead(
       content: l.code,
     })),
     { name: 'twitter:card', content: 'summary' },
+    ...structuredData(ctx, locale, page, title, crumbs, canonicalPath),
   ];
   const links: LinkTag[] = [
     { rel: 'canonical', href: canonical },
@@ -143,6 +163,68 @@ export function pageHead(
     },
   ];
   return { meta, links };
+}
+
+/**
+ * The page's JSON-LD: the site's name and logo on the modes' homes (`WebSite`,
+ * `Organization`); a `BreadcrumbList` on the pages under them (the mode's home, `crumbs`,
+ * the page). Nothing about characters or guilds: Google's profile markup is for real people
+ * and organizations, not game characters.
+ */
+function structuredData(
+  ctx: HeadContext,
+  locale: Locale,
+  page: MetaPage,
+  title: string,
+  crumbs: readonly Crumb[],
+  canonicalPath: string | undefined,
+): MetaTag[] {
+  const [game = '', , mode, ...rest] = ctx.match.pathname.split('/').filter(Boolean);
+  if (mode !== 'pvp' && mode !== 'pve') return [];
+  const at = (path: string) => `${config.siteUrl}/${encodeSegment(game)}/${locale.slug}/${path}`;
+  if (page === 'pvpHome' || page === 'pveHome') {
+    return [
+      {
+        'script:ld+json': {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: SITE_NAME,
+          url: `${config.siteUrl}/`,
+          inLanguage: locale.htmlLang,
+        },
+      },
+      {
+        'script:ld+json': {
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: SITE_NAME,
+          url: `${config.siteUrl}/`,
+          logo: `${config.siteUrl}${LOGO_PATH}`,
+        },
+      },
+    ];
+  }
+  if (!rest.length) return [];
+  const t = translator(locale.slug);
+  const trail: Crumb[] = [
+    { name: t(`account.${mode}`), path: mode },
+    ...crumbs,
+    { name: title, path: canonicalPath ?? [mode, ...rest].map(encodeSegment).join('/') },
+  ];
+  return [
+    {
+      'script:ld+json': {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: trail.map((c, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: c.name,
+          item: at(c.path),
+        })),
+      },
+    },
+  ];
 }
 
 /**

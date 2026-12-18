@@ -1,34 +1,32 @@
 /**
- * The server's entry: Start's, with a health check, compressed pages, and crawlers getting the
- * whole page in reading order.
+ * The server's entry: Start's, with a health check, compressed pages, and every page written
+ * whole, in reading order.
  *
  * - `/healthz`: "ok" for Kubernetes' probes, answered before anything else.
  * - `/robots.txt` and the sitemaps (`server/sitemap.ts`).
  * - Pages are compressed here (`server/compress.ts`); static files are served pre-compressed
  *   by Nitro, and security headers come from Nitro's route rules (`vite.config.ts`).
  *
- * - People: React streams the page, and parts still waiting for data arrive later in the same
- *   response (Start's default).
- * - Crawlers and link previews (`isbot`): React's `prerender` waits for every query the page
- *   asks for (each at most `SERVER_WAIT_MS`, `api/useQuery.ts`) and writes the HTML in order.
- *   Streamed, the content would come after the footer, hidden until a script moves it: fine
- *   for Google, not for crawlers that run no script.
+ * Pages: React's `prerender` waits for every query the page asks for (each at most
+ * `SERVER_WAIT_MS`, `api/useQuery.ts`; most from the shared cache) and writes the HTML in
+ * order: the content, the footer, then the data scripts. Start's default streams instead, and
+ * then the content comes after the footer and ~500 KB of data scripts, hidden until a script
+ * moves it into place: crawlers that run no script saw no content, and people saw the footer
+ * jump down (CLS 0.30) and the content paint seconds late (measured 2026-12-18; crawlers got
+ * this render first, everyone since the performance pass).
  */
 import { createServerEntry } from '@tanstack/react-start/server-entry';
 import {
   createStartHandler,
-  defaultStreamHandler,
   defineHandlerCallback,
   StartServer,
 } from '@tanstack/react-start/server';
 import { renderSsrHtmlResponse } from '@tanstack/react-router/ssr/server';
-import { isbot } from 'isbot';
 import { prerender } from 'react-dom/static';
 import { compress } from '@/server/compress';
 import { sitemapResponse } from '@/server/sitemap';
 
 const handler = defineHandlerCallback((context) => {
-  if (!isbot(context.request.headers.get('user-agent'))) return defaultStreamHandler(context);
   const { request, router, responseHeaders } = context;
   return renderSsrHtmlResponse({
     router,

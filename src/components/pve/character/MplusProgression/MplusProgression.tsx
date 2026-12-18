@@ -285,6 +285,7 @@ function Runs({ data }: { data: PveCharacter }) {
                             const label = name('affixes', a.id, '');
                             return a.icon_url ? (
                               <img
+                                loading="lazy"
                                 key={a.id}
                                 src={a.icon_url}
                                 alt={label}
@@ -323,7 +324,7 @@ function Dungeon({ run }: { run: PveRun }) {
   const slug = run.background_image_url?.match(/([^/]+)\.jpg$/)?.[1];
   return (
     <span className={styles.dungeon}>
-      {run.icon_url && <img src={run.icon_url} alt="" draggable={false} />}
+      {run.icon_url && <img loading="lazy" src={run.icon_url} alt="" draggable={false} />}
       {slug ? name('dungeons', slug, run.dungeon) : run.dungeon}
     </span>
   );

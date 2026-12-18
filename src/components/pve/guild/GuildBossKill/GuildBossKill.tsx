@@ -109,7 +109,13 @@ export function GuildBossKill({
           {ilvl != null && (
             <li>
               {ITEM_LEVEL_ART && (
-                <img className={run.round} src={ITEM_LEVEL_ART} alt="" draggable={false} />
+                <img
+                  loading="lazy"
+                  className={run.round}
+                  src={ITEM_LEVEL_ART}
+                  alt=""
+                  draggable={false}
+                />
               )}
               <strong className={run.bigNumber}>
                 {ilvl.toLocaleString(locale.htmlLang, {
@@ -129,14 +135,14 @@ export function GuildBossKill({
           ))}
           {deaths != null && (
             <li title={t('guild.deathsHint', { pulls: String(data.pulls) })}>
-              {DEATHS_ART && <img src={DEATHS_ART} alt="" draggable={false} />}
+              {DEATHS_ART && <img loading="lazy" src={DEATHS_ART} alt="" draggable={false} />}
               <strong className={run.bigNumber}>{deaths.toLocaleString(locale.htmlLang)}</strong>
               <span>{t('guild.deaths')}</span>
             </li>
           )}
           {data.vantusCount != null && (
             <li>
-              {VANTUS_ART && <img src={VANTUS_ART} alt="" draggable={false} />}
+              {VANTUS_ART && <img loading="lazy" src={VANTUS_ART} alt="" draggable={false} />}
               <strong className={run.bigNumber}>{data.vantusCount}</strong>
               <span>{t('guild.vantus')}</span>
             </li>

@@ -1,5 +1,5 @@
 import { Link, useRouter } from '@tanstack/react-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   OverlayContext,
   OverlaySwitchContext,
@@ -7,12 +7,36 @@ import {
   type CharacterRef,
   type OverlayMode,
 } from '@/components/character/characterOverlayContext';
-import { PveCharacterView } from '@/components/pve/character/PveCharacterView/PveCharacterView';
-import { GuildView } from '@/components/pve/guild/GuildView/GuildView';
+import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { useI18n } from '@/i18n/useI18n';
 import { useSite } from '@/lib/site/site';
-import { PvpCharacterView } from '@/components/pvp/character/PvpCharacterView/PvpCharacterView';
 import styles from './PvpCharacterOverlay.module.css';
+
+/**
+ * The views it shows, loaded when first needed (they are opened by a click, never drawn by
+ * the server): kept out of the code every page loads first. Fetched once the page is idle,
+ * so a click still opens at once.
+ */
+const loadPvp = () => import('@/components/pvp/character/PvpCharacterView/PvpCharacterView');
+const loadPve = () => import('@/components/pve/character/PveCharacterView/PveCharacterView');
+const loadGuild = () => import('@/components/pve/guild/GuildView/GuildView');
+const PvpCharacterView = lazy(() => loadPvp().then((m) => ({ default: m.PvpCharacterView })));
+const PveCharacterView = lazy(() => loadPve().then((m) => ({ default: m.PveCharacterView })));
+const GuildView = lazy(() => loadGuild().then((m) => ({ default: m.GuildView })));
+
+/** Fetches the views' code when the browser has nothing else to do */
+function usePrefetchViews() {
+  useEffect(() => {
+    const prefetch = () => void Promise.all([loadPvp(), loadPve(), loadGuild()]).catch(() => {});
+    // Safari has no idle callback: a few seconds after the page instead
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(prefetch, { timeout: 5000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(prefetch, 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
+}
 
 export type { CharacterRef } from '@/components/character/characterOverlayContext';
 
@@ -28,6 +52,7 @@ export function PvpCharacterOverlayProvider({ children }: { children: ReactNode 
   const router = useRouter();
   const [shown, setShown] = useState<{ who: CharacterRef; mode: OverlayMode } | null>(null);
   const open = useCallback((who: CharacterRef, mode: OverlayMode) => setShown({ who, mode }), []);
+  usePrefetchViews();
   // Any navigation closes it (the PvE page, "Open page", the browser's back): coming back
   // does not open it again
   useEffect(() => router.subscribe('onBeforeNavigate', () => setShown(null)), [router]);
@@ -131,13 +156,15 @@ function Overlay({
           </button>
         </div>
         <OverlaySwitchContext.Provider value={onMode}>
-          {mode === 'guild' ? (
-            <GuildView key={key} {...who} heading="h2" />
-          ) : mode === 'pvp' ? (
-            <PvpCharacterView key={key} {...who} heading="h2" />
-          ) : (
-            <PveCharacterView key={key} {...who} heading="h2" />
-          )}
+          <Suspense fallback={<LoadingDots />}>
+            {mode === 'guild' ? (
+              <GuildView key={key} {...who} heading="h2" />
+            ) : mode === 'pvp' ? (
+              <PvpCharacterView key={key} {...who} heading="h2" />
+            ) : (
+              <PveCharacterView key={key} {...who} heading="h2" />
+            )}
+          </Suspense>
         </OverlaySwitchContext.Provider>
       </div>
     </dialog>

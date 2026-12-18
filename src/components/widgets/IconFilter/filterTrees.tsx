@@ -94,7 +94,7 @@ function expansionChoice(id: number, expansionName: ExpansionName): Omit<FilterO
     id: String(id),
     label,
     wide: true,
-    icon: art ? <img src={art} alt="" draggable={false} /> : <span>{label}</span>,
+    icon: art ? <img loading="lazy" src={art} alt="" draggable={false} /> : <span>{label}</span>,
   };
 }
 

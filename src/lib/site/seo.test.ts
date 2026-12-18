@@ -9,6 +9,7 @@ import {
   mplusRunHead,
   mplusSpecHead,
   pvpCharacterHead,
+  pvpLadderSpecHead,
   pvpLadderHead,
 } from './routeHeads';
 import { pageHead, titleFromSlug, type HeadContext } from './seo';
@@ -151,5 +152,64 @@ describe('titleFromSlug', () => {
   it('capitalizes each word', () => {
     expect(titleFromSlug('tarren-mill')).toBe('Tarren Mill');
     expect(titleFromSlug('nerubar-palace')).toBe('Nerubar Palace');
+  });
+});
+
+describe('structured data', () => {
+  const ld = (head: Head) =>
+    head.meta.flatMap((m) =>
+      'script:ld+json' in m ? [m['script:ld+json'] as Record<string, unknown>] : [],
+    );
+
+  it("names the site and its logo on the modes' homes", () => {
+    const types = ld(pageHead(ctx('/retail/en/pve', { locale: 'en' }), 'pveHome')).map(
+      (d) => d['@type'],
+    );
+    expect(types).toEqual(['WebSite', 'Organization']);
+  });
+
+  it('gives a page under a mode its breadcrumb: the home, the parents, the page', async () => {
+    const head = await pvpLadderSpecHead(
+      ctx('/retail/en/pvp/leaderboards/shuffle/mage/fire', {
+        locale: 'en',
+        bracket: 'shuffle',
+        class: 'mage',
+        spec: 'fire',
+      }),
+    );
+    const [crumbs] = ld(head);
+    expect(crumbs).toMatchObject({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { position: 1, name: 'PvP', item: `${site}/retail/en/pvp` },
+        {
+          position: 2,
+          name: 'Solo Shuffle Leaderboard',
+          item: `${site}/retail/en/pvp/leaderboards/shuffle`,
+        },
+        {
+          position: 3,
+          name: 'Fire Mage Solo Shuffle Leaderboard',
+          item: `${site}/retail/en/pvp/leaderboards/shuffle/mage/fire`,
+        },
+      ],
+    });
+  });
+
+  it('ends a duplicate page’s breadcrumb at the page it copies', () => {
+    const head = pageHead(ctx('/retail/en/pve/news', { locale: 'en' }), 'news', {
+      canonicalPath: 'pvp/news',
+    });
+    const items = ld(head)[0]!.itemListElement as { item: string }[];
+    expect(items.at(-1)!.item).toBe(`${site}/retail/en/pvp/news`);
+  });
+
+  it('adds none to legal or noindex pages', () => {
+    expect(ld(pageHead(ctx('/retail/en/privacy', { locale: 'en' }), 'privacy'))).toEqual([]);
+    expect(
+      ld(
+        pageHead(ctx('/retail/en/pvp/favorites', { locale: 'en' }), 'favorites', { noindex: true }),
+      ),
+    ).toEqual([]);
   });
 });

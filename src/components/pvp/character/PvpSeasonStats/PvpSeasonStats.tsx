@@ -62,7 +62,7 @@ export function PvpSeasonStats({ data }: { data: PvpCharacter }) {
         return (
           <div key={g.kind} className={styles.group} data-kind={g.kind}>
             <h4 className={styles.groupTitle}>
-              {art && <img src={art} alt="" draggable={false} />}
+              {art && <img loading="lazy" src={art} alt="" draggable={false} />}
               {t(`bracket.${g.kind}`)}
             </h4>
             <ul className={styles.rows}>
@@ -83,7 +83,7 @@ export function PvpSeasonStats({ data }: { data: PvpCharacter }) {
         return (
           <div key={kind} className={styles.group} data-kind={kind}>
             <h4 className={styles.groupTitle}>
-              {art && <img src={art} alt="" draggable={false} />}
+              {art && <img loading="lazy" src={art} alt="" draggable={false} />}
               {t(`bracket.${kind}`)}
             </h4>
             <p className={styles.notRated}>{t('pvpChar.notRated')}</p>

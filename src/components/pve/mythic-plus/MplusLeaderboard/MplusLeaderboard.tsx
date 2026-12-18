@@ -4,7 +4,6 @@ import {
   mplusLeaderboardQuery,
   type MplusDungeon,
   type MplusLeaderboardEntry,
-  type MplusScoreColor,
   type MplusSeason,
   type PveBoard,
 } from '@/api/pve';
@@ -26,7 +25,7 @@ import { lastReachablePage } from '@/lib/ui/pagination';
 import { classColorKey, classIconUrl } from '@/lib/wow/classes';
 import { factionIconUrl } from '@/lib/wow/factions';
 import { raceIconUrl } from '@/lib/wow/races';
-import { scoreColor } from '@/lib/pve/mythic-plus/mplusScoreColor';
+import { scoreColor, type ScoreScale } from '@/lib/pve/mythic-plus/mplusScoreColor';
 import { specIconUrl } from '@/lib/wow/specs';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { PveCharacterLink } from '@/components/character/characterLinks';
@@ -251,7 +250,7 @@ function Row({
   /** A home widget's row: no realm, no dungeon tiles */
   compact: boolean;
   /** The season's score colours */
-  colors: readonly MplusScoreColor[] | null | undefined;
+  colors: ScoreScale | null | undefined;
 }) {
   const { t, locale } = useI18n();
   const { assetStyle: style } = usePreferences().preferences;
@@ -392,7 +391,7 @@ function TierPlace({
   });
   return (
     <span className={styles.badge} data-digits={Math.min(digits.length, 5)} title={label}>
-      <img src={src} alt="" draggable={false} />
+      <img loading="lazy" src={src} alt="" draggable={false} />
       <span className={styles.badgeNumber}>{digits}</span>
       <span className="sr-only">{label}</span>
     </span>

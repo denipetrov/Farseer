@@ -49,7 +49,7 @@ export function PvpTalentSlot({
     const label = t('widget.pvpTalentEmpty');
     return (
       <span className={styles.slot} role="img" aria-label={label} title={label}>
-        <img className={styles.empty} src={EMPTY_URL} alt="" draggable={false} />
+        <img loading="lazy" className={styles.empty} src={EMPTY_URL} alt="" draggable={false} />
       </span>
     );
   }
@@ -108,7 +108,7 @@ export function PvpTalentSlot({
 function TalentIcon({ icon }: { icon: string | null | undefined }) {
   return (
     <span className={styles.field}>
-      {icon && <img className={styles.icon} src={icon} alt="" draggable={false} />}
+      {icon && <img loading="lazy" className={styles.icon} src={icon} alt="" draggable={false} />}
     </span>
   );
 }

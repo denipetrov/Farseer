@@ -37,7 +37,7 @@ export function TopPercentBadge({
   const percent = `${(tier === 'p999' ? 0.1 : 1).toLocaleString(locale.htmlLang)}%`;
   return (
     <Hint text={text} className={styles.badge} state={size}>
-      <img src={src} alt="" draggable={false} />
+      <img loading="lazy" src={src} alt="" draggable={false} />
       <span className={styles.percent} aria-hidden="true">
         {percent}
       </span>

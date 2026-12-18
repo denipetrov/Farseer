@@ -79,7 +79,7 @@ export function IconToggle<T extends string>({
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
           >
-            {o.icon && <img src={o.icon} alt="" draggable={false} />}
+            {o.icon && <img loading="lazy" src={o.icon} alt="" draggable={false} />}
           </button>
         );
       })}

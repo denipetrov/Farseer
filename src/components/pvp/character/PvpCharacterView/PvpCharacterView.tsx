@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useQuery } from '@/api/useQuery';
 import { useState, type CSSProperties } from 'react';
+import { preload } from 'react-dom';
 import { ApiError } from '@/api/errors';
 import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { fetchPvpCharacter, pvpCharacterQuery, type PvpCharacter } from '@/api/pvp';
@@ -183,6 +184,9 @@ function Header({
   const armory = armoryUrl(region, c.realm.slug, c.name, locale.slug);
   const render = data.media?.mainRaw ?? data.media?.avatar ?? null;
   const scene = characterBackgroundUrl(c.class.id);
+  // The scene is the page's largest paint (its LCP) but a CSS background, found late:
+  // announced in the head instead, ahead of the other images
+  if (scene) preload(scene, { as: 'image', fetchPriority: 'high' });
   const hero = data.specializations?.activeHeroTalentTree;
   const [renderFailed, setRenderFailed] = useState(false);
 

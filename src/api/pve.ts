@@ -11,6 +11,7 @@
  */
 import { queryOptions } from '@tanstack/react-query';
 import { useQuery } from '@/api/useQuery';
+import { packScoreColors, type ScoreScale } from '@/lib/pve/mythic-plus/mplusScoreColor';
 import type { GameNamesResponse } from './gameNames';
 import { api } from '.';
 
@@ -133,9 +134,10 @@ export interface MplusSeason {
   cutoffs: Partial<Record<PveRegion, MplusRegionCutoffs>>;
   /**
    * The season's score colours, highest first (Raider.io's, Soulseeker 5725779; 108–286
-   * steps): `scoreColor` reads them. Null where Raider.io has none.
+   * steps), packed (`ScoreScale`; the answer's `MplusScoreColor[]`): `scoreColor` reads them.
+   * Null where Raider.io has none.
    */
-  scoreColors: MplusScoreColor[] | null;
+  scoreColors: ScoreScale | null;
   /** The archive holds characters or runs of it, in at least one region; false while live */
   hasArchivedData: boolean;
 }
@@ -147,6 +149,11 @@ export interface MplusAffix {
   description: string | null;
   /** A game icon name, e.g. `ability_toughness` */
   icon: string | null;
+}
+
+/** `/pve/mplus-seasons` as Soulseeker sends it: the score colours as steps */
+interface MplusSeasonsAnswer extends Omit<MplusSeasonsResponse, 'seasons'> {
+  seasons: (Omit<MplusSeason, 'scoreColors'> & { scoreColors: MplusScoreColor[] | null })[];
 }
 
 export interface MplusSeasonsResponse {
@@ -168,7 +175,16 @@ export const raidsQuery = () =>
 export const mplusSeasonsQuery = () =>
   queryOptions({
     queryKey: ['pve', 'mplus-seasons'],
-    queryFn: ({ signal }) => api.get<MplusSeasonsResponse>('/pve/mplus-seasons', undefined, signal),
+    queryFn: async ({ signal }): Promise<MplusSeasonsResponse> => {
+      const answer = await api.get<MplusSeasonsAnswer>('/pve/mplus-seasons', undefined, signal);
+      return {
+        ...answer,
+        seasons: answer.seasons.map((s) => ({
+          ...s,
+          scoreColors: s.scoreColors ? packScoreColors(s.scoreColors) : null,
+        })),
+      };
+    },
     // Soulseeker keeps it an hour: a live season's cutoffs move every M+ pass
     staleTime: 30 * 60_000,
     gcTime: 24 * 60 * 60_000,

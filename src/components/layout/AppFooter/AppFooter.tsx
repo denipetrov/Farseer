@@ -1,6 +1,5 @@
 import '@fontsource/caveat/400.css';
-import '@fontsource/ma-shan-zheng/400.css';
-import '@fontsource/nanum-pen-script/400.css';
+// Korean's and Chinese handwriting: linked only on those languages' pages (lib/site/scriptFonts)
 import { Link } from '@tanstack/react-router';
 import logoUrl from '@/assets/images/logo/rankwarden-logo.svg';
 import { consentSettingsAvailable, openConsentSettings } from '@/lib/google/google';
@@ -38,7 +37,7 @@ export function AppFooter() {
       <div className={styles.inner}>
         <div className={styles.brand}>
           <Link to={`/$game/$locale/${mode}`} params={site} aria-label={t('app.home')}>
-            <img src={logoUrl} alt="Rankwarden" />
+            <img loading="lazy" src={logoUrl} alt="Rankwarden" />
           </Link>
           <p className={styles.slogan}>{t(slogans.footer)}</p>
         </div>

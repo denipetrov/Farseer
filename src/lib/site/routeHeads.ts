@@ -19,6 +19,7 @@ import {
   titleFromSlug,
   regionCode,
   specName,
+  type Crumb,
   type HeadContext,
 } from './seo';
 
@@ -32,6 +33,16 @@ const ROLE_LABEL: Readonly<Record<string, MessageKey>> = {
 
 const param = (ctx: HeadContext, key: string) => ctx.params[key] ?? '';
 
+/** The Mythic+ character board, above a class's, role's or spec's in the breadcrumb */
+const mplusCrumbs = (ctx: HeadContext, archive: boolean): Crumb[] => [
+  archive
+    ? {
+        name: headT(ctx)('meta.mplusArchiveCharacters.title'),
+        path: 'pve/mythic-plus/archives/characters',
+      }
+    : { name: headT(ctx)('meta.mplusCharacters.title'), path: 'pve/mythic-plus/characters' },
+];
+
 /** A PvP ladder: `…/leaderboards/<bracket>` */
 export const pvpLadderHead = (ctx: HeadContext) =>
   pageHead(ctx, 'pvpLadder', {
@@ -44,10 +55,20 @@ export async function pvpLadderSpecHead(ctx: HeadContext) {
   const cls = param(ctx, 'class');
   const spec = param(ctx, 'spec');
   const bracket = headT(ctx)(`bracket.${param(ctx, 'bracket')}` as MessageKey);
+  const crumbs = [
+    {
+      name: headT(ctx)('meta.pvpLadder.title', { bracket }),
+      path: `pvp/leaderboards/${encodeURIComponent(param(ctx, 'bracket'))}`,
+    },
+  ];
   return spec === 'all'
-    ? pageHead(ctx, 'pvpLadderClass', { params: { bracket, class: className(names, cls) } })
+    ? pageHead(ctx, 'pvpLadderClass', {
+        params: { bracket, class: className(names, cls) },
+        crumbs,
+      })
     : pageHead(ctx, 'pvpLadderSpec', {
         params: { bracket, class: className(names, cls), spec: specName(names, cls, spec) },
+        crumbs,
       });
 }
 
@@ -59,10 +80,12 @@ export async function mplusSpecHead(ctx: HeadContext, archive = false) {
   if (spec === 'all') {
     return pageHead(ctx, archive ? 'mplusArchiveClass' : 'mplusClass', {
       params: { class: className(names, cls) },
+      crumbs: mplusCrumbs(ctx, archive),
     });
   }
   return pageHead(ctx, archive ? 'mplusArchiveSpec' : 'mplusSpec', {
     params: { class: className(names, cls), spec: specName(names, cls, spec) },
+    crumbs: mplusCrumbs(ctx, archive),
   });
 }
 
@@ -76,11 +99,13 @@ export async function mplusRoleHead(ctx: HeadContext, archive = false) {
     const base = archive ? 'pve/mythic-plus/archives' : 'pve/mythic-plus';
     return pageHead(ctx, archive ? 'mplusArchiveClass' : 'mplusClass', {
       params: { class: cls },
+      crumbs: mplusCrumbs(ctx, archive),
       canonicalPath: `${base}/specs/${encodeURIComponent(param(ctx, 'class'))}/all`,
     });
   }
   return pageHead(ctx, archive ? 'mplusArchiveRole' : 'mplusRole', {
     params: { class: cls, role: headT(ctx)(role) },
+    crumbs: mplusCrumbs(ctx, archive),
   });
 }
 
@@ -131,8 +156,10 @@ export async function mplusRunHead(ctx: HeadContext, season: string | undefined)
     headNames(ctx),
     headQuery(ctx, mplusRunQuery(Number(param(ctx, 'runId')), season)),
   ]);
-  if (!run) return pageHead(ctx, 'mplusRunUnknown');
+  const crumbs = [{ name: headT(ctx)('meta.mplusRuns.title'), path: 'pve/mythic-plus/runs' }];
+  if (!run) return pageHead(ctx, 'mplusRunUnknown', { crumbs });
   return pageHead(ctx, 'mplusRun', {
+    crumbs,
     params: {
       dungeon: names?.dungeons[run.dungeon.slug] || run.dungeon.name,
       level: run.mythic_level,
@@ -162,9 +189,16 @@ export async function raidBossHead(
   const raidSlug = found?.raid.slug ?? param(ctx, 'raid');
   const bossSlug = found?.boss.slug ?? param(ctx, 'boss');
   const raidNames = names?.raids[raidSlug];
+  const raid = raidNames?.name || found?.raid.name || titleFromSlug(raidSlug);
   return pageHead(ctx, 'raidBoss', {
+    crumbs: [
+      {
+        name: headT(ctx)('meta.raidRankings.title', { raid }),
+        path: `pve/raids/${encodeURIComponent(raidSlug)}/bosses`,
+      },
+    ],
     params: {
-      raid: raidNames?.name || found?.raid.name || titleFromSlug(raidSlug),
+      raid,
       boss: raidNames?.bosses[bossSlug] || found?.boss.name || titleFromSlug(bossSlug),
     },
   });

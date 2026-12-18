@@ -231,7 +231,7 @@ function ProgressHead({ raid }: { raid: string | null }) {
       {t('lfg.progress')}
       {raid && (
         <span className={styles.progressRaid}>
-          {icon && <img src={icon} alt="" />}
+          {icon && <img loading="lazy" src={icon} alt="" />}
           {known ? raidName(names, known) : raid}
         </span>
       )}

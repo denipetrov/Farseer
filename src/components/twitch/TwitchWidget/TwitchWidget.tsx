@@ -160,7 +160,7 @@ function Caption({
   return (
     <div className={styles.caption}>
       {stream.profileImageUrl && (
-        <img className={styles.avatar} src={stream.profileImageUrl} alt="" />
+        <img loading="lazy" className={styles.avatar} src={stream.profileImageUrl} alt="" />
       )}
       <div className={styles.captionText}>
         <span className={styles.nameLine}>

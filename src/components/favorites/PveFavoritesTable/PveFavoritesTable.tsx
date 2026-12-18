@@ -1,7 +1,7 @@
 import { useQuery } from '@/api/useQuery';
 import type { CSSProperties } from 'react';
 import type { MplusFavorite } from '@/api/favorites';
-import { mplusSeasonsQuery, type MplusDungeon, type MplusScoreColor } from '@/api/pve';
+import { mplusSeasonsQuery, type MplusDungeon } from '@/api/pve';
 import { PveCharacterLink } from '@/components/character/characterLinks';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
@@ -12,7 +12,7 @@ import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { DungeonHeads, DungeonTiles } from '@/components/pve/mythic-plus/DungeonTiles/DungeonTiles';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
-import { scoreColor } from '@/lib/pve/mythic-plus/mplusScoreColor';
+import { scoreColor, type ScoreScale } from '@/lib/pve/mythic-plus/mplusScoreColor';
 import { classColorKey, classIconUrl } from '@/lib/wow/classes';
 import { factionIconUrl } from '@/lib/wow/factions';
 import { raceIconUrl } from '@/lib/wow/races';
@@ -78,7 +78,7 @@ function Row({
   character: MplusFavorite;
   dungeons: readonly MplusDungeon[];
   /** The season's score colours */
-  colors: readonly MplusScoreColor[] | null | undefined;
+  colors: ScoreScale | null | undefined;
 }) {
   const { t, locale } = useI18n();
   const { assetStyle: style } = usePreferences().preferences;

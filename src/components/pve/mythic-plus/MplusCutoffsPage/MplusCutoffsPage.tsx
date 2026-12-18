@@ -208,7 +208,7 @@ export function MplusCutoffsPage({
                 <div key={p} className={styles.tile}>
                   <dt>{topLabel(p)}</dt>
                   <dd>
-                    {SHIELDS[p] && <img src={SHIELDS[p]} alt="" draggable={false} />}
+                    {SHIELDS[p] && <img loading="lazy" src={SHIELDS[p]} alt="" draggable={false} />}
                     <strong className={styles.score} style={colored(cut.cutoffScore)}>
                       {score(cut.cutoffScore)}
                     </strong>

@@ -71,7 +71,7 @@ export function ListingArt({ listing }: { listing: ListingView }) {
     <ul className={styles.art}>
       {tiles.map((x) => (
         <li key={x.key} className={styles.artTile}>
-          {x.icon && <img src={x.icon} alt="" draggable={false} />}
+          {x.icon && <img loading="lazy" src={x.icon} alt="" draggable={false} />}
           <span>{x.name}</span>
         </li>
       ))}

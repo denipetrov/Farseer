@@ -28,7 +28,15 @@ export function ModeHome({ mode, children }: { mode: GameMode; children?: ReactN
     <AdRails left={config.adSlots.homeLeft} right={config.adSlots.homeRight}>
       <Page className={styles.page}>
         <section className={styles.hero}>
-          <img className={styles.art} src={heroUrl} alt="" aria-hidden draggable={false} />
+          <img
+            className={styles.art}
+            src={heroUrl}
+            alt=""
+            aria-hidden
+            draggable={false}
+            // The page's largest image (its LCP): fetched ahead of the rest
+            fetchPriority="high"
+          />
           <h1 className={styles.title}>
             <img className={styles.logo} src={wordmarkUrl} alt="Rankwarden" draggable={false} />
             <span className="sr-only">{GAME_MODE_LABELS[mode]}</span>

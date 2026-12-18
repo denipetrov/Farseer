@@ -442,7 +442,7 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
   `@tanstack/react-query`** (an eslint rule enforces it). In the browser they are React
   Query's own. On the server each waits for its query (`fetchQuery`, no retry, at most
   4 s, then the query is cancelled and the page shows its loading state) by suspending, so
-  pages need no route loaders; the SSR query integration streams the cache with the page,
+  pages need no route loaders; the SSR query integration writes the cache into the page,
   so the browser does not fetch it again. Disabled queries (`enabled: false`, `skipToken`)
   are not waited for.
   - **The server's answers are shared between requests** (`src/api/sharedQueryCache.ts`,
@@ -486,6 +486,16 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
       `headNames`, in the page's language.
     - No `og:image` yet: it needs a share image (the user's asset).
     - A class's `roles/<class>/all` is canonical to `specs/<class>/all` (same board).
+    - **JSON-LD** (2026-12-18, `structuredData` in `seo.ts`, as `script:ld+json` meta
+      entries that `HeadContent` renders escaped): `WebSite` + `Organization` (name, logo
+      `/apple-touch-icon.png`) on the PvP and PvE homes; a `BreadcrumbList` on every
+      indexable page under `pvp/` or `pve/`: the mode (`account.pvp`/`.pve`), the
+      `crumbs` a helper passes (a spec ladder's bracket ladder, the Mythic+ board, the
+      runs board, a boss's raid rankings), then the page at its canonical address. None
+      on legal or `noindex` pages. **No `ProfilePage`/`Person` for characters or guilds**
+      (decided 2026-12-18): Google's profile markup is for real people and organizations;
+      game characters would be misleading markup. No `SearchAction` (Google retired the
+      sitelinks search box in 2024).
   - **`robots.txt` and sitemaps** (2026-12-18) are answered by `src/server.tsx` through
     `server/sitemap.ts` (text from `lib/site/sitemap.ts`): `/sitemap.xml` indexes
     `/sitemaps/<game>/<lang>/pages.xml` (every indexable non-profile page: homes, boards,
@@ -501,10 +511,37 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
     data (session, account, favorites, the viewer's LFG listings and groups), browser-only
     sources (Wowhead, Raidbots, Twitch) and the 3D gear renders. Mark any new query of that
     kind; otherwise the server fetches it with the renderer's token.
-  - **Bots get the whole page in order.** `src/server.tsx` renders requests from crawlers
-    (`isbot` on the User-Agent) with React's `prerender` and
-    `progressiveChunkSize: Infinity`, so content is in document order with no hidden
-    streamed segments; people get the streaming render.
+  - **Every page is rendered whole, in order** (people too since 2026-12-18; crawlers
+    before). `src/server.tsx` uses React's `prerender` with
+    `progressiveChunkSize: Infinity`: content, footer, then the data scripts. Start's
+    streaming render put the content after the footer and ~500 KB of data scripts, moved
+    in by a script: the footer jumped (CLS 0.30) and content painted seconds late. The
+    cost is time to first byte: 35–85 ms from the warm shared cache, at most the 4 s
+    query cap when Soulseeker is slow. Don't bring streaming back without measuring both.
+- **Performance rules (2026-12-18 pass; numbers in the decision log):**
+  - **The client's startup code is two chunks** (`vite.config.ts`, client
+    `codeSplitting.groups` on Rolldown's `$initial`): `vendor` (libraries, not Start's own
+    packages, which import the route tree) and `app`. Before, it was 157 module preloads
+    and 47 stylesheets. Pages' own code stays lazy.
+  - **Keep heavy, click-only UI out of the startup code.** The character overlay loads its
+    PvP, PvE and guild views with `lazy()` and prefetches them when idle. Anything in the
+    layout or a route file (non-component parts) is in `app` for every page.
+  - **`<img loading="lazy">` unless it is above the fold.** React preloads every non-lazy
+    `<img>` in the head at high priority (38 on a character page, menus' art included),
+    competing with the LCP. Eager only: logos, the homes' hero (`fetchPriority="high"`),
+    the character renders, the guild emblem.
+  - **An LCP image set in CSS** (the character scene, a custom property) is announced with
+    `preload(url, { as: 'image', fetchPriority: 'high' })` from `react-dom` in render.
+  - **Fonts with many `@font-face` subsets** (Korean, Chinese handwriting) are linked only
+    on their language's pages (`lib/site/scriptFonts.ts`, `$locale` route head): imported
+    with the footer they were 190 KB of render-blocking CSS on every page.
+  - **Bulky data that every page of a mode dehydrates** is worth packing in the query
+    function: Mythic+ score colours are one string per season (`ScoreScale`,
+    `mplusScoreColor.ts`).
+  - **Measure with a real throttled load, not only Lighthouse's simulation**, which put
+    LCP at ~6 s where the browser observed it at first paint (0.3–0.4 s unthrottled).
+    Lighthouse: `npx lighthouse@12 <url> --only-categories=performance` with
+    `CHROME_PATH` set to Edge, against a production build on another port.
 - **The server's API access.** It uses its own token (`api/auth/rendererToken.ts`:
   `RENDERER_CLIENT_ID` / `_SECRET`, client_credentials), never a visitor's. Without them it
   takes an anonymous token in `vite dev` only, sending `Origin: http://localhost:5173`
@@ -3025,6 +3062,7 @@ Newest first.
 
 | Date       | Decision                                                                                                                                                           | Why                                                                                                                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-18 | Performance pass: in-order render for everyone, two startup chunks, lazy overlay views and images, per-language script fonts, packed score colours                 | Slow 4G + 4× CPU, real Edge: PvP home FCP 3.08→2.52 s, LCP 5.10→2.52 s; character LCP 6.26→3.13 s; CLS 0.30→0 (home, tier list). Lighthouse mobile scores 48–65 → 60–78.                                       |
 | 2026-12-18 | Canonical addresses without search params; hreflang by language only (`zh-CN` for Chinese), English as `x-default`; personal and short-lived pages `noindex`       | Filters and pages are views of one page, so one URL per page collects the ranking. The text serves every country, so no region codes. Personal pages have nothing for search and would compete with real ones. |
 | 2026-12-18 | Node image (Nitro server) instead of nginx; settings as env vars and the renderer's Secret instead of the `config.js` ConfigMap; egress to DNS and Soulseeker only | SSR needs a server. Pages compressed in-process (flushed per chunk) so streaming survives; the Secret is copied from Soulseeker's inside the cluster so it is never handled by hand.                           |
 | 2026-12-18 | Server rendering with TanStack Start (Nitro server), the renderer's own Soulseeker client, render-affecting preferences to a cookie                                | SEO: crawlers and link previews get real HTML. The user chose a confidential client (with its own rate limit) over a shared anonymous token, and a cookie over a flash of defaults.                            |

@@ -213,7 +213,9 @@ function Icon({ icon, depth, wide }: { icon: NavIcon; depth: number; wide?: bool
   // Game art, drawn as it is; hidden from screen readers, as the label follows
   if (icon.kind === 'art' && icon.wide) {
     const src = iconUrl(icon.path);
-    return src ? <img className={styles.wideArt} aria-hidden src={src} alt="" /> : null;
+    return src ? (
+      <img loading="lazy" className={styles.wideArt} aria-hidden src={src} alt="" />
+    ) : null;
   }
   return (
     <span className={cx(styles.artSlot, depth >= 2 && styles.deep)} aria-hidden>
@@ -234,7 +236,7 @@ function OwnArt({ path, round }: { path: string; round?: boolean }) {
   const src = iconUrl(path);
   if (!src) return <UnknownIcon label="" />;
   if (round) return <GameIcon src={src} label="" shape="round" />;
-  return <img className={styles.artImage} data-optical={path} src={src} alt="" />;
+  return <img loading="lazy" className={styles.artImage} data-optical={path} src={src} alt="" />;
 }
 
 /** Art from the data (a raid's icon on Raider.io): the unknown icon when absent or broken. */

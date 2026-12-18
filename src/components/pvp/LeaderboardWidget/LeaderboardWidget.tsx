@@ -402,7 +402,7 @@ function RankOnePlace({ place }: { place: number }) {
   if (!RANK_ONE_BADGE) return <>{digits}</>;
   return (
     <span className={styles.badge} data-digits={Math.min(digits.length, 5)}>
-      <img src={RANK_ONE_BADGE} alt="" draggable={false} />
+      <img loading="lazy" src={RANK_ONE_BADGE} alt="" draggable={false} />
       <span className={styles.badgeNumber}>{digits}</span>
     </span>
   );

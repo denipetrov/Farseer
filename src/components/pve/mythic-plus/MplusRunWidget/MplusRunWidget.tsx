@@ -119,7 +119,7 @@ export function MplusRunWidget({
             const src = gameIconUrl(a.icon);
             return (
               <li key={a.id} title={a.description}>
-                {src && <img src={src} alt="" draggable={false} />}
+                {src && <img loading="lazy" src={src} alt="" draggable={false} />}
                 <strong>{a.name}</strong>
                 <span>{t('run.affix')}</span>
               </li>
@@ -129,7 +129,13 @@ export function MplusRunWidget({
             <li>
               {/* The site's item level art (info/item-level), over the number as the affixes' */}
               {ITEM_LEVEL_ART && (
-                <img className={header.round} src={ITEM_LEVEL_ART} alt="" draggable={false} />
+                <img
+                  loading="lazy"
+                  className={header.round}
+                  src={ITEM_LEVEL_ART}
+                  alt=""
+                  draggable={false}
+                />
               )}
               <strong className={header.bigNumber}>{num(ilvl, 1)}</strong>
               <span>{t('run.partyItemLevel')}</span>
@@ -139,7 +145,13 @@ export function MplusRunWidget({
             <li>
               {/* The site's tier set art (info/tier-set), over the score */}
               {SCORE_ART && (
-                <img className={header.round} src={SCORE_ART} alt="" draggable={false} />
+                <img
+                  loading="lazy"
+                  className={header.round}
+                  src={SCORE_ART}
+                  alt=""
+                  draggable={false}
+                />
               )}
               <strong className={header.bigNumber}>{num(data.score, 1)}</strong>
               <span>{t('run.score')}</span>

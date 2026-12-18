@@ -307,7 +307,7 @@ function TypeIcon({ type }: { type: ListingType }) {
   if (type === 'guild') return <NavGlyph icon={`nav/guild-${faction}`} />;
   const art =
     type === 'pvp' ? undefined : iconUrl(type === 'mplus' ? 'game-modes/mplus' : 'game-modes/raid');
-  return art ? <img className={styles.tabArt} src={art} alt="" aria-hidden /> : null;
+  return art ? <img loading="lazy" className={styles.tabArt} src={art} alt="" aria-hidden /> : null;
 }
 
 /** A bracket tab's picture: the bracket's art, as the PvP boards' tabs */

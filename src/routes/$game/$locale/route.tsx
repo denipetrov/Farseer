@@ -5,6 +5,7 @@ import { expansionsQuery } from '@/api/gameData';
 import { gameNamesQuery } from '@/api/gameNames';
 import { DEFAULT_LOCALE, localeBySlug, resolveLocaleSlug } from '@/i18n/locales';
 import { loadMessages } from '@/i18n/messages';
+import { scriptFontLinks } from '@/lib/site/scriptFonts';
 import { loadGameData } from '@/lib/wow/gameData';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 
@@ -37,6 +38,9 @@ export const Route = createFileRoute('/$game/$locale')({
       }).catch(() => null),
     ]);
   },
+  head: ({ params }) => ({
+    links: scriptFontLinks(resolveLocaleSlug(params.locale) ?? DEFAULT_LOCALE.slug),
+  }),
   component: LocaleLayout,
 });
 

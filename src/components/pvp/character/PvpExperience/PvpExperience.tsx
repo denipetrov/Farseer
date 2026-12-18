@@ -92,7 +92,7 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
               return (
                 <li key={key} className={styles.count}>
                   <span className={styles.countArt}>
-                    {art && <img src={art} alt="" draggable={false} />}
+                    {art && <img loading="lazy" src={art} alt="" draggable={false} />}
                     <span className={styles.countBadge}>{count}</span>
                   </span>
                   <span>
@@ -116,7 +116,7 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
             return (
               <div key={x.expansion ?? ''} className={styles.expansion}>
                 <h4 className={styles.expansionName}>
-                  {art && <img src={art} alt="" draggable={false} />}
+                  {art && <img loading="lazy" src={art} alt="" draggable={false} />}
                   {x.expansion
                     ? id != null
                       ? expansionName(id)
@@ -128,7 +128,7 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
                     const art = pvpRankIconUrl(s.rank);
                     return (
                       <li key={s.seasonNumber} className={styles.season}>
-                        {art && <img src={art} alt="" draggable={false} />}
+                        {art && <img loading="lazy" src={art} alt="" draggable={false} />}
                         <span className={styles.seasonText}>
                           <span className={styles.muted}>
                             {t('pvpChar.season', { number: s.seasonNumber ?? '' })}
@@ -181,7 +181,7 @@ function RankOneEmblem({ title }: { title: PvpHistoryEntry }) {
         </span>
       )}
     >
-      {art && <img src={art} alt="" draggable={false} />}
+      {art && <img loading="lazy" src={art} alt="" draggable={false} />}
       {title.seasonId != null && <span className={styles.emblemNumber}>{title.seasonId}</span>}
     </HoverIcon>
   );
