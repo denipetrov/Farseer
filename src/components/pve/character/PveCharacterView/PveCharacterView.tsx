@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useState, type CSSProperties } from 'react';
 import { ApiError } from '@/api/errors';
 import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
@@ -27,7 +28,6 @@ import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { CopyLoadoutButton } from '@/components/character/talents/CopyLoadoutButton/CopyLoadoutButton';
 import { TalentTreesFull } from '@/components/character/talents/TalentTreesFull/TalentTreesFull';
 import { useI18n } from '@/i18n/useI18n';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { useCooldown } from '@/lib/ui/useCooldown';
 import { armoryUrl } from '@/lib/character/armory';
 import { characterBackgroundUrl } from '@/lib/character/characterBackgrounds';
@@ -51,6 +51,7 @@ import card from '@/components/pve/raidCard.module.css';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import styles from '@/components/pages/profileView.module.css';
 import own from './PveCharacterView.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /** How long Refresh waits after a refresh (as the PvP character's: no spamming) */
 const REFRESH_COOLDOWN_MS = 3_000;
@@ -239,6 +240,7 @@ function Header({
   /** Their progress: the page's, or asked for on its own (an older tier) */
   raidPart: PveRaidPart;
 }) {
+  const dates = useDates();
   const { t, locale } = useI18n();
   const queryClient = useQueryClient();
   const c = data.character;
@@ -331,11 +333,8 @@ function Header({
           <CopyLinkButton mode="pve" region={region} realm={data.realmSlug} name={c.name} />
         </div>
         {data.fetchedAt && (
-          <span
-            className={styles.updated}
-            title={new Date(data.fetchedAt).toLocaleString(locale.htmlLang)}
-          >
-            {t('pvpChar.updated', { when: relativeTime(data.fetchedAt, locale.htmlLang) })}
+          <span className={styles.updated} title={dates.dateTime(data.fetchedAt)}>
+            {t('pvpChar.updated', { when: dates.ago(data.fetchedAt) })}
           </span>
         )}
       </div>
@@ -362,6 +361,7 @@ function HeaderStats({
   raids: readonly Raid[];
   raidPart: PveRaidPart;
 }) {
+  const dates = useDates();
   const { t, locale, names } = useI18n();
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
   const { season: slug, isCurrent, scores } = useSeasonScores(data, season);
@@ -373,7 +373,7 @@ function HeaderStats({
   const color = scores?.colors.all;
   const seasonInfo = seasons?.find((s) => s.slug === slug);
   const date = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale.htmlLang, {
+    dates.format(iso, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

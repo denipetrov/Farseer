@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { myCharactersQuery, useAccount, type MyCharacter } from '@/api/account';
 import {
@@ -58,6 +58,7 @@ import { TimeInput } from '@/components/lfg/TimeInput/TimeInput';
 import { CharacterPicker } from '@/components/lfg/CharacterPicker/CharacterPicker';
 import { lfgErrorKey, typeKey } from '@/lib/lfg/lfgText';
 import styles from './ListingFormPage.module.css';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * Post a listing (the user, 2026-12-17): as one of the account's characters (its region is the
@@ -173,6 +174,7 @@ function ListingForm({
   /** Editing this listing: filled from it, its fixed parts locked, saved with PUT */
   editing?: ListingView;
 }) {
+  const now = useNow();
   const { t } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
@@ -256,7 +258,7 @@ function ListingForm({
           </>
         );
       case 'mplus': {
-        const season = liveSeason(seasons.data?.seasons, region);
+        const season = liveSeason(seasons.data?.seasons, region, new Date(now));
         return (
           <>
             <LfgField
@@ -647,9 +649,13 @@ function RaidChoice({
   locked?: boolean;
   onChange: (raid: string) => void;
 }) {
+  const now = useNow();
   const { t, names, expansionName } = useI18n();
   const catalogue = useQuery(raidsQuery()).data?.raids;
-  const current = useMemo(() => currentExpansionRaids(catalogue ?? []), [catalogue]);
+  const current = useMemo(
+    () => currentExpansionRaids(catalogue ?? [], new Date(now)),
+    [catalogue, now],
+  );
   const tree = useMemo(() => {
     const all = raidTree(current, names, expansionName);
     return locked

@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { mplusCompositionsQuery, mplusSeasonsQuery, type PveBoard } from '@/api/pve';
@@ -32,6 +33,7 @@ import { MplusArchiveNote } from '@/components/pve/mythic-plus/MplusArchiveNote/
 import { MplusSeasonInfo } from '@/components/pve/mythic-plus/MplusSeasonInfo/MplusSeasonInfo';
 import { StatsSelect } from '@/components/widgets/StatsControls/StatsControls';
 import styles from '@/components/pve/mythic-plus/PveRepresentationPage/PveRepresentationPage.module.css';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * Mythic+ → Stats → Compositions (the user's example, 2026-11-29): the 50 most played
@@ -54,6 +56,7 @@ export function MplusCompositionsPage({
   search: MplusCompositionsSearch;
   onSearch: (next: MplusCompositionsSearch) => void;
 }) {
+  const now = useNow();
   const { t, name, locale } = useI18n();
   const tree = useMemo(() => classSpecTree(name), [name]);
   const site = useSite();
@@ -63,7 +66,7 @@ export function MplusCompositionsPage({
   const past = archive ? pastSeasons(seasons.data?.seasons) : [];
   const season = archive
     ? archiveSeason(past, search.season)
-    : liveSeason(seasons.data?.seasons, region);
+    : liveSeason(seasons.data?.seasons, region, new Date(now));
   const archived = archive ? season?.slug : undefined;
   // A dungeon the season doesn't run (an old link) shows them all
   const dungeon = season?.dungeons.find((d) => d.slug === search.dungeon) ?? null;

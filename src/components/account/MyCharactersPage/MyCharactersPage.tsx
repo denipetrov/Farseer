@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { myCharactersQuery, useAccount, type MyCharacter } from '@/api/account';
 import { useI18n } from '@/i18n/useI18n';
 import { Muted, Page, PageTitle } from '@/components/pages/Page/Page';

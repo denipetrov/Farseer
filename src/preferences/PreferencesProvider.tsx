@@ -4,10 +4,12 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { readPreferences, writePreferences, STORAGE_KEY, type Preferences } from './storage';
+import { preferencesCookie, preferencesCookieValue, PREFERENCES_COOKIE } from './cookie';
+import { defaultPreferences, type Preferences } from './storage';
+import { preferencesSnapshot, subscribePreferences, updatePreferences } from './store';
 
 interface PreferencesContextValue {
   preferences: Preferences;
@@ -16,26 +18,37 @@ interface PreferencesContextValue {
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
-export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const [preferences, setPreferences] = useState<Preferences>(readPreferences);
+/**
+ * The visitor's preferences. The server renders with `initial` (the preferences cookie, read
+ * by the root loader) and the browser hydrates with the same; then the browser's own
+ * (localStorage, `store.ts`) take over, which differ only in what the cookie does not carry
+ * (the favorites) or when it was missing.
+ */
+export function PreferencesProvider({
+  initial = defaultPreferences,
+  children,
+}: {
+  initial?: Preferences;
+  children: ReactNode;
+}) {
+  const preferences = useSyncExternalStore(
+    subscribePreferences,
+    preferencesSnapshot,
+    () => initial,
+  );
 
-  // Persist + reflect faction on <html> so CSS vars switch accent colour
+  // The cookie follows localStorage (written when missing or out of date), and the faction
+  // goes on <html> so the CSS variables switch the accent colour
   useEffect(() => {
-    writePreferences(preferences);
+    const value = preferencesCookieValue(preferences);
+    if (!document.cookie.split('; ').includes(`${PREFERENCES_COOKIE}=${value}`)) {
+      document.cookie = preferencesCookie(preferences, location.protocol === 'https:');
+    }
     document.documentElement.dataset.faction = preferences.faction;
   }, [preferences]);
 
-  // Keep multiple open tabs in sync
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setPreferences(readPreferences());
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
-
   const setPreference = useCallback<PreferencesContextValue['setPreference']>((key, value) => {
-    setPreferences((prev) => ({ ...prev, [key]: value }));
+    updatePreferences((prev) => ({ ...prev, [key]: value }));
   }, []);
 
   const value = useMemo(() => ({ preferences, setPreference }), [preferences, setPreference]);

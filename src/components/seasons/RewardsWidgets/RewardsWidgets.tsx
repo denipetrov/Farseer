@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link, type LinkProps } from '@tanstack/react-router';
-import { useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { mplusSeasonsQuery, raidName, raidsQuery } from '@/api/pve';
 import {
   mplusSeasonRewardsQuery,
@@ -11,6 +11,7 @@ import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { useI18n } from '@/i18n/useI18n';
 import { classRender, gearRendersQuery } from '@/lib/seasons/gearRenders';
+import { seededRandom, useVisitSeed, VISIT_SALT } from '@/lib/site/visitSeed';
 import {
   mplusAchievementScore,
   orderPvpAchievements,
@@ -98,8 +99,9 @@ export function PvpRewardsWidget() {
         return render ? [{ gear, render }] : [];
       })
     : [];
-  // Rolled once a visit
-  const [roll] = useState(Math.random);
+  // Rolled once a visit, from the visit's seed (the server and the browser roll the same)
+  const seed = useVisitSeed();
+  const roll = useMemo(() => seededRandom(seed, VISIT_SALT.rewardSet)(), [seed]);
   const set = sets[Math.floor(roll * sets.length)];
   const weapons = useSeasonWeapons(season?.seasonId ?? 0);
   return (

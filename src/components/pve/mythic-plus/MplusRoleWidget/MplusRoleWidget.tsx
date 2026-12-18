@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import { mplusSeasonsQuery } from '@/api/pve';
@@ -13,6 +13,7 @@ import { usePreferences } from '@/preferences/PreferencesProvider';
 import type { MplusRegion, MplusWidgetRole } from '@/preferences/storage';
 import { MplusLeaderboard } from '@/components/pve/mythic-plus/MplusLeaderboard/MplusLeaderboard';
 import styles from './MplusRoleWidget.module.css';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * One role's Mythic+ top 10 on the PvE home (the user, 2026-11-28: Melee DPS, Ranged DPS,
@@ -21,12 +22,13 @@ import styles from './MplusRoleWidget.module.css';
  * widgets' per bracket) and a link to the full board on that role and region.
  */
 export function MplusRoleWidget({ role }: { role: MplusWidgetRole }) {
+  const now = useNow();
   const { t } = useI18n();
   const site = useSite();
   const selectId = useId();
   const { preferences, setPreference } = usePreferences();
   const region = preferences.mplusBoardRegions[role] ?? 'world';
-  const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, region);
+  const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, region, new Date(now));
   // "Melee DPS", "Ranged DPS", "Healers", "Tanks" (the user's names: the board's people)
   const title =
     role === 'healer'

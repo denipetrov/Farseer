@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useParams } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { expansionsQuery } from '@/api/gameData';

@@ -4,8 +4,8 @@ import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { forumIcon } from '@/lib/news/forumIcons';
 import { categoryName, topicAuthors, type NewsTopic } from '@/lib/news/news';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import styles from './newsParts.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /** A topic's forum category, as a tag ("General Discussion") */
 export function CategoryTag({ id }: { id: number }) {
@@ -72,15 +72,11 @@ export function Authors({ topic }: { topic: NewsTopic }) {
 
 /** When the topic's newest post was made: "1 day ago", the date and time on hover */
 export function Posted({ iso }: { iso: string | null }) {
-  const { locale } = useI18n();
+  const dates = useDates();
   if (!iso) return <span className={styles.when}>–</span>;
   return (
-    <time
-      className={styles.when}
-      dateTime={iso}
-      title={new Date(iso).toLocaleString(locale.htmlLang)}
-    >
-      {relativeTime(iso, locale.htmlLang)}
+    <time className={styles.when} dateTime={iso} title={dates.dateTime(iso)}>
+      {dates.ago(iso)}
     </time>
   );
 }

@@ -17,7 +17,7 @@ import { usePreferences } from '@/preferences/PreferencesProvider';
  * - The game's lists (classes, specs, hero talent trees, races: Soulseeker's, Blizzard's) are
  *   read once a visit before anything else, here in `beforeLoad`, ahead of the class and spec
  *   addresses' checks (`loadGameData`); the expansions' names come with the language's text.
- * - The URL's language is remembered and set as `<html lang>`.
+ * - The URL's language is remembered (`<html lang>` follows it: `__root.tsx`).
  */
 export const Route = createFileRoute('/$game/$locale')({
   beforeLoad: async ({ params, context }) => {
@@ -41,8 +41,8 @@ function LocaleLayout() {
   const { locale } = Route.useRouteContext();
   const { preferences, setPreference } = usePreferences();
 
+  // `<html lang>` follows the URL in the document itself (`__root.tsx`)
   useEffect(() => {
-    document.documentElement.lang = locale.htmlLang;
     if (preferences.locale !== locale.slug) setPreference('locale', locale.slug);
   }, [locale, preferences.locale, setPreference]);
 

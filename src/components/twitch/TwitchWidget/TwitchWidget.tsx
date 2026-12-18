@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useState, type ReactNode } from 'react';
 import { twitchStreamsQuery, type TwitchStream } from '@/api/twitch';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { createContext, useContext, useId, type CSSProperties, type ReactNode } from 'react';
 import { gameIconUrl, type MplusTalentPick } from '@/api/pve';
 import { HeroTalentIcon } from '@/components/icons/HeroTalentIcon/HeroTalentIcon';

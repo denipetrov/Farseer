@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { ApiError } from '@/api/errors';
 import { mplusSeasonsQuery, pveSpecRepresentationQuery, type PveBoard } from '@/api/pve';
@@ -31,6 +31,7 @@ import type { TierRole } from '@/lib/stats/tierRoles';
 import { MplusArchiveNote } from '@/components/pve/mythic-plus/MplusArchiveNote/MplusArchiveNote';
 import { MplusSeasonInfo } from '@/components/pve/mythic-plus/MplusSeasonInfo/MplusSeasonInfo';
 import styles from './PveRepresentationPage.module.css';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * Mythic+ → Stats → Spec Representation (the user, 2026-11-28): the PvP page for Mythic+,
@@ -58,6 +59,7 @@ export function PveRepresentationPage({
   /** The season dropdown (the archive page) */
   onSearch?: (next: PveRepresentationSearch) => void;
 }) {
+  const now = useNow();
   const { t, locale } = useI18n();
   const site = useSite();
   const region = search.region ?? 'world';
@@ -66,7 +68,7 @@ export function PveRepresentationPage({
   const past = archive ? pastSeasons(seasons.data?.seasons) : [];
   const season = archive
     ? archiveSeason(past, search.season)
-    : liveSeason(seasons.data?.seasons, region);
+    : liveSeason(seasons.data?.seasons, region, new Date(now));
   const archived = archive ? season?.slug : undefined;
   // A dungeon the season doesn't run (an old link) shows them all
   const dungeon = season?.dungeons.find((d) => d.slug === search.dungeon) ?? null;

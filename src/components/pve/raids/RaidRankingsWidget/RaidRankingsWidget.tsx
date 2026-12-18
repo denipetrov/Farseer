@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useId, useState } from 'react';
 import { raidBoardQuery, raidBossesQuery, raidIconUrl, raidName, type Raid } from '@/api/pve';

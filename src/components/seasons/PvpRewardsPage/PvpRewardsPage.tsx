@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { pvpSeasonsQuery } from '@/api/pvp';
 import { pvpSeasonRewardsQuery } from '@/api/seasonRewards';
 import { IconFilter } from '@/components/widgets/IconFilter/IconFilter';

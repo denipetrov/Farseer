@@ -61,6 +61,8 @@ export interface SpecTrees {
 export const talentTreesQuery = () =>
   queryOptions({
     queryKey: ['raidbots', 'talents'],
+    // Raidbots' table, megabytes: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: async (): Promise<SpecTrees[]> => {
       const res = await fetch(TREES_URL);
       if (!res.ok) throw new Error(`Raidbots talents: ${res.status}`);

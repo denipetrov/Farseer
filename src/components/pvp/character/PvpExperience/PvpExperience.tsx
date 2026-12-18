@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { expansionsQuery } from '@/api/gameData';
 import type { PvpCharacter, PvpHistoryEntry } from '@/api/pvp';
 import { EXPANSION_ART } from '@/components/layout/nav/pveNav';
@@ -17,6 +17,7 @@ import { iconUrl } from '@/lib/assets/assets';
 import { expansionIdOf } from '@/lib/wow/expansions';
 import { PVP_RANKS, pvpRankIconUrl, type PvpRankId } from '@/lib/pvp/pvpRank';
 import styles from './PvpExperience.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 const rankArt = (id: PvpRankId) => pvpRankIconUrl(PVP_RANKS.find((r) => r.id === id)!);
 
@@ -157,9 +158,10 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
 
 /** A Rank 1 title: the emblem with the season's id on it; the title and date on hover */
 function RankOneEmblem({ title }: { title: PvpHistoryEntry }) {
-  const { t, locale } = useI18n();
+  const dates = useDates();
+  const { t } = useI18n();
   const art = rankArt('rank-one');
-  const when = new Date(title.completedAt).toLocaleDateString(locale.htmlLang, {
+  const when = dates.format(title.completedAt, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

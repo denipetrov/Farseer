@@ -4,6 +4,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { mplusSeasonName, tierCutoffs } from '@/lib/pve/mythic-plus/mplusBoard';
 import styles from './MplusSeasonInfo.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 const SHIELDS = {
   p999: iconUrl('pve/ranks/zeropointonepercent'),
@@ -29,9 +30,9 @@ export function MplusSeasonInfo({
   picker?: ReactNode;
   scores?: boolean;
 }) {
+  const dates = useDates();
   const { t, locale } = useI18n();
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' }).format(new Date(iso));
+  const date = (iso: string) => dates.format(iso, { dateStyle: 'medium' });
   const regions =
     region === 'world' ? (Object.keys(season.starts) as (keyof typeof season.starts)[]) : [region];
   const starts = regions

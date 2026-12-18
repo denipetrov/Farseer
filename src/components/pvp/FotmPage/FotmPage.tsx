@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useQuery } from '@/api/useQuery';
+import { Link, useHydrated, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import {
   PVP_BOARDS,
@@ -31,6 +31,7 @@ import type { TierRole } from '@/lib/stats/tierRoles';
 import { FotmChart, FotmIcon } from '@/components/pvp/FotmChart/FotmChart';
 import { RatingSelect, RoleTabs } from '@/components/widgets/StatsControls/StatsControls';
 import styles from './FotmPage.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
   blitz: 'bracketShort.blitz',
@@ -67,8 +68,11 @@ export function FotmPage({ search }: { search: FotmSearch }) {
     role: search.role ?? 'all',
     mode: search.view === 'hero' ? 'hero' : 'specs',
   };
-  // Localhost only: a mocked full month instead of the real history (off by default)
-  const [mock, setMock] = useState(readMockFotm);
+  // Localhost only: a mocked full month instead of the real history (off by default). Read
+  // after hydration: the server cannot see the browser's storage.
+  const hydrated = useHydrated();
+  const [chosen, setMock] = useState<boolean | null>(null);
+  const mock = chosen ?? (hydrated && readMockFotm());
   const pickMock = (on: boolean) => {
     writeMockFotm(on);
     setMock(on);
@@ -88,9 +92,11 @@ function FotmBoard({
   mock: boolean;
   onMock: (on: boolean) => void;
 }) {
+  const dates = useDates();
   const { t, name, locale } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
+  const hydrated = useHydrated();
   const { bracket, region, rating, role, mode } = view;
   const history = useQuery(specRepresentationHistoryQuery(region, bracket, rating, mock));
   const [picked, setPicked] = useState<readonly string[] | null>(null);
@@ -118,9 +124,7 @@ function FotmBoard({
 
   const art = iconUrl(`pvp/brackets/${bracket}`);
   const dayText = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-      new Date(`${iso}T00:00:00Z`),
-    );
+    dates.format(`${iso}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' });
   const pct = (n: number) =>
     n.toLocaleString(locale.htmlLang, { style: 'percent', maximumFractionDigits: 1 });
   const itemName = (s: FotmSeries) => fotmItemName(s.item, name, t, true);
@@ -205,7 +209,7 @@ function FotmBoard({
           ))}
         </nav>
         {/* Dev builds on localhost only: never shown, nor built, in production. English only. */}
-        {DEV_MOCKS_AVAILABLE && (
+        {DEV_MOCKS_AVAILABLE && hydrated && (
           <label className={styles.devToggle}>
             <input type="checkbox" checked={mock} onChange={(e) => onMock(e.target.checked)} />
             Mocked data (localhost)

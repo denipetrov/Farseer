@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@/api/useQuery';
 import { useState, type ReactNode } from 'react';
 import { bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import {
@@ -17,7 +17,6 @@ import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { useI18n } from '@/i18n/useI18n';
 import { RAID_DIFFICULTIES, type RaidDifficulty } from '@/lib/pve/raids/raids';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import {
   guildCuttingEdge,
   guildDefaultExpansion,
@@ -31,6 +30,8 @@ import {
 import { GuildBossKill } from '@/components/pve/guild/GuildBossKill/GuildBossKill';
 import card from '@/components/pve/raidCard.module.css';
 import styles from './GuildRaids.module.css';
+import { useDates } from '@/lib/ui/useDates';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * The guild's Raid Progression (the user's reference, Raider.io's guild page; 2026-12-04):
@@ -56,12 +57,13 @@ export function GuildRaids({
   expansion?: number | null;
   onExpansion?: (id: number) => void;
 }) {
+  const now = useNow();
   const { t, expansionName } = useI18n();
   const [ownChoice, setOwnChoice] = useState<number | null>(null);
   const chosen = onExpansion ? (sharedExpansion ?? null) : ownChoice;
   const setChosen = onExpansion ?? setOwnChoice;
   if (!catalogue) return <LoadingDots />;
-  const expansions = guildExpansions(catalogue, summary.region);
+  const expansions = guildExpansions(catalogue, summary.region, new Date(now));
   const shown = chosen ?? guildDefaultExpansion(expansions, summary);
   const expansion = expansions.find((x) => x.id === shown);
   return (
@@ -126,9 +128,10 @@ function RaidCard({
   raid: Raid;
   first: boolean;
 }) {
+  const now = useNow();
   const { t, names } = useI18n();
   const progress = summary.raidProgression[raid.slug];
-  const end = raidEnd(raid, summary.region);
+  const end = raidEnd(raid, summary.region, new Date(now));
   const fullMythic = !!progress && progress.mythic_bosses_killed >= progress.total_bosses;
   const asked: readonly RaidDifficulty[] = progress
     ? end && fullMythic
@@ -330,7 +333,7 @@ function BossKill({
   kill: PveGuildEncounter;
   children: ReactNode;
 }) {
-  const { locale } = useI18n();
+  const dates = useDates();
   const [open, setOpen] = useState(false);
   const at = kill.defeatedAt;
   return (
@@ -340,11 +343,8 @@ function BossKill({
           <span className={card.chevron} aria-hidden="true" />
           {children}
         </span>
-        <span
-          className={card.cell}
-          title={at ? new Date(at).toLocaleString(locale.htmlLang) : undefined}
-        >
-          {at ? relativeTime(at, locale.htmlLang) : '—'}
+        <span className={card.cell} title={at ? dates.dateTime(at) : undefined}>
+          {at ? dates.ago(at) : '—'}
         </span>
         <Rank value={kill.worldRank ?? undefined} />
         <Rank value={kill.regionRank ?? undefined} col="region" />

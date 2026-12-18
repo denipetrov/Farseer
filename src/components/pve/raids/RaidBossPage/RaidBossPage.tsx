@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Fragment, useState } from 'react';
 import {
   bossName,
@@ -34,6 +35,7 @@ import {
 } from '@/components/widgets/CompareToggle/comparePicks';
 import { CompareHeading } from '@/components/widgets/CompareToggle/CompareToggle';
 import styles from './RaidBossPage.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /** Soulseeker keeps a boss's first 50 guilds a board */
 const TOP = 50;
@@ -57,6 +59,7 @@ export function RaidBossPage({
   boss: RaidEncounter;
   search: RaidSearch;
 }) {
+  const dates = useDates();
   const { t, names, locale } = useI18n();
   // Compare: mark two guilds, the second opens the guild comparison
   const marks = useComparePicks('pve', 'guild');
@@ -76,10 +79,7 @@ export function RaidBossPage({
   const rankings = [...(board.data?.bosses[0]?.bossRankings ?? [])].sort((a, b) => a.rank - b.rank);
   const name = bossName(names, raid, boss);
   const art = boss.iconUrl;
-  const dateTime = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      new Date(iso),
-    );
+  const dateTime = (iso: string) => dates.format(iso, { dateStyle: 'medium', timeStyle: 'short' });
   const num = (n: number, digits = 0) =>
     n.toLocaleString(locale.htmlLang, {
       minimumFractionDigits: digits,

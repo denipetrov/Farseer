@@ -8,7 +8,8 @@
  * request an item, its bonuses and language; kept for the visit, and not aborted once sent
  * (see wowheadSpell.ts).
  */
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import type { MplusRunItem } from '@/api/pve';
 import type { LocaleSlug } from '@/i18n/locales';
 import { WOWHEAD_LOCALE, wowheadIconUrl } from './wowheadSpell';
@@ -54,6 +55,8 @@ export const itemTooltipOptions = (item: MplusRunItem | null, locale: LocaleSlug
   const params = item ? itemTooltipQuery(item) : '';
   return queryOptions({
     queryKey: ['wowhead', 'item', item?.item_id, params, locale],
+    // Wowhead's tooltips: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: async (): Promise<ItemTooltip> => {
       const url = `${TOOLTIP}/${item!.item_id}?dataEnv=1&locale=${WOWHEAD_LOCALE[locale]}${params ? `&${params}` : ''}`;
       const res = await fetch(url);

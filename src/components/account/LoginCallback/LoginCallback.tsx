@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { completeLogin } from '@/api/account';
@@ -25,13 +26,14 @@ const TEXT: Record<LoginFailure, { title: MessageKey; text: MessageKey }> = {
 export function LoginCallback({ params }: { params: CallbackParams }) {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [failure, setFailure] = useState<LoginFailure | null>(null);
 
   useEffect(() => {
     const key = params.code ?? params.error ?? params.state ?? '';
     let exchange = exchanges.get(key);
     if (!exchange) {
-      exchange = completeLogin(params);
+      exchange = completeLogin(params, queryClient);
       exchanges.set(key, exchange);
     }
     let live = true;
@@ -46,7 +48,7 @@ export function LoginCallback({ params }: { params: CallbackParams }) {
     return () => {
       live = false;
     };
-  }, [params, navigate]);
+  }, [params, navigate, queryClient]);
 
   if (!failure) {
     return (

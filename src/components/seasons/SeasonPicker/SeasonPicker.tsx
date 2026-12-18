@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useMemo, useState } from 'react';
 import { raidsQuery } from '@/api/pve';
 import type { RewardRaid } from '@/api/seasonRewards';

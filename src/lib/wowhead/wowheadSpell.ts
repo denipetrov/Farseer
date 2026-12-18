@@ -10,7 +10,7 @@
  * so a page asks Wowhead only for talents it has not seen. The pictures themselves are
  * kept by the browser's own cache.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import type { LocaleSlug } from '@/i18n/locales';
 import { readSpell, writeSpell } from './spellCache';
 import { wowheadTooltipHtml } from './wowheadTooltipHtml';
@@ -73,6 +73,8 @@ async function fetchSpellTooltip(spellId: number, locale: LocaleSlug): Promise<S
 export function useSpellTooltip(spellId: number | null, locale: LocaleSlug) {
   return useQuery({
     queryKey: ['wowhead', 'spell', spellId, locale],
+    // Wowhead's tooltips: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: () => fetchSpellTooltip(spellId!, locale),
     enabled: spellId != null,
     // Seen in the last 7 days: shown at once, and not asked for again (staleTime below)

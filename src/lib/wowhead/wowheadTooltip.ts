@@ -5,7 +5,7 @@
  * site's language; asked for when a card opens, and kept for the visit. Its `name` names the
  * rewards in the site's language (the user, 2026-12-10: Soulseeker's names are English).
  */
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import type { LocaleSlug } from '@/i18n/locales';
 import { WOWHEAD_LOCALE, wowheadIconUrl } from './wowheadSpell';
 import { wowheadTooltipHtml } from './wowheadTooltipHtml';
@@ -45,6 +45,8 @@ async function fetchTooltip(
 export const useWowheadTooltip = (kind: WowheadKind, id: number, locale: LocaleSlug) =>
   useQuery({
     queryKey: ['wowhead', kind, id, locale],
+    // Wowhead's tooltips: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: () => fetchTooltip(kind, id, locale),
     staleTime: Infinity,
     retry: 1,
@@ -63,6 +65,8 @@ export function useWowheadName(
 ): string {
   const named = useQuery({
     queryKey: ['wowhead', kind, id, locale],
+    // Wowhead's tooltips: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: () => fetchTooltip(kind, id!, locale),
     staleTime: Infinity,
     retry: 1,

@@ -91,6 +91,8 @@ const body = (list: readonly CharacterRef[]) =>
 export const pvpFavoritesQuery = (characters: readonly CharacterRef[]) =>
   queryOptions({
     queryKey: ['favorites', 'pvp', characters],
+    // The visitor's own stars (their browser's storage): the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: ({ signal }) =>
       api.post<PvpFavoritesResponse>('/pvp/favorites', { characters: body(characters) }, signal),
     staleTime: 60_000,
@@ -104,6 +106,8 @@ export const pveFavoritesQuery = (
 ) =>
   queryOptions({
     queryKey: ['favorites', 'pve', characters, guilds.map((g) => g.id)],
+    // The visitor's own stars (their browser's storage): the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: ({ signal }) =>
       api.post<PveFavoritesResponse>(
         '/pve/favorites',

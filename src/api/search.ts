@@ -74,6 +74,8 @@ export function searchQueryOf(input: string): string | null {
 export const searchSuggestionsQuery = (type: GameMode, q: string) =>
   queryOptions({
     queryKey: ['search', 'suggestions', type, q.toLowerCase()],
+    // Typed by the visitor: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: ({ signal }) =>
       api.get<SuggestionsResponse>('/search/suggestions', { type, q }, signal),
     staleTime: 60_000,

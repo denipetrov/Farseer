@@ -9,7 +9,8 @@
  * `src/pve/mplus-seasons/mplus-seasons.types.ts`. Names arrive in English; translate them
  * with `/i18n/names` (raids and bosses by slug, dungeons by slug, affixes by id).
  */
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import type { GameNamesResponse } from './gameNames';
 import { api } from '.';
 

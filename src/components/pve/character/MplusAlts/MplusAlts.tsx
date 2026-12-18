@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import type { CSSProperties } from 'react';
 import { mplusSeasonsQuery, type MplusAlt } from '@/api/pve';
 import { PveCharacterLink } from '@/components/character/characterLinks';

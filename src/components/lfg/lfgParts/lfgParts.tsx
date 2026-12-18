@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import type { ListingView, WantedSpec } from '@/api/lfg';
 import { gameNamesQuery } from '@/api/gameNames';
 import { mplusSeasonsQuery, raidIconUrl, raidName, raidsQuery } from '@/api/pve';

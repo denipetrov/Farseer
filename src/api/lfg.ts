@@ -275,6 +275,8 @@ const FRESH = 30_000;
 export const lfgListingsQuery = (filter: ListingsFilter) =>
   queryOptions({
     queryKey: ['lfg', 'listings', filter],
+    // The answer depends on the viewer (`viewer`, `pendingCount`): the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: ({ signal }) => api.get<ListingsPage>('/lfg/listings', { ...filter }, signal),
     staleTime: FRESH,
   });
@@ -282,6 +284,8 @@ export const lfgListingsQuery = (filter: ListingsFilter) =>
 export const lfgListingQuery = (id: string) =>
   queryOptions({
     queryKey: ['lfg', 'listing', id],
+    // The answer depends on the viewer (`viewer`, `pending`): the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: ({ signal }) =>
       api.get<ListingView>(`/lfg/listings/${encodeURIComponent(id)}`, undefined, signal),
     staleTime: FRESH,
@@ -290,6 +294,8 @@ export const lfgListingQuery = (id: string) =>
 /** Under `me`: dropped on logout with the rest of the account's data */
 export const myGroupsQuery = queryOptions({
   queryKey: ['me', 'lfg'],
+  // The visitor's account: the browser's alone (api/useQuery.ts)
+  meta: { ssr: false },
   queryFn: ({ signal }) => api.get<MyListingsResponse>('/lfg/mine', undefined, signal),
   staleTime: FRESH,
 });

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { specRepresentationQuery, type PvpBoard, type PvpBracket } from '@/api/pvp';
 import {
@@ -13,6 +13,7 @@ import { shownSpecs } from '@/lib/stats/representation';
 import { useSite } from '@/lib/site/site';
 import { SpecBarChart } from '@/components/widgets/SpecBarChart/SpecBarChart';
 import styles from './RepresentationWidget.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /** The home widget's rating: the page's default */
 const RATING = 2100;
@@ -35,14 +36,13 @@ export function RepresentationWidget({
   region: PvpBoard;
   size: 'small' | 'medium';
 }) {
+  const dates = useDates();
   const { t, locale } = useI18n();
   const site = useSite();
   const { data, isError } = useQuery(specRepresentationQuery(region, bracket, RATING, 'latest'));
   const specs = data ? shownSpecs(data.specs, 'all').slice(0, BARS[size]) : [];
   const date = data
-    ? new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-        new Date(`${data.date}T00:00:00Z`),
-      )
+    ? dates.format(`${data.date}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' })
     : null;
 
   return (

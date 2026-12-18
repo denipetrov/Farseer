@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useState, type CSSProperties } from 'react';
 import { ApiError } from '@/api/errors';
@@ -33,6 +34,8 @@ import { scoreColor } from '@/lib/pve/mythic-plus/mplusScoreColor';
 import { CutoffChart } from '@/components/pve/mythic-plus/CutoffChart/CutoffChart';
 import { MplusSeasonInfo } from '@/components/pve/mythic-plus/MplusSeasonInfo/MplusSeasonInfo';
 import styles from './MplusCutoffsPage.module.css';
+import { useDates } from '@/lib/ui/useDates';
+import { useNow } from '@/lib/ui/clock';
 
 const SHIELDS: Partial<Record<CutoffPercentile, string>> = {
   0.1: iconUrl('pve/ranks/zeropointonepercent'),
@@ -63,6 +66,8 @@ export function MplusCutoffsPage({
   /** The season dropdown (the archive page) */
   onSearch?: (next: MplusCutoffsSearch) => void;
 }) {
+  const now = useNow();
+  const dates = useDates();
   const { t, locale } = useI18n();
   const site = useSite();
   const region = search.region ?? 'world';
@@ -71,7 +76,7 @@ export function MplusCutoffsPage({
   const past = archive ? pastSeasons(seasons.data?.seasons) : [];
   const season = archive
     ? archiveSeason(past, search.season)
-    : liveSeason(seasons.data?.seasons, region);
+    : liveSeason(seasons.data?.seasons, region, new Date(now));
   const archived = archive ? season?.slug : undefined;
   const analysis = useQuery({
     ...mplusCutoffsQuery(region, archived),
@@ -163,10 +168,10 @@ export function MplusCutoffsPage({
         {t('cut.estimate')}
         {data &&
           ` ${t('cut.updated', {
-            date: new Intl.DateTimeFormat(locale.htmlLang, {
+            date: dates.format(`${data.snapshotDate}T00:00:00Z`, {
               dateStyle: 'medium',
               timeZone: 'UTC',
-            }).format(new Date(`${data.snapshotDate}T00:00:00Z`)),
+            }),
           })}`}
       </p>
 

@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { raidBoardQuery } from '@/api/pve';
 import { Muted, Page, Panel } from '@/components/pages/Page/Page';
 import { useI18n } from '@/i18n/useI18n';
-import { readPreferences } from '@/preferences/storage';
+import { visitor } from '@/preferences/visitor';
 
 /**
  * The menu's Guild link: `/<lang>/pve/guild` has no page of its own.
@@ -11,8 +11,8 @@ import { readPreferences } from '@/preferences/storage';
  * opens the World #1 of the current raid on Mythic (`/pve/raid?raidSlug=current`).
  */
 export const Route = createFileRoute('/$game/$locale/pve/guild/')({
-  beforeLoad: ({ params }) => {
-    const last = readPreferences().lastPveGuild;
+  beforeLoad: async ({ params }) => {
+    const last = (await visitor()).preferences.lastPveGuild;
     if (last) {
       throw redirect({
         to: '/$game/$locale/pve/guild/$region/$realm/$name',

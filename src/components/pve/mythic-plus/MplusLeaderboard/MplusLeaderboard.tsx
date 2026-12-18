@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import {
   mplusLeaderboardQuery,

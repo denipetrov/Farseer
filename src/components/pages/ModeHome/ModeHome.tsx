@@ -6,7 +6,7 @@ import wordmarkUrl from '@/assets/images/logo/rankwarden-wordmark.svg';
 import { Page } from '@/components/pages/Page/Page';
 import { useI18n } from '@/i18n/useI18n';
 import { GAME_MODE_LABELS, type GameMode } from '@/lib/site/gameMode';
-import { SITE_SLOGANS } from '@/lib/site/slogans';
+import { useSiteSlogans } from '@/lib/site/slogans';
 import styles from './ModeHome.module.css';
 
 /**
@@ -23,6 +23,7 @@ import styles from './ModeHome.module.css';
  */
 export function ModeHome({ mode, children }: { mode: GameMode; children?: ReactNode }) {
   const { t } = useI18n();
+  const slogans = useSiteSlogans();
   return (
     <AdRails left={config.adSlots.homeLeft} right={config.adSlots.homeRight}>
       <Page className={styles.page}>
@@ -32,7 +33,7 @@ export function ModeHome({ mode, children }: { mode: GameMode; children?: ReactN
             <img className={styles.logo} src={wordmarkUrl} alt="Rankwarden" draggable={false} />
             <span className="sr-only">{GAME_MODE_LABELS[mode]}</span>
           </h1>
-          <p className={styles.intro}>{t(SITE_SLOGANS.hero)}</p>
+          <p className={styles.intro}>{t(slogans.hero)}</p>
         </section>
         {children}
       </Page>

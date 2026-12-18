@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { linkOptions } from '@tanstack/react-router';
 import type { PvpBoard, PvpBracket } from '@/api/pvp';
 import type { PveBoard } from '@/api/pve';

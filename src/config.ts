@@ -1,7 +1,13 @@
 /**
- * Runtime configuration. `/config.js` (loaded before the app) wins, so the same
- * image can be deployed anywhere; `.env.local` covers local development.
+ * Runtime configuration, so the same image can be deployed anywhere; `.env.local` covers
+ * local development.
+ *
+ * - The server reads it from its environment (`server/env.ts`).
+ * - The page it renders sets `window.__FARSEER_CONFIG__` to the same values (`__root.tsx`),
+ *   so the browser renders exactly what the server did.
  */
+import { serverEnv } from '@/server/env';
+
 interface RuntimeConfig {
   soulseekerApiUrl?: string;
   /** Where the gear renders are served from (Cloudflare R2), no trailing slash */
@@ -22,7 +28,27 @@ declare global {
   }
 }
 
-const runtime = typeof window !== 'undefined' ? (window.__FARSEER_CONFIG__ ?? {}) : {};
+/** On the server, from its environment; the page it renders hands the result to the browser */
+function serverRuntime(): RuntimeConfig {
+  const login = serverEnv('FARSEER_LOGIN_ENABLED');
+  return {
+    soulseekerApiUrl: serverEnv('FARSEER_SOULSEEKER_API_URL'),
+    gearAssetsUrl: serverEnv('FARSEER_GEAR_ASSETS_URL'),
+    loginEnabled: login === undefined ? undefined : login === 'true',
+    gaMeasurementId: serverEnv('FARSEER_GA_MEASUREMENT_ID'),
+    adsenseClientId: serverEnv('FARSEER_ADSENSE_CLIENT_ID'),
+    adSlots: {
+      homeLeft: serverEnv('FARSEER_AD_SLOT_HOME_LEFT'),
+      homeRight: serverEnv('FARSEER_AD_SLOT_HOME_RIGHT'),
+    },
+  };
+}
+
+const runtime: RuntimeConfig = import.meta.env.SSR
+  ? serverRuntime()
+  : typeof window !== 'undefined'
+    ? (window.__FARSEER_CONFIG__ ?? {})
+    : {};
 
 export const config = {
   soulseekerApiUrl: runtime.soulseekerApiUrl || import.meta.env.VITE_SOULSEEKER_API_URL || '',

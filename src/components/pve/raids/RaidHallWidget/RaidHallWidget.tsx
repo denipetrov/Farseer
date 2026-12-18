@@ -1,6 +1,7 @@
 import { GuildLink } from '@/components/character/characterLinks';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useId, useState, type CSSProperties } from 'react';
 import {
@@ -35,6 +36,7 @@ import { useSite } from '@/lib/site/site';
 import { resolveFaction } from '@/lib/wow/factions';
 import { realmLabel } from '@/lib/wow/regions';
 import styles from './RaidHallWidget.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /**
  * The "RWF Tracker" (race to world first), the Hall of Fame as a widget on the PvE home (the user, 2026-11-29): the current raid
@@ -228,7 +230,8 @@ function GuildLogo({ guild }: { guild: PveGuildRef | undefined }) {
 
 /** A place: its badge and the guild's name (realm, region and date on hover), or TBA */
 function Kill({ place, kill }: { place: number; kill: RaidBossKill | null }) {
-  const { t, locale } = useI18n();
+  const dates = useDates();
+  const { t } = useI18n();
   const badge = iconUrl(`places/place-${place}`);
   const guild = kill?.guild;
   const name = guild ? (guild.name ?? t('hof.unknownGuild')) : t('hof.tba');
@@ -240,9 +243,7 @@ function Kill({ place, kill }: { place: number; kill: RaidBossKill | null }) {
           name,
           guild.realm && realmLabel(guild.realm),
           guild.region && regionLabel(t, guild.region),
-          new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' }).format(
-            new Date(kill.firstDefeated!),
-          ),
+          dates.format(kill.firstDefeated!, { dateStyle: 'medium' }),
         ]
           .filter(Boolean)
           .join(' · ')

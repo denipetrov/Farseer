@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Fragment, useState, type CSSProperties } from 'react';
 import { mplusSeasonsQuery, type PveCharacter, type PveRun } from '@/api/pve';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';

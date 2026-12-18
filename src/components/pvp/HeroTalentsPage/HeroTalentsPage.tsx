@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {

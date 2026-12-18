@@ -17,6 +17,7 @@ import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { GearRender, ModelDialog } from '@/components/seasons/GearRender/GearRender';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
+import { useDates } from '@/lib/ui/useDates';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import {
   tabardRender,
@@ -181,9 +182,8 @@ export function RewardSection({
 
 /** A date in the site's language */
 function useDate() {
-  const { locale } = useI18n();
-  const format = new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' });
-  return (iso: string) => <time dateTime={iso}>{format.format(new Date(iso))}</time>;
+  const dates = useDates();
+  return (iso: string) => <time dateTime={iso}>{dates.format(iso, { dateStyle: 'medium' })}</time>;
 }
 
 /** The season's start and end in each region; nothing when no region has dates */

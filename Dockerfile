@@ -30,12 +30,25 @@ COPY . .
 RUN npm run build
 
 # ------------------------------------------------------------------- runtime
-# Static files only: no Node at runtime. The unprivileged image runs as uid 101
-# and listens on 8080, so the pod can drop every capability.
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
+# The Node server Nitro builds (`.output/`): self-contained, so no node_modules and no
+# npm in this stage. It renders every page (SSR) and serves the static files, already
+# compressed. Runs as the image's `node` user (uid 1000) on 8080, so the pod can drop
+# every capability and keep a read-only root filesystem: it writes nothing.
+FROM node:${NODE_VERSION}-alpine AS runtime
 
-COPY deploy/nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist /usr/share/nginx/html
+ENV NODE_ENV=production \
+    PORT=8080
 
+WORKDIR /app
+# Owned by root, readable by all: the server cannot change its own code.
+COPY --from=build /app/.output ./.output
+
+USER node
 EXPOSE 8080
-# /config.js is replaced at deploy time by the Helm ConfigMap: one image, any environment.
+
+# Node is PID 1: the server handles SIGTERM itself (it stops taking connections and lets
+# the open ones finish, up to SERVER_SHUTDOWN_TIMEOUT seconds, 5 by default).
+CMD ["node", ".output/server/index.mjs"]
+
+# Settings come from the environment at run time (Helm values and Secret): one image, any
+# environment. The variables are listed in src/server/env.ts.

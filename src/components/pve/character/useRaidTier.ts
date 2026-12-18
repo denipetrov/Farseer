@@ -1,7 +1,8 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueries } from '@/api/useQuery';
 import { useMemo } from 'react';
 import { pveCharacterRaidQuery, type PveCharacter, type PveRaidPart, type Raid } from '@/api/pve';
 import { raidTiers, type RaidTier } from '@/lib/pve/raids/raids';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * The raid tier shown (null: the newest) and the character's progress in its raids. The whole
@@ -21,8 +22,12 @@ export function useRaidTier(
   pending: boolean;
   failed: boolean;
 } {
+  const now = useNow();
   const region = data?.region ?? '';
-  const tiers = useMemo(() => raidTiers(catalogue ?? [], region), [catalogue, region]);
+  const tiers = useMemo(
+    () => raidTiers(catalogue ?? [], region, new Date(now)),
+    [catalogue, region, now],
+  );
   const tier = tiers.find((t) => t.key === chosen) ?? tiers[0];
   const answers = useQueries({
     queries: data

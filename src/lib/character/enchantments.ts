@@ -22,6 +22,8 @@ export interface EnchantItem {
 export const enchantmentsQuery = () =>
   queryOptions({
     queryKey: ['raidbots', 'enchantments'],
+    // Raidbots' table, megabytes: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: async (): Promise<Map<number, EnchantItem>> => {
       const res = await fetch(ENCHANTMENTS_URL);
       if (!res.ok) throw new Error(`Raidbots enchantments: ${res.status}`);

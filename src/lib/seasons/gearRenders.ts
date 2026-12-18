@@ -132,6 +132,8 @@ export const gearRendersEnabled = () => config.gearAssetsUrl !== '';
 export const gearRendersQuery = () =>
   queryOptions({
     queryKey: ['gear-renders', config.gearAssetsUrl],
+    // The renders' index on R2: art, read by the browser alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: async ({ signal }): Promise<GearRenders> => {
       const res = await fetch(assetUrl('manifest.json'), { signal });
       if (!res.ok) throw new Error(`gear manifest: ${res.status}`);

@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { currentSeasonQuery, leaderboardQuery } from '@/api/pvp';
 import { Muted, Page, Panel } from '@/components/pages/Page/Page';
 import { useI18n } from '@/i18n/useI18n';
-import { readPreferences } from '@/preferences/storage';
+import { visitor } from '@/preferences/visitor';
 
 /**
  * The menu's Character link: `/<lang>/pvp/character` has no page of its own.
@@ -12,8 +12,8 @@ import { readPreferences } from '@/preferences/storage';
  * board's first row the character.
  */
 export const Route = createFileRoute('/$game/$locale/pvp/character/')({
-  beforeLoad: ({ params }) => {
-    const last = readPreferences().lastPvpCharacter;
+  beforeLoad: async ({ params }) => {
+    const last = (await visitor()).preferences.lastPvpCharacter;
     if (last) {
       throw redirect({
         to: '/$game/$locale/pvp/character/$region/$realm/$name',

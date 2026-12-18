@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import type { CSSProperties, ReactNode } from 'react';
 import {
@@ -26,6 +26,7 @@ import { specInRole } from '@/lib/stats/tierRoles';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { PieRoleIcon, RolePie } from '@/components/pvp/RolePie/RolePie';
 import styles from './RankOneCutoffs.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 type Region = Exclude<PvpBoard, 'world'>;
 
@@ -55,7 +56,8 @@ export function RankOneCutoffs({
   region,
   ...filter
 }: { bracket: TitleBracket; region: Region } & Filter) {
-  const { t, name, locale } = useI18n();
+  const dates = useDates();
+  const { t, name } = useI18n();
   const { faction } = usePreferences().preferences;
   const { data } = useQuery(pvpCutoffsQuery(region, bracket));
   if (!data?.specs.length) return null;
@@ -69,9 +71,7 @@ export function RankOneCutoffs({
     faction,
   );
   const read = data.rewardsFetchedAt
-    ? new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeStyle: 'short' }).format(
-        new Date(data.rewardsFetchedAt),
-      )
+    ? dates.format(data.rewardsFetchedAt, { dateStyle: 'medium', timeStyle: 'short' })
     : null;
   const about = [
     t(perSpec ? 'cutoffs.about' : 'cutoffs.aboutLadder', { region: regionLabel(t, region) }),

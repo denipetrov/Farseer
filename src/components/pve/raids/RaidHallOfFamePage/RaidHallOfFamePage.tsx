@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import {
   bossName,
@@ -19,6 +20,7 @@ import { useSite } from '@/lib/site/site';
 import { RaidPicker } from '@/components/pve/raids/RaidPicker/RaidPicker';
 import { Place, Podium, RaidGuild, RaidTabs } from '@/components/pve/raids/raidParts/raidParts';
 import styles from './RaidHallOfFamePage.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /**
  * Raids → a raid → Hall of Fame (the user's example, 2026-11-29), for a region and a
@@ -32,7 +34,8 @@ import styles from './RaidHallOfFamePage.module.css';
  * picks it), and the leaders follow it.
  */
 export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidSearch }) {
-  const { t, names, locale } = useI18n();
+  const dates = useDates();
+  const { t, names } = useI18n();
   const site = useSite();
   const region = search.region ?? 'world';
   const bosses = useQuery({
@@ -47,12 +50,8 @@ export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidS
     placeholderData: keepPreviousData,
   });
   const icon = raidIconUrl(raid);
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' }).format(new Date(iso));
-  const dateTime = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      new Date(iso),
-    );
+  const date = (iso: string) => dates.format(iso, { dateStyle: 'medium' });
+  const dateTime = (iso: string) => dates.format(iso, { dateStyle: 'medium', timeStyle: 'short' });
 
   const linkFor = (next: RaidSearch) => ({
     to: '/$game/$locale/pve/raids/$raid/hall-of-fame' as const,

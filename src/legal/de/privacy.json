@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "intro": [
     {
       "p": "Dies ist eine Übersetzung. Bei Abweichungen gilt die englische Fassung."
@@ -40,7 +40,7 @@
           "p": "**Gruppensuche.** Wenn du ein Angebot einstellst oder einer Gruppe beitreten möchtest, speichern wir, was du eingibst (Charakter, Nachricht oder Notiz, gesuchte Rollen und Spezialisierungen, Zeiten, Sprache und Discord-Einladungslink), zusammen mit deinem BattleTag und einer Karte deines Charakters, gelesen von Blizzard und Raider.io (Spezialisierung, Gegenstandsstufe, Gilde, Wertungen, Mythisch+-Wertung und Schlachtzugsfortschritt). Ein Angebot ist mit dem BattleTag seines Erstellers öffentlich. Eine Anfrage und ihre Notiz sieht nur der Ersteller des Angebots, und die Mitglieder einer Gruppe sehen die BattleTags der anderen."
         },
         {
-          "p": "**In deinem Browser gespeicherte Daten.** Rankwarden speichert deine Einstellungen, deine Favoriten (markierte Charaktere, Gilden und Twitch-Streamer), einen Zwischenspeicher für Wowhead-Tooltips und dein Zugriffstoken im Speicher deines Browsers. Diese Daten bleiben auf deinem Gerät; siehe den Abschnitt über Cookies und lokalen Speicher. Um deine Favoriten anzuzeigen, sendet dein Browser ihre Namen an unsere API, die sie nachschlägt und die Liste nicht speichert."
+          "p": "**In deinem Browser gespeicherte Daten.** Rankwarden speichert deine Einstellungen, deine Favoriten (markierte Charaktere, Gilden und Twitch-Streamer), einen Zwischenspeicher für Wowhead-Tooltips und dein Zugriffstoken im Speicher deines Browsers. Diese Daten bleiben auf deinem Gerät, nur deine Anzeigeeinstellungen gehen zusätzlich in einem Cookie mit jedem Seitenaufruf an unseren Server; siehe den Abschnitt über Cookies und lokalen Speicher. Um deine Favoriten anzuzeigen, sendet dein Browser ihre Namen an unsere API, die sie nachschlägt und die Liste nicht speichert."
         },
         {
           "p": "**Analyse- und Werbedaten.** Rankwarden nutzt Google Analytics, um Besuche zu zählen und zu sehen, welche Seiten genutzt werden, und Google AdSense, um Werbung anzuzeigen. Wenn sie laden, erhält Google deine IP-Adresse, Angaben zu Browser und Gerät, die Seiten, die du ansiehst, und wie du mit ihnen interagierst, und setzt und liest – wenn du einwilligst oder keine Einwilligung nötig ist – Cookies oder ähnliche Kennungen auf deinem Gerät. Google Analytics speichert keine IP-Adressen. Mit deiner Einwilligung kann Werbung auf deine Interessen zugeschnitten werden; ohne sie zeigt Google nicht personalisierte Werbung, die sich nur nach der Seite und deinem ungefähren Standort richtet."
@@ -77,21 +77,22 @@
     {
       "id": "storage",
       "heading": "Verwenden wir Cookies?",
-      "summary": "Rankwarden selbst speichert deine Einstellungen im Speicher deines Browsers und setzt Cookies nur, um dich durch eine Battle.net-Anmeldung zu führen. Google nutzt Cookies für Analyse und Werbung, im EWR, im Vereinigten Königreich und in der Schweiz nur mit deiner Einwilligung, und der Twitch-Player setzt eigene.",
+      "summary": "Rankwarden selbst speichert deine Einstellungen im Speicher deines Browsers, eine Kopie der Anzeigeeinstellungen in einem Cookie, und setzt weitere Cookies nur, um dich durch eine Battle.net-Anmeldung zu führen. Google nutzt Cookies für Analyse und Werbung, im EWR, im Vereinigten Königreich und in der Schweiz nur mit deiner Einwilligung, und der Twitch-Player setzt eigene.",
       "blocks": [
         {
-          "p": "Rankwarden selbst setzt auf seinen Seiten keine Cookies. Es speichert diese Einträge im Speicher deines Browsers:"
+          "p": "Rankwarden speichert diese Einträge im Speicher deines Browsers und ein Cookie:"
         },
         {
           "list": [
             "farseer:preferences — deine gewählte Fraktion, der Symbolstil, der Spielmodus und die Sprache; die auf jedem Ranglisten-Widget gewählte Region; die zuletzt geöffnete PvP-Charakterseite, PvE-Charakterseite und Gildenseite, damit dich das Menü dorthin zurückbringen kann; und deine Favoriten: markierte PvP-Charaktere, PvE-Charaktere und Gilden (je bis zu fünfzig) und Twitch-Streamer (bis zu zehn).",
+            "rw_prefs (Cookie) — eine Kopie der Einstellungen, die das Aussehen der Seiten bestimmen: deine Fraktion, der Symbolstil, der Spielmodus und die Sprache, die auf jedem Ranglisten-Widget gewählte Region und die zuletzt geöffneten Charakter- und Gildenseiten. Dein Browser sendet es mit jedem Seitenaufruf, damit unser Server die Seite mit deinen Einstellungen darstellen kann. Es enthält keine Favoriten, geht nur an rankwarden.gg und läuft ein Jahr nach deiner letzten Änderung einer Einstellung ab.",
             "farseer:auth — ein Zugriffstoken für unsere API. Ohne Anmeldung ist es anonym: Es kennzeichnet eine Browsersitzung, keine Person, gilt etwa 10 Minuten und wird höchstens 12 Stunden lang erneuert. Nach einer Battle.net-Anmeldung gehört es zu deinem Konto und wird erneuert, solange du die Seite weiter besuchst, höchstens 30 Tage lang oder bis du dich abmeldest.",
             "farseer:wowhead-spells — Zaubernamen, Symbole und Tooltip-Texte von Wowhead, 7 Tage gespeichert, damit Talente sofort erscheinen. Er enthält keine personenbezogenen Daten.",
             "farseer:login (Sitzungsspeicher) — nur während einer Battle.net-Anmeldung: die Sicherheitscodes der Anmeldung und die Seite, zu der du zurückkehrst. Er wird entfernt, wenn die Anmeldung endet oder der Tab geschlossen wird."
           ]
         },
         {
-          "p": "Beide bleiben auf deinem Gerät, und du kannst sie entfernen, indem du die Daten dieser Seite in deinem Browser löschst. Die Seite startet dann einfach wieder mit den Standardeinstellungen."
+          "p": "Sie bleiben auf deinem Gerät; nur das Cookie geht auch an unseren Server, der es zum Darstellen der Seite liest und nicht speichert. Du kannst sie entfernen, indem du die Daten dieser Seite in deinem Browser löschst. Die Seite startet dann einfach wieder mit den Standardeinstellungen."
         },
         {
           "p": "**Anmelde-Cookies.** Während einer Battle.net-Anmeldung setzt unsere API (api.rankwarden.gg) kurzlebige Cookies, die dich durch die Anmeldeschritte führen, und Battle.net setzt auf seinen Seiten eigene. Sie sind für die von dir gewünschte Anmeldung unbedingt erforderlich."

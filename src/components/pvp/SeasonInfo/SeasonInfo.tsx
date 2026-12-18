@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import type { ReactNode } from 'react';
 import {
   currentSeasonQuery,
@@ -8,6 +8,7 @@ import {
   type PvpBracket,
 } from '@/api/pvp';
 import { useI18n } from '@/i18n/useI18n';
+import { useDates } from '@/lib/ui/useDates';
 import { lastReachablePage } from '@/lib/ui/pagination';
 import { ladderReward, seasonDates, seasonLabel, seasonReward } from '@/lib/pvp/pvpSeason';
 import { usePreferences } from '@/preferences/PreferencesProvider';
@@ -46,6 +47,7 @@ export function SeasonInfo({
   picker?: ReactNode;
 }) {
   const { t, locale } = useI18n();
+  const fmt = useDates();
   const { faction } = usePreferences().preferences;
   const seasons = useQuery(pvpSeasonsQuery());
   const season = seasons.data?.seasons.find((s) =>
@@ -71,8 +73,7 @@ export function SeasonInfo({
   });
   if (!season) return null;
 
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' }).format(new Date(iso));
+  const date = (iso: string) => fmt.format(iso, { dateStyle: 'medium' });
   const dates = seasonDates(season, region);
   const reward = specLadder
     ? board.data && ladderReward(board.data, region, faction)

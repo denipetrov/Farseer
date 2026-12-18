@@ -8,7 +8,8 @@
  * `{ "<season>": { preview: "<season>.png", start, looks: [{ display, items: [{ id, name }] }] } }`;
  * each look is `<display>.glb` beside it, `start` the look the picture shows.
  */
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { config } from '@/config';
 import { assetUrl, gearRendersEnabled } from '@/lib/seasons/gearRenders';
 
@@ -36,6 +37,8 @@ interface Stored {
 const weaponModelsQuery = () =>
   queryOptions({
     queryKey: ['weapon-models', config.gearAssetsUrl],
+    // 3D models: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: async ({ signal }): Promise<Record<string, Stored>> => {
       // None (or no bucket set): the card shows the character-held renders, as before
       if (!gearRendersEnabled()) return {};

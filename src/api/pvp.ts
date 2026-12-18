@@ -2,7 +2,8 @@
  * Soulseeker's PvP boards. Only what the site uses so far; extend the types as pages read
  * more of each answer (Soulseeker's `src/pvp/**\/*.types.ts` are the source).
  */
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import type { PvpBoard, PvpBracket } from '@/lib/pvp/pvpBoards';
 import type { PvpStatistics } from '@/lib/character/gear';
 import { api } from '.';

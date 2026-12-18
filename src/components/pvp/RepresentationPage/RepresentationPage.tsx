@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
   PVP_BOARDS,
@@ -34,6 +34,7 @@ import { RepresentationColumns } from '@/components/widgets/RepresentationColumn
 import { SpecBarChart } from '@/components/widgets/SpecBarChart/SpecBarChart';
 import { RatingSelect, RoleTabs } from '@/components/widgets/StatsControls/StatsControls';
 import styles from './RepresentationPage.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /** The page's view, its defaults filled in (the URL leaves them out) */
 interface View {
@@ -65,6 +66,7 @@ const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
  * Everything is in the URL (`?bracket=3v3&region=us&rating=2100&role=healer&day=7`).
  */
 export function RepresentationPage({ search }: { search: RepresentationSearch }) {
+  const dates = useDates();
   const { t, locale } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
@@ -91,9 +93,7 @@ export function RepresentationPage({ search }: { search: RepresentationSearch })
 
   const num = (n: number) => n.toLocaleString(locale.htmlLang);
   const dateText = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-      new Date(`${iso}T00:00:00Z`),
-    );
+    dates.format(`${iso}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' });
   const art = iconUrl(`pvp/brackets/${bracket}`);
   const shown = data ? shownSpecs(data.specs, role) : [];
   const columns = representationColumns(shown, role);

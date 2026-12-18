@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import type { MessageKey } from '@/i18n/messages';
+import { seededRandom, useVisitSeed, VISIT_SALT } from './visitSeed';
 
 /**
  * The site's slogans (the user, 2026-11-28): short lines playing on the name and the site
  * (the user cut the pool to these two, 2026-12-11). One shows under the home page's wordmark and
- * another beside the footer's logo, picked at random each time the site loads.
+ * another beside the footer's logo, picked at random each visit.
  */
 export const SLOGANS = ['slogan.watch', 'slogan.chaos'] as const satisfies readonly MessageKey[];
 
@@ -21,5 +23,11 @@ export function pickSlogans(random: () => number = Math.random): {
   return { hero: SLOGANS[hero]!, footer: SLOGANS[footer]! };
 }
 
-/** This load's pair: drawn once when the site starts, so it holds while browsing */
-export const SITE_SLOGANS = pickSlogans();
+/**
+ * This visit's pair, drawn from the visit's seed (`visitSeed.ts`), so it holds while browsing
+ * and the server and the browser show the same
+ */
+export function useSiteSlogans(): { hero: SloganKey; footer: SloganKey } {
+  const seed = useVisitSeed();
+  return useMemo(() => pickSlogans(seededRandom(seed, VISIT_SALT.slogans)), [seed]);
+}

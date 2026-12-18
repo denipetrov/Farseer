@@ -1,5 +1,7 @@
 node_modules
 dist
+# The production build (Nitro): the server and the public files
+.output
 *.local
 .env
 .env.*

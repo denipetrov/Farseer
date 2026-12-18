@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { pveCharacterSeasonQuery, type PveCharacter, type PveSeasonScores } from '@/api/pve';
 
 /**

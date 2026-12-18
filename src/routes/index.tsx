@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { preferredLocale } from '@/i18n/preferredLocale';
 import { DEFAULT_GAME } from '@/lib/site/games';
-import { readPreferences } from '@/preferences/storage';
+import { visitor } from '@/preferences/visitor';
 
 /**
  * `/` has no page of its own: it opens the home of the mode last chosen (PvP by default), in
@@ -9,9 +9,10 @@ import { readPreferences } from '@/preferences/storage';
  * `/retail/de/pvp`.
  */
 export const Route = createFileRoute('/')({
-  beforeLoad: () => {
+  beforeLoad: async () => {
+    const seen = await visitor();
     throw redirect({
-      href: `/${DEFAULT_GAME}/${preferredLocale()}/${readPreferences().gameMode}`,
+      href: `/${DEFAULT_GAME}/${preferredLocale(seen)}/${seen.preferences.gameMode}`,
       replace: true,
     });
   },

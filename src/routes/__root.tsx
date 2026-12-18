@@ -1,14 +1,35 @@
-import { createRootRouteWithContext, Outlet, redirect } from '@tanstack/react-router';
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
+  redirect,
+  Scripts,
+  ScriptOnce,
+  useMatch,
+  useParams,
+} from '@tanstack/react-router';
 import type { QueryClient } from '@tanstack/react-query';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
+import { config } from '@/config';
 import { usePveCatalogue } from '@/api/pve';
 import { usePvpSeasons } from '@/api/pvp';
 import { AppLayout } from '@/components/layout/AppLayout/AppLayout';
 import { Page, PageTitle, Muted } from '@/components/pages/Page/Page';
+import { DEFAULT_LOCALE, localeBySlug, resolveLocaleSlug } from '@/i18n/locales';
 import { preferredLocale } from '@/i18n/preferredLocale';
 import { useI18n } from '@/i18n/useI18n';
 import { canonicalPath } from '@/lib/site/sitePath';
+import { drawVisitSeed } from '@/lib/site/visitSeed';
+import { SERVER_TIME_ZONE } from '@/lib/ui/clock';
+import { PreferencesProvider } from '@/preferences/PreferencesProvider';
+import { defaultPreferences } from '@/preferences/storage';
+import { visitor } from '@/preferences/visitor';
 import { useGameMode } from '@/preferences/useGameMode';
+// Site-wide CSS, in order: tokens (custom properties), global rules, game colours, icon sizing
+import tokensCss from '@/styles/tokens.css?url';
+import globalCss from '@/styles/global.css?url';
+import gameColorsCss from '@/styles/gameColors.css?url';
+import iconOpticsCss from '@/styles/iconOptics.css?url';
 
 export interface RouterContext {
   queryClient: QueryClient;
@@ -42,14 +63,90 @@ export const Route = createRootRouteWithContext<RouterContext>()({
    * redirected to its canonical form (`canonicalPath`). Here, not in a child route: a path
    * that matches no route would never reach a child's checks. `/` is the index route's own.
    */
-  beforeLoad: ({ location }) => {
-    const path = canonicalPath(location.pathname, preferredLocale());
+  beforeLoad: async ({ location }) => {
+    const path = canonicalPath(location.pathname, preferredLocale(await visitor()));
     if (path) throw redirect({ href: `${path}${location.searchStr}`, replace: true });
   },
+  /**
+   * The visit's seed (`visitSeed.ts`), the server's clock (`clock.ts`) and the preferences it
+   * rendered with (the cookie's, `PreferencesProvider`): set by the server, carried to the
+   * browser with the page, and kept for the whole visit (never reloaded)
+   */
+  loader: async () => ({
+    preferences: (await visitor()).preferences,
+    visitSeed: drawVisitSeed(),
+    // The clock and zone the page is drawn with until it hydrates (`lib/ui/clock.ts`)
+    renderedAt: Date.now(),
+    timeZone: SERVER_TIME_ZONE,
+  }),
+  staleTime: Infinity,
+  shouldReload: false,
+  head: () => ({
+    meta: [
+      { charSet: 'UTF-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+      { name: 'color-scheme', content: 'dark' },
+      // AdSense site ownership. The ad and analytics scripts load from src/lib/google.
+      { name: 'google-adsense-account', content: 'ca-pub-4473131186027588' },
+      { title: 'Rankwarden' },
+    ],
+    links: [
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'stylesheet', href: tokensCss },
+      { rel: 'stylesheet', href: globalCss },
+      { rel: 'stylesheet', href: gameColorsCss },
+      { rel: 'stylesheet', href: iconOpticsCss },
+    ],
+  }),
+  shellComponent: RootDocument,
   component: RootLayout,
   notFoundComponent: NotFound,
   errorComponent: ({ error }) => <ErrorPage error={error} />,
 });
+
+/**
+ * The browser's runtime config, as the server read it (`config.ts`): set before the app's
+ * scripts run, so the browser renders exactly what the server did. `<` is escaped so no value
+ * can close the script.
+ */
+const CONFIG_SCRIPT = `window.__FARSEER_CONFIG__=${JSON.stringify(config).replace(/</g, '\\u003c')};`;
+
+/**
+ * The saved faction, applied before first paint: the server already renders the cookie's, so
+ * this only matters for a visitor whose cookie is not written yet (it is on their first page)
+ */
+const FACTION_SCRIPT = `try{var f=JSON.parse(localStorage.getItem('farseer:preferences')||'{}').faction;document.documentElement.dataset.faction=f==='alliance'?'alliance':'horde'}catch(e){document.documentElement.dataset.faction='horde'}`;
+
+/**
+ * The HTML document, rendered by the server for every page. `lang` follows the URL's
+ * language, `data-faction` the preferences cookie; the faction script and
+ * `PreferencesProvider` may change it in the browser, so React is told not to mind.
+ */
+function RootDocument({ children }: { children: ReactNode }) {
+  const { locale } = useParams({ strict: false });
+  const lang = localeBySlug(resolveLocaleSlug(locale) ?? DEFAULT_LOCALE.slug).htmlLang;
+  const preferences =
+    useMatch({ from: '__root__', shouldThrow: false })?.loaderData?.preferences ??
+    defaultPreferences;
+  return (
+    <html lang={lang} data-faction={preferences.faction} suppressHydrationWarning>
+      <head>
+        <HeadContent />
+        <ScriptOnce>{CONFIG_SCRIPT}</ScriptOnce>
+        <ScriptOnce>{FACTION_SCRIPT}</ScriptOnce>
+      </head>
+      <body>
+        {/* A column: header, content, footer (global.css) */}
+        <div id="root">
+          <PreferencesProvider initial={preferences}>{children}</PreferencesProvider>
+        </div>
+        <Scripts />
+      </body>
+    </html>
+  );
+}
 
 function NotFound() {
   const { t } = useI18n();

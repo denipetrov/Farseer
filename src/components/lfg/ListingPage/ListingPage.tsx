@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { myCharactersQuery, useAccount } from '@/api/account';
 import { ApiError } from '@/api/errors';

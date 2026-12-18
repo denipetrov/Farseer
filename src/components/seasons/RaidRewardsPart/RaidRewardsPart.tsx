@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { raidsQuery } from '@/api/pve';
 import { raidRewardsQuery } from '@/api/seasonRewards';
 import { useI18n } from '@/i18n/useI18n';

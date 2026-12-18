@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { raidsQuery, type Raid, type RaidEncounter } from '@/api/pve';

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "intro": [
     {
       "p": "Ceci est une traduction. En cas de divergence, la version anglaise prévaut."
@@ -40,7 +40,7 @@
           "p": "**Recherche de groupe.** Lorsque vous publiez une annonce ou demandez à en rejoindre une, nous conservons ce que vous saisissez (le personnage, le message ou la note, les rôles et spécialisations recherchés, les horaires, la langue et le lien d’invitation Discord) avec votre BattleTag et une fiche de votre personnage lue auprès de Blizzard et Raider.io (spécialisation, niveau d’objet, guilde, cotes, score Mythique+ et progression en raid). Une annonce, avec le BattleTag de son auteur, est publique. Une demande et sa note ne sont visibles que par l’auteur de l’annonce, et les membres d’un groupe voient les BattleTags les uns des autres."
         },
         {
-          "p": "**Données stockées dans votre navigateur.** Rankwarden conserve vos paramètres, vos favoris (personnages, guildes et streamers Twitch marqués d’une étoile), un cache d’infobulles Wowhead et votre jeton d’accès dans le stockage de votre navigateur. Ces données restent sur votre appareil ; voir la section sur les cookies et le stockage local. Pour afficher vos favoris, votre navigateur envoie leurs noms à notre API, qui les recherche sans conserver la liste."
+          "p": "**Données stockées dans votre navigateur.** Rankwarden conserve vos paramètres, vos favoris (personnages, guildes et streamers Twitch marqués d’une étoile), un cache d’infobulles Wowhead et votre jeton d’accès dans le stockage de votre navigateur. Ces données restent sur votre appareil, sauf vos paramètres d’affichage, qui sont aussi envoyés à notre serveur dans un cookie à chaque demande de page ; voir la section sur les cookies et le stockage local. Pour afficher vos favoris, votre navigateur envoie leurs noms à notre API, qui les recherche sans conserver la liste."
         },
         {
           "p": "**Données de mesure d’audience et de publicité.** Rankwarden utilise Google Analytics pour compter les visites et voir quelles pages sont consultées, et Google AdSense pour afficher des publicités. Lorsqu’ils se chargent, Google reçoit votre adresse IP, des informations sur votre navigateur et votre appareil, les pages que vous consultez et la façon dont vous interagissez avec elles et, si vous l’acceptez ou lorsque le consentement n’est pas requis, dépose et lit des cookies ou des identifiants similaires sur votre appareil. Google Analytics ne stocke pas les adresses IP. Avec votre consentement, les publicités peuvent être personnalisées selon vos centres d’intérêt ; sans lui, Google affiche des publicités non personnalisées fondées uniquement sur la page et votre position approximative."
@@ -77,21 +77,22 @@
     {
       "id": "storage",
       "heading": "Utilisons-nous des cookies ?",
-      "summary": "Rankwarden conserve vos paramètres dans le stockage de votre navigateur et ne dépose des cookies que pour vous guider lors d’une connexion Battle.net. Google utilise des cookies pour la mesure d’audience et la publicité, dans l’EEE, au Royaume-Uni et en Suisse seulement avec votre accord, et le lecteur Twitch dépose les siens.",
+      "summary": "Rankwarden conserve vos paramètres dans le stockage de votre navigateur, avec une copie des paramètres d’affichage dans un cookie, et ne dépose d’autres cookies que pour vous guider lors d’une connexion Battle.net. Google utilise des cookies pour la mesure d’audience et la publicité, dans l’EEE, au Royaume-Uni et en Suisse seulement avec votre accord, et le lecteur Twitch dépose les siens.",
       "blocks": [
         {
-          "p": "Rankwarden lui-même ne dépose aucun cookie sur ses pages. Il conserve ces entrées dans le stockage de votre navigateur :"
+          "p": "Rankwarden conserve ces entrées dans le stockage de votre navigateur, ainsi qu’un cookie :"
         },
         {
           "list": [
             "farseer:preferences — votre faction, votre style d’icônes, votre mode de jeu et votre langue ; la région choisie sur chaque widget de classement ; les dernières pages de personnage JcJ, de personnage JcE et de guilde que vous avez ouvertes, pour que le menu puisse vous y ramener ; et vos favoris : personnages JcJ, personnages JcE et guildes marqués d’une étoile (jusqu’à cinquante de chaque) et streamers Twitch (jusqu’à dix).",
+            "rw_prefs (cookie) — une copie des paramètres qui changent l’apparence des pages : votre faction, votre style d’icônes, votre mode de jeu et votre langue, la région choisie sur chaque widget de classement et les dernières pages de personnage et de guilde que vous avez ouvertes. Votre navigateur l’envoie à chaque demande de page pour que notre serveur affiche la page avec vos paramètres. Il ne contient aucun de vos favoris, n’est envoyé qu’à rankwarden.gg et expire un an après la dernière modification d’un paramètre.",
             "farseer:auth — un jeton d’accès à notre API. Sans connexion, il est anonyme : il identifie une session de navigateur, pas une personne, est valable environ 10 minutes et est renouvelé pendant 12 heures au plus. Après une connexion Battle.net, il est lié à votre compte et renouvelé tant que vous revenez sur le site, pendant 30 jours au plus, ou jusqu’à votre déconnexion.",
             "farseer:wowhead-spells — noms, icônes et textes d’infobulle de sorts provenant de Wowhead, conservés 7 jours pour que les talents s’affichent immédiatement. Il ne contient aucune donnée personnelle.",
             "farseer:login (stockage de session) — uniquement pendant une connexion Battle.net : les codes de sécurité de la connexion et la page où revenir. Il est supprimé à la fin de la connexion ou à la fermeture de l’onglet."
           ]
         },
         {
-          "p": "Les deux restent sur votre appareil, et vous pouvez les supprimer en effaçant les données de ce site dans votre navigateur. Le site repart alors simplement avec ses paramètres par défaut."
+          "p": "Elles restent sur votre appareil, sauf le cookie, qui parvient aussi à notre serveur, lequel le lit pour afficher la page et ne le conserve pas. Vous pouvez les supprimer en effaçant les données de ce site dans votre navigateur. Le site repart alors simplement avec ses paramètres par défaut."
         },
         {
           "p": "**Cookies de connexion.** Pendant une connexion Battle.net, notre API (api.rankwarden.gg) dépose des cookies de courte durée qui vous guident dans les étapes de connexion, et Battle.net dépose les siens sur ses pages. Ils sont strictement nécessaires à la connexion que vous avez demandée."

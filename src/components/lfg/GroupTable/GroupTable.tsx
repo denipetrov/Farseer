@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { raidIconUrl, raidName, raidsQuery } from '@/api/pve';
 import { useLfgActions, type CharacterCard, type ListingView } from '@/api/lfg';
 import { useI18n } from '@/i18n/useI18n';

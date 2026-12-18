@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { createFileRoute } from '@tanstack/react-router';
 import { raidsQuery } from '@/api/pve';
 import { LfgWidget } from '@/components/lfg/LfgWidget/LfgWidget';
@@ -18,6 +18,7 @@ import { TwitchWidget } from '@/components/twitch/TwitchWidget/TwitchWidget';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { useI18n } from '@/i18n/useI18n';
 import { currentExpansionRaids } from '@/lib/pve/raids/raids';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * The PvE home, by content (the user, 2026-11-29). Mythic+: each role's tier list over its
@@ -32,6 +33,7 @@ import { currentExpansionRaids } from '@/lib/pve/raids/raids';
 export const Route = createFileRoute('/$game/$locale/pve/')({
   component: function PveHome() {
     const { t } = useI18n();
+    const now = useNow();
     const raids = useQuery(raidsQuery()).data?.raids;
     return (
       <ModeHome mode="pve">
@@ -58,7 +60,7 @@ export const Route = createFileRoute('/$game/$locale/pve/')({
             <RaidHallWidget />
             <RaidRewardsWidget />
           </WidgetGrid>
-          <RaidRankingsGroup raids={currentExpansionRaids(raids ?? [])} />
+          <RaidRankingsGroup raids={currentExpansionRaids(raids ?? [], new Date(now))} />
           <WidgetGrid>
             <LfgWidget type="raid" />
           </WidgetGrid>

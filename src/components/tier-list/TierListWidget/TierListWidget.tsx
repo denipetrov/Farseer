@@ -15,6 +15,7 @@ import { TIER_ROLES, specInRole, type TierRole } from '@/lib/stats/tierRoles';
 import type { IconSize } from '@/styles/iconSizes';
 import { WidgetFooter, WidgetFrame } from '@/components/widgets/Widget/Widget';
 import styles from './TierListWidget.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 const ROLE_LABEL: Record<TierRole, MessageKey> = {
   all: 'tier.role.all',
@@ -81,12 +82,12 @@ export function TierListWidget({
   /** A Mythic+ list: its disclaimer speaks of runs, not ladders */
   pve?: boolean;
 }) {
+  const dates = useDates();
   const { t, locale, name } = useI18n();
   const [picked, setRole] = useState<TierRole>('all');
   const role = fixedRole ?? picked;
   const [howOpen, setHowOpen] = useState(false);
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' }).format(new Date(iso));
+  const date = (iso: string) => dates.format(iso, { dateStyle: 'medium' });
   const num = (n: number, digits = 0) =>
     n.toLocaleString(locale.htmlLang, {
       minimumFractionDigits: digits,

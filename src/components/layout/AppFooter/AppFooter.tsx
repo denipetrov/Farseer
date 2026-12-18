@@ -8,7 +8,8 @@ import { useI18n } from '@/i18n/useI18n';
 import { useGameMode } from '@/preferences/useGameMode';
 import styles from './AppFooter.module.css';
 import { useSite } from '@/lib/site/site';
-import { SITE_SLOGANS } from '@/lib/site/slogans';
+import { useSiteSlogans } from '@/lib/site/slogans';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * The site footer: the logo (home of the current game mode) with the slogan below it, and
@@ -27,6 +28,8 @@ import { SITE_SLOGANS } from '@/lib/site/slogans';
  */
 export function AppFooter() {
   const { t } = useI18n();
+  const now = useNow();
+  const slogans = useSiteSlogans();
   const site = useSite();
   const [mode] = useGameMode();
 
@@ -37,7 +40,7 @@ export function AppFooter() {
           <Link to={`/$game/$locale/${mode}`} params={site} aria-label={t('app.home')}>
             <img src={logoUrl} alt="Rankwarden" />
           </Link>
-          <p className={styles.slogan}>{t(SITE_SLOGANS.footer)}</p>
+          <p className={styles.slogan}>{t(slogans.footer)}</p>
         </div>
 
         <nav className={styles.legal} aria-label={t('footer.legal')}>
@@ -56,7 +59,7 @@ export function AppFooter() {
       </div>
 
       <div className={styles.notice}>
-        <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+        <p>{t('footer.copyright', { year: new Date(now).getUTCFullYear() })}</p>
         <p>{t('footer.notAffiliated')}</p>
       </div>
     </footer>

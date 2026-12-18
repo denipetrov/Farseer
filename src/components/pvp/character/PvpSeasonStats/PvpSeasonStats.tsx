@@ -1,4 +1,4 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueries } from '@/api/useQuery';
 import {
   isPvpBoard,
   isTitleBracket,

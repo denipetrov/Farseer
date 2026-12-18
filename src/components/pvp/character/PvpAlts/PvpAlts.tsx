@@ -8,9 +8,9 @@ import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { rankForRating } from '@/lib/pvp/pvpRank';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { classColorKey } from '@/lib/wow/classes';
 import styles from './PvpAlts.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 type Family = NonNullable<PvpAltBracket['family']>;
 
@@ -26,6 +26,7 @@ const FAMILIES: readonly Family[] = ['2v2', '3v3', 'shuffle', 'blitz', 'rbg'];
  * Shown only when the account has another character. Each name has its favorite star.
  */
 export function PvpAlts({ alts }: { alts: readonly PvpAlt[] }) {
+  const dates = useDates();
   const { t, locale } = useI18n();
   const num = (n: number) => n.toLocaleString(locale.htmlLang);
   const played = (family: Family) =>
@@ -128,13 +129,9 @@ export function PvpAlts({ alts }: { alts: readonly PvpAlt[] }) {
                 ))}
                 <td
                   className={styles.muted}
-                  title={
-                    a.lastLoginAt
-                      ? new Date(a.lastLoginAt).toLocaleString(locale.htmlLang)
-                      : undefined
-                  }
+                  title={a.lastLoginAt ? dates.dateTime(a.lastLoginAt) : undefined}
                 >
-                  {a.lastLoginAt ? relativeTime(a.lastLoginAt, locale.htmlLang) : '—'}
+                  {a.lastLoginAt ? dates.ago(a.lastLoginAt) : '—'}
                 </td>
               </tr>
             ))}

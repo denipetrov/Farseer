@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useState } from 'react';
 import { ApiError } from '@/api/errors';
 import { raidIconUrl, raidName, raidsQuery, type Raid } from '@/api/pve';
@@ -10,7 +11,6 @@ import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { useI18n } from '@/i18n/useI18n';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { useCooldown } from '@/lib/ui/useCooldown';
 import { armoryGuildUrl } from '@/lib/character/armory';
 import { classColorKey } from '@/lib/wow/classes';
@@ -23,6 +23,8 @@ import card from '@/components/pve/raidCard.module.css';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import styles from '@/components/pages/profileView.module.css';
 import own from './GuildView.module.css';
+import { useDates } from '@/lib/ui/useDates';
+import { useNow } from '@/lib/ui/clock';
 
 /** How long Refresh waits after a refresh (as the character's) */
 const REFRESH_COOLDOWN_MS = 3_000;
@@ -63,6 +65,7 @@ export function GuildView({
   expansion?: number | null;
   onExpansion?: (id: number) => void;
 }) {
+  const now = useNow();
   const { t } = useI18n();
   const comparing = shownTab !== undefined;
   const query = pveGuildQuery(guild);
@@ -85,7 +88,7 @@ export function GuildView({
   }
   if (!data) return <LoadingDots />;
 
-  const headerRaids = catalogue ? guildHeaderRaids(catalogue, data) : [];
+  const headerRaids = catalogue ? guildHeaderRaids(catalogue, data, new Date(now)) : [];
   return (
     <div className={styles.view} data-comparing={comparing || undefined}>
       <Header
@@ -158,6 +161,7 @@ function Header({
   raids: readonly Raid[];
   heading: 'h1' | 'h2';
 }) {
+  const dates = useDates();
   const { t, locale, names } = useI18n();
   const { preferences } = usePreferences();
   const queryClient = useQueryClient();
@@ -246,11 +250,8 @@ function Header({
           <CopyLinkButton mode="guild" region={guild.region} realm={guild.realm} name={g.name} />
         </div>
         {data.fetchedAt && (
-          <span
-            className={styles.updated}
-            title={new Date(data.fetchedAt).toLocaleString(locale.htmlLang)}
-          >
-            {t('pvpChar.updated', { when: relativeTime(data.fetchedAt, locale.htmlLang) })}
+          <span className={styles.updated} title={dates.dateTime(data.fetchedAt)}>
+            {t('pvpChar.updated', { when: dates.ago(data.fetchedAt) })}
             {data.stale && <> · {t('guild.stale')}</>}
           </span>
         )}

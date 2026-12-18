@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { pveFavoritesQuery } from '@/api/favorites';
 import { FavoriteGuilds } from '@/components/favorites/FavoriteGuilds/FavoriteGuilds';
 import { FavoritesMissing } from '@/components/favorites/FavoritesMissing/FavoritesMissing';

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { PVP_BOARDS, isLadderRole, pvpSeasonsQuery, type PvpBracket } from '@/api/pvp';

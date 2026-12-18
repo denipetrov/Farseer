@@ -115,9 +115,10 @@ export function scoreTier(
 export function liveSeason(
   seasons: readonly MplusSeason[] | undefined,
   region: PveBoard,
+  now: Date = new Date(),
 ): MplusSeason | undefined {
   if (!seasons) return undefined;
-  return region === 'world' ? seasons[0] : seasons.find((s) => isRunningIn(s, region));
+  return region === 'world' ? seasons[0] : seasons.find((s) => isRunningIn(s, region, now));
 }
 
 /** Raider.io's expansion ids → their names (as Blizzard writes them, in English) */

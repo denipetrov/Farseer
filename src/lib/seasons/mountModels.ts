@@ -3,7 +3,7 @@
  * bucket (Cloudflare R2), listed in its manifest and uploaded by the wow-export-gear skill
  * (`export-mounts.mjs`, then `upload-r2.mjs`), by the mount's creature display id.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { assetUrl, gearRendersQuery } from '@/lib/seasons/gearRenders';
 
 /** The URL of a mount's GLB, by its creature display id */

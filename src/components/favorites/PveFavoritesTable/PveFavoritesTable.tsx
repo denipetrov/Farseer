@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import type { CSSProperties } from 'react';
 import type { MplusFavorite } from '@/api/favorites';
 import { mplusSeasonsQuery, type MplusDungeon, type MplusScoreColor } from '@/api/pve';

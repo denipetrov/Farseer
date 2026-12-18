@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@/api/useQuery';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { gameIconUrl, pveCharacterQuery, type MplusRunItem } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';

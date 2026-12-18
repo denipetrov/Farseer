@@ -1,5 +1,5 @@
 import { Link, useLocation, useMatchRoute } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useId, useState } from 'react';
 import { raidsQuery } from '@/api/pve';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
