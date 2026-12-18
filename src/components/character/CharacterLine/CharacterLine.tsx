@@ -65,7 +65,7 @@ export interface CharacterLineProps {
  *
  * Every slot is always filled: an icon the data doesn't give (an unenriched PvP character
  * has no race, class or spec), or a value with no file, shows
- * `info/unknown.png`. So rows keep one shape and names line up in lists. The faction sits
+ * `info/unknown.webp`. So rows keep one shape and names line up in lists. The faction sits
  * at the far right of the row (`showFaction={false}` leaves it out). The name is in the class
  * colour.
  */

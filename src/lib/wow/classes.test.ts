@@ -56,8 +56,8 @@ describe('class icons', () => {
   });
 
   it('resolves to the file of the chosen style', () => {
-    expect(classIconUrl('Death Knight', { style: 'modern' })).toMatch(/modern\/deathknight\.png/);
-    expect(classIconUrl(6, { style: 'classic' })).toMatch(/classic\/deathknight\.png/);
+    expect(classIconUrl('Death Knight', { style: 'modern' })).toMatch(/modern\/deathknight\.webp/);
+    expect(classIconUrl(6, { style: 'classic' })).toMatch(/classic\/deathknight\.webp/);
   });
 
   it('gives nothing for an unknown class', () => {

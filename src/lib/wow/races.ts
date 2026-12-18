@@ -237,7 +237,7 @@ export function raceIconUrl(
 
 /**
  * Crest URL for an API race. Crests have one look (no modern/classic) and live in
- * icons/races/crests/<faction>/<name>-crest.png.
+ * icons/races/crests/<faction>/<name>-crest.webp.
  *
  * A single-faction race always uses its own faction's folder, whatever `faction`
  * says. A race both factions play uses `faction` when given, otherwise whichever

@@ -20,7 +20,7 @@ export interface GuildLineProps {
   logo?: string | null;
   /**
    * The guild's faction, from sources that carry one (search suggestions, PvE raid and
-   * boss boards). `null` shows `unknown.png`; leave it out (`undefined`) when the source
+   * boss boards). `null` shows `unknown.webp`; leave it out (`undefined`) when the source
    * has no faction field, and the faction slot is not shown.
    */
   faction?: FactionInput;
@@ -36,7 +36,7 @@ export interface GuildLineProps {
  *           Realm · Region
  *
  * The logo is the URL the data gives; with none, or one that fails to load, it is
- * `info/unknown.png`. The faction slot is shown only when the source carries a faction.
+ * `info/unknown.webp`. The faction slot is shown only when the source carries a faction.
  */
 export function GuildLine({
   name,

@@ -142,51 +142,53 @@ describe('race icons', () => {
   });
 
   it('resolves to the file of the chosen style', () => {
-    expect(raceIconUrl(4, 'female', { style: 'modern' })).toMatch(/modern\/nightelf-female\.png/);
-    expect(raceIconUrl(4, 'female', { style: 'classic' })).toMatch(/classic\/nightelf-female\.png/);
+    expect(raceIconUrl(4, 'female', { style: 'modern' })).toMatch(/modern\/nightelf-female\.webp/);
+    expect(raceIconUrl(4, 'female', { style: 'classic' })).toMatch(
+      /classic\/nightelf-female\.webp/,
+    );
   });
 
   it('uses per-style file names (Pandaren is "panda" in modern)', () => {
     expect(raceIconUrl(25, 'male', { style: 'modern' })).toMatch(
-      /modern\/panda-male-alliance\.png/,
+      /modern\/panda-male-alliance\.webp/,
     );
     expect(raceIconUrl(25, 'male', { style: 'classic' })).toMatch(
-      /classic\/pandaren-male-alliance\.png/,
+      /classic\/pandaren-male-alliance\.webp/,
     );
   });
 
   it("picks a two-faction race's portrait by faction (Alliance when unknown or neutral)", () => {
     expect(raceIconUrl(52, 'female', { style: 'modern', faction: 'horde' })).toMatch(
-      /modern\/dracthyr-female-horde\.png/,
+      /modern\/dracthyr-female-horde\.webp/,
     );
     expect(raceIconUrl(86, 'male', { style: 'classic', faction: { type: 'HORDE' } })).toMatch(
-      /classic\/haranir-male-horde\.png/,
+      /classic\/haranir-male-horde\.webp/,
     );
     expect(raceIconUrl(84, 'male', { style: 'modern', faction: 'alliance' })).toMatch(
-      /earthen-male-alliance\.png/,
+      /earthen-male-alliance\.webp/,
     );
     expect(raceIconUrl(24, 'male', { style: 'modern', faction: 'NEUTRAL' })).toMatch(
-      /panda-male-alliance\.png/,
+      /panda-male-alliance\.webp/,
     );
-    expect(raceIconUrl(24, 'male', { style: 'modern' })).toMatch(/panda-male-alliance\.png/);
+    expect(raceIconUrl(24, 'male', { style: 'modern' })).toMatch(/panda-male-alliance\.webp/);
   });
 
   it('ignores the faction for a single-faction race', () => {
     expect(raceIconUrl(2, 'male', { style: 'modern', faction: 'alliance' })).toMatch(
-      /modern\/orc-male\.png/,
+      /modern\/orc-male\.webp/,
     );
   });
 
   it('falls back to the other style when an icon is missing', () => {
     // Every race has both styles now; the Dracthyr visage files exist only in classic.
     expect(styledAssetUrl('races', 'modern', 'dracthyr-visage-male-horde')).toMatch(
-      /classic\/dracthyr-visage-male-horde\.png/,
+      /classic\/dracthyr-visage-male-horde\.webp/,
     );
   });
 
   it('uses the modern Blood Elf portraits', () => {
     expect(raceIconUrl('Blood Elf', 'MALE', { style: 'modern' })).toMatch(
-      /modern\/bloodelf-male\.png/,
+      /modern\/bloodelf-male\.webp/,
     );
   });
 
@@ -228,21 +230,23 @@ describe('race crests', () => {
   });
 
   it('maps every race shape, with per-race file names', () => {
-    expect(raceCrestUrl(5)).toMatch(/crests\/horde\/forsaken-crest\.png/);
-    expect(raceCrestUrl('Dark Iron Dwarf')).toMatch(/crests\/alliance\/darkiron-crest\.png/);
+    expect(raceCrestUrl(5)).toMatch(/crests\/horde\/forsaken-crest\.webp/);
+    expect(raceCrestUrl('Dark Iron Dwarf')).toMatch(/crests\/alliance\/darkiron-crest\.webp/);
     expect(raceCrestUrl({ id: 31, name: 'Zandalari Troll' })).toMatch(
-      /crests\/horde\/zandalari-crest\.png/,
+      /crests\/horde\/zandalari-crest\.webp/,
     );
   });
 
   it("uses a single-faction race's own folder, whatever the faction says", () => {
-    expect(raceCrestUrl('Orc', 'alliance')).toMatch(/crests\/horde\/orc-crest\.png/);
+    expect(raceCrestUrl('Orc', 'alliance')).toMatch(/crests\/horde\/orc-crest\.webp/);
   });
 
   it('uses the given faction for two-faction races, and works without one', () => {
-    expect(raceCrestUrl(24, 'horde')).toMatch(/crests\/horde\/pandaren-crest\.png/);
-    expect(raceCrestUrl(24, { type: 'ALLIANCE' })).toMatch(/crests\/alliance\/pandaren-crest\.png/);
-    expect(raceCrestUrl('Dracthyr')).toMatch(/crests\/\w+\/dracthyr-crest\.png/);
+    expect(raceCrestUrl(24, 'horde')).toMatch(/crests\/horde\/pandaren-crest\.webp/);
+    expect(raceCrestUrl(24, { type: 'ALLIANCE' })).toMatch(
+      /crests\/alliance\/pandaren-crest\.webp/,
+    );
+    expect(raceCrestUrl('Dracthyr')).toMatch(/crests\/\w+\/dracthyr-crest\.webp/);
   });
 
   it('gives nothing for an unknown race', () => {

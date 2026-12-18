@@ -112,7 +112,7 @@ export function blizzardPicks(talents: readonly BlizzardTalent[]): MplusTalentPi
 
 export type BracketFamily = 'arena' | 'shuffle' | 'blitz';
 
-/** A ladder kind, as the stats title it (and its picture: icons/pvp/brackets/<kind>.png) */
+/** A ladder kind, as the stats title it (and its picture: icons/pvp/brackets/<kind>.webp) */
 export type BracketKind = '2v2' | '3v3' | 'rbg' | 'shuffle' | 'blitz';
 
 /** The left menu's order (the user, 2026-12-01) */

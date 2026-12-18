@@ -122,7 +122,7 @@ describe('pvpHistory', () => {
 describe('rank icons', () => {
   it('every rank has its icon, and every file is used', () => {
     for (const r of PVP_RANKS) {
-      expect(pvpRankIconUrl(r)).toMatch(new RegExp(`rankedpvp_0${r.icon}\\.png`));
+      expect(pvpRankIconUrl(r)).toMatch(new RegExp(`rankedpvp_0${r.icon}\\.webp`));
     }
     const used = new Set(PVP_RANKS.map((r) => `rankedpvp_0${r.icon}`));
     expect(iconNames('pvp/ranked').filter((n) => !used.has(n))).toEqual([]);

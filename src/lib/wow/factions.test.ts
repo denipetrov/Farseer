@@ -42,8 +42,8 @@ describe('faction icons', () => {
   });
 
   it('resolves to the file of the chosen style', () => {
-    expect(factionIconUrl('horde', { style: 'classic' })).toMatch(/classic\/horde\.png/);
-    expect(factionIconUrl('ALLIANCE', { style: 'modern' })).toMatch(/modern\/alliance\.png/);
+    expect(factionIconUrl('horde', { style: 'classic' })).toMatch(/classic\/horde\.webp/);
+    expect(factionIconUrl('ALLIANCE', { style: 'modern' })).toMatch(/modern\/alliance\.webp/);
     expect(factionIconUrl('NEUTRAL', { style: 'modern' })).toBeUndefined();
   });
 });

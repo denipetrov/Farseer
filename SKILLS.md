@@ -685,7 +685,7 @@ englishFallback)` looks up classes, specs, races, hero talents, affixes and dung
   (`header/GameModeToggle`, the `game-modes/pvp|pve` art, which carries its own label);
 - centre: `header/SearchBar`;
 - right: the icon style switch (`header/AssetStyleToggle`, showing
-  `icons/styles/<style>-<faction>.png` for the user's faction, unfiltered and underlined in
+  `icons/styles/<style>-<faction>.webp` for the user's faction, unfiltered and underlined in
   the accent like the faction switch) and the faction switch (`FactionToggle`, the emblems in the chosen style).
 
 The header is `position: sticky; top: 0`. A sticky element only sticks within its parent, so
@@ -751,7 +751,7 @@ listed (search, boards, rosters), use `<CharacterLine>`, the user's fixed order:
 
 - The faction sits at the far right of the row (it didn't fit beside the round icons).
 - Every slot is always filled: an icon the data doesn't give, or a value with no file,
-  shows `info/unknown.png` (`<UnknownIcon label="Unknown spec" />`). Rows keep one shape,
+  shows `info/unknown.webp` (`<UnknownIcon label="Unknown spec" />`). Rows keep one shape,
   so names line up. An unenriched PvP character is four question marks.
 - PvE characters have no hero talent slot at all (`showHeroTalent={false}`): the API never
   gives one and the user doesn't want it there.
@@ -759,7 +759,7 @@ listed (search, boards, rosters), use `<CharacterLine>`, the user's fixed order:
 - The name is in the class colour; the guild in `<>` only when given.
 - **Guilds** use `<GuildLine>` in the same shape: `[logo] Name / Realm · Region [faction]`.
   The logo is the URL the data gives (Raider.io's CDN: a custom logo or its generic faction
-  icon); with none, or one that fails to load, it is `unknown.png`. The faction slot shows
+  icon); with none, or one that fails to load, it is `unknown.webp`. The faction slot shows
   only when the source carries a guild faction (pass `faction`; `null` = unknown). Search
   suggestions send `logo` and `faction` (Soulseeker 839629d, 8de63f6). Soulseeker caches
   suggestions in Redis per prefix, so an answer cached before a field was added lacks it
@@ -878,8 +878,8 @@ below).
     deploy. `iconUrl` is null for a boss without one, and for a new raid's bosses until
     Soulseeker's next pass: show the unknown icon. Farseer keeps no boss-icon list or script
     (`scripts/boss-icons.mjs` and `src/data/bossIcons.json` were removed 2026-12-15).
-  - **Mythic+ and Raids** use the game-mode art, `game-modes/mplus.png` and
-    `game-modes/raid.png` (the user's choice, 2026-11-25; their "Mythic+" / "Raid" lettering
+  - **Mythic+ and Raids** use the game-mode art, `game-modes/mplus.webp` and
+    `game-modes/raid.webp` (the user's choice, 2026-11-25; their "Mythic+" / "Raid" lettering
     removed and the emblem enlarged to fill the 128px square), drawn 1.4× in the menu
     (`iconOptics.css`, the user's pick from a side-by-side), otherwise as they are: icon
     `{ kind: 'art', path }` (`PVE_ART`), an `<img>` at the slot's size, no frame or tint.
@@ -996,7 +996,7 @@ below).
   `RaidHallOfFamePage`): leaders (top 3 of `/pve/raid`, with bosses defeated), then every
   encounter in catalogue order with its first 3 kills (`raidBossesQuery`, `top=3`), TBA
   where a place is empty. Places are the user's badges (`places/place-1…3`, number drawn in); difficulty tabs show
-  `difficulty/<d>.png` (the PNG art, not the faction-welled SVGs);
+  `difficulty/<d>.webp` (the raster art, not the faction-welled SVGs);
   guilds as `GuildLine`, linking to the guild page;
   each boss links to its rankings keeping region and difficulty. Regions without China. No difficulty in
   the URL: Soulseeker picks the hardest with guilds, and the leaders follow it. Not in the
@@ -1399,7 +1399,7 @@ true`.
       `nav/gear` (GearDetailed too), Rank One Titles `nav/hall-of-fame`, Experience
       `nav/leaderboards`, Season History `nav/archives`.
     - **Season Stats:** a group per bracket (`bracketGroups` → `kind`: shuffle, 3v3,
-      2v2, blitz, rbg), each titled with its `icons/pvp/brackets/<kind>.png` and
+      2v2, blitz, rbg), each titled with its `icons/pvp/brackets/<kind>.webp` and
       `bracket.<kind>` name.
   - **Row icons** (the user, 2026-12-01): every row shows two icons, then the rank's
     emblem: the spec's icon on Shuffle and Blitz, the class's on 2v2, 3v3 and RBG. Rank 1
@@ -1707,12 +1707,12 @@ region&dungeon&role`, `PveRepresentationPage.tsx`; the user, 2026-11-28, was Com
     `mythic-plus/characters?role=&region=`. The live season comes from `liveSeason`
     (`mplusBoard.ts`), shared with the full board.
   - **Top 0.1% / 1% badges** (the user, 2026-11-28): the place is written on
-    `icons/pve/ranks/zeropointonepercent.png` (gold) or `onepercent.png` (silver) when
+    `icons/pve/ranks/zeropointonepercent.webp` (gold) or `onepercent.webp` (silver) when
     the score reaches the season's `quantiles.p999` / `p990` `all.minScore`
     (`tierCutoffs`, `scoreTier`, tested), drawn like the PvP Rank 1 badge (46px, number
     on the shield's face, smaller for long places); hover "Top 0.1% in Americas:
     4,092.8+". Judged by the **character's own region** (also on World). The season data
-    has only those two cutoffs, so `fivepercent.png` is unused until a 5% cutoff exists.
+    has only those two cutoffs, so `fivepercent.webp` is unused until a 5% cutoff exists.
   - **Score colours** (`src/lib/pve/mythic-plus/mplusScoreColor.ts`, tested): the season's own
     steps, `scoreColors` on `/pve/mplus-seasons` (Soulseeker 5725779, highest first, already
     scaled to the season; null for a season without them: no colour). `scoreColor(score,
@@ -1759,7 +1759,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
   its specs or roles (`NavGroup.link`). Specs → `…/specs/<class>/all`, Classes & Roles →
   `…/roles/<class>/all`, PvP → `…/leaderboards/<bracket>/<class>/all` (`ALL` in
   `src/lib/site/classParams.ts`; no spec or role has that slug; Soulseeker's `class=` alone). The
-  `nav.allSpecs` / `nav.allRoles` labels are gone; `roles/all.png` is now the tier list's All role tab.
+  `nav.allSpecs` / `nav.allRoles` labels are gone; `roles/all.webp` is now the tier list's All role tab.
 - The current and archived pages share their components (`src/components/pve/mythic-plus/`) and URL checks (`src/lib/site/classParams.ts`; the archives' season: `src/lib/pve/mythic-plus/mplusParams.ts`); the menu builds both Leaderboards from one
   `leaderboardsGroup(locale, name, archive)`, archive ids prefixed `archives-`.
 
@@ -1774,7 +1774,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
 - **Frame:** `WidgetFrame` (panel, accent line on top), `WidgetHeader` / `WidgetTitle`,
   `WidgetFooter`.
 - **Icons in the centre content are the coloured game art** (the user, 2026-11-26): the
-  bracket PNGs (`pvp/brackets/<bracket>.png`, round), not the menu's single-colour SVGs, which
+  bracket art (`pvp/brackets/<bracket>.webp`, round), not the menu's single-colour SVGs, which
   stay for the left menu.
 - **Tier list** (`TierListWidget`, the user's design of 2026-11-27; data in
   `src/api/tierList.ts`): every spec in tiers **S to D** from Soulseeker's `/pvp/tier-list`
@@ -2277,13 +2277,13 @@ crown on the R, no emblem since 2026-11-28) and `rankwarden-emblem.svg` (square 
 favicons are in `public/`, still made from the emblem.
 Navigation icons (`icons/nav/*.svg`) are monochrome `currentColor` SVGs coloured by the
 faction accent, except `bosses.svg` (fixed fel green), which `NavGlyph` inlines. The guild
-icons also carry colours but are drawn as masks on purpose (`inlineIcons.ts`). One-look PNG families read by path
+icons also carry colours but are drawn as masks on purpose (`inlineIcons.ts`). One-look raster families read by path
 with `iconUrl()`: `game-modes/` (pvp, pve, mplus, raid), `places/` (place-1..3 badges) and
 `info/` (item-level, deaths, vantus-rune, gems, embellishments, enchants, tier-set, unknown, in the role icons' round frame) `pvp/brackets/` (named by bracket slug: 2v2, 3v3, rbg, shuffle, blitz; single-colour SVG
 versions in `pvp/brackets/svg/`), `styles/`
 (classic/modern header switch, per faction: `<style>-<faction>`) and `difficulty/`
 (normal, heroic, mythic; SVG versions in `difficulty/svg/`, because `iconUrl` keys by path
-without extension, so a same-named .png and .svg in one folder clash). See the assets
+without extension, so a same-named .webp and .svg in one folder clash). See the assets
 README. `src/assets/README.md` has the rules. The key concept:
 
 - **Every icon family has a `modern` and a `classic` style:**
@@ -2316,7 +2316,7 @@ README. `src/assets/README.md` has the rules. The key concept:
     icons and, if its art's name differs from its English name letters-only, an entry in
     `races.ts`'s seed.
 
-- **Race crests** are icons with a single look, at `icons/races/crests/<faction>/<name>-crest.png`.
+- **Race crests** are icons with a single look, at `icons/races/crests/<faction>/<name>-crest.webp`.
   `raceCrestUrl(race, faction?)` and `<RaceCrest race faction />` give them; `iconUrl(path)`
   in `src/lib/assets/assets.ts` reads icons that have no style.
   - A single-faction race (`Race.faction`) always uses its own folder.
@@ -2371,7 +2371,7 @@ README. `src/assets/README.md` has the rules. The key concept:
     same rules as Soulseeker's `/pvp/leaderboard`, `/pvp/cutoffs` and
     `/pve/mplus-leaderboard` filters. Empty means Soulseeker answers 400 (a priest has
     no tank). Never send `role`/`subRole` together with `spec`.
-  - Icons: `icons/roles/{tank,healer,dps,dps-melee,dps-ranged}.png`. `dps` is for a dps
+  - Icons: `icons/roles/{tank,healer,dps,dps-melee,dps-ranged}.webp`. `dps` is for a dps
     role whose sub-role is unknown.
 - **Hero talents:** `src/lib/wow/heroTalents.ts` holds Soulseeker's trees (41 on
   2026-12-16, after cleaning). It accepts a name (PvP
@@ -2399,7 +2399,11 @@ README. `src/assets/README.md` has the rules. The key concept:
   yet). `classColorVar()` gives `var(--color-class-*)`, so class colours always come from the
   tokens (a new class's from `classColors.ts`).
   - The icon file name is the slug.
-  - Every icon is now `.png`; the asset glob still accepts jpg/jpeg/svg/webp.
+  - Every raster icon is `.webp`, lossy quality 90 with full-quality alpha, at the source's own
+    dimensions (the user, 2026-12-18: 7.5 MB of PNG → 2.2 MB). Convert new PNG art the same way
+    (Pillow: `save(..., 'WEBP', quality=90, method=6, alpha_quality=100)`), and keep the base name.
+    Two files with the same base name in one folder clash, so delete the PNG after converting it. The asset glob still accepts png/jpg/jpeg/svg.
+    `public/apple-touch-icon.png` stays PNG (iOS).
 
 - **Icon sizes are shared across families.** Every game icon renders through
   `<GameIcon>` (`src/components/icons/GameIcon/GameIcon.tsx`) at one of three sizes from
@@ -3088,6 +3092,7 @@ Newest first.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-18 | Performance pass: in-order render for everyone, two startup chunks, lazy overlay views and images, per-language script fonts, packed score colours                 | Slow 4G + 4× CPU, real Edge: PvP home FCP 3.08→2.52 s, LCP 5.10→2.52 s; character LCP 6.26→3.13 s; CLS 0.30→0 (home, tier list). Lighthouse mobile scores 48–65 → 60–78.                                       |
 | 2026-12-18 | Canonical addresses without search params; hreflang by language only (`zh-CN` for Chinese), English as `x-default`; personal and short-lived pages `noindex`       | Filters and pages are views of one page, so one URL per page collects the ranking. The text serves every country, so no region codes. Personal pages have nothing for search and would compete with real ones. |
+| 2026-12-18 | Raster icons as lossy WebP (q90, alpha 100) instead of PNG                                                                                                         | Performance: Lighthouse flagged ~700 KB a page; icons 7.5 → 2.2 MB, no visible change at 4× zoom (the user chose lossy over lossless's 5.4 MB).                                                                |
 | 2026-12-18 | Node image (Nitro server) instead of nginx; settings as env vars and the renderer's Secret instead of the `config.js` ConfigMap; egress to DNS and Soulseeker only | SSR needs a server. Pages compressed in-process (flushed per chunk) so streaming survives; the Secret is copied from Soulseeker's inside the cluster so it is never handled by hand.                           |
 | 2026-12-18 | Server rendering with TanStack Start (Nitro server), the renderer's own Soulseeker client, render-affecting preferences to a cookie                                | SEO: crawlers and link previews get real HTML. The user chose a confidential client (with its own rate limit) over a shared anonymous token, and a cookie over a flash of defaults.                            |
 | 2026-12-17 | Monetisation: Google AdSense side rails on the home page, Google Analytics 4                                                                                       | The user's choice: one Google stack (AdSense ↔ GA4 linking). Both set cookies, so a TCF v2.2 certified CMP gates them (Consent Mode v2) and the privacy policy must change. Built: §7.                         |

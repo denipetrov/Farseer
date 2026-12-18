@@ -39,7 +39,7 @@ describe('resolveHonorBadge', () => {
 describe('honor badge icons', () => {
   it('every badge has its icon', () => {
     for (const b of HONOR_BADGES) {
-      expect(honorBadgeUrl(b.minLevel)).toMatch(new RegExp(`pvptier-${b.tier}\\.png`));
+      expect(honorBadgeUrl(b.minLevel)).toMatch(new RegExp(`pvptier-${b.tier}\\.webp`));
     }
   });
 

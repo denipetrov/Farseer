@@ -52,6 +52,13 @@ export default defineConfig(({ command, mode }) => {
       alias: { '@': '/src' },
     },
     server: { port: 5173 },
+    // Icons are always files, never data URLs: the icon map is imported eagerly, so every
+    // inlined icon (the small WebPs under 4 KB) would land in the startup chunk. Top level so
+    // the server and client environments agree (else the render and hydration differ).
+    build: {
+      assetsInlineLimit: (file: string) =>
+        file.includes('/src/assets/icons/') ? false : undefined,
+    },
     environments: {
       client: {
         build: {

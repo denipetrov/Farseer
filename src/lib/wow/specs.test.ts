@@ -72,8 +72,8 @@ describe('spec icons', () => {
   });
 
   it('resolves to the class folder', () => {
-    expect(specIconUrl(250)).toMatch(/specs\/death-knight\/blood\.png/);
-    expect(specIconUrl('beastmastery', 'hunter')).toMatch(/specs\/hunter\/beastmastery\.png/);
-    expect(specIconUrl('Holy', 'Paladin')).toMatch(/specs\/paladin\/holy\.png/);
+    expect(specIconUrl(250)).toMatch(/specs\/death-knight\/blood\.webp/);
+    expect(specIconUrl('beastmastery', 'hunter')).toMatch(/specs\/hunter\/beastmastery\.webp/);
+    expect(specIconUrl('Holy', 'Paladin')).toMatch(/specs\/paladin\/holy\.webp/);
   });
 });

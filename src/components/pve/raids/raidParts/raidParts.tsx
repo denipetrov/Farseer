@@ -74,7 +74,7 @@ export function RaidTabs({
   );
 }
 
-/** A difficulty's art (`icons/difficulty/<d>.png`), as given */
+/** A difficulty's art (`icons/difficulty/<d>.webp`), as given */
 export function DifficultyIcon({ difficulty }: { difficulty: RaidDifficulty }) {
   const src = iconUrl(`difficulty/${difficulty}`);
   return src ? (

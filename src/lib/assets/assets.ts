@@ -3,12 +3,12 @@
  * and the user picks one (preference `assetStyle`).
  *
  *   src/assets/icons/<family>/<style>/<name>.<ext>  (png, jpg, svg, webp)
- *   e.g. src/assets/icons/races/modern/nightelf-female.png
+ *   e.g. src/assets/icons/races/modern/nightelf-female.webp
  *
  * A file missing from the chosen style falls back to the other style, so a
  * family can be completed one style at a time.
  *
- * Icons with a single look (race crests: icons/races/crests/<faction>/<name>.png)
+ * Icons with a single look (race crests: icons/races/crests/<faction>/<name>.webp)
  * are read by path with `iconUrl`.
  */
 

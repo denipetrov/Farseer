@@ -1,5 +1,5 @@
 /**
- * Rated PvP rank icons (icons/pvp/ranked/rankedpvp_0N.png), from two sources:
+ * Rated PvP rank icons (icons/pvp/ranked/rankedpvp_0N.webp), from two sources:
  *
  * 1. A past season's title, from the PvP character's `pvpHistory` (Soulseeker's
  *    PvpHistoryEntry): `tier` names the title the season was finished with.
@@ -28,7 +28,7 @@ export interface PvpRank {
   id: PvpRankId;
   /** English label */
   name: string;
-  /** Icon file: rankedpvp_0<icon>.png */
+  /** Icon file: rankedpvp_0<icon>.webp */
   icon: number;
   /** Lowest current rating in this band; null for ranks a rating alone can't give */
   minRating: number | null;

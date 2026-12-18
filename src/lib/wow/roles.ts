@@ -12,7 +12,7 @@
  *
  * Each spec's role comes from the spec table (Soulseeker's over spirit-link's; `specs.ts`).
  *
- * Icons have one look: icons/roles/<file>.png
+ * Icons have one look: icons/roles/<file>.webp
  *   tank, healer, dps (no sub-role known), dps-melee, dps-ranged
  */
 import { iconUrl } from '@/lib/assets/assets';

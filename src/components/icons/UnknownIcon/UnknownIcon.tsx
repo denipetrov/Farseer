@@ -5,7 +5,7 @@ import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 const UNKNOWN = iconUrl('info/unknown');
 
 /**
- * `info/unknown.png` (the red question mark in the round DPS frame): stands in for an icon
+ * `info/unknown.webp` (the red question mark in the round DPS frame): stands in for an icon
  * the data doesn't give, or whose value has no file, so a row keeps its shape.
  */
 export function UnknownIcon({ label, size }: { label: string; size?: IconSize }) {

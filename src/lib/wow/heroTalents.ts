@@ -14,7 +14,7 @@
  * Blizzard's, read before the first page renders; `gameData.ts`): a tree Blizzard adds or
  * moves needs no deploy (its icon does). Until they arrive no tree is known.
  *
- * Icons have one look: icons/hero-talents/<class-folder>/<tree-file>.png, where
+ * Icons have one look: icons/hero-talents/<class-folder>/<tree-file>.webp, where
  * the file is the name in kebab case without apostrophes ("san-layn" → "sanlayn").
  */
 import { iconUrl } from '@/lib/assets/assets';
