@@ -72,7 +72,12 @@ export async function mplusRoleHead(ctx: HeadContext, archive = false) {
   const cls = className(names, param(ctx, 'class'));
   const role = ROLE_LABEL[param(ctx, 'role')];
   if (!role) {
-    return pageHead(ctx, archive ? 'mplusArchiveClass' : 'mplusClass', { params: { class: cls } });
+    // `roles/<class>/all` is the class's whole board, as `specs/<class>/all`: that one is canonical
+    const base = archive ? 'pve/mythic-plus/archives' : 'pve/mythic-plus';
+    return pageHead(ctx, archive ? 'mplusArchiveClass' : 'mplusClass', {
+      params: { class: cls },
+      canonicalPath: `${base}/specs/${encodeURIComponent(param(ctx, 'class'))}/all`,
+    });
   }
   return pageHead(ctx, archive ? 'mplusArchiveRole' : 'mplusRole', {
     params: { class: cls, role: headT(ctx)(role) },

@@ -485,6 +485,18 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
       `regionCode`). Game names (classes, specs, dungeons, raids, bosses) through
       `headNames`, in the page's language.
     - No `og:image` yet: it needs a share image (the user's asset).
+    - A class's `roles/<class>/all` is canonical to `specs/<class>/all` (same board).
+  - **`robots.txt` and sitemaps** (2026-12-18) are answered by `src/server.tsx` through
+    `server/sitemap.ts` (text from `lib/site/sitemap.ts`): `/sitemap.xml` indexes
+    `/sitemaps/<game>/<lang>/pages.xml` (every indexable non-profile page: homes, boards,
+    stats, every class/spec ladder and board, every raid and boss, legal) and
+    `…/profiles.xml` (the top 100 of each PvP ladder and of Mythic+, the current raid's
+    guilds). Each URL carries its 8 language alternates plus `x-default`. Paths are built
+    once per 6 h in memory; a failing source is left out. **Adding an indexable page:**
+    add it to `STATIC_PAGES` (or its generator) in `lib/site/sitemap.ts`; a `noindex` or
+    duplicate page must stay out. `robots.txt` disallows only `/auth/` (noindex pages must
+    stay crawlable so the tag is seen). Verified 2026-12-18: all 698 pages and a sample of
+    profiles answer 200 with a canonical equal to their sitemap address.
   - **`meta: { ssr: false }`** on a query options object keeps it browser-only: personal
     data (session, account, favorites, the viewer's LFG listings and groups), browser-only
     sources (Wowhead, Raidbots, Twitch) and the 3D gear renders. Mark any new query of that

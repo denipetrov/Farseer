@@ -35,7 +35,7 @@ import { resolveSpec } from '@/lib/wow/specs';
 export const SITE_NAME = 'Rankwarden';
 
 /** Each language's `hreflang`: the language alone (the text serves every country), Chinese by script */
-const HREFLANG: Readonly<Record<LocaleSlug, string>> = {
+export const HREFLANG: Readonly<Record<LocaleSlug, string>> = {
   en: 'en',
   es: 'es',
   pt: 'pt',
