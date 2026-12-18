@@ -16,6 +16,9 @@
  *   for the account (logged out on the server).
  * - A failure on the server is not retried there: the page renders its error state, and the
  *   browser tries again on mount (React Query's `retryOnMount`).
+ * - The answers come from the server's shared cache (`sharedQueryCache.ts`): fetched once
+ *   per `staleTime` for every visitor, and given to the request with the time they were
+ *   fetched, so the browser refetches them when they are stale.
  *
  * Always import `useQuery` / `useQueries` from here (ESLint enforces it).
  */
@@ -24,11 +27,13 @@ import {
   useQueries as useReactQueries,
   useQuery as useReactQuery,
   useQueryClient,
+  type FetchQueryOptions,
   type QueryClient,
   type QueryKey,
   type UseQueryOptions,
 } from '@tanstack/react-query';
 import { use } from 'react';
+import { sharedQueryCache } from './sharedQueryCache';
 
 /** The longest the server waits for one query before rendering it as loading */
 export const SERVER_WAIT_MS = 4000;
@@ -49,6 +54,52 @@ const waits = new WeakMap<QueryClient, Map<string, Promise<void>>>();
 type AnyQueryOptions = UseQueryOptions<any, any, any, QueryKey>;
 
 /**
+ * A query fetched on the server into the request's cache, through the shared cache: the
+ * request's own query takes the shared answer (or its failure, for the error state), then
+ * the shared answer's age.
+ */
+function fetchShared<T>(
+  queryClient: QueryClient,
+  defaulted: ReturnType<QueryClient['defaultQueryOptions']>,
+): Promise<T> {
+  let updatedAt: number | undefined;
+  return queryClient
+    .fetchQuery({
+      ...defaulted,
+      retry: false,
+      queryFn: async () => {
+        const answer = await sharedQueryCache().fetch<T>(defaulted);
+        updatedAt = answer.updatedAt;
+        return answer.data;
+      },
+    })
+    .then((data) => {
+      if (updatedAt !== undefined)
+        queryClient.setQueryData(defaulted.queryKey, data, { updatedAt });
+      return data as T;
+    });
+}
+
+/**
+ * For route loaders, in place of `queryClient.fetchQuery` / `ensureQueryData`: in the
+ * browser exactly those; on the server through the shared cache, as `useQuery` is. With
+ * `ensure`, an answer already in the cache is used even when stale.
+ */
+export function loadQuery<TData, TKey extends QueryKey>(
+  queryClient: QueryClient,
+  options: FetchQueryOptions<TData, Error, TData, TKey>,
+  { ensure = false }: { ensure?: boolean } = {},
+): Promise<TData> {
+  if (!import.meta.env.SSR) {
+    return ensure ? queryClient.ensureQueryData(options) : queryClient.fetchQuery(options);
+  }
+  const defaulted = queryClient.defaultQueryOptions(options as AnyQueryOptions);
+  const state = queryClient.getQueryState<TData>(defaulted.queryKey);
+  if (state?.status === 'success') return Promise.resolve(state.data as TData);
+  return fetchShared<TData>(queryClient, defaulted);
+}
+
+/**
  * The server's wait for one query: started on the first render that asks, then the same
  * promise on every render after it (`use` needs it so, and returns at once once it has
  * settled, whether answered or late). Null when the server does not wait for it.
@@ -67,13 +118,14 @@ function serverWait(queryClient: QueryClient, options: AnyQueryOptions): Promise
   const status = queryClient.getQueryState(defaulted.queryKey)?.status;
   if (status === 'success' || status === 'error') return null;
 
-  const fetched = queryClient
-    .fetchQuery({ ...defaulted, retry: false })
-    .then(() => undefined)
-    .catch(() => undefined);
+  const fetched = fetchShared(queryClient, defaulted).then(
+    () => undefined,
+    () => undefined,
+  );
   let timer: ReturnType<typeof setTimeout> | undefined;
-  // Late: rendered as loading, and the fetch is dropped, so no answer arriving later reaches
-  // the browser's cache before it hydrates that loading state (the browser fetches it itself)
+  // Late: rendered as loading, and the request's query is dropped, so no answer arriving
+  // later reaches the browser's cache before it hydrates that loading state (the browser
+  // fetches it itself). The shared fetch goes on, for the next request.
   const late = new Promise<void>((done) => {
     timer = setTimeout(() => {
       void queryClient.cancelQueries({ queryKey: defaulted.queryKey, exact: true });

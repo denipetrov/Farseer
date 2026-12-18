@@ -1,3 +1,4 @@
+import { loadQuery } from '@/api/useQuery';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { currentSeasonQuery, leaderboardQuery } from '@/api/pvp';
 import { Muted, Page, Panel } from '@/components/pages/Page/Page';
@@ -23,10 +24,12 @@ export const Route = createFileRoute('/$game/$locale/pvp/character/')({
     }
   },
   loader: async ({ context, params }) => {
-    const { seasonId } = await context.queryClient.fetchQuery(
+    const { seasonId } = await loadQuery(
+      context.queryClient,
       currentSeasonQuery('world', 'shuffle'),
     );
-    const board = await context.queryClient.fetchQuery(
+    const board = await loadQuery(
+      context.queryClient,
       leaderboardQuery({ region: 'world', seasonId, bracket: 'shuffle', pageSize: 10 }),
     );
     // A character Blizzard gives no name or realm can't be opened: take the first that has both

@@ -1,3 +1,4 @@
+import { loadQuery } from '@/api/useQuery';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { mplusLeaderboardQuery } from '@/api/pve';
 import { Muted, Page, Panel } from '@/components/pages/Page/Page';
@@ -22,7 +23,7 @@ export const Route = createFileRoute('/$game/$locale/pve/character/')({
     }
   },
   loader: async ({ context, params }) => {
-    const board = await context.queryClient.fetchQuery(mplusLeaderboardQuery({ pageSize: 1 }));
+    const board = await loadQuery(context.queryClient, mplusLeaderboardQuery({ pageSize: 1 }));
     const top = board.entries[0];
     if (!top) throw new Error('The Mythic+ board is empty');
     throw redirect({

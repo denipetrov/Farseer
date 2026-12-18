@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
+import { loadQuery } from '@/api/useQuery';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { raidsQuery } from '@/api/pve';
 import { RaidBossPage } from '@/components/pve/raids/RaidBossPage/RaidBossPage';
@@ -21,7 +22,7 @@ export const Route = createFileRoute('/$game/$locale/pve/raids/$raid/bosses/$bos
 
 /** The raid in the catalogue (fetched once, shared with the menu), or a 404 */
 async function catalogueRaid(queryClient: QueryClient, slug: string) {
-  const { raids } = await queryClient.ensureQueryData(raidsQuery());
+  const { raids } = await loadQuery(queryClient, raidsQuery(), { ensure: true });
   const raid = raids.find((r) => r.slug === slug);
   if (!raid) throw notFound();
   return raid;

@@ -445,6 +445,25 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
   pages need no route loaders; the SSR query integration streams the cache with the page,
   so the browser does not fetch it again. Disabled queries (`enabled: false`, `skipToken`)
   are not waited for.
+  - **The server's answers are shared between requests** (`src/api/sharedQueryCache.ts`,
+    2026-12-18): one cache per server process keeps each answer for its query's own
+    `staleTime` (at most an hour), so Soulseeker sees a page's queries once per
+    `staleTime`, not once per visitor (the renderer's limit is 3000 a minute). Concurrent
+    requests share one fetch; a request that stops waiting leaves the fetch running for the
+    next; failures are not kept; about 40 MB of JSON at most, least recently used dropped
+    first. Each request still renders with its own QueryClient, which gets the answer with
+    the time it was fetched (`setQueryData(..., { updatedAt })`), so the browser refetches
+    it when stale. **This is safe only because a query's key holds everything its answer
+    depends on** (language, region, name...) and nothing personal is fetched on the
+    server: keep both true. The game data (`lib/wow/gameData.ts`) has its own shared cache.
+  - **Route loaders use `loadQuery(queryClient, options, { ensure })`** from
+    `@/api/useQuery`, not `queryClient.fetchQuery` / `ensureQueryData` (those bypass the
+    shared cache on the server and hit Soulseeker on every request).
+  - **No HTML cache (decided 2026-12-18).** Measured on a production build: a warm page
+    renders in 40–120 ms (a bot's full render), a redirect in 4 ms. Bots rarely ask for the
+    same URL twice within a minute, and people's pages vary with the preferences cookie,
+    so a page cache would rarely hit. Revisit if render CPU becomes the limit; static
+    files are the better target then (a CDN in front of `/assets/*`, already immutable).
   - **`meta: { ssr: false }`** on a query options object keeps it browser-only: personal
     data (session, account, favorites, the viewer's LFG listings and groups), browser-only
     sources (Wowhead, Raidbots, Twitch) and the 3D gear renders. Mark any new query of that

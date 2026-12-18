@@ -1,3 +1,4 @@
+import { loadQuery } from '@/api/useQuery';
 import { createFileRoute, Outlet } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { expansionsQuery } from '@/api/gameData';
@@ -27,11 +28,13 @@ export const Route = createFileRoute('/$game/$locale')({
     return { locale: localeBySlug(slug) };
   },
   loader: async ({ context }) => {
-    void context.queryClient.prefetchQuery(gameNamesQuery(context.locale.code));
+    void loadQuery(context.queryClient, gameNamesQuery(context.locale.code)).catch(() => null);
     await Promise.all([
       loadMessages(context.locale.slug),
       // Names the menus' and filters' expansions: without them, their logos alone
-      context.queryClient.ensureQueryData(expansionsQuery(context.locale.code)).catch(() => null),
+      loadQuery(context.queryClient, expansionsQuery(context.locale.code), {
+        ensure: true,
+      }).catch(() => null),
     ]);
   },
   component: LocaleLayout,

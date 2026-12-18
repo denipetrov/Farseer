@@ -1,3 +1,4 @@
+import { loadQuery } from '@/api/useQuery';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { raidBoardQuery } from '@/api/pve';
 import { Muted, Page, Panel } from '@/components/pages/Page/Page';
@@ -22,7 +23,7 @@ export const Route = createFileRoute('/$game/$locale/pve/guild/')({
     }
   },
   loader: async ({ context, params }) => {
-    const board = await context.queryClient.fetchQuery(raidBoardQuery({ raidSlug: 'current' }));
+    const board = await loadQuery(context.queryClient, raidBoardQuery({ raidSlug: 'current' }));
     // A guild Soulseeker has not stored has only its id: take the first one with an address
     const top = board.guilds.map((g) => g.guild).find((g) => g.name && g.realmSlug && g.region);
     if (!top?.name || !top.realmSlug || !top.region) throw new Error('The raid board is empty');
