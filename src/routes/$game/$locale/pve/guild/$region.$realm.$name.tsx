@@ -1,4 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { pveGuildQuery } from '@/api/pveGuild';
+import { lookupMissing } from '@/lib/site/missingPage';
 import { useEffect } from 'react';
 import { Page } from '@/components/pages/Page/Page';
 import { GuildView } from '@/components/pve/guild/GuildView/GuildView';
@@ -11,7 +13,12 @@ import { pveGuildHead } from '@/lib/site/routeHeads';
  * `lastPveGuild`).
  */
 export const Route = createFileRoute('/$game/$locale/pve/guild/$region/$realm/$name')({
-  head: (ctx) => pveGuildHead(ctx),
+  loader: ({ context, params }) =>
+    lookupMissing(
+      context.queryClient,
+      pveGuildQuery({ region: params.region, realm: params.realm, name: params.name }),
+    ),
+  head: (ctx) => pveGuildHead(ctx, ctx.loaderData?.missing),
   component: GuildPage,
 });
 

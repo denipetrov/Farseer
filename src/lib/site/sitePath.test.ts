@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalPath } from './sitePath';
+import { canonicalFix, canonicalPath } from './sitePath';
 
 const at = (path: string) => canonicalPath(path, 'de');
 
@@ -35,5 +35,30 @@ describe('canonical addresses: /<game>/<language>/…', () => {
     expect(at('/retail/kr/pvp')).toBe('/retail/ko/pvp');
     expect(at('/retail')).toBe('/retail/de');
     expect(at('/retail/pvp')).toBe('/retail/de/pvp');
+  });
+});
+
+describe('canonicalFix', () => {
+  it('moves another spelling of a language for good', () => {
+    expect(canonicalFix('/retail/kr/pvp', 'en')).toEqual({
+      path: '/retail/ko/pvp',
+      permanent: true,
+    });
+    expect(canonicalFix('/retail/de_DE/pve', 'en')).toEqual({
+      path: '/retail/de/pve',
+      permanent: true,
+    });
+  });
+
+  it('keeps a move that depends on defaults or the visitor temporary', () => {
+    expect(canonicalFix('/pvp', 'de')?.permanent).toBe(false);
+    expect(canonicalFix('/en/pvp', 'de')?.permanent).toBe(false);
+    expect(canonicalFix('/retail', 'de')?.permanent).toBe(false);
+    expect(canonicalFix('/forever/en/pvp', 'de')?.permanent).toBe(false);
+    expect(canonicalFix('/forever/kr/pvp', 'de')?.permanent).toBe(false);
+  });
+
+  it('leaves a canonical address alone', () => {
+    expect(canonicalFix('/retail/en/pvp', 'de')).toBeNull();
   });
 });

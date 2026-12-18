@@ -7,6 +7,7 @@ export const Route = createFileRoute('/$game/$locale/pve/stats/')({
       to: '/$game/$locale/pve/stats/mythic-plus/representation',
       params,
       replace: true,
+      statusCode: 308,
     });
   },
 });

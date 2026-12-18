@@ -1,4 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { pveCharacterQuery } from '@/api/pve';
+import { lookupMissing } from '@/lib/site/missingPage';
 import { useEffect } from 'react';
 import { Page } from '@/components/pages/Page/Page';
 import { PveCharacterView } from '@/components/pve/character/PveCharacterView/PveCharacterView';
@@ -11,7 +13,9 @@ import { pveCharacterHead } from '@/lib/site/routeHeads';
  * makes it the menu Character link's target (preference `lastPveCharacter`).
  */
 export const Route = createFileRoute('/$game/$locale/pve/character/$region/$realm/$name')({
-  head: (ctx) => pveCharacterHead(ctx),
+  loader: ({ context, params }) =>
+    lookupMissing(context.queryClient, pveCharacterQuery(params.region, params.realm, params.name)),
+  head: (ctx) => pveCharacterHead(ctx, ctx.loaderData?.missing),
   component: CharacterPage,
 });
 

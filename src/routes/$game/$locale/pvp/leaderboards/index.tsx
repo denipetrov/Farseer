@@ -8,6 +8,7 @@ export const Route = createFileRoute('/$game/$locale/pvp/leaderboards/')({
       to: '/$game/$locale/pvp/leaderboards/$bracket',
       params: { ...params, bracket: PVP_BRACKETS[0] },
       replace: true,
+      statusCode: 308,
     });
   },
 });

@@ -110,10 +110,13 @@ export async function mplusRoleHead(ctx: HeadContext, archive = false) {
 }
 
 /** A PvP character: its name and realm as Blizzard spells them */
-export async function pvpCharacterHead(ctx: HeadContext) {
+export async function pvpCharacterHead(ctx: HeadContext, missing = false) {
   const [region, realm, name] = [param(ctx, 'region'), param(ctx, 'realm'), param(ctx, 'name')];
-  const data = await headQuery(ctx, pvpCharacterQuery(region, realm, name, headLocale(ctx).code));
+  const data = missing
+    ? undefined
+    : await headQuery(ctx, pvpCharacterQuery(region, realm, name, headLocale(ctx).code));
   return pageHead(ctx, 'pvpCharacter', {
+    noindex: missing,
     type: 'profile',
     params: {
       name: data?.character.name ?? name,
@@ -124,10 +127,11 @@ export async function pvpCharacterHead(ctx: HeadContext) {
 }
 
 /** A PvE character: its name and realm as Raider.io spells them */
-export async function pveCharacterHead(ctx: HeadContext) {
+export async function pveCharacterHead(ctx: HeadContext, missing = false) {
   const [region, realm, name] = [param(ctx, 'region'), param(ctx, 'realm'), param(ctx, 'name')];
-  const data = await headQuery(ctx, pveCharacterQuery(region, realm, name));
+  const data = missing ? undefined : await headQuery(ctx, pveCharacterQuery(region, realm, name));
   return pageHead(ctx, 'pveCharacter', {
+    noindex: missing,
     type: 'profile',
     params: {
       name: data?.character.name ?? name,
@@ -138,10 +142,11 @@ export async function pveCharacterHead(ctx: HeadContext) {
 }
 
 /** A guild: its name and realm as Raider.io spells them */
-export async function pveGuildHead(ctx: HeadContext) {
+export async function pveGuildHead(ctx: HeadContext, missing = false) {
   const [region, realm, name] = [param(ctx, 'region'), param(ctx, 'realm'), param(ctx, 'name')];
-  const data = await headQuery(ctx, pveGuildQuery({ region, realm, name }));
+  const data = missing ? undefined : await headQuery(ctx, pveGuildQuery({ region, realm, name }));
   return pageHead(ctx, 'pveGuild', {
+    noindex: missing,
     params: {
       guild: data?.guild.name ?? name,
       realm: data?.guild.realm ?? titleFromSlug(realm),
@@ -151,12 +156,13 @@ export async function pveGuildHead(ctx: HeadContext) {
 }
 
 /** A Mythic+ run: its dungeon (in the page's language) and keystone level */
-export async function mplusRunHead(ctx: HeadContext, season: string | undefined) {
+export async function mplusRunHead(ctx: HeadContext, season: string | undefined, missing = false) {
   const [names, run] = await Promise.all([
     headNames(ctx),
-    headQuery(ctx, mplusRunQuery(Number(param(ctx, 'runId')), season)),
+    missing ? undefined : headQuery(ctx, mplusRunQuery(Number(param(ctx, 'runId')), season)),
   ]);
   const crumbs = [{ name: headT(ctx)('meta.mplusRuns.title'), path: 'pve/mythic-plus/runs' }];
+  if (missing) return pageHead(ctx, 'mplusRunUnknown', { noindex: true });
   if (!run) return pageHead(ctx, 'mplusRunUnknown', { crumbs });
   return pageHead(ctx, 'mplusRun', {
     crumbs,

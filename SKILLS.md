@@ -496,6 +496,19 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
       (decided 2026-12-18): Google's profile markup is for real people and organizations;
       game characters would be misleading markup. No `SearchAction` (Google retired the
       sitelinks search box in 2024).
+  - **Redirect status (2026-12-18): 308 for a permanent move, 307 for one that depends on
+    defaults or the visitor.** 308: a language's other spelling (`canonicalFix` in
+    `sitePath.ts`), a trailing slash (`server.tsx`, before the router, whose own is 307),
+    the old `/character/…` and `/guild/…`, and section indexes that always open one page
+    (`/leaderboards`, `/stats`, `/mythic-plus`, `/archives`). 307: `/`, a missing game or
+    language, `/<game>/<lang>` (the remembered mode), Forever while closed, the Character
+    and Guild menu links. A new redirect route picks one on purpose (`statusCode`).
+  - **No soft 404s.** A page about a thing the API may not have (character, guild, run)
+    has a loader calling `lookupMissing` (`lib/site/missingPage.ts`): on the server, a 404
+    from the API makes the response 404 and the head `noindex` (`loaderData.missing`, so
+    the browser's head matches); the page still shows its own not-found view. A new page of
+    that kind needs the same. Raids, bosses and brackets that don't exist throw
+    `notFound()` already.
   - **`robots.txt` and sitemaps** (2026-12-18) are answered by `src/server.tsx` through
     `server/sitemap.ts` (text from `lib/site/sitemap.ts`): `/sitemap.xml` indexes
     `/sitemaps/<game>/<lang>/pages.xml` (every indexable non-profile page: homes, boards,
@@ -2408,6 +2421,17 @@ README. `src/assets/README.md` has the rules. The key concept:
 `public/` holds only files that need a fixed URL (`ads.txt`, the icons).
 
 ---
+
+### Search Console (2026-12-18)
+
+- **Not set up yet** as of 2026-12-18: the user adds it after deploying `feature/ssr`, as a
+  **Domain property** (`rankwarden.gg`, a DNS TXT record: covers https, http and any
+  subdomain; no verification tag in the code). Then submit `https://rankwarden.gg/sitemap.xml`.
+- What to watch there, and what in the code answers it: Pages → "Not indexed" reasons
+  (soft 404, redirect, duplicate without canonical: see the redirect and `lookupMissing`
+  rules in §5), Sitemaps (16 files, pages and profiles per language), Enhancements →
+  Breadcrumbs (JSON-LD), Core Web Vitals (field data; lab numbers in the decision log).
+- Bing Webmaster Tools can import the property from Search Console.
 
 ## 7. Configuration and preferences
 

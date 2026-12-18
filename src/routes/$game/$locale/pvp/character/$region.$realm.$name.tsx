@@ -1,4 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { pvpCharacterQuery } from '@/api/pvp';
+import { lookupMissing } from '@/lib/site/missingPage';
 import { useEffect } from 'react';
 import { Page } from '@/components/pages/Page/Page';
 import { PvpCharacterView } from '@/components/pvp/character/PvpCharacterView/PvpCharacterView';
@@ -11,7 +13,12 @@ import { pvpCharacterHead } from '@/lib/site/routeHeads';
  * makes it the menu Character link's target (preference `lastPvpCharacter`).
  */
 export const Route = createFileRoute('/$game/$locale/pvp/character/$region/$realm/$name')({
-  head: (ctx) => pvpCharacterHead(ctx),
+  loader: ({ context, params }) =>
+    lookupMissing(
+      context.queryClient,
+      pvpCharacterQuery(params.region, params.realm, params.name, context.locale.code),
+    ),
+  head: (ctx) => pvpCharacterHead(ctx, ctx.loaderData?.missing),
   component: CharacterPage,
 });
 

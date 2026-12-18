@@ -4,6 +4,7 @@
  *
  * - `/healthz`: "ok" for Kubernetes' probes, answered before anything else.
  * - `/robots.txt` and the sitemaps (`server/sitemap.ts`).
+ * - An address with a trailing slash: 308 to the one without.
  * - Pages are compressed here (`server/compress.ts`); static files are served pre-compressed
  *   by Nitro, and security headers come from Nitro's route rules (`vite.config.ts`).
  *
@@ -50,6 +51,15 @@ export default createServerEntry({
     if (pathname === '/healthz') {
       return new Response('ok\n', {
         headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' },
+      });
+    }
+    // A trailing slash: the same page without it, for good (the router's own redirect is a
+    // temporary 307, and search engines would keep both addresses)
+    if (pathname.length > 1 && pathname.endsWith('/')) {
+      const { search } = new URL(request.url);
+      return new Response(null, {
+        status: 308,
+        headers: { location: `${pathname.replace(/\/+$/, '') || '/'}${search}` },
       });
     }
     const sitemap = await sitemapResponse(pathname);

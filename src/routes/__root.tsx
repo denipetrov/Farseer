@@ -18,7 +18,7 @@ import { Page, PageTitle, Muted } from '@/components/pages/Page/Page';
 import { DEFAULT_LOCALE, localeBySlug, resolveLocaleSlug } from '@/i18n/locales';
 import { preferredLocale } from '@/i18n/preferredLocale';
 import { useI18n } from '@/i18n/useI18n';
-import { canonicalPath } from '@/lib/site/sitePath';
+import { canonicalFix } from '@/lib/site/sitePath';
 import { drawVisitSeed } from '@/lib/site/visitSeed';
 import { SERVER_TIME_ZONE } from '@/lib/ui/clock';
 import { PreferencesProvider } from '@/preferences/PreferencesProvider';
@@ -60,12 +60,19 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   /**
    * Every page lives under its game and language: `/retail/en/pvp/…`. Any other address (an
    * old `/en/pvp/…` link, `/pvp`, `/forever/…` while Forever is off, `/retail/de_DE/…`) is
-   * redirected to its canonical form (`canonicalPath`). Here, not in a child route: a path
+   * redirected to its canonical form (`canonicalFix`). Here, not in a child route: a path
    * that matches no route would never reach a child's checks. `/` is the index route's own.
    */
   beforeLoad: async ({ location }) => {
-    const path = canonicalPath(location.pathname, preferredLocale(await visitor()));
-    if (path) throw redirect({ href: `${path}${location.searchStr}`, replace: true });
+    const fix = canonicalFix(location.pathname, preferredLocale(await visitor()));
+    if (fix) {
+      throw redirect({
+        href: `${fix.path}${location.searchStr}`,
+        replace: true,
+        // A language's other spelling moved for good; the rest depends on defaults (307)
+        statusCode: fix.permanent ? 308 : 307,
+      });
+    }
   },
   /**
    * The visit's seed (`visitSeed.ts`), the server's clock (`clock.ts`) and the preferences it

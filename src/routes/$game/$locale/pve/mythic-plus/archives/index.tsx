@@ -7,6 +7,7 @@ export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/')
       to: '/$game/$locale/pve/mythic-plus/archives/characters',
       params,
       replace: true,
+      statusCode: 308,
     });
   },
 });
