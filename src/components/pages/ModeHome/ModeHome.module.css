@@ -23,24 +23,6 @@ main.page {
   text-align: center;
 }
 
-/* The art: centred on the figure's face and shoulders, faded out (mask), behind the text */
-.art {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 26%;
-  opacity: 0.55;
-  pointer-events: none;
-  user-select: none;
-  mask-image:
-    linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  mask-composite: intersect;
-}
-
 .title {
   margin: 0;
   line-height: 0;

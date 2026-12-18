@@ -2101,6 +2101,23 @@ region)`. A finished season with no brackets is left out of the dropdown (22–2
   into the page, both sides), `object-position: center 26%` on the figure. This is a
   requested background, not icon/emblem art, so the no-filter rule for game art doesn't
   apply. The page's top padding goes, so the art meets the header.
+  - **The art is drawn by `HeroScene`** (`src/components/pages/HeroScene/`), with motion
+    (the user, 2026-12-18) run by `src/lib/ui/heroMotion.ts`: **falling snow** (a canvas
+    inside the dimmed, masked layer; three depths) and **the warden's eyes following the
+    cursor**. The eyes are a patch of the visor with the art's glints painted out
+    (`home-hero-eyes.webp`, 66×24 at art px 564,602; the hero file itself is unchanged)
+    plus two drawn glints in fel green (the user's reference art: a pale `rgb(213 255 167)` core into
+    green). They sit **above the dimming** (`.lights`, opacity 0.5; the face is
+    low in the fade, so dimmed eyes vanished) and move only ±1.4 × ±0.5 art px, so they stay in
+    the visor slits (the user found ±2.6 too far and the first glow too bright). They look around
+    on their own when the pointer is idle (and on touch screens) and blink every 4–9 s.
+  - The script places the art's pixel space (1200×1485) over the `cover`-fitted image with
+    CSS variables (`--hero-scale/x/y`); per frame it only sets `--look-x/y`, `--lid`,
+    `--glow`, and the CSS turns those into transforms and opacity.
+    `ART.positionY` must match the CSS `object-position`.
+  - Until the script runs (and without it) the patch and drawn eyes are hidden, so the
+    art's own eyes show. The loop stops off screen and in hidden tabs. With
+    `prefers-reduced-motion` there's no snow and the eyes stay still.
 - **`.sr-only`** (`global.css`): read by screen readers, not shown.
 
 **Back to top** (`src/components/layout/ScrollTopButton/ScrollTopButton.tsx`, in `__root.tsx`): a 48px round button
@@ -3092,6 +3109,7 @@ Newest first.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-18 | Performance pass: in-order render for everyone, two startup chunks, lazy overlay views and images, per-language script fonts, packed score colours                 | Slow 4G + 4× CPU, real Edge: PvP home FCP 3.08→2.52 s, LCP 5.10→2.52 s; character LCP 6.26→3.13 s; CLS 0.30→0 (home, tier list). Lighthouse mobile scores 48–65 → 60–78.                                       |
 | 2026-12-18 | Canonical addresses without search params; hreflang by language only (`zh-CN` for Chinese), English as `x-default`; personal and short-lived pages `noindex`       | Filters and pages are views of one page, so one URL per page collects the ranking. The text serves every country, so no region codes. Personal pages have nothing for search and would compete with real ones. |
+| 2026-12-18 | Home hero: animated snow and cursor-following eyes (a painted-out visor patch plus drawn glints) instead of 3D                                                     | A 3D model would cost the LCP and lose the art's cinematic look; this keeps the same image and adds a few KB.                                                                                                  |
 | 2026-12-18 | Raster icons as lossy WebP (q90, alpha 100) instead of PNG                                                                                                         | Performance: Lighthouse flagged ~700 KB a page; icons 7.5 → 2.2 MB, no visible change at 4× zoom (the user chose lossy over lossless's 5.4 MB).                                                                |
 | 2026-12-18 | Node image (Nitro server) instead of nginx; settings as env vars and the renderer's Secret instead of the `config.js` ConfigMap; egress to DNS and Soulseeker only | SSR needs a server. Pages compressed in-process (flushed per chunk) so streaming survives; the Secret is copied from Soulseeker's inside the cluster so it is never handled by hand.                           |
 | 2026-12-18 | Server rendering with TanStack Start (Nitro server), the renderer's own Soulseeker client, render-affecting preferences to a cookie                                | SEO: crawlers and link previews get real HTML. The user chose a confidential client (with its own rate limit) over a shared anonymous token, and a cookie over a flash of defaults.                            |
