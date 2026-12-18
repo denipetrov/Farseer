@@ -19,6 +19,7 @@ import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { useI18n } from '@/i18n/useI18n';
 import { currentExpansionRaids } from '@/lib/pve/raids/raids';
 import { useNow } from '@/lib/ui/clock';
+import { pageHead } from '@/lib/site/seo';
 
 /**
  * The PvE home, by content (the user, 2026-11-29). Mythic+: each role's tier list over its
@@ -31,6 +32,7 @@ import { useNow } from '@/lib/ui/clock';
  * last (the user, 2026-12-17) its newest groups looking for players.
  */
 export const Route = createFileRoute('/$game/$locale/pve/')({
+  head: (ctx) => pageHead(ctx, 'pveHome'),
   component: function PveHome() {
     const { t } = useI18n();
     const now = useNow();

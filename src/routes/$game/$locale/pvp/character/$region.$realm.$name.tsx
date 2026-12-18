@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Page } from '@/components/pages/Page/Page';
 import { PvpCharacterView } from '@/components/pvp/character/PvpCharacterView/PvpCharacterView';
 import { usePreferences } from '@/preferences/PreferencesProvider';
+import { pvpCharacterHead } from '@/lib/site/routeHeads';
 
 /**
  * A PvP character: `/<lang>/pvp/character/<region>/<realm slug>/<name>` (PvpCharacterView;
@@ -10,6 +11,7 @@ import { usePreferences } from '@/preferences/PreferencesProvider';
  * makes it the menu Character link's target (preference `lastPvpCharacter`).
  */
 export const Route = createFileRoute('/$game/$locale/pvp/character/$region/$realm/$name')({
+  head: (ctx) => pvpCharacterHead(ctx),
   component: CharacterPage,
 });
 

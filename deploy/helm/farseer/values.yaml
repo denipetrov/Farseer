@@ -15,6 +15,8 @@ imagePullSecrets:
 # src/server/env.ts). The server hands them to the browser inside each page. Changing a
 # value here rolls the pods; no image rebuild is needed.
 config:
+  # The site's public address: canonical and hreflang links, and link previews, point here.
+  siteUrl: https://rankwarden.gg
   # Soulseeker's public host, which browsers call. Its CORS_ORIGINS must list every
   # hostname in `httpRoute.hostnames`, or each token request is refused with 403.
   soulseekerApiUrl: https://api.rankwarden.gg

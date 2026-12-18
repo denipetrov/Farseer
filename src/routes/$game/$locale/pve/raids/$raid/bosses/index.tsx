@@ -4,11 +4,13 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { raidsQuery } from '@/api/pve';
 import { RaidRankingsPage } from '@/components/pve/raids/RaidRankingsPage/RaidRankingsPage';
 import { validateRaidRankingsSearch } from '@/lib/pve/raids/raids';
+import { raidHead } from '@/lib/site/routeHeads';
 
 /** A raid's guild rankings: `…/pve/raids/<raid slug>/bosses` (`?region&difficulty&page`) */
 export const Route = createFileRoute('/$game/$locale/pve/raids/$raid/bosses/')({
   validateSearch: validateRaidRankingsSearch,
   loader: ({ context, params }) => catalogueRaid(context.queryClient, params.raid),
+  head: (ctx) => raidHead(ctx, 'raidRankings', ctx.loaderData),
   component: function Page() {
     const navigate = Route.useNavigate();
     return (

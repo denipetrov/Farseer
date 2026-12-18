@@ -3,6 +3,7 @@ import type { PveBoard } from '@/api/pve';
 import { PVE_TIER_REGIONS } from '@/api/tierList';
 import { TierListPage } from '@/components/tier-list/TierListPage/TierListPage';
 import { PveTierList } from '@/components/tier-list/TierLists/TierLists';
+import { pageHead } from '@/lib/site/seo';
 
 /** `?region=`: World when absent */
 interface TierListSearch {
@@ -16,6 +17,7 @@ export const Route = createFileRoute('/$game/$locale/pve/tier-list')({
       ? (search.region as PveBoard)
       : undefined,
   }),
+  head: (ctx) => pageHead(ctx, 'pveTierList'),
   component: function Page() {
     const { region = 'world' } = Route.useSearch();
     return (

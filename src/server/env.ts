@@ -4,7 +4,8 @@
  * credentials (`api/auth/rendererToken.ts`) never leave the server.
  *
  * Variables (deploy/helm/farseer/values.yaml):
- * - FARSEER_SOULSEEKER_API_URL, FARSEER_GEAR_ASSETS_URL, FARSEER_LOGIN_ENABLED,
+ * - FARSEER_SITE_URL (the public address, for canonical links; default https://rankwarden.gg),
+ *   FARSEER_SOULSEEKER_API_URL, FARSEER_GEAR_ASSETS_URL, FARSEER_LOGIN_ENABLED,
  *   FARSEER_GA_MEASUREMENT_ID, FARSEER_ADSENSE_CLIENT_ID, FARSEER_AD_SLOT_HOME_LEFT,
  *   FARSEER_AD_SLOT_HOME_RIGHT: the public settings (before SSR a `/config.js` file served by nginx held them).
  * - SOULSEEKER_INTERNAL_URL: Soulseeker as the server reaches it (in the cluster, its

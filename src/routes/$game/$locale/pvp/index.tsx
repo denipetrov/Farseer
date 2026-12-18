@@ -6,6 +6,7 @@ import { PvpHomeBracket } from '@/components/pvp/PvpHomeBracket/PvpHomeBracket';
 import { PvpRewardsWidget } from '@/components/seasons/RewardsWidgets/RewardsWidgets';
 import { TwitchWidget } from '@/components/twitch/TwitchWidget/TwitchWidget';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
+import { pageHead } from '@/lib/site/seo';
 
 /**
  * The PvP home (the user's layout, 2026-11-26). On top (the user, 2026-12-07): News,
@@ -15,6 +16,7 @@ import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
  * user, 2026-12-17): the newest PvP groups looking for players.
  */
 export const Route = createFileRoute('/$game/$locale/pvp/')({
+  head: (ctx) => pageHead(ctx, 'pvpHome'),
   component: () => (
     <ModeHome mode="pvp">
       <WidgetGrid>

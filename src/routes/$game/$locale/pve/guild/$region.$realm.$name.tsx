@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Page } from '@/components/pages/Page/Page';
 import { GuildView } from '@/components/pve/guild/GuildView/GuildView';
 import { usePreferences } from '@/preferences/PreferencesProvider';
+import { pveGuildHead } from '@/lib/site/routeHeads';
 
 /**
  * A guild: `/<lang>/pve/guild/<region>/<realm slug>/<name>` (GuildView: its header, Raid
@@ -10,6 +11,7 @@ import { usePreferences } from '@/preferences/PreferencesProvider';
  * `lastPveGuild`).
  */
 export const Route = createFileRoute('/$game/$locale/pve/guild/$region/$realm/$name')({
+  head: (ctx) => pveGuildHead(ctx),
   component: GuildPage,
 });
 

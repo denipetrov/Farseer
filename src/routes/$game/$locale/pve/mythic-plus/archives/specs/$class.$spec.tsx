@@ -3,6 +3,7 @@ import { MplusCharactersPage } from '@/components/pve/mythic-plus/MplusCharacter
 import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/pve/mythic-plus/mplusBoard';
 import { isSpecParams } from '@/lib/site/classParams';
 import { validateArchiveSearch } from '@/lib/pve/mythic-plus/mplusParams';
+import { mplusSpecHead } from '@/lib/site/routeHeads';
 
 /** A finished season's spec board: `…/specs/mage/fire`, or `…/specs/mage/all` (`?season&region&page`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec')({
@@ -15,6 +16,7 @@ export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/sp
     const { region, page } = validateMplusBoardSearch(search);
     return { ...validateArchiveSearch(search), region, page };
   },
+  head: (ctx) => mplusSpecHead(ctx, true),
   component: function Page() {
     const { class: cls, spec } = Route.useParams();
     const navigate = Route.useNavigate();

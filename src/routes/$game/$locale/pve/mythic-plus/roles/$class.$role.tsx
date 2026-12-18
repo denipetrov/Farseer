@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { MplusCharactersPage } from '@/components/pve/mythic-plus/MplusCharactersPage/MplusCharactersPage';
 import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/pve/mythic-plus/mplusBoard';
 import { isClassRoleParams } from '@/lib/site/classParams';
+import { mplusRoleHead } from '@/lib/site/routeHeads';
 
 /**
  * One class in one role on the Mythic+ board, the current season's: `…/roles/druid/melee`
@@ -16,6 +17,7 @@ export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/roles/$clas
     const { region, page } = validateMplusBoardSearch(search);
     return { region, page };
   },
+  head: (ctx) => mplusRoleHead(ctx),
   component: function Page() {
     const { class: cls, role } = Route.useParams();
     const navigate = Route.useNavigate();

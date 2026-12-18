@@ -3,6 +3,7 @@ import { LoginCallback } from '@/components/account/LoginCallback/LoginCallback'
 import type { CallbackParams } from '@/api/auth/login';
 import { loadMessages } from '@/i18n/messages';
 import { preferredLocale } from '@/i18n/preferredLocale';
+import { pageHead } from '@/lib/site/seo';
 import { visitor } from '@/preferences/visitor';
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
@@ -19,7 +20,13 @@ export const Route = createFileRoute('/auth/callback')({
     error_description: text(search.error_description),
   }),
   // No language in the address: the remembered one's text, as the `/` redirect picks it
-  loader: async () => loadMessages(preferredLocale(await visitor())),
+  loader: async () => {
+    const locale = preferredLocale(await visitor());
+    await loadMessages(locale);
+    return { locale };
+  },
+  head: ({ match, loaderData }) =>
+    pageHead({ match, params: { locale: loaderData?.locale } }, 'login', { noindex: true }),
   component: function Callback() {
     return <LoginCallback params={Route.useSearch()} />;
   },

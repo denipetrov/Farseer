@@ -9,6 +9,8 @@
 import { serverEnv } from '@/server/env';
 
 interface RuntimeConfig {
+  /** The site's public address (canonical and hreflang links), no trailing slash */
+  siteUrl?: string;
   soulseekerApiUrl?: string;
   /** Where the gear renders are served from (Cloudflare R2), no trailing slash */
   gearAssetsUrl?: string;
@@ -32,6 +34,7 @@ declare global {
 function serverRuntime(): RuntimeConfig {
   const login = serverEnv('FARSEER_LOGIN_ENABLED');
   return {
+    siteUrl: serverEnv('FARSEER_SITE_URL'),
     soulseekerApiUrl: serverEnv('FARSEER_SOULSEEKER_API_URL'),
     gearAssetsUrl: serverEnv('FARSEER_GEAR_ASSETS_URL'),
     loginEnabled: login === undefined ? undefined : login === 'true',
@@ -51,6 +54,10 @@ const runtime: RuntimeConfig = import.meta.env.SSR
     : {};
 
 export const config = {
+  siteUrl: (runtime.siteUrl || import.meta.env.VITE_SITE_URL || 'https://rankwarden.gg').replace(
+    /\/+$/,
+    '',
+  ),
   soulseekerApiUrl: runtime.soulseekerApiUrl || import.meta.env.VITE_SOULSEEKER_API_URL || '',
   gearAssetsUrl: (runtime.gearAssetsUrl || import.meta.env.VITE_GEAR_ASSETS_URL || '').replace(
     /\/+$/,

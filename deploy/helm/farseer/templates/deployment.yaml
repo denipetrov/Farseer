@@ -51,6 +51,8 @@ spec:
               containerPort: 8080
           env:
             # The public settings, handed to the browser inside each page (src/config.ts)
+            - name: FARSEER_SITE_URL
+              value: {{ .Values.config.siteUrl | quote }}
             - name: FARSEER_SOULSEEKER_API_URL
               value: {{ .Values.config.soulseekerApiUrl | quote }}
             - name: FARSEER_GEAR_ASSETS_URL
