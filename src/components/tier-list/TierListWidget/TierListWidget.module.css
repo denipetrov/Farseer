@@ -268,7 +268,8 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--tier-color) 45%, transparent);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  /* A faint pane on the black glass */
+  background: rgb(255 255 255 / 0.02);
 }
 
 .tier[data-tier='S'] {

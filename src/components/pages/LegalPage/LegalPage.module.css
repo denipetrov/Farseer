@@ -34,10 +34,9 @@
 }
 
 .contents {
+  composes: glass from '../../../styles/glass.module.css';
+
   padding: var(--space-4) var(--space-6);
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
 }
 
 .contents ol {

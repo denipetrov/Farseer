@@ -15,15 +15,14 @@
   --bell-room: 20px;
 }
 
-/* The frame on the table itself, so the scroll box's padding stays outside it */
+/* The glass frame on the table itself, so the scroll box's padding stays outside it */
 .table {
+  composes: glass from '../../../styles/glass.module.css';
+
   width: 100%;
   min-width: 72rem;
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-lg);
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--color-surface);
   font-variant-numeric: tabular-nums;
 }
 
@@ -158,9 +157,11 @@
   place-items: center;
   width: 36px;
   height: 36px;
+  /* Over the glass's rim */
+  z-index: 3;
   border: 1px solid var(--color-warning);
   border-radius: 50%;
-  background: var(--color-bg);
+  background: var(--color-bg-sunken);
   color: var(--color-warning);
   transform: translate(-50%, -50%);
 }

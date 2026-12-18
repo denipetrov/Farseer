@@ -43,10 +43,9 @@ main.page {
 }
 
 .scroll {
+  composes: glass from '../../../styles/glass.module.css';
+
   overflow-x: auto;
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
 }
 
 .table {

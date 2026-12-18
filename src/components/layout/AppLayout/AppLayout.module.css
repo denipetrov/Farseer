@@ -11,9 +11,36 @@
  * taller than the window. Mobile: hidden, the menu is in the header's drawer.
  */
 .sidebar {
+  /* Glass (the user, 2026-12-18, as the header): a black face; the nav's rows blend into it */
+  --nav-face: var(--color-bg-sunken);
+
+  position: relative;
   flex: none;
   width: 17.5rem;
-  border-right: 1px solid var(--color-trim-muted);
+  background: var(--color-bg-sunken);
+  box-shadow: 10px 0 40px rgb(0 0 0 / 0.6);
+}
+
+/*
+ * The rim: a line of light down the right edge, brightest under the header and fading down,
+ * with a soft glow inside it. No blur: nothing scrolls behind the menu.
+ */
+.sidebar::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.4),
+    rgb(255 255 255 / 0.1) 25%,
+    rgb(255 255 255 / 0.05) 70%,
+    rgb(255 255 255 / 0.2)
+  );
+  box-shadow: -2px 0 12px rgb(255 255 255 / 0.05);
+  content: '';
+  pointer-events: none;
 }
 
 .sidebarInner {
@@ -23,9 +50,11 @@
   overflow-y: auto;
 }
 
+/* The middle of the page: pure black under the glass panels */
 .content {
   flex: 1;
   min-width: 0;
+  background: var(--color-bg-sunken);
 }
 
 @media (max-width: 820px) {

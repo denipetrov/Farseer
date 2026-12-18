@@ -2294,6 +2294,40 @@ When you add a colour, put it in the palette and in `tokens.css` (the test keeps
 together), then use the variable. Shared layout pieces are `Page`, `PageTitle`, `Panel` and
 `Muted` in `src/components/pages/Page/Page.tsx`; widgets use `WidgetGrid` and `Widget`.
 
+### Panels: black glass (the user, 2026-12-18)
+
+**Every panel uses `src/styles/glass.module.css`** (`composes: glass from '…/styles/glass.module.css'`),
+picked from mockups (choice C). That covers `Widget`'s frame, `Panel`, the profile panels,
+`TabBar`, and the standalone tables and cards (rewards, hero talents, news, legal contents, the
+LFG tables, the spec representation columns, the M+ cutoff tiles, a PvP character's Experience
+sections). The middle of the page (`AppLayout .content`) is pure black (`--color-bg-sunken`).
+
+- The panel has a black face with faint light falling from the top. Its 1px light rim is
+  brightest at the top left (`::before`, masked to a ring, `z-index: 2`), and it has a lit inner
+  top edge and a deep drop shadow. Widgets keep their 2px accent line on top.
+- Rules are in `:where()`, so the panel's own radius, padding and `border-top` win. **A panel
+  must not use `::before`**; it is the rim. Anything that has to sit over the rim (the LFG bell)
+  needs `z-index: 3`.
+- No `backdrop-filter`: on a black page there is nothing behind a panel to blur, and it would
+  turn every long table into its own layer.
+- **The header is glass too** (the user's H1, 2026-12-18): see-through black (55%) with a
+  `backdrop-filter` blur, so the page scrolls behind it blurred, plus a lit top edge, a light
+  rim just above the accent line, and a drop shadow. It is its own CSS in `AppHeader.module.css`,
+  not the panel's. The blur sits on `.header::before`, **never on `.header`**: a
+  backdrop-filter makes an element the containing block of its fixed children, and the mobile
+  menu's drawer is one.
+- **The left menu matches** (`AppLayout .sidebar`, 2026-12-18): a solid black face (the nav's
+  rows take `--nav-face` from it to blend in, so it can't be see-through), a drop shadow and a
+  light rim down its right edge (`::after`), brightest under the header. No blur, because
+  nothing scrolls behind it.
+- **The footer matches** (`AppFooter .footer`, 2026-12-18): the header mirrored. It has a black
+  face with the panels' faint top light, the accent line on top, a light rim just below that line
+  (`::after`), and a shadow up onto the page. No blur, because nothing scrolls behind it.
+- Rows and cards inside a glass panel are a faint pane, `rgb(255 255 255 / 0.02)`, not
+  `--color-surface` or `--color-bg`, which vanish or turn grey on it (tier rows, cutoff cards,
+  gear stats, the M+ score, experience counts and seasons). **A new panel straight on the page
+  composes glass; a card inside one is a faint pane.**
+
 ### Buttons: one shared style (the user, 2026-12-18)
 
 **Every button uses `src/styles/button.module.css`**, now and in future. Three states, from
@@ -3218,6 +3252,8 @@ Newest first.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-18 | Performance pass: in-order render for everyone, two startup chunks, lazy overlay views and images, per-language script fonts, packed score colours                 | Slow 4G + 4× CPU, real Edge: PvP home FCP 3.08→2.52 s, LCP 5.10→2.52 s; character LCP 6.26→3.13 s; CLS 0.30→0 (home, tier list). Lighthouse mobile scores 48–65 → 60–78.                                       |
 | 2026-12-18 | Canonical addresses without search params; hreflang by language only (`zh-CN` for Chinese), English as `x-default`; personal and short-lived pages `noindex`       | Filters and pages are views of one page, so one URL per page collects the ranking. The text serves every country, so no region codes. Personal pages have nothing for search and would compete with real ones. |
+| 2026-12-18 | Header as see-through glass with a blur (H1), full width, accent line kept                                                                                         | The user wanted the panel glass on the header; picked the full-width bar over a floating rounded one (H2). The header is the one place where a blur shows: the page scrolls behind it.                         |
+| 2026-12-18 | Panels as black glass (`glass.module.css`): pure black page middle, a light rim brightest at the top left, accent line kept on widgets                             | The user asked for a full black background with a liquid glass look, and picked C from four mockups rendered on the live ladder (C over a plainer rim, a red-tinted rim and a heavier bevel).                  |
 | 2026-12-18 | Link text rolls letter by letter on hover, falling (`RollText`) instead of underlining, split only on first hover                                                  | The user's reference video. Splitting on hover keeps the server HTML and screen readers on the plain name (SEO, no doubled names).                                                                             |
 | 2026-12-18 | Own `Dropdown` (a popover listbox of shared buttons) instead of native `<select>`                                                                                  | The user wanted every dropdown to look like the language menu; a native select's open list is drawn by the browser and can't be styled.                                                                        |
 | 2026-12-18 | One shared button style (`button.module.css`): dark pill face, a hover light that follows the cursor, a lit accent plate when selected                             | The user designed it from three references and asked that every button, present and future, use it. `:where` keeps consumers in control of size and layout.                                                    |
