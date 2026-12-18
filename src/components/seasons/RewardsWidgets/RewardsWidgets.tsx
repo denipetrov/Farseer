@@ -32,6 +32,7 @@ import {
   WeaponsTile,
 } from '../RewardParts/RewardParts';
 import styles from './RewardsWidgets.module.css';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * The home's rewards widgets (the user, 2026-12-11): the running PvP season's, Mythic+
@@ -65,7 +66,7 @@ function RewardsWidget({
           </span>
         </WidgetTitle>
         <Link className={styles.all} {...link} params={site}>
-          {t('rewards.widget.all')}
+          <RollText>{t('rewards.widget.all')}</RollText>
           <span aria-hidden>→</span>
         </Link>
       </WidgetHeader>

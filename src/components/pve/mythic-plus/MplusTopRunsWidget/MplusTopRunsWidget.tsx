@@ -8,6 +8,7 @@ import { useSite } from '@/lib/site/site';
 import { MplusRunsBoard } from '@/components/pve/mythic-plus/MplusRunsBoard/MplusRunsBoard';
 import styles from '@/components/pve/mythic-plus/MplusRoleWidget/MplusRoleWidget.module.css';
 import { useNow } from '@/lib/ui/clock';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * The PvE home's "Top Timed Mythic+ Runs" (the user's example, 2026-11-28): the World's top
@@ -34,7 +35,7 @@ export function MplusTopRunsWidget() {
         <WidgetFooter>
           <span className={styles.fullLink}>
             <Link to="/$game/$locale/pve/mythic-plus/runs" params={site}>
-              {t('widget.viewFullLeaderboard')}
+              <RollText>{t('widget.viewFullLeaderboard')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           </span>

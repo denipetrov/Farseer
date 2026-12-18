@@ -21,6 +21,7 @@ import { RaidPicker } from '@/components/pve/raids/RaidPicker/RaidPicker';
 import { Place, Podium, RaidGuild, RaidTabs } from '@/components/pve/raids/raidParts/raidParts';
 import styles from './RaidHallOfFamePage.module.css';
 import { useDates } from '@/lib/ui/useDates';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * Raids → a raid → Hall of Fame (the user's example, 2026-11-29), for a region and a
@@ -136,7 +137,9 @@ export function RaidHallOfFamePage({ raid, search }: { raid: Raid; search: RaidS
                       search={search}
                     >
                       {art ? <GameIcon src={art} label="" size="md" /> : <UnknownIcon label="" />}
-                      <span>{label}</span>
+                      <span>
+                        <RollText>{label}</RollText>
+                      </span>
                     </Link>
                   </h2>
                   <ol className={styles.kills}>

@@ -299,10 +299,6 @@
   min-width: 0;
 }
 
-.nameLink > a:hover {
-  text-decoration: underline;
-}
-
 /* In its rank's colour (data-rank, gameColors.css) */
 .rating {
   font-weight: 700;
@@ -350,7 +346,6 @@
 
 .fullLink > a:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }
 
 /*

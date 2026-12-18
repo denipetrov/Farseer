@@ -14,6 +14,7 @@ import { useSite } from '@/lib/site/site';
 import { SpecBarChart } from '@/components/widgets/SpecBarChart/SpecBarChart';
 import styles from './RepresentationWidget.module.css';
 import { useDates } from '@/lib/ui/useDates';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /** The home widget's rating: the page's default */
 const RATING = 2100;
@@ -85,7 +86,7 @@ export function RepresentationWidget({
               region: region === 'world' ? undefined : region,
             }}
           >
-            {t('rep.viewFull')}
+            <RollText>{t('rep.viewFull')}</RollText>
             <span aria-hidden>→</span>
           </Link>
         </span>

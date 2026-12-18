@@ -38,6 +38,7 @@ import { realmLabel } from '@/lib/wow/regions';
 import styles from './RaidHallWidget.module.css';
 import { useDates } from '@/lib/ui/useDates';
 import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * The "RWF Tracker" (race to world first), the Hall of Fame as a widget on the PvE home (the user, 2026-11-29): the current raid
@@ -141,7 +142,9 @@ export function RaidHallWidget({
                       search={{ region: regionSearch, difficulty: picked }}
                     >
                       {icon ? <GameIcon src={icon} label="" size="md" /> : <UnknownIcon label="" />}
-                      <span>{bossName(names, raid, boss)}</span>
+                      <span>
+                        <RollText>{bossName(names, raid, boss)}</RollText>
+                      </span>
                     </Link>
                   </h3>
                   <ol className={styles.kills}>
@@ -163,7 +166,7 @@ export function RaidHallWidget({
               params={{ ...site, raid: raid.slug }}
               search={{ region: regionSearch, difficulty: picked }}
             >
-              {t('hof.viewFull')}
+              <RollText>{t('hof.viewFull')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           </span>

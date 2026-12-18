@@ -14,6 +14,7 @@ import { MplusLeaderboard } from '@/components/pve/mythic-plus/MplusLeaderboard/
 import styles from './MplusRoleWidget.module.css';
 import { useNow } from '@/lib/ui/clock';
 import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * One role's Mythic+ top 10 on the PvE home (the user, 2026-11-28: Melee DPS, Ranged DPS,
@@ -76,7 +77,7 @@ export function MplusRoleWidget({ role }: { role: MplusWidgetRole }) {
               params={site}
               search={{ role, region: region === 'world' ? undefined : region }}
             >
-              {t('widget.viewFullLeaderboard')}
+              <RollText>{t('widget.viewFullLeaderboard')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           </span>

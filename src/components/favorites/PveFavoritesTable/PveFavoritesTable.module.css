@@ -120,10 +120,6 @@
   white-space: nowrap;
 }
 
-.nameLink > a:hover {
-  text-decoration: underline;
-}
-
 .realm {
   overflow: hidden;
   color: var(--color-text-subtle);

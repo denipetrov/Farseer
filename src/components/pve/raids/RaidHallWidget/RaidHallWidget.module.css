@@ -166,7 +166,6 @@
 
 .bossName > a:hover > span {
   color: var(--color-accent-strong);
-  text-decoration: underline;
 }
 
 .bossName img {
@@ -210,10 +209,6 @@
   text-decoration: none;
 }
 
-a.guild:hover {
-  text-decoration: underline;
-}
-
 /* A guild in its faction's colour */
 .guild[data-guild-faction='horde'] {
   color: var(--color-horde-text);
@@ -253,5 +248,4 @@ a.guild:hover {
 
 .fullLink > a:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }

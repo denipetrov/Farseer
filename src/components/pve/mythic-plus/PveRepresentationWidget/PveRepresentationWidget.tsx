@@ -19,6 +19,7 @@ import { useSite } from '@/lib/site/site';
 import type { TierRole } from '@/lib/stats/tierRoles';
 import styles from './PveRepresentationWidget.module.css';
 import { useNow } from '@/lib/ui/clock';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * The Mythic+ spec representation as a widget (the user, 2026-11-28; the PvP home's
@@ -136,7 +137,7 @@ export function PveRepresentationWidget({
                   search: fullSearch,
                 })}
           >
-            {t('rep.viewFull')}
+            <RollText>{t('rep.viewFull')}</RollText>
             <span aria-hidden>→</span>
           </Link>
         </span>

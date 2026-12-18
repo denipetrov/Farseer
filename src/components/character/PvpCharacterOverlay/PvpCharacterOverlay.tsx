@@ -11,6 +11,7 @@ import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { useI18n } from '@/i18n/useI18n';
 import { useSite } from '@/lib/site/site';
 import styles from './PvpCharacterOverlay.module.css';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * The views it shows, loaded when first needed (they are opened by a click, never drawn by
@@ -129,7 +130,7 @@ function Overlay({
               to="/$game/$locale/pve/guild/$region/$realm/$name"
               params={{ ...site, ...who }}
             >
-              {t('pvpChar.openPage')}
+              <RollText>{t('pvpChar.openPage')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           ) : mode === 'pvp' ? (
@@ -138,7 +139,7 @@ function Overlay({
               to="/$game/$locale/pvp/character/$region/$realm/$name"
               params={{ ...site, ...who }}
             >
-              {t('pvpChar.openPage')}
+              <RollText>{t('pvpChar.openPage')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           ) : (
@@ -147,7 +148,7 @@ function Overlay({
               to="/$game/$locale/pve/character/$region/$realm/$name"
               params={{ ...site, ...who }}
             >
-              {t('pvpChar.openPage')}
+              <RollText>{t('pvpChar.openPage')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           )}

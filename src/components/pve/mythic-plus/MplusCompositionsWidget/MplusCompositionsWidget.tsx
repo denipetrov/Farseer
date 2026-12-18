@@ -22,6 +22,7 @@ import { resolveSpec } from '@/lib/wow/specs';
 import { CompositionList } from '@/components/pve/mythic-plus/CompositionList/CompositionList';
 import styles from '@/components/pve/mythic-plus/PveRepresentationWidget/PveRepresentationWidget.module.css';
 import { useNow } from '@/lib/ui/clock';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /** The parties a widget shows */
 const ROWS = 5;
@@ -131,7 +132,7 @@ export function MplusCompositionsWidget({
                   search: fullSearch,
                 })}
           >
-            {t('comp.viewFull')}
+            <RollText>{t('comp.viewFull')}</RollText>
             <span aria-hidden>→</span>
           </Link>
         </span>

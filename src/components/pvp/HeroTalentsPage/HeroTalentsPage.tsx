@@ -34,6 +34,7 @@ import { classColorKey } from '@/lib/wow/classes';
 import { classOfSpec } from '@/lib/wow/specs';
 import { TopSelect } from '@/components/widgets/StatsControls/StatsControls';
 import styles from './HeroTalentsPage.module.css';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
   blitz: 'bracketShort.blitz',
@@ -323,7 +324,7 @@ function SpecBlock({
           className={styles.specName}
         >
           <SpecIcon spec={sp.id} size="sm" />
-          {name('specs', sp.id, sp.name)}
+          <RollText>{name('specs', sp.id, sp.name)}</RollText>
         </Link>
         {entry.minRating != null && entry.maxRating != null && (
           <span className={styles.range}>

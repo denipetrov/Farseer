@@ -16,6 +16,7 @@ import { newsTopics } from '@/lib/news/news';
 import type { GameMode } from '@/lib/site/gameMode';
 import { useSite } from '@/lib/site/site';
 import styles from './NewsWidget.module.css';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /** Topics the widget shows: three rows of two */
 const SHOWN = 6;
@@ -41,7 +42,7 @@ export function NewsWidget({ mode }: { mode: GameMode }) {
           <span>{t('news.title')}</span>
         </WidgetTitle>
         <Link className={styles.all} to={to} params={site}>
-          {t('news.viewAll')}
+          <RollText>{t('news.viewAll')}</RollText>
           <span aria-hidden>→</span>
         </Link>
       </WidgetHeader>
@@ -66,7 +67,7 @@ export function NewsWidget({ mode }: { mode: GameMode }) {
                     params={site}
                     search={{ post: topic.posts[0]!.id }}
                   >
-                    {topic.title}
+                    <RollText>{topic.title}</RollText>
                   </Link>
                   <BluePosts topic={topic} />
                 </span>

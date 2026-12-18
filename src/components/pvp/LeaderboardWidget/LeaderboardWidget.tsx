@@ -54,6 +54,7 @@ import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteBu
 import { accountKey, sharedAccounts, useLinkedRows } from '@/lib/ui/linkedRows';
 import styles from './LeaderboardWidget.module.css';
 import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /** PvP character pages exist for these regions only (Blizzard's PvP API has no China) */
 const CHARACTER_REGIONS = new Set(['us', 'eu', 'kr', 'tw']);
@@ -372,7 +373,7 @@ export function LeaderboardWidget({
               params={{ ...site, bracket }}
               search={region === 'world' ? {} : { region }}
             >
-              {t('widget.viewFullLeaderboard')}
+              <RollText>{t('widget.viewFullLeaderboard')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           </span>

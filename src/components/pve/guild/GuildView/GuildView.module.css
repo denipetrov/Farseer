@@ -73,10 +73,6 @@
   text-decoration: none;
 }
 
-.master:hover {
-  text-decoration: underline;
-}
-
 /*
  * The header's raids in the guild comparison: on one line, sharing the column (their names
  * wrap instead). Wrapped onto a second line, they spilled over the panel below: the page's

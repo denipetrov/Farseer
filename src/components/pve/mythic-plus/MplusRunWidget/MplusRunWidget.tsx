@@ -12,6 +12,7 @@ import { RunRoster } from '@/components/pve/RunRoster/RunRoster';
 import header from '@/components/pve/runHeader.module.css';
 import styles from './MplusRunWidget.module.css';
 import { useDates } from '@/lib/ui/useDates';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 const ITEM_LEVEL_ART = iconUrl('info/item-level');
 const SCORE_ART = iconUrl('info/tier-set');
@@ -87,7 +88,7 @@ export function MplusRunWidget({
             params={{ ...site, runId: String(runId) }}
             search={{ season }}
           >
-            {t('run.permalink')}
+            <RollText>{t('run.permalink')}</RollText>
             <span aria-hidden>→</span>
           </Link>
         )}

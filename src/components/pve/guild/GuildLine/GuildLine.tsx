@@ -9,6 +9,7 @@ import { FactionIcon } from '@/components/icons/FactionIcon/FactionIcon';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import styles from '@/components/character/lineParts.module.css';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 export interface GuildLineProps {
   name: string;
@@ -73,7 +74,7 @@ export function GuildLine({
             // data-guild-faction, never data-faction: that one themes the page from the root
             data-guild-faction={factionColored ? resolveFaction(faction)?.slug : undefined}
           >
-            {name}
+            <RollText>{name}</RollText>
           </span>
         </span>
         <span className={styles.second}>

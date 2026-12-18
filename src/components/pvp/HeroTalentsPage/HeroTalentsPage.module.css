@@ -126,10 +126,6 @@ main.page {
   text-decoration: none;
 }
 
-.specName:hover {
-  text-decoration: underline;
-}
-
 .specName:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;

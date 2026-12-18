@@ -23,6 +23,7 @@ import { useSite } from '@/lib/site/site';
 import { DifficultyIcon, Place, RaidGuild } from '@/components/pve/raids/raidParts/raidParts';
 import styles from './RaidRankingsWidget.module.css';
 import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /** Guilds a widget */
 const ROWS = 10;
@@ -117,7 +118,7 @@ export function RaidRankingsWidget({ raid }: { raid: Raid }) {
             params={{ ...site, raid: raid.slug }}
             search={{ region: region === 'world' ? undefined : region, difficulty: chosen }}
           >
-            {t('raid.viewFull')}
+            <RollText>{t('raid.viewFull')}</RollText>
             <span aria-hidden>→</span>
           </Link>
         </span>

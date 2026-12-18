@@ -2370,6 +2370,31 @@ that follows the cursor), **selected** (a lit accent plate behind the face, glow
   `@/i18n/useI18n` aliased to a stub) that mounts the real components and module CSS; the
   LFG form can't be opened without signing in, and guessing at its layout failed.
 
+### Links: the text roll (the user, 2026-12-18)
+
+**Link text rolls on hover** instead of underlining (the user's reference video, read frame by
+frame): on hover each letter **falls** out the bottom as its copy falls in from the top; on
+leave it **rises** back (out the top, in from below). 170ms a letter, 16ms apart from the
+left, a 17-letter label in about 0.43s (the video's 110ms/12ms was too quick on the site). (A first version rolled upward and four times
+slower; the user caught it. Compare against the reference's frames, not a guess.) `ui/RollText` (`<RollText>{text}</RollText>`, text only):
+
+- **Automatic for names:** `PvpCharacterLink`, `PveCharacterLink` and `GuildLink`
+  (`characterLinks.tsx`) wrap string children in it, so every character and guild link rolls;
+  `GuildLine` rolls its name inside any link. Other links wrap their label themselves: the
+  widgets' "View full …" links, "View all", news titles, boss and spec names, Twitch channels,
+  the overlay's "Open page". A new text link does the same; no hover underline.
+- **Not on prose:** links inside news posts, the legal pages and the footer keep their
+  underline (a roll mid-sentence distracts); so do tooltip hints and the LFG table's row link.
+- **SEO and accessibility:** server HTML and first paint are the plain text. It splits into
+  letters on the first `pointerenter`/`focusin` of the nearest `a`/`button`, then keeps the
+  text in a visually hidden, **unselectable** span for screen readers (a copied name comes out
+  once) and the letters `aria-hidden`. They are armed two frames later (`data-ready`), so the
+  first hover animates too. No hover pointer or reduced motion: never split.
+- **How it draws:** each letter is an inline-block clipped to one line (`clip-path`, so the
+  baseline is unchanged; `overflow` would move it); the glyph's copy is its own `text-shadow`
+  one `1lh` above; hover moves the glyph down `1lh`. To check timing, pause
+  `document.getAnimations()` after the hover and step `currentTime` (screenshots are too slow). Spaces stay text, so labels still wrap.
+
 ### Assets and asset styles
 
 Assets live in `src/assets/` (`icons/`, `images/`, `fonts/`). The Rankwarden logo is
@@ -3193,6 +3218,7 @@ Newest first.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-18 | Performance pass: in-order render for everyone, two startup chunks, lazy overlay views and images, per-language script fonts, packed score colours                 | Slow 4G + 4× CPU, real Edge: PvP home FCP 3.08→2.52 s, LCP 5.10→2.52 s; character LCP 6.26→3.13 s; CLS 0.30→0 (home, tier list). Lighthouse mobile scores 48–65 → 60–78.                                       |
 | 2026-12-18 | Canonical addresses without search params; hreflang by language only (`zh-CN` for Chinese), English as `x-default`; personal and short-lived pages `noindex`       | Filters and pages are views of one page, so one URL per page collects the ranking. The text serves every country, so no region codes. Personal pages have nothing for search and would compete with real ones. |
+| 2026-12-18 | Link text rolls letter by letter on hover, falling (`RollText`) instead of underlining, split only on first hover                                                  | The user's reference video. Splitting on hover keeps the server HTML and screen readers on the plain name (SEO, no doubled names).                                                                             |
 | 2026-12-18 | Own `Dropdown` (a popover listbox of shared buttons) instead of native `<select>`                                                                                  | The user wanted every dropdown to look like the language menu; a native select's open list is drawn by the browser and can't be styled.                                                                        |
 | 2026-12-18 | One shared button style (`button.module.css`): dark pill face, a hover light that follows the cursor, a lit accent plate when selected                             | The user designed it from three references and asked that every button, present and future, use it. `:where` keeps consumers in control of size and layout.                                                    |
 | 2026-12-18 | Darker faction accents: Horde `#990000` (dark red), Alliance `#183a9e` (dark royal blue)                                                                           | They suit the Noir background; the user picked them over brighter and darker variants. Outlines get quieter (about 2.2:1), and white text on accent gets stronger.                                             |

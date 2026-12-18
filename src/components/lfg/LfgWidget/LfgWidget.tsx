@@ -11,6 +11,7 @@ import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Wid
 import { lfgButtonClass } from '@/components/lfg/LfgButton/lfgButtonClass';
 import { ListingTable } from '@/components/lfg/ListingTable/ListingTable';
 import styles from './LfgWidget.module.css';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /** The newest listings a home widget shows */
 const SHOWN = 5;
@@ -58,7 +59,7 @@ export function LfgWidget({ type }: { type: Extract<ListingType, 'pvp' | 'mplus'
           </Link>
         )}
         <Link className={styles.all} {...browse}>
-          {t('lfg.back')}
+          <RollText>{t('lfg.back')}</RollText>
           {total > SHOWN && <span className={styles.count}>({total})</span>}
           <span aria-hidden>→</span>
         </Link>

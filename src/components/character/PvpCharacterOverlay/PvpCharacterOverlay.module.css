@@ -102,7 +102,6 @@
 
 .page:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }
 
 /* The close button: an X of two lines, centred whatever the font (the user saw a glyph's off) */

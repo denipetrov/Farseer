@@ -116,11 +116,6 @@
   text-decoration: none;
 }
 
-.name:hover,
-.name:focus-visible {
-  text-decoration: underline;
-}
-
 .realm,
 .muted {
   color: var(--color-text-muted);

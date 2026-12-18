@@ -66,11 +66,6 @@
   text-decoration: none;
 }
 
-.link:hover,
-.link:focus-visible {
-  text-decoration: underline;
-}
-
 .standing {
   display: inline-flex;
   flex-direction: column;

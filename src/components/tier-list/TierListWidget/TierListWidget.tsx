@@ -16,6 +16,7 @@ import type { IconSize } from '@/styles/iconSizes';
 import { WidgetFooter, WidgetFrame } from '@/components/widgets/Widget/Widget';
 import styles from './TierListWidget.module.css';
 import { useDates } from '@/lib/ui/useDates';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 const ROLE_LABEL: Record<TierRole, MessageKey> = {
   all: 'tier.role.all',
@@ -291,7 +292,7 @@ export function TierListWidget({
         <WidgetFooter>
           <span className={styles.fullLink}>
             <Link {...mini.fullLink}>
-              {t('tier.viewFull')}
+              <RollText>{t('tier.viewFull')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           </span>

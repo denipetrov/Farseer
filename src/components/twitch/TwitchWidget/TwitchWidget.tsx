@@ -9,6 +9,7 @@ import { MAX_FAVORITES, toggleFavorite } from '@/lib/twitch/favorites';
 import { playerUrl, TWITCH_WOW_DIRECTORY } from '@/lib/twitch/twitch';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import styles from './TwitchWidget.module.css';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * Live on Twitch (the user, 2026-12-07; their reference: a "Featured Streams" widget): the
@@ -64,7 +65,7 @@ export function TwitchWidget() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          {t('twitch.viewAll')}
+          <RollText>{t('twitch.viewAll')}</RollText>
           <NavGlyph icon="nav/external" />
         </a>
       </WidgetHeader>
@@ -130,7 +131,7 @@ export function TwitchWidget() {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          {login}
+                          <RollText>{login}</RollText>
                         </a>
                         {star({ login, displayName: login })}
                       </li>
@@ -171,7 +172,7 @@ function Caption({
             rel="noopener noreferrer"
             title={t('twitch.openChannel')}
           >
-            {stream.displayName}
+            <RollText>{stream.displayName}</RollText>
             <NavGlyph icon="nav/external" />
           </a>
           {star}

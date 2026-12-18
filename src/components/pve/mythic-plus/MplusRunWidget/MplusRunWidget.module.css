@@ -14,7 +14,6 @@
 
 .permalink:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }
 
 /* Under the timer in the success green, over it in the danger red */
