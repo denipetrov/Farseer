@@ -20,6 +20,8 @@
 
 /* An icon-only role tab: square, the icon centred (the bar's tab keeps its states) */
 .roleTab {
+  composes: art from '../../../styles/button.module.css';
+
   justify-content: center;
   padding: var(--space-1);
 }
@@ -315,28 +317,24 @@
   list-style: none;
 }
 
-/* A spec: its icon and name in its class colour (data-class-color), a line of that colour at the left */
+/* A spec: the shared button, its icon and name in its class colour (data-class-color), lit in that colour */
 .spec {
-  display: inline-flex;
-  align-items: center;
+  composes: button from '../../../styles/button.module.css';
+
+  --button-light: currentColor;
+
   gap: var(--space-2);
   padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
-  border-left: 3px solid currentColor;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-sunken);
   color: var(--color-text);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background var(--transition-fast);
 }
 
-a.spec:hover {
-  background: var(--color-surface-hover);
+/* No page behind it (a spec without one): no light, no pointer */
+span.spec {
+  cursor: default;
 }
 
-a.spec:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
+span.spec::before {
+  display: none;
 }
 
 .specName {
@@ -393,15 +391,19 @@ a.spec:focus-visible {
 }
 
 /*
- * Icon-only, as on the home page: the class colour as a short line under the icon, no dark
- * chip behind it (the user, 2026-11-28); a link still lights up on hover
+ * Icon-only, as on the home page: the class colour as a short line under the icon, no face
+ * behind the art (the user, 2026-11-28); a link still lights up in its colour on hover
  */
 .frame[data-compact] .spec,
 .frame[data-mini] .spec {
   padding: 2px;
   border-bottom: 2px solid currentColor;
-  border-left: 0;
-  background: transparent;
+  border-radius: 0;
+}
+
+.frame[data-compact] .spec::after,
+.frame[data-mini] .spec::after {
+  display: none;
 }
 
 /*

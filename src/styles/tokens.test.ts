@@ -34,6 +34,8 @@ describe('tokens.css follows palette.ts', () => {
     for (const [k, v] of Object.entries(palette.gear)) expect(root[`--color-gear-${k}`], k).toBe(v);
     for (const [k, v] of Object.entries(palette.talent))
       expect(root[`--color-talent-${k}`], k).toBe(v);
+    for (const [k, v] of Object.entries(palette.button))
+      expect(root[`--color-button-${kebab(k)}`], k).toBe(v);
     for (const [k, v] of Object.entries(palette.factionText))
       expect(root[`--color-${k}-text`], k).toBe(v);
   });

@@ -1,6 +1,6 @@
 import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   currentSeasonQuery,
   leaderboardQuery,
@@ -53,6 +53,7 @@ import { PvpCharacterLink } from '@/components/character/characterLinks';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import { accountKey, sharedAccounts, useLinkedRows } from '@/lib/ui/linkedRows';
 import styles from './LeaderboardWidget.module.css';
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
 
 /** PvP character pages exist for these regions only (Blizzard's PvP API has no China) */
 const CHARACTER_REGIONS = new Set(['us', 'eu', 'kr', 'tw']);
@@ -200,7 +201,6 @@ export function LeaderboardWidget({
     setPreference('pvpBoardRegions', { ...preferences.pvpBoardRegions, [bracket]: next });
     onRegionChange?.(next);
   };
-  const selectId = useId();
   const frameRef = useRef<HTMLElement>(null);
   // Players marked for the comparison: the second mark opens it with both
   const marks = useComparePicks('pvp');
@@ -270,21 +270,13 @@ export function LeaderboardWidget({
             {bracketArt && <GameIcon src={bracketArt} label="" shape="round" />}
             <span title={shown === title ? undefined : title}>{shown}</span>
           </WidgetTitle>
-          <label htmlFor={selectId} className="sr-only">
-            {t('widget.region')}
-          </label>
-          <select
+          <Dropdown
             className={styles.regionSelect}
-            id={selectId}
+            label={t('widget.region')}
             value={region}
-            onChange={(e) => setRegion(e.target.value as PvpBoard)}
-          >
-            {PVP_BOARDS.map((r) => (
-              <option key={r} value={r}>
-                {regionLabel(t, r)}
-              </option>
-            ))}
-          </select>
+            options={PVP_BOARDS.map((r) => ({ value: r, label: regionLabel(t, r) }))}
+            onChange={setRegion}
+          />
         </WidgetHeader>
       )}
 

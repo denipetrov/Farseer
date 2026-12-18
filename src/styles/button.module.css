@@ -1,0 +1,163 @@
+/*
+ * The site's shared button (the user's design, 2026-12-18): every button composes it, e.g.
+ *
+ *   .tab {
+ *     composes: button from '../../../styles/button.module.css';
+ *     min-height: 40px;
+ *     padding: 0 var(--space-3);
+ *   }
+ *
+ * and keeps only its size, spacing and shape in its own rule (no background, border,
+ * box-shadow or ::before/::after: those are the button's).
+ *
+ * - Rest: a charcoal pill, lit from above, with a drop shadow.
+ * - Hover: a light in the faction colour under the bottom edge, centred on the cursor
+ *   (`--button-light-x`, set by useButtonLight in AppLayout), so it slides along.
+ * - Selected (`aria-pressed`, `aria-current="page"`, `aria-selected`, `aria-checked`, the router's
+ *   `data-status="active"`, or `data-selected`): it sits on a lit plate in that colour.
+ *
+ * Layers: ::before is the light (lowest), ::after the face, then the label. A tone changes
+ * the light's colour: `--button-light: var(--color-danger)`.
+ *
+ * Every selector is in :where(), so it weighs nothing: a component's own rule always wins,
+ * whichever stylesheet loads last (this one is also imported by useButtonLight).
+ */
+:where(.button) {
+  --button-light: var(--color-accent-hover);
+  --button-face-top: var(--color-button-face-top);
+  --button-face-bottom: var(--color-button-face-bottom);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+/* The light under the button: on hover a glow at the cursor, when selected a full plate */
+:where(.button)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 6px 2px -5px;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse 55% 160% at var(--button-light-x, 50%) 100%,
+    var(--button-light),
+    color-mix(in srgb, var(--button-light) 35%, transparent) 45%,
+    transparent 75%
+  );
+  filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* The face, above the light */
+:where(.button)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, var(--button-face-top), var(--button-face-bottom));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    inset 0 -1px 0 rgb(0 0 0 / 0.5),
+    0 3px 6px rgb(0 0 0 / 0.7);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  :where(.button):hover:not(:disabled, [aria-disabled='true']) {
+    --button-face-top: var(--color-button-hover-top);
+    --button-face-bottom: var(--color-button-hover-bottom);
+
+    color: var(--color-text-highlight);
+  }
+
+  :where(.button):hover:not(:disabled, [aria-disabled='true'])::before {
+    opacity: 1;
+  }
+}
+
+:where(.button)[aria-pressed='true'],
+:where(.button)[aria-current='page'],
+:where(.button)[aria-selected='true'],
+:where(.button)[aria-checked='true'],
+:where(.button)[data-status='active'],
+:where(.button)[data-selected] {
+  --button-face-top: var(--color-button-selected-top);
+  --button-face-bottom: var(--color-button-selected-bottom);
+
+  color: var(--color-text-highlight);
+}
+
+:where(.button)[aria-pressed='true']::before,
+:where(.button)[aria-current='page']::before,
+:where(.button)[aria-selected='true']::before,
+:where(.button)[aria-checked='true']::before,
+:where(.button)[data-status='active']::before,
+:where(.button)[data-selected]::before {
+  inset: 5px -3px -5px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--button-light) 70%, black),
+    var(--button-light) 70%,
+    color-mix(in srgb, var(--button-light) 80%, white)
+  );
+  box-shadow:
+    0 4px 14px color-mix(in srgb, var(--button-light) 55%, transparent),
+    0 1px 4px color-mix(in srgb, var(--button-light) 70%, transparent);
+  filter: none;
+  opacity: 1;
+}
+
+:where(.button):disabled,
+:where(.button)[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+:where(.button):focus-visible {
+  outline: 2px solid var(--color-trim);
+  outline-offset: 3px;
+}
+
+/*
+ * An art button (game art only, e.g. the role icons): no face behind the art (art is never
+ * backed), and selected is a soft light under it, not a plate. Compose both:
+ *   composes: button art from '…/styles/button.module.css';
+ */
+:where(.art)::after {
+  display: none;
+}
+
+:where(.art)[aria-pressed='true']::before,
+:where(.art)[aria-current='page']::before,
+:where(.art)[aria-selected='true']::before,
+:where(.art)[aria-checked='true']::before,
+:where(.art)[data-status='active']::before,
+:where(.art)[data-selected]::before {
+  inset: 6px 2px -5px;
+  background: radial-gradient(
+    ellipse 55% 160% at 50% 100%,
+    var(--button-light),
+    color-mix(in srgb, var(--button-light) 35%, transparent) 45%,
+    transparent 75%
+  );
+  box-shadow: none;
+  filter: blur(2px);
+  opacity: 1;
+}

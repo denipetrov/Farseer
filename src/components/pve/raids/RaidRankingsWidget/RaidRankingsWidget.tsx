@@ -1,7 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { raidBoardQuery, raidBossesQuery, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import {
@@ -22,6 +22,7 @@ import {
 import { useSite } from '@/lib/site/site';
 import { DifficultyIcon, Place, RaidGuild } from '@/components/pve/raids/raidParts/raidParts';
 import styles from './RaidRankingsWidget.module.css';
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
 
 /** Guilds a widget */
 const ROWS = 10;
@@ -36,8 +37,6 @@ const ROWS = 10;
 export function RaidRankingsWidget({ raid }: { raid: Raid }) {
   const { t, names, locale } = useI18n();
   const site = useSite();
-  const regionId = useId();
-  const difficultyId = useId();
   const [region, setRegion] = useState<RaidRegion>('world');
   const [chosen, setChosen] = useState<RaidDifficulty>();
   // Until a difficulty is chosen: the hardest with guilds in the region (Soulseeker's pick)
@@ -68,36 +67,20 @@ export function RaidRankingsWidget({ raid }: { raid: Raid }) {
       {/* The board's region and difficulty, each a dropdown */}
       <div className={styles.controls}>
         {difficulty && <DifficultyIcon difficulty={difficulty} />}
-        <label htmlFor={difficultyId} className="sr-only">
-          {t('difficulty.label')}
-        </label>
-        <select
-          id={difficultyId}
+        <Dropdown
           className={styles.select}
+          label={t('difficulty.label')}
           value={difficulty ?? 'mythic'}
-          onChange={(e) => setChosen(e.target.value as RaidDifficulty)}
-        >
-          {RAID_DIFFICULTIES.map((d) => (
-            <option key={d} value={d}>
-              {t(`difficulty.${d}`)}
-            </option>
-          ))}
-        </select>
-        <label htmlFor={regionId} className="sr-only">
-          {t('widget.region')}
-        </label>
-        <select
-          id={regionId}
+          options={RAID_DIFFICULTIES.map((d) => ({ value: d, label: t(`difficulty.${d}`) }))}
+          onChange={setChosen}
+        />
+        <Dropdown
           className={styles.select}
+          label={t('widget.region')}
           value={region}
-          onChange={(e) => setRegion(e.target.value as RaidRegion)}
-        >
-          {RAID_REGIONS.map((r) => (
-            <option key={r} value={r}>
-              {regionLabel(t, r)}
-            </option>
-          ))}
-        </select>
+          options={RAID_REGIONS.map((r) => ({ value: r, label: regionLabel(t, r) }))}
+          onChange={setRegion}
+        />
       </div>
       {auto.isError || board.isError ? (
         <p className={styles.message}>{t('widget.unavailable')}</p>

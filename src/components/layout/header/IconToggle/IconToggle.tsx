@@ -29,9 +29,10 @@ interface IconToggleProps<T extends string> {
 /**
  * A row of icon buttons of which one is chosen, for the header's switches. The art is
  * never filtered, so it stays crisp and true to its file: the chosen option is marked by
- * a bar underneath, the others are only fainter (still in colour) until hovered. The user
- * rejected greyscale, glow, outlines and plates on the art (the dark Horde emblem
- * disappears or blurs under them).
+ * the shared button's art glow underneath (behind the art, never on it; the user,
+ * 2026-12-18), the others are only fainter (still in colour) until hovered. The user
+ * rejected greyscale, outlines and plates on the art (the dark Horde emblem disappears
+ * under them).
  *
  * A radio group: Tab reaches the chosen option, arrow keys move the choice. A disabled
  * option is faded (opacity only, never a filter) and the arrow keys pass over it.

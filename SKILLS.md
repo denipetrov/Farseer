@@ -685,8 +685,7 @@ englishFallback)` looks up classes, specs, races, hero talents, affixes and dung
   (`header/GameModeToggle`, the `game-modes/pvp|pve` art, which carries its own label);
 - centre: `header/SearchBar`;
 - right: the icon style switch (`header/AssetStyleToggle`, showing
-  `icons/styles/<style>-<faction>.webp` for the user's faction, unfiltered and underlined in
-  the accent like the faction switch) and the faction switch (`FactionToggle`, the emblems in the chosen style).
+  `icons/styles/<style>-<faction>.webp` for the user's faction, unfiltered, with the shared art glow under it like the faction switch) and the faction switch (`FactionToggle`, the emblems in the chosen style).
 
 The header is `position: sticky; top: 0`. A sticky element only sticks within its parent, so
 `#root` (its parent) must grow with the page: `min-height: 100%`, **never `height`**
@@ -737,10 +736,12 @@ menu's drawer, `header/MobileMenu`, one below the other with a label each:
 
 All three switches are `header/IconToggle`: a
 radio group (arrow keys move the choice). The art is **never filtered or backed**: not
-chosen, it is only fainter (60%, still in colour); the chosen one has a bar underneath, in
-the accent (mode, style) or the option's own `underline` colour (each faction its own). The
-user rejected greyscale, glow, drop-shadow outlines and a plate behind the art as making the
-emblems invisible, blurry or untrue to the files. An option can be `disabled` (25%, no hover, arrow keys skip it) with its own `title`. Its icon size is the CSS var
+chosen, it is only fainter (60%, still in colour); the chosen one has the shared button's
+art glow (2026-12-18, it replaced a bar) **under its bottom edge only**, in the accent (mode,
+style) or the option's own `underline` colour (each faction its own). The glow is kept out
+from behind the art: the files have clear space around them, and a glow there turned into a
+blob. The user rejected greyscale, glow on the art, drop-shadow outlines and a plate behind
+the art as making the emblems invisible, blurry or untrue to the files. An option can be `disabled` (25%, no hover, arrow keys skip it) with its own `title`. Its icon size is the CSS var
 `--toggle-icon-size` on the group, so a layout can override it.
 
 **Showing a character** (`src/components/character/CharacterLine/CharacterLine.tsx`): everywhere a character is
@@ -1098,7 +1099,7 @@ below).
       tier is an expansion's raids that ended the same day in the character's region (the
       open ones together: Kith'ix, The Venomous Abyss, The Tidebound Grotto; Sporefall with
       MN Tier 1). Newest raid first, a main raid before small ones opened with it. Shown in
-      `SeasonSelect` (now with `group` → optgroups by expansion, and `label`), the option
+      `SeasonSelect` (now with `group` → grouped by expansion, and `label`), the option
       being the raids' names; no invented "Tier N".
     - **Data:** the whole page carries the current expansion's `raidProgression`,
       `raidAchievementCurve` and `raidBosses` (Blizzard's kills per boss and difficulty:
@@ -1826,7 +1827,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
   A role is the bracket page's `?role=` (`LADDER_ROLES` in `api/pvp.ts`; tank, healer and dps
   go to Soulseeker as `role`, melee and ranged as `subRole`), in the title ("Solo
   Shuffle · Healer"), kept by the bracket and region tabs.
-- **Leaderboard** (`LeaderboardWidget`, the user's example): the bracket's PNG and name, a region dropdown (native `<select>`, `PVP_BOARDS`, World first and default), then
+- **Leaderboard** (`LeaderboardWidget`, the user's example): the bracket's PNG and name, a region dropdown (`Dropdown`, `PVP_BOARDS`, World first and default), then
   per row the place (a Rank 1 row, same test as its orange rating, gets its place written
   on the Rank 1 emblem `rankedpvp_08`, as in game: `RankOnePlace`, plain digits with no
   thousands separator, smaller type for 3+ digits, a 46px emblem in the large table; the
@@ -2156,7 +2157,7 @@ The folders are grouped by **who uses them**, and PvE's groups follow the routes
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `layout/`, `layout/header/`, `layout/nav/`                       | The app shell: `AppLayout`, `AppHeader`, `AppFooter`, `ScrollTopButton`; the header's controls and search; `SideNav` with `pveNav`/`pvpNav`  |
 | `pages/`                                                         | Page frames: `Page`, `ModeHome`, `HomeSection`, `LegalPage`, `ComingSoonPage`                                                                |
-| `ui/`                                                            | Generic building blocks that know nothing of WoW: `Hint`, `HoverCard`, `Pagination`, `ViewSwitch`, `SeasonSelect`, `TabBar`, …               |
+| `ui/`                                                            | Generic building blocks that know nothing of WoW: `Hint`, `HoverCard`, `Pagination`, `ViewSwitch`, `Dropdown`, `SeasonSelect`, `TabBar`, …   |
 | `icons/`                                                         | Game icons: `GameIcon` and the class, spec, race, role, faction and hero-talent icons; `WowheadTooltip.module.css`                           |
 | `widgets/`                                                       | Widgets shared by PvP and PvE: `Widget`, `WidgetGrid`, `IconFilter` (+ `filterTrees`), `CompareToggle` (+ `comparePicks`), `SpecBarChart`, … |
 | `tier-list/`                                                     | The tier list page and widgets (PvP and PvE)                                                                                                 |
@@ -2224,16 +2225,23 @@ types from `lib/pve/mplusRun`, and `lib/compare` reads the PvE and PvP character
 Colours are defined in three layers. Don't skip one.
 
 1. **`src/styles/palette.ts`** is the only place hex values live. It holds the neutral
-   dark scale (background `#0d1117`, text `#e6edf3`, highlight `#ffffff`), the
+   dark scale ("Noir", after oxiinstruments.com: background `#020202`, panels `#0a0a0a`,
+   borders `#282828`, text `#ececec`, highlight `#ffffff`; pure greys, no tint), the
    `horde` (red) and `alliance` (blue) scales, the `gold` and `silver` trim scales, status
    colours, item quality colours and class colours.
    - **The faction colours come from the emblems** in `src/assets/icons/factions/`. In each
      scale, step `700` is the emblem colour itself (Horde `#930000`, Alliance `#002853`).
-     The other steps keep that hue and change only lightness, because the emblem blue is
-     too dark to see on the background. `500` is the accent: at least 3:1 on the
-     background, and white text on it at least 5.8:1. Keep those ratios if you retune.
+     The other steps are lighter, because the emblem blue is too dark to see on the
+     background. `500` is the accent: **dark red `#990000` and dark royal blue `#183a9e`**
+     (the user, 2026-12-18, to suit the Noir background; Alliance moved to a royal hue). They sit
+     about 2.2:1 on the background on purpose: outlines are quiet, not loud. White text on
+     them is 8.9–9.8:1. `300` (text and links on dark) stays at least 7:1. Focus rings use the
+     trim, not the accent, so they stay visible.
    - **Gold and silver come from the emblems' frames.** `factionTrim` maps Alliance to gold
      and Horde to silver.
+     Step `700` (`--color-trim-muted`, the outline of panels, header, menu, inputs and icon
+     frames) is dimmed for Noir: silver `#363332`, gold `#4a330c` (the user, 2026-12-18: subtler
+     outlines).
 2. **`src/styles/tokens.css`** holds the palette's values as shared CSS variables on `:root`:
    `--color-bg`, `--color-surface*`, `--color-text*`, `--color-border*`, `--color-accent*`,
    `--color-quality-<q>`, `--color-class-<kebab-class>`, `--color-rank-<rank>`, `--space-*`,
@@ -2285,6 +2293,82 @@ Colours are defined in three layers. Don't skip one.
 When you add a colour, put it in the palette and in `tokens.css` (the test keeps them
 together), then use the variable. Shared layout pieces are `Page`, `PageTitle`, `Panel` and
 `Muted` in `src/components/pages/Page/Page.tsx`; widgets use `WidgetGrid` and `Widget`.
+
+### Buttons: one shared style (the user, 2026-12-18)
+
+**Every button uses `src/styles/button.module.css`**, now and in future. Three states, from
+the user's references: **rest** (a dark pill face), **hover** (a light under the bottom edge
+that follows the cursor), **selected** (a lit accent plate behind the face, glowing below).
+
+- **How to use it:** the component's own class composes it and keeps only size, spacing and
+  position: `.tab { composes: button from '../../../styles/button.module.css'; min-height: 40px; padding: … }`.
+  Never re-add a border, background or hover colour. The path must be the real relative
+  path, and `composes` needs a class used alone (split grouped selectors).
+- **Selected** is any of `aria-pressed='true'`, `aria-current='page'`,
+  `aria-selected='true'`, `aria-checked='true'` (radio buttons), `data-status='active'` (the router's on a `<Link>`) or `data-selected`.
+  Disabled is `:disabled` or `aria-disabled='true'`.
+- **The light's colour is `--button-light`** (default: the faction accent). A tone sets it:
+  LfgButton `.danger` → `--color-danger`, `.success` → `--color-success`; the copy buttons'
+  `data-state='copied'|'failed'` set it, pin `--button-light-x: 50%` and show the light.
+- **`art` variant** (`composes: button art from …`) for buttons that are game art alone (role
+  tabs, IconFilter pictures, the header IconToggles): no face (art is never backed), and
+  selected is a soft glow, not a plate. **Art with clear space around it** (header toggles,
+  expansion logos) narrows the glow to a strip under the bottom edge
+  (`::before { inset: auto 12% -7px; height: 16px }`), or it shows round the art as a blob.
+- **Picture plus name** (IconFilter raids, bosses and dungeons, season names, tier-list spec
+  chips, FOTM spec chips) is the full button; a square picture at its start gets card corners
+  (`--radius-md`) and a 3px inset, or the pill's round end cuts it. The face sits behind the label, not behind bare art. Tier-list chips light in
+  their class colour (`--button-light: currentColor`); FOTM chips keep the accent plate (15 lit
+  at once), unpicked ones at 45%. The compact and home lists drop the face
+  and keep the class-colour line.
+- **The side nav blends in** (the user, 2026-12-18, picked from mockups over "no face at all"):
+  its rows and toggles keep the shared button but the face takes the background's colour
+  (`--nav-face`: the page, or the phone menu's panel, set by MobileMenu), no highlight or
+  shadow. At rest a row is only its text; hover still lights under it; selected shows the
+  plate as a glowing ring round a dark middle.
+- **Lists**: the language menu's options are full buttons (`aria-selected` → plate; the
+  keyboard's `data-active` option shows the hover state).
+- **The light follows the mouse** through one document `pointermove` listener,
+  `useButtonLight` (`src/lib/ui/useButtonLight.ts`, mounted in `AppLayout`): it sets
+  `--button-light-x` on the nearest shared button. Mouse only.
+- **Why `:where(.button)` everywhere:** CSS Modules copies the composed CSS into each
+  consumer's stylesheet, so load order could let the shared rules beat a consumer's own.
+  `:where` gives them zero specificity, so the consumer always wins. For the same reason
+  `global.css` puts the `a {}` and `button {}` defaults in `@layer base` (else their colour beats the
+  shared one). `a:hover` stays unlayered so text links still light up. A consumer that sets
+  `color` keeps it on hover (ScrollTop, MobileMenu, LanguageSelect, LfgButton success).
+- **Vite trap:** after changing `button.module.css`, the dev server keeps the composing files' old
+  class names. `touch` the composing `.module.css` files; don't restart the user's server.
+- **Dropdowns: never a native `<select>`** (the user, 2026-12-18: every dropdown as the
+  language menu). Use `ui/Dropdown` (`options` of `{ value, label, disabled?, group? }`,
+  `value`, `onChange`, `label` for screen readers; `block` fills a form field; `className`
+  sizes the button). The button and every option are shared buttons, the chosen option on the
+  plate. The list is a manual **popover** (top layer), so a widget's `overflow: hidden` can't
+  clip it; Dropdown measures the button and sets `--dropdown-top/left/width` on the list (as
+  the button light, not `style={}`), above it when there is no room below. Keys: arrows,
+  Home/End, typing jumps by first letters, Enter/Space, Escape, Tab. Inside a `<label>`
+  (LfgField) the list's clicks `preventDefault`, or the label would click the button again.
+  The browser's own popup can't be styled; that is why the select had to go.
+- **Cards and statuses:** `MyCharacterCard` is the shared face with card corners
+  (`--radius-lg`); `selected` puts it on the plate (the LFG character picker). The LFG
+  standings (`StandingBadge`) are faces lit steadily in their tone (approved success,
+  declined danger, waiting unlit).
+- **Deliberately not converted:** table expand triangles (RunRoster, MplusProgression,
+  MplusRunsBoard, raid parts) and the NewsPage text toggle (inline text controls);
+  FotmChart `.end` and the AccountMenu avatar; the search suggestions; TierListWidget `.infoButton`, FavoriteButton and
+  Twitch stars. Converted on the user's request (2026-12-18): header IconToggles, IconFilter,
+  the language menu, the talents links (boards and RunRoster), CompareToggle, tier-list chips;
+  then every dropdown (`Dropdown`, and DateInput's button), the character cards, the LFG
+  standings, the FOTM spec chips and the LFG form's dungeon tiles (`DungeonPicker`).
+  The form's time fields are `max-content` columns (a phone: the row wraps by width): a time
+  is two or three dropdowns, each as wide as its value (`flex: none`, never `block`; a
+  `width: 100%` part in a `max-content` column stretched every part to the column's width).
+- **Dropdown's `className` must win:** Dropdown's own button rules are in `:where()`, as the
+  shared button's, because a consumer's class has the same weight and Dropdown's stylesheet
+  loads later. Any shared component that takes a `className` for sizing needs the same.
+- **Verify forms behind a login** with a scratch Vite harness (its own config and port,
+  `@/i18n/useI18n` aliased to a stub) that mounts the real components and module CSS; the
+  LFG form can't be opened without signing in, and guessing at its layout failed.
 
 ### Assets and asset styles
 
@@ -3109,6 +3193,11 @@ Newest first.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-18 | Performance pass: in-order render for everyone, two startup chunks, lazy overlay views and images, per-language script fonts, packed score colours                 | Slow 4G + 4× CPU, real Edge: PvP home FCP 3.08→2.52 s, LCP 5.10→2.52 s; character LCP 6.26→3.13 s; CLS 0.30→0 (home, tier list). Lighthouse mobile scores 48–65 → 60–78.                                       |
 | 2026-12-18 | Canonical addresses without search params; hreflang by language only (`zh-CN` for Chinese), English as `x-default`; personal and short-lived pages `noindex`       | Filters and pages are views of one page, so one URL per page collects the ranking. The text serves every country, so no region codes. Personal pages have nothing for search and would compete with real ones. |
+| 2026-12-18 | Own `Dropdown` (a popover listbox of shared buttons) instead of native `<select>`                                                                                  | The user wanted every dropdown to look like the language menu; a native select's open list is drawn by the browser and can't be styled.                                                                        |
+| 2026-12-18 | One shared button style (`button.module.css`): dark pill face, a hover light that follows the cursor, a lit accent plate when selected                             | The user designed it from three references and asked that every button, present and future, use it. `:where` keeps consumers in control of size and layout.                                                    |
+| 2026-12-18 | Darker faction accents: Horde `#990000` (dark red), Alliance `#183a9e` (dark royal blue)                                                                           | They suit the Noir background; the user picked them over brighter and darker variants. Outlines get quieter (about 2.2:1), and white text on accent gets stronger.                                             |
+| 2026-12-18 | No cursor glow                                                                                                                                                     | Tried a light following the mouse (after a reference site), gold then warm white, big then small; the user found it didn't look good and removed it.                                                           |
+| 2026-12-18 | "Noir" palette: near-black pure-grey surfaces and text (bg `#020202`, panels `#0a0a0a`, borders `#282828`) instead of GitHub's blue-grey dark                      | The user wanted a darker, more premium feel (reference: oxiinstruments.com); tried Midnight (blue-black) first. Text greys keep their luminance, so contrast is unchanged.                                     |
 | 2026-12-18 | Home hero: animated snow and cursor-following eyes (a painted-out visor patch plus drawn glints) instead of 3D                                                     | A 3D model would cost the LCP and lose the art's cinematic look; this keeps the same image and adds a few KB.                                                                                                  |
 | 2026-12-18 | Raster icons as lossy WebP (q90, alpha 100) instead of PNG                                                                                                         | Performance: Lighthouse flagged ~700 KB a page; icons 7.5 → 2.2 MB, no visible change at 4× zoom (the user chose lossy over lossless's 5.4 MB).                                                                |
 | 2026-12-18 | Node image (Nitro server) instead of nginx; settings as env vars and the renderer's Secret instead of the `config.js` ConfigMap; egress to DNS and Soulseeker only | SSR needs a server. Pages compressed in-process (flushed per chunk) so streaming survives; the Secret is copied from Soulseeker's inside the cluster so it is never handled by hand.                           |

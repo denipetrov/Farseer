@@ -2,29 +2,27 @@
 .tiles {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-3) var(--space-2);
+  padding-bottom: var(--space-1);
 }
 
+/* A dungeon: the shared button, card-cornered (its picture is square), the picture over its short name */
 .tile {
+  composes: button from '../../../styles/button.module.css';
+
   display: grid;
   justify-items: center;
   gap: 4px;
-  width: 56px;
-  padding: var(--space-1) 0;
-  border: 1px solid transparent;
+  width: 58px;
+  padding: 4px 0 5px;
   border-radius: var(--radius-md);
-  background: transparent;
   color: var(--color-text-subtle);
-  cursor: pointer;
-  transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    opacity var(--transition-fast);
+  transition: opacity var(--transition-fast);
 }
 
 .tile > img {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--radius-sm);
 }
 
@@ -38,26 +36,10 @@
   white-space: nowrap;
 }
 
-.tile:hover {
-  background: var(--color-surface-hover);
-}
-
-/* Picked: framed in the trim, as the icon filters */
-.tile[aria-pressed='true'] {
-  border-color: var(--color-trim);
-  background: var(--color-surface-hover);
-  color: var(--color-text-highlight);
-}
-
 .tile[data-dimmed] {
   opacity: 0.4;
 }
 
 .tile[data-dimmed]:hover {
   opacity: 0.8;
-}
-
-.tile:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }

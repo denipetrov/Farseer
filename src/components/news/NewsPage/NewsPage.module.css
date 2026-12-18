@@ -31,15 +31,10 @@ main.page {
   gap: var(--space-3);
 }
 
-/* Long forum names: the select never wider than the page */
+/* Long forum names: the dropdown never wider than the page */
 .filter {
   max-width: 100%;
   min-width: 0;
-}
-
-.filter > select {
-  max-width: 100%;
-  text-overflow: ellipsis;
 }
 
 .bottom {

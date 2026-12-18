@@ -10,19 +10,19 @@
  */
 :root {
   /* Surfaces */
-  --color-bg: #0d1117;
-  --color-bg-sunken: #07090d;
-  --color-surface: #161b22;
-  --color-surface-raised: #21262d;
-  --color-surface-hover: #1c232c;
-  --color-border: #30363d;
-  --color-border-muted: #21262d;
+  --color-bg: #020202;
+  --color-bg-sunken: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-raised: #141414;
+  --color-surface-hover: #101010;
+  --color-border: #282828;
+  --color-border-muted: #141414;
 
   /* Text */
-  --color-text: #e6edf3;
+  --color-text: #ececec;
   --color-text-highlight: #ffffff;
-  --color-text-muted: #8b949e;
-  --color-text-subtle: #6e7681;
+  --color-text-muted: #939393;
+  --color-text-subtle: #757575;
   --color-text-on-accent: #ffffff;
 
   /* Status */
@@ -34,12 +34,19 @@
   --color-linked-row: rgb(63 185 80 / 0.16);
   /* A favorite's star (FavoriteButton): gold, whichever faction's trim */
   --color-favorite: #f2c14e;
+  /* The shared button's face (button.module.css): --color-button-face-top, ... */
+  --color-button-face-top: #2a2a2a;
+  --color-button-face-bottom: #161616;
+  --color-button-hover-top: #303030;
+  --color-button-hover-bottom: #1a1a1a;
+  --color-button-selected-top: #232323;
+  --color-button-selected-bottom: #121212;
 
   /* Faction colours (always available, regardless of the active faction) */
-  --color-horde: #cc0000;
-  --color-alliance: #0062cc;
-  --color-horde-trim: #4d4947;
-  --color-alliance-trim: #6b4a10;
+  --color-horde: #990000;
+  --color-alliance: #183a9e;
+  --color-horde-trim: #363332;
+  --color-alliance-trim: #4a330c;
   /* A guild's or player's faction as text on dark surfaces */
   --color-horde-text: #ff5f57;
   --color-alliance-text: #5ea1ff;
@@ -139,31 +146,31 @@
   --layout-max-width: 1280px;
 
   /* Accent and trim: Horde by default */
-  --color-accent: #cc0000;
-  --color-accent-hover: #f42525;
-  --color-accent-active: #ad0000;
-  --color-accent-strong: #f87777;
+  --color-accent: #990000;
+  --color-accent-hover: #bd1212;
+  --color-accent-active: #800000;
+  --color-accent-strong: #f07070;
   --color-accent-muted: #930000;
-  --color-accent-subtle: #290000;
+  --color-accent-subtle: #1c0000;
   --color-accent-emblem: #930000;
 
   /* Frames and outlines: gold for Alliance, silver for Horde */
   --color-trim: #8f8986;
   --color-trim-strong: #d6d1ce;
-  --color-trim-muted: #4d4947;
+  --color-trim-muted: #363332;
 }
 
 :root[data-faction='alliance'] {
-  --color-accent: #0062cc;
-  --color-accent-hover: #2589f4;
-  --color-accent-active: #004fa3;
-  --color-accent-strong: #77b5f8;
+  --color-accent: #183a9e;
+  --color-accent-hover: #2a54c4;
+  --color-accent-active: #132f82;
+  --color-accent-strong: #8eaaf5;
   --color-accent-muted: #002853;
-  --color-accent-subtle: #001429;
+  --color-accent-subtle: #07112e;
   --color-accent-emblem: #002853;
 
   /* Frames and outlines: gold for Alliance, silver for Horde */
   --color-trim: #b67b11;
   --color-trim-strong: #e6bf4a;
-  --color-trim-muted: #6b4a10;
+  --color-trim-muted: #4a330c;
 }

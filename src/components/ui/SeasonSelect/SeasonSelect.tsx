@@ -1,6 +1,6 @@
-import { useId } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 import styles from './SeasonSelect.module.css';
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
 
 interface Option<T> {
   value: T;
@@ -28,43 +28,13 @@ export function SeasonSelect<T extends string | number>({
   label?: string;
 }) {
   const { t } = useI18n();
-  const id = useId();
-  const option = (o: Option<T>) => (
-    <option key={o.value} value={o.value} disabled={o.disabled}>
-      {o.label}
-    </option>
-  );
-  // Consecutive options of one group: an optgroup each
-  const runs: { group: string | undefined; options: Option<T>[] }[] = [];
-  for (const o of options) {
-    const last = runs.at(-1);
-    if (last && last.group === o.group) last.options.push(o);
-    else runs.push({ group: o.group, options: [o] });
-  }
   return (
-    <>
-      <label htmlFor={id} className="sr-only">
-        {label ?? t('season.label')}
-      </label>
-      <select
-        id={id}
-        className={styles.select}
-        value={value}
-        onChange={(e) => {
-          const picked = options.find((o) => String(o.value) === e.target.value);
-          if (picked) onChange(picked.value);
-        }}
-      >
-        {runs.map((run, i) =>
-          run.group ? (
-            <optgroup key={`${run.group}-${i}`} label={run.group}>
-              {run.options.map(option)}
-            </optgroup>
-          ) : (
-            run.options.map(option)
-          ),
-        )}
-      </select>
-    </>
+    <Dropdown
+      className={styles.select}
+      label={label ?? t('season.label')}
+      value={value}
+      options={options}
+      onChange={onChange}
+    />
   );
 }

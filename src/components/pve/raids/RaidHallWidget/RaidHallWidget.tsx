@@ -3,7 +3,7 @@ import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteBu
 import { keepPreviousData } from '@tanstack/react-query';
 import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
-import { useId, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   bossName,
   raidBossesQuery,
@@ -37,6 +37,7 @@ import { resolveFaction } from '@/lib/wow/factions';
 import { realmLabel } from '@/lib/wow/regions';
 import styles from './RaidHallWidget.module.css';
 import { useDates } from '@/lib/ui/useDates';
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
 
 /**
  * The "RWF Tracker" (race to world first), the Hall of Fame as a widget on the PvE home (the user, 2026-11-29): the current raid
@@ -63,7 +64,6 @@ export function RaidHallWidget({
   const site = useSite();
   const catalogue = useQuery(raidsQuery());
   const raid = given ?? (catalogue.data ? currentRaid(catalogue.data.raids) : undefined);
-  const selectId = useId();
   // The difficulty chosen in the dropdown; none: Soulseeker's pick, the hardest with kills
   const [chosen, setPicked] = useState<RaidDifficulty>();
   const picked = given ? pageDifficulty : chosen;
@@ -97,23 +97,13 @@ export function RaidHallWidget({
             {given ? (
               difficulty && <span>{t(`difficulty.${difficulty}`)}</span>
             ) : (
-              <>
-                <label htmlFor={selectId} className="sr-only">
-                  {t('difficulty.label')}
-                </label>
-                <select
-                  id={selectId}
-                  className={styles.select}
-                  value={difficulty ?? 'mythic'}
-                  onChange={(e) => setPicked(e.target.value as RaidDifficulty)}
-                >
-                  {RAID_DIFFICULTIES.map((d) => (
-                    <option key={d} value={d}>
-                      {t(`difficulty.${d}`)}
-                    </option>
-                  ))}
-                </select>
-              </>
+              <Dropdown
+                className={styles.select}
+                label={t('difficulty.label')}
+                value={difficulty ?? 'mythic'}
+                options={RAID_DIFFICULTIES.map((d) => ({ value: d, label: t(`difficulty.${d}`) }))}
+                onChange={setPicked}
+              />
             )}
             <span>
               {[

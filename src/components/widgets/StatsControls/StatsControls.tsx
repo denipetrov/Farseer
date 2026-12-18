@@ -1,5 +1,4 @@
 import { Link, type LinkOptions } from '@tanstack/react-router';
-import { useId } from 'react';
 import {
   HERO_TALENT_TOPS,
   REPRESENTATION_RATINGS,
@@ -15,6 +14,7 @@ import { iconUrl } from '@/lib/assets/assets';
 import { cx } from '@/lib/ui/cx';
 import { TIER_ROLES, type TierRole } from '@/lib/stats/tierRoles';
 import styles from './StatsControls.module.css';
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
 
 const ROLE_LABEL: Record<TierRole, MessageKey> = {
   all: 'tier.role.all',
@@ -40,25 +40,14 @@ export function StatsSelect<T extends number>({
   options: readonly { value: T; label: string }[];
   onPick: (value: T) => void;
 }) {
-  const id = useId();
   return (
-    <>
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <select
-        id={id}
-        className={styles.select}
-        value={value}
-        onChange={(e) => onPick(Number(e.target.value) as T)}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </>
+    <Dropdown
+      className={styles.select}
+      label={label}
+      value={value}
+      options={options}
+      onChange={onPick}
+    />
   );
 }
 

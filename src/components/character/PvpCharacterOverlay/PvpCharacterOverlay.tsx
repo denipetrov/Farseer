@@ -152,6 +152,7 @@ function Overlay({
             </Link>
           )}
           <button type="button" className={styles.close} onClick={close}>
+            <span className={styles.cross} aria-hidden />
             <span className="sr-only">{t('pvpChar.close')}</span>
           </button>
         </div>

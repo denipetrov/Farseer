@@ -43,7 +43,11 @@ export function CharacterPicker({
               disabled={!!reason}
               onChange={() => onChange(c)}
             />
-            <MyCharacterCard character={c} className={styles.characterCard}>
+            <MyCharacterCard
+              character={c}
+              className={styles.characterCard}
+              selected={value === key}
+            >
               {reason && <span className={styles.reason}>{reason}</span>}
             </MyCharacterCard>
           </label>

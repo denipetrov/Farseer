@@ -15,14 +15,15 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  /* Room for the light under each row */
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .subList {
-  margin: 2px 0 var(--space-1);
+  margin: var(--space-2) 0 var(--space-1);
 }
 
 /* display: flex above would otherwise override the hidden attribute */
@@ -30,37 +31,38 @@
   display: none;
 }
 
-/* A row: a link (inside .rowFrame, whose <a> it styles) or a section's button */
-.rowFrame > a,
-.groupButton {
+/* A row: a link (.row, inside .rowFrame) or a section's button; the shared button, full width */
+.row {
+  composes: button from '../../../../styles/button.module.css';
+
   --nav-indent: 12px;
 
-  display: flex;
-  align-items: center;
+  justify-content: flex-start;
   gap: 14px;
   width: 100%;
   min-height: 46px;
   padding: var(--space-2) var(--space-3) var(--space-2) var(--nav-indent);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
   font-size: 1.0625rem; /* 17px */
   font-weight: 500;
   line-height: 1.3;
   text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast);
+  white-space: normal;
 }
 
-.rowFrame > a:hover,
-.groupButton:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text-highlight);
+.groupButton {
+  composes: row;
+}
+
+/*
+ * The nav's buttons blend into what is behind them (the user, 2026-12-18): the face takes the
+ * background's colour, no highlight or shadow, so at rest a row is only its text; the hover
+ * light still shows under it and the selected plate as a glowing ring round a dark middle.
+ * --nav-face: the page, or the phone menu's panel (MobileMenu sets it).
+ */
+.row::after,
+.toggle::after {
+  background: var(--nav-face, var(--color-bg));
+  box-shadow: none;
 }
 
 /* Smaller text and rows below the top; deeper still, tighter icons */
@@ -121,13 +123,7 @@
   --nav-indent: 122px;
 }
 
-/* The current page: accent bar, bright text, icon in the accent */
-.rowFrame > a[data-status='active'] {
-  background: var(--color-surface-hover);
-  box-shadow: inset 3px 0 0 var(--color-accent);
-  color: var(--color-text-highlight);
-}
-
+/* The current page sits on the button's lit plate; its icon in the accent */
 .rowFrame > a[data-status='active'] > span[aria-hidden] {
   color: var(--color-accent-strong);
 }
@@ -201,7 +197,7 @@
 .linkGroup {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-2);
 }
 
 .linkGroup > a {
@@ -215,37 +211,14 @@
 }
 
 .toggle {
+  composes: button from '../../../../styles/button.module.css';
+
   display: grid;
   flex: none;
   place-items: center;
   width: 34px;
   height: 34px;
   padding: 0;
-  /* Framed like the site's other small buttons, so the arrow reads as its own click target */
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.toggle:hover {
-  border-color: var(--color-trim);
-  background: var(--color-surface-hover);
-  color: var(--color-text-highlight);
-}
-
-.toggle[aria-expanded='true'] {
-  border-color: var(--color-trim);
-}
-
-.toggle:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
 }
 
 /*

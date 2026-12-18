@@ -59,6 +59,7 @@ import { CharacterPicker } from '@/components/lfg/CharacterPicker/CharacterPicke
 import { lfgErrorKey, typeKey } from '@/lib/lfg/lfgText';
 import styles from './ListingFormPage.module.css';
 import { useNow } from '@/lib/ui/clock';
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
 
 /**
  * Post a listing (the user, 2026-12-17): as one of the account's characters (its region is the
@@ -231,17 +232,14 @@ function ListingForm({
         return (
           <>
             <LfgField label={t('lfg.bracket')} hint={editing ? t('lfg.form.locked') : undefined}>
-              <select
+              <Dropdown
+                block
+                label={t('lfg.bracket')}
                 value={draft.bracket}
                 disabled={!!editing}
-                onChange={(e) => set({ bracket: e.target.value as ListingDraft['bracket'] })}
-              >
-                {LISTING_BRACKETS.map((b) => (
-                  <option key={b} value={b}>
-                    {t(`bracket.${b}`)}
-                  </option>
-                ))}
-              </select>
+                options={LISTING_BRACKETS.map((b) => ({ value: b, label: t(`bracket.${b}`) }))}
+                onChange={(bracket) => set({ bracket })}
+              />
             </LfgField>
             <LfgField label={t('lfg.form.minRating')} error={problem('minRating')}>
               <input
@@ -386,13 +384,13 @@ function ListingForm({
           <TimeInput value={draft.hoursEnd} onChange={(hoursEnd) => set({ hoursEnd })} />
         </LfgField>
         <LfgField label={t('lfg.form.timeZone')}>
-          <select value={draft.timeZone} onChange={(e) => set({ timeZone: e.target.value })}>
-            {zones.map((z) => (
-              <option key={z.id} value={z.id}>
-                {z.label}
-              </option>
-            ))}
-          </select>
+          <Dropdown
+            block
+            label={t('lfg.form.timeZone')}
+            value={draft.timeZone}
+            options={zones.map((z) => ({ value: z.id, label: z.label }))}
+            onChange={(timeZone) => set({ timeZone })}
+          />
         </LfgField>
         <LfgField label={t('lfg.form.endsOn')} error={problem('endsOn')}>
           <DateInput
@@ -516,27 +514,32 @@ function ListingForm({
           )}
         </LfgField>
         <LfgField label={t('lfg.form.language')}>
-          <select
+          <Dropdown
+            block
+            label={t('lfg.form.language')}
             value={draft.language}
-            onChange={(e) => set({ language: e.target.value as ListingDraft['language'] })}
-          >
-            <option value="">{t('lfg.anyLanguage')}</option>
-            {LISTING_LANGUAGES.map((l) => (
-              <option key={l} value={l}>
-                {t(`lfg.language.${l}` as MessageKey)}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '' as ListingDraft['language'], label: t('lfg.anyLanguage') },
+              ...LISTING_LANGUAGES.map((l) => ({
+                value: l as ListingDraft['language'],
+                label: t(`lfg.language.${l}` as MessageKey),
+              })),
+            ]}
+            onChange={(language) => set({ language })}
+          />
         </LfgField>
         <LfgField label={t('lfg.form.faction')}>
-          <select
+          <Dropdown
+            block
+            label={t('lfg.form.faction')}
             value={draft.faction}
-            onChange={(e) => set({ faction: e.target.value as ListingDraft['faction'] })}
-          >
-            <option value="">{t('lfg.anyFaction')}</option>
-            <option value="alliance">{t('faction.alliance')}</option>
-            <option value="horde">{t('faction.horde')}</option>
-          </select>
+            options={[
+              { value: '' as ListingDraft['faction'], label: t('lfg.anyFaction') },
+              { value: 'alliance' as ListingDraft['faction'], label: t('faction.alliance') },
+              { value: 'horde' as ListingDraft['faction'], label: t('faction.horde') },
+            ]}
+            onChange={(faction) => set({ faction })}
+          />
         </LfgField>
       </Section>
 

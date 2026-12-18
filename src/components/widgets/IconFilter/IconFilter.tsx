@@ -1,3 +1,4 @@
+import { cx } from '@/lib/ui/cx';
 import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 import { filterRows, nextFilterPath } from '@/lib/ui/filterPath';
@@ -82,7 +83,7 @@ export function IconFilter({
             <button
               key={c.id}
               type="button"
-              className={styles.choice}
+              className={cx(styles.choice, c.caption || c.text ? styles.labelled : styles.pictured)}
               aria-pressed={picked === c.id}
               disabled={c.disabled}
               aria-label={c.label}

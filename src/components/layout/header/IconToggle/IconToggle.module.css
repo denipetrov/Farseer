@@ -18,14 +18,11 @@
 }
 
 .option {
-  position: relative;
+  composes: button art from '../../../../styles/button.module.css';
+
   display: grid;
   place-items: center;
   padding: var(--space-1);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  cursor: pointer;
 }
 
 .option img {
@@ -44,29 +41,24 @@
   opacity: 1;
 }
 
-/* The chosen option: a bar underneath, in the accent or the option's own faction colour */
-.option[aria-checked='true']::after {
-  content: '';
-  position: absolute;
-  right: 20%;
-  bottom: -2px;
-  left: 20%;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--color-accent);
+/* The chosen option: the shared art glow under it, in the accent or the option's own faction colour */
+/* Header art has clear space around it: the glow only under its bottom edge, not behind it */
+.option[aria-checked='true']::before {
+  inset: auto 12% -7px;
+  height: 16px;
 }
 
-.option[data-underline='horde']::after {
-  background: var(--color-horde);
+.option[data-underline='horde'] {
+  --button-light: var(--color-horde);
 }
 
-.option[data-underline='alliance']::after {
-  background: var(--color-alliance);
+.option[data-underline='alliance'] {
+  --button-light: var(--color-alliance);
 }
 
 /* Nothing behind it: fainter than an unchosen option, and no hover */
 .option:disabled {
-  cursor: not-allowed;
+  opacity: 1;
 }
 
 .option:disabled img {

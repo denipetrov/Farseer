@@ -90,9 +90,9 @@ function Label({ label }: { label: NavLabel }) {
 
 function Item({ item, depth, wide }: { item: NavLink; depth: number; wide?: boolean }) {
   return (
-    // A plain Link keeps the router's types; the frame's class styles the <a> it renders
+    // A plain Link keeps the router's types; the frame carries the row's depth
     <div className={styles.rowFrame} data-depth={depthAttr(depth)}>
-      <Link {...item.link} activeOptions={{ exact: item.exact ?? false }}>
+      <Link {...item.link} className={styles.row} activeOptions={{ exact: item.exact ?? false }}>
         {item.icon && <Icon icon={item.icon} depth={depth} wide={wide} />}
         <span>
           <Label label={item.label} />
@@ -153,7 +153,7 @@ function Group({ group, depth, wide }: { group: NavGroup; depth: number; wide?: 
           data-depth={depthAttr(depth)}
           data-has-active={childActive || undefined}
         >
-          <Link {...group.link} activeOptions={{ exact: true }}>
+          <Link {...group.link} className={styles.row} activeOptions={{ exact: true }}>
             {group.icon && <Icon icon={group.icon} depth={depth} wide={wide} />}
             <span className={styles.label}>
               <Label label={group.label} />

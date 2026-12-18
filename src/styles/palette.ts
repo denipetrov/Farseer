@@ -5,40 +5,45 @@
  */
 export const palette = {
   neutral: {
-    950: '#07090d',
-    900: '#0d1117', // app background
-    850: '#11161d',
-    800: '#161b22', // surfaces
-    750: '#1c232c',
-    700: '#21262d', // raised surfaces / hover
-    600: '#30363d', // borders
-    500: '#484f58',
-    400: '#6e7681',
-    300: '#8b949e', // muted text
-    200: '#b1bac4',
-    100: '#e6edf3', // primary text
+    // "Noir" (the user, 2026-12-18, after oxiinstruments.com): near-black and pure grey, no
+    // tint; panels barely lift off the page and a thin border separates them. The text greys
+    // keep the old blue-greys' luminance, so contrast is unchanged.
+    950: '#000000',
+    900: '#020202', // app background
+    850: '#060606',
+    800: '#0a0a0a', // surfaces
+    750: '#101010',
+    700: '#141414', // raised surfaces / hover
+    600: '#282828', // borders
+    500: '#4e4e4e',
+    400: '#757575',
+    300: '#939393', // muted text
+    200: '#b9b9b9',
+    100: '#ececec', // primary text
     0: '#ffffff', // highlight text
   },
   /*
    * Faction colours, sampled from the faction emblems (src/assets/icons/factions).
-   * 700 is the emblem colour itself; the other steps keep its hue and change
-   * lightness only, so lighter accents stay readable on the dark background.
+   * 700 is the emblem colour itself; the other steps are lighter, so they show on the dark
+   * background (Alliance's in a royal-blue hue).
    */
   horde: {
-    300: '#f87777', // text/links on dark (7.1:1)
-    400: '#f42525',
-    500: '#cc0000', // accent: 3.2:1 on bg, white text on it 5.9:1
-    600: '#ad0000',
+    // Darker for the Noir background (the user, 2026-12-18: "dark red"; was #cc0000)
+    300: '#f07070', // text/links on dark (7.2:1)
+    400: '#bd1212',
+    500: '#990000', // accent: 2.3:1 on bg (outlines), white text on it 8.9:1
+    600: '#800000',
     700: '#930000', // emblem red
-    900: '#290000',
+    900: '#1c0000',
   },
   alliance: {
-    300: '#77b5f8', // text/links on dark (8.8:1)
-    400: '#2589f4',
-    500: '#0062cc', // accent: 3.3:1 on bg, white text on it 5.8:1
-    600: '#004fa3',
+    // Dark royal blue for the Noir background (the user, 2026-12-18; was #0062cc)
+    300: '#8eaaf5', // text/links on dark (9.1:1)
+    400: '#2a54c4',
+    500: '#183a9e', // accent: 2.1:1 on bg (outlines), white text on it 9.8:1
+    600: '#132f82',
     700: '#002853', // emblem blue
-    900: '#001429',
+    900: '#07112e',
   },
   /* Emblem trims: Alliance frames in gold, Horde in silver (see `factionTrim`) */
   gold: {
@@ -46,7 +51,7 @@ export const palette = {
     400: '#d19f0b', // emblem highlight
     500: '#b67b11', // emblem gold
     600: '#a9610e', // emblem shadow
-    700: '#6b4a10',
+    700: '#4a330c', // outlines (--color-trim-muted): dimmed for Noir, 2026-12-18 (was #6b4a10)
     900: '#2a1d07',
   },
   silver: {
@@ -54,7 +59,7 @@ export const palette = {
     400: '#b0aaa7', // emblem highlight
     500: '#8f8986',
     600: '#746e6c', // emblem silver
-    700: '#4d4947',
+    700: '#363332', // outlines (--color-trim-muted): dimmed for Noir, 2026-12-18 (was #4d4947)
     900: '#1f1d1d',
   },
   status: {
@@ -127,6 +132,19 @@ export const palette = {
   factionText: {
     horde: '#ff5f57',
     alliance: '#5ea1ff',
+  },
+  /**
+   * The shared button's face (src/styles/button.module.css; the user's design, 2026-12-18):
+   * a charcoal pill lit from above, a little lighter on hover, darker when selected (it sits
+   * on its lit plate then)
+   */
+  button: {
+    faceTop: '#2a2a2a',
+    faceBottom: '#161616',
+    hoverTop: '#303030',
+    hoverBottom: '#1a1a1a',
+    selectedTop: '#232323',
+    selectedBottom: '#121212',
   },
   /**
    * Talent trees, as in game: a node picked with every rank (gold), with ranks left

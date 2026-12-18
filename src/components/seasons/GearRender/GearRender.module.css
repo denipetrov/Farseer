@@ -150,19 +150,14 @@
 
 /* The arrows to the previous and next model: at the body's sides, over the model */
 .step {
+  composes: button from '../../../styles/button.module.css';
+
   position: absolute;
   top: 50%;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
+  padding: 0;
   transform: translateY(-50%);
-  transition:
-    border-color var(--transition-fast),
-    color var(--transition-fast);
 }
 
 .step[data-side='prev'] {
@@ -173,31 +168,17 @@
   right: var(--space-3);
 }
 
-/* A chevron of two borders, pointing out of the side it sits on */
-.step::before {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+/* The arrow inside: a chevron pointing the way it steps */
+.arrow {
   width: 10px;
   height: 10px;
   border-top: 2px solid currentColor;
   border-right: 2px solid currentColor;
-  content: '';
-  transform: translate(-65%, -50%) rotate(45deg);
+  transform: translateX(-2px) rotate(45deg);
 }
 
-.step[data-side='prev']::before {
-  transform: translate(-35%, -50%) rotate(-135deg);
-}
-
-.step:hover {
-  border-color: var(--color-trim);
-  color: var(--color-text-highlight);
-}
-
-.step:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+.step[data-side='prev'] .arrow {
+  transform: translateX(2px) rotate(-135deg);
 }
 
 .wait {
@@ -208,19 +189,23 @@
 
 /* The close button: an X of two lines, as the character overlay's */
 .close {
-  position: relative;
+  composes: button from '../../../styles/button.module.css';
+
   flex: none;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
+  padding: 0;
 }
 
-.close::before,
-.close::after {
+/* The × inside (the button's own ::before/::after are its light and face) */
+.cross {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.cross::before,
+.cross::after {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -232,16 +217,6 @@
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
-.close::after {
+.cross::after {
   transform: translate(-50%, -50%) rotate(-45deg);
-}
-
-.close:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text-highlight);
-}
-
-.close:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }

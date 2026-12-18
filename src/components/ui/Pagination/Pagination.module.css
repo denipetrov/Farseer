@@ -19,45 +19,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  /* Room for the light under each button */
+  gap: var(--space-3) var(--space-2);
 }
 
-.arrow,
-.page {
-  display: inline-grid;
-  place-items: center;
+/* Page buttons: the shared button, round; the current page sits on its lit plate */
+.arrow {
+  composes: button from '../../../styles/button.module.css';
+
   min-width: 36px;
   height: 36px;
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition:
-    border-color var(--transition-fast),
-    color var(--transition-fast);
 }
 
-.arrow:hover:not(:disabled),
-.page:hover {
-  border-color: var(--color-trim);
-  color: var(--color-text-highlight);
-}
-
-.arrow:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-/* The current page: in the accent, like the menu's current page */
-.page[aria-current='page'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-subtle);
-  color: var(--color-text-highlight);
-  font-weight: 700;
+.page {
+  composes: arrow;
 }
 
 /* Go to page: a label, a short number field and a button */
@@ -97,24 +75,11 @@
 }
 
 .go {
-  display: inline-grid;
-  place-items: center;
+  composes: button from '../../../styles/button.module.css';
+
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition:
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.go:hover {
-  border-color: var(--color-trim);
-  color: var(--color-text-highlight);
 }
 
 .gap {

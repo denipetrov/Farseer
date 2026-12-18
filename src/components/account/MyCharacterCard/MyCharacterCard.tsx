@@ -20,10 +20,13 @@ import styles from './MyCharacterCard.module.css';
 export function MyCharacterCard({
   character: c,
   className,
+  selected = false,
   children,
 }: {
   character: MyCharacter;
   className?: string;
+  /** The picked one (the LFG form's picker): on the shared button's lit plate */
+  selected?: boolean;
   children?: ReactNode;
 }) {
   const { t } = useI18n();
@@ -31,7 +34,7 @@ export function MyCharacterCard({
   const best = c.pvp?.brackets[0];
   const bestKind = best && bracketKind(best.bracket);
   return (
-    <span className={cx(styles.card, className)}>
+    <span className={cx(styles.card, className)} data-selected={selected || undefined}>
       <span className={styles.icons}>
         <RaceIcon race={c.race} gender={c.gender} faction={c.faction} size="md" />
         <ClassIcon cls={c.class} size="md" />
