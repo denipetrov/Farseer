@@ -21,3 +21,10 @@
 .muted {
   color: var(--color-text-muted);
 }
+
+/* A heading with an icon before it (the cutoffs', the tier lists') */
+.iconTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}

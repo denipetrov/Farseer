@@ -32,7 +32,7 @@ import { translator, type MessageKey, type MessageParams, type Translate } from 
 import { resolveClass } from '@/lib/wow/classes';
 import { resolveSpec } from '@/lib/wow/specs';
 
-export const SITE_NAME = 'Rankwarden';
+const SITE_NAME = 'Rankwarden';
 
 /** Each language's `hreflang`: the language alone (the text serves every country), Chinese by script */
 export const HREFLANG: Readonly<Record<LocaleSlug, string>> = {

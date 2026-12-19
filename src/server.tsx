@@ -4,6 +4,7 @@
  *
  * - `/healthz`: "ok" for Kubernetes' probes, answered before anything else.
  * - `/robots.txt` and the sitemaps (`server/sitemap.ts`).
+ * - `/data/…`: the talent trees and enchantments (`server/raidbots.ts`).
  * - An address with a trailing slash: 308 to the one without.
  * - Pages are compressed here (`server/compress.ts`); static files are served pre-compressed
  *   by Nitro, and security headers come from Nitro's route rules (`vite.config.ts`).
@@ -25,6 +26,7 @@ import {
 import { renderSsrHtmlResponse } from '@tanstack/react-router/ssr/server';
 import { prerender } from 'react-dom/static';
 import { compress } from '@/server/compress';
+import { loadRaidbots, raidbotsResponse } from '@/server/raidbots';
 import { sitemapResponse } from '@/server/sitemap';
 
 const handler = defineHandlerCallback((context) => {
@@ -45,6 +47,8 @@ const handler = defineHandlerCallback((context) => {
 
 const start = createStartHandler(handler);
 
+loadRaidbots();
+
 export default createServerEntry({
   async fetch(request, opts) {
     const { pathname } = new URL(request.url);
@@ -64,6 +68,8 @@ export default createServerEntry({
     }
     const sitemap = await sitemapResponse(pathname);
     if (sitemap) return compress(request, sitemap);
+    const data = await raidbotsResponse(request, pathname);
+    if (data) return compress(request, data);
     const response = await start(request, opts);
     // Pages are drawn per visitor (the preferences cookie): never stored by a shared cache
     // until page caching decides otherwise

@@ -1,3 +1,4 @@
+import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
 import { useQuery } from '@/api/useQuery';
 import { Link, useHydrated, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -7,14 +8,12 @@ import {
   specRepresentationHistoryQuery,
   type PvpBoard,
   type PvpBracket,
-  type RepresentationRating,
 } from '@/api/pvp';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { Page, PageTitle } from '@/components/pages/Page/Page';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
-import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { DEV_MOCKS_AVAILABLE, readMockFotm, writeMockFotm } from '@/lib/pvp/devMocks';
@@ -33,18 +32,13 @@ import { RatingSelect, RoleTabs } from '@/components/widgets/StatsControls/Stats
 import styles from './FotmPage.module.css';
 import { useDates } from '@/lib/ui/useDates';
 
-const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
-  blitz: 'bracketShort.blitz',
-  rbg: 'bracketShort.rbg',
-};
-
 /** Lines shown at first: the most played on the newest day (the user, 2026-11-27: 15) */
 const TOP = 15;
 
 interface View {
   bracket: PvpBracket;
   region: PvpBoard;
-  rating: RepresentationRating;
+  rating: number;
   role: TierRole;
   mode: FotmMode;
 }
@@ -165,8 +159,8 @@ function FotmBoard({
                 aria-current={b === bracket ? 'page' : undefined}
               >
                 {bArt && <GameIcon src={bArt} label="" shape="round" />}
-                <span title={SHORT[b] ? t(`bracket.${b}`) : undefined}>
-                  {t(SHORT[b] ?? `bracket.${b}`)}
+                <span title={BRACKET_SHORT[b] ? t(`bracket.${b}`) : undefined}>
+                  {t(BRACKET_SHORT[b] ?? `bracket.${b}`)}
                 </span>
               </Link>
             );

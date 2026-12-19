@@ -16,19 +16,20 @@
  * The ids and factions are Soulseeker's (`/races`, Blizzard's, read before the first page
  * renders; `gameData.ts`), laid over the built-in list below, which also names each race's
  * art: a race Blizzard adds, or a new id for one (a faction's own), needs no deploy (its
- * portraits and crest do). Faction-specific variants share one race: Pandaren 24/25/26,
+ * portraits do). Faction-specific variants share one race: Pandaren 24/25/26,
  * Dracthyr 52/70, Earthen 84/85, Haranir 86/91. Never read the faction from
  * these ids: Raider.io's Mythic+ data sends 24 for both sides, and 52, 84 and 86
  * for both too (checked 2026-11-19). The API sends the faction itself.
  */
-import { ASSET_STYLES, iconUrl, styledAssetUrl, type AssetStyle } from '@/lib/assets/assets';
+import { foldName } from '@/lib/wow/foldName';
+import { ASSET_STYLES, styledAssetUrl, type AssetStyle } from '@/lib/assets/assets';
 import { resolveFaction, type FactionInput } from '@/lib/wow/factions';
 import type { Faction } from '@/styles/palette';
 
 export type Gender = 'male' | 'female';
 
 /** The art's name for a race (`nightelf`); a race added since: its name, letters only */
-export type RaceSlug = string;
+type RaceSlug = string;
 
 export interface Race {
   slug: RaceSlug;
@@ -43,8 +44,6 @@ export interface Race {
    * play (Pandaren, Dracthyr, Earthen, Haranir).
    */
   faction?: Faction;
-  /** Crest file base name, when it differs from `slug` ("forsaken" for Undead) */
-  crestName?: string;
 }
 
 /** The races known before Soulseeker's list arrives, with their art's names */
@@ -53,7 +52,7 @@ const SEED: readonly Race[] = [
   { slug: 'orc', name: 'Orc', ids: [2], faction: 'horde' },
   { slug: 'dwarf', name: 'Dwarf', ids: [3], faction: 'alliance' },
   { slug: 'nightelf', name: 'Night Elf', ids: [4], faction: 'alliance' },
-  { slug: 'undead', name: 'Undead', ids: [5], faction: 'horde', crestName: 'forsaken' },
+  { slug: 'undead', name: 'Undead', ids: [5], faction: 'horde' },
   { slug: 'tauren', name: 'Tauren', ids: [6], faction: 'horde' },
   { slug: 'gnome', name: 'Gnome', ids: [7], faction: 'alliance' },
   { slug: 'troll', name: 'Troll', ids: [8], faction: 'horde' },
@@ -71,7 +70,6 @@ const SEED: readonly Race[] = [
     name: 'Zandalari Troll',
     ids: [31],
     faction: 'horde',
-    crestName: 'zandalari',
   },
   { slug: 'kultiranhuman', name: 'Kul Tiran', ids: [32], faction: 'alliance' },
   {
@@ -79,7 +77,6 @@ const SEED: readonly Race[] = [
     name: 'Dark Iron Dwarf',
     ids: [34],
     faction: 'alliance',
-    crestName: 'darkiron',
   },
   { slug: 'vulpera', name: 'Vulpera', ids: [35], faction: 'horde' },
   { slug: 'maghar', name: "Mag'har Orc", ids: [36], faction: 'horde' },
@@ -88,9 +85,6 @@ const SEED: readonly Race[] = [
   { slug: 'earthen', name: 'Earthen', ids: [84, 85] },
   { slug: 'haranir', name: 'Haranir', ids: [86, 91] },
 ];
-
-/** Letters only, lowercase: "Mag'har Orc" → "magharorc" */
-const fold = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
 
 let races: readonly Race[] = SEED;
 const byId = new Map<number, Race>();
@@ -114,12 +108,12 @@ export function setRaceTable(list: readonly RaceRecord[]): void {
   const merged = SEED.map(fromSeed);
   const find = (rec: RaceRecord) =>
     merged.find((r) => r.ids.includes(rec.id)) ??
-    merged.find((r) => fold(r.name) === fold(rec.name) || r.slug === fold(rec.name));
+    merged.find((r) => foldName(r.name) === foldName(rec.name) || r.slug === foldName(rec.name));
   const sides = new Map<Race, Set<string>>();
   for (const rec of list) {
     let race = find(rec);
     if (!race) {
-      race = { slug: fold(rec.name), name: rec.name, ids: [] };
+      race = { slug: foldName(rec.name), name: rec.name, ids: [] };
       merged.push(race);
     }
     if (!race.ids.includes(rec.id)) (race.ids as number[]).push(rec.id);
@@ -135,7 +129,7 @@ export function setRaceTable(list: readonly RaceRecord[]): void {
   byName.clear();
   for (const race of races) {
     race.ids.forEach((id) => byId.set(id, race));
-    byName.set(fold(race.name), race);
+    byName.set(foldName(race.name), race);
     byName.set(race.slug, race);
   }
 }
@@ -158,11 +152,11 @@ export function resolveRace(input: RaceInput): Race | null {
   if (typeof input === 'string') {
     const asId = Number(input);
     if (input.trim() !== '' && Number.isInteger(asId)) return byId.get(asId) ?? null;
-    return byName.get(fold(input)) ?? null;
+    return byName.get(foldName(input)) ?? null;
   }
   return (
     (input.id != null ? byId.get(input.id) : undefined) ??
-    (input.name ? byName.get(fold(input.name)) : undefined) ??
+    (input.name ? byName.get(foldName(input.name)) : undefined) ??
     null
   );
 }
@@ -193,7 +187,7 @@ export interface RaceIconOptions {
  * The faction whose portrait frame a race is drawn with: its own faction, or for a
  * race both factions play the given one, Alliance when that is unknown or neutral.
  */
-export function raceIconFaction(race: Race, faction?: FactionInput): Faction {
+function raceIconFaction(race: Race, faction?: FactionInput): Faction {
   return race.faction ?? resolveFaction(faction)?.slug ?? 'alliance';
 }
 
@@ -232,26 +226,5 @@ export function raceIconUrl(
   return (
     styledAssetUrl('races', style, raceIconFileName(r, style, g, f)) ??
     styledAssetUrl('races', other, raceIconFileName(r, other, g, f))
-  );
-}
-
-/**
- * Crest URL for an API race. Crests have one look (no modern/classic) and live in
- * icons/races/crests/<faction>/<name>-crest.webp.
- *
- * A single-faction race always uses its own faction's folder, whatever `faction`
- * says. A race both factions play uses `faction` when given, otherwise whichever
- * folder has the crest (today both folders hold the same art for these races).
- * Undefined when the race is unknown.
- */
-export function raceCrestUrl(race: RaceInput, faction?: FactionInput): string | undefined {
-  const r = resolveRace(race);
-  if (!r) return undefined;
-  const file = `${r.crestName ?? r.slug}-crest`;
-  const preferred = r.faction ?? resolveFaction(faction)?.slug;
-  const order: Faction[] = preferred === 'horde' ? ['horde', 'alliance'] : ['alliance', 'horde'];
-  return (
-    iconUrl(`races/crests/${order[0]}/${file}`) ??
-    (r.faction ? undefined : iconUrl(`races/crests/${order[1]}/${file}`))
   );
 }

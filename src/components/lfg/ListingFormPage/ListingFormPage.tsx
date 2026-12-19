@@ -4,7 +4,6 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { myCharactersQuery, useAccount, type MyCharacter } from '@/api/account';
 import {
   LFG_DIFFICULTIES,
-  LFG_LIMITS,
   LFG_ROLES,
   LISTING_BRACKETS,
   LISTING_LANGUAGES,
@@ -34,6 +33,7 @@ import {
 import { liveSeason } from '@/lib/pve/mythic-plus/mplusBoard';
 import { currentExpansionRaids } from '@/lib/pve/raids/raids';
 import { useSite } from '@/lib/site/site';
+import { siteValues } from '@/lib/site/siteValues';
 import { classesAz, specsAz } from '@/lib/wow/gameOrder';
 import { realmLabel } from '@/lib/wow/regions';
 import { CharacterLine } from '@/components/character/CharacterLine/CharacterLine';
@@ -245,8 +245,8 @@ function ListingForm({
               <input
                 type="number"
                 inputMode="numeric"
-                min={LFG_LIMITS.rating.min}
-                max={LFG_LIMITS.rating.max}
+                min={siteValues().lfg.rating.min}
+                max={siteValues().lfg.rating.max}
                 step={25}
                 value={draft.minRating}
                 placeholder={t('lfg.form.optional')}
@@ -276,8 +276,8 @@ function ListingForm({
               <input
                 type="number"
                 inputMode="numeric"
-                min={LFG_LIMITS.keyLevel.min}
-                max={LFG_LIMITS.keyLevel.max}
+                min={siteValues().lfg.keyLevel.min}
+                max={siteValues().lfg.keyLevel.max}
                 value={draft.minKeyLevel}
                 placeholder={t('lfg.form.optional')}
                 onChange={(e) => set({ minKeyLevel: e.target.value })}
@@ -322,11 +322,11 @@ function ListingForm({
               <input
                 type="number"
                 inputMode="numeric"
-                min={LFG_LIMITS.raidSize.min}
+                min={siteValues().lfg.raidSize.min}
                 max={
                   draft.difficulty === 'mythic'
-                    ? LFG_LIMITS.raidSize.mythicMax
-                    : LFG_LIMITS.raidSize.max
+                    ? siteValues().lfg.raidSize.mythicMax
+                    : siteValues().lfg.raidSize.max
                 }
                 value={draft.groupSize}
                 onChange={(e) => set({ groupSize: e.target.value })}
@@ -440,7 +440,7 @@ function ListingForm({
             {problem('slots')}
           </p>
         )}
-        {draft.slots.length < LFG_LIMITS.maxSlots && (
+        {draft.slots.length < siteValues().lfg.maxSlots && (
           <LfgButton
             tone="plain"
             onClick={() => {
@@ -463,7 +463,13 @@ function ListingForm({
             {t('lfg.form.addSlot')}
           </LfgButton>
         )}
-        <Muted className={styles.hintLine}>{t('lfg.form.slotsHint')}</Muted>
+        <Muted className={styles.hintLine}>
+          {t('lfg.form.slotsHint', {
+            times: siteValues().lfg.maxSlots,
+            hours: siteValues().lfg.maxSlotHours,
+            days: siteValues().lfg.maxListingDays,
+          })}
+        </Muted>
       </div>
     );
 
@@ -559,13 +565,15 @@ function ListingForm({
       <Section title={t('lfg.form.about')}>
         <LfgField
           label={t('lfg.form.message')}
-          hint={t('lfg.form.charsLeft', { count: LFG_LIMITS.messageMax - draft.message.length })}
+          hint={t('lfg.form.charsLeft', {
+            count: siteValues().lfg.messageMax - draft.message.length,
+          })}
           error={problem('message')}
           className={styles.wide}
         >
           <textarea
             rows={5}
-            maxLength={LFG_LIMITS.messageMax}
+            maxLength={siteValues().lfg.messageMax}
             value={draft.message}
             onChange={(e) => set({ message: e.target.value })}
           />

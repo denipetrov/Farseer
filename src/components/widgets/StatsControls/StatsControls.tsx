@@ -1,29 +1,16 @@
+import { ROLE_GROUP_LABEL } from '@/i18n/labels';
 import { Link, type LinkOptions } from '@tanstack/react-router';
-import {
-  HERO_TALENT_TOPS,
-  REPRESENTATION_RATINGS,
-  type HeroTalentTop,
-  type RepresentationRating,
-} from '@/api/pvp';
+import { HERO_TALENT_TOPS, type HeroTalentTop } from '@/api/pvp';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
-import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { cx } from '@/lib/ui/cx';
 import { TIER_ROLES, type TierRole } from '@/lib/stats/tierRoles';
+import { siteValues } from '@/lib/site/siteValues';
 import styles from './StatsControls.module.css';
 import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
-
-const ROLE_LABEL: Record<TierRole, MessageKey> = {
-  all: 'tier.role.all',
-  dps: 'tier.role.dps',
-  healer: 'tier.role.healer',
-  melee: 'tier.role.melee',
-  ranged: 'tier.role.ranged',
-  tank: 'tier.role.tank',
-};
 
 /**
  * A stats page's dropdown (the rating, the top N…): its name for screen readers only, then
@@ -59,15 +46,15 @@ export function RatingSelect({
   rating,
   onPick,
 }: {
-  rating: RepresentationRating;
-  onPick: (rating: RepresentationRating) => void;
+  rating: number;
+  onPick: (rating: number) => void;
 }) {
   const { t, locale } = useI18n();
   return (
     <StatsSelect
       label={t('rep.rating')}
       value={rating}
-      options={REPRESENTATION_RATINGS.map((r) => ({
+      options={siteValues().representationRatings.map((r) => ({
         value: r,
         label: `${r.toLocaleString(locale.htmlLang)}+`,
       }))}
@@ -115,8 +102,8 @@ export function RoleTabs({
           className={cx(tabBar.tab, styles.roleTab)}
           {...linkFor(r)}
           aria-current={r === role ? 'page' : undefined}
-          aria-label={t(ROLE_LABEL[r])}
-          title={t(ROLE_LABEL[r])}
+          aria-label={t(ROLE_GROUP_LABEL[r])}
+          title={t(ROLE_GROUP_LABEL[r])}
         >
           <RoleTabIcon role={r} />
         </Link>

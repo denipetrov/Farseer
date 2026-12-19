@@ -1,3 +1,4 @@
+import { useNumber } from '@/lib/ui/useNumber';
 import type { CSSProperties } from 'react';
 import { useQuery } from '@/api/useQuery';
 import type { ListingView, WantedSpec } from '@/api/lfg';
@@ -20,11 +21,13 @@ import styles from './lfgParts.module.css';
  * is for, when, who it wants, and its seats.
  */
 
-/** A dungeon's name in the page's language, by its slug in the current seasons */
-/** A listed dungeon: its name in the site's language, its short name and its icon */
-function useDungeon() {
+/**
+ * A listed dungeon: its name in the site's language, its short name and its icon. Only a
+ * Mythic+ listing (`enabled`) asks for the seasons it reads them from.
+ */
+function useDungeon(enabled: boolean) {
   const { name } = useI18n();
-  const seasons = useQuery(mplusSeasonsQuery());
+  const seasons = useQuery({ ...mplusSeasonsQuery(), enabled });
   return (slug: string, english: string) => {
     for (const s of seasons.data?.seasons ?? []) {
       const d = s.dungeons.find((x) => x.slug === slug);
@@ -48,7 +51,7 @@ export function ListingArt({ listing }: { listing: ListingView }) {
   const { locale } = useI18n();
   const names = useQuery(gameNamesQuery(locale.code)).data;
   const raids = useQuery({ ...raidsQuery(), enabled: listing.type === 'raid' }).data?.raids;
-  const dungeon = useDungeon();
+  const dungeon = useDungeon(listing.type === 'mplus');
   let tiles: { key: string; name: string; icon: string | null }[] = [];
   if (listing.type === 'mplus')
     tiles = listing.details.dungeons.map((d) => {
@@ -84,7 +87,7 @@ export function ListingArt({ listing }: { listing: ListingView }) {
  * the form's picker; the full name on hover.
  */
 function DungeonChips({ dungeons }: { dungeons: readonly { slug: string; name: string }[] }) {
-  const dungeon = useDungeon();
+  const dungeon = useDungeon(true);
   return (
     <span className={styles.dungeons}>
       {dungeons.map((d) => {
@@ -116,8 +119,8 @@ export function ListingWhat({
 }) {
   const { t, locale } = useI18n();
   const names = useQuery(gameNamesQuery(locale.code)).data;
-  const dungeon = useDungeon();
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const dungeon = useDungeon(listing.type === 'mplus');
+  const num = useNumber();
 
   let main: string;
   let extra: string | null = null;

@@ -1,7 +1,7 @@
 import { useQuery } from '@/api/useQuery';
 import { Link, type LinkProps } from '@tanstack/react-router';
 import { useMemo, type ReactNode } from 'react';
-import { mplusSeasonsQuery, raidName, raidsQuery } from '@/api/pve';
+import { mplusSeasonQuery, raidName, raidsQuery } from '@/api/pve';
 import {
   mplusSeasonRewardsQuery,
   pvpSeasonRewardsQuery,
@@ -126,10 +126,10 @@ export function MplusRewardsWidget() {
   const { t, locale } = useI18n();
   const rewards = useQuery(mplusSeasonRewardsQuery(undefined));
   const season = rewards.data?.season;
-  const list = useQuery(mplusSeasonsQuery()).data?.seasons.find((s) => s.slug === season?.slug);
+  const details = useQuery(mplusSeasonQuery(season?.slug)).data;
   const mounts = season ? seasonMounts(season.achievements) : [];
   const score = (name: string) => {
-    const n = mplusAchievementScore(list, name);
+    const n = mplusAchievementScore(details, name);
     return n != null ? Math.round(n).toLocaleString(locale.htmlLang) : '—';
   };
   return (

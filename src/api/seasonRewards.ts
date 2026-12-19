@@ -39,7 +39,21 @@ export interface SeasonAchievement {
   item: { id: number; name: string } | null;
 }
 
-export interface PvpRewardSeason {
+/** The rank a PvP season's achievement stands for (Soulseeker 5fbe8d5) */
+interface PvpRewardRank {
+  /** As `ExperienceKey`: `combatant` … `elite`, `gladiator`, `rank-one-arena` */
+  key: string;
+  /** "Rival I" and "Rival II", 2 the higher; null where a rank has none */
+  division: 1 | 2 | null;
+}
+
+/** A PvP season's achievement */
+export interface PvpSeasonAchievement extends SeasonAchievement {
+  /** Null for one that is no rank (a legacy mount's) */
+  rank: PvpRewardRank | null;
+}
+
+interface PvpRewardSeason {
   /** Blizzard's PvP season id, as `GET /pvp/seasons` has it */
   seasonId: number;
   /** The season's word on its gear and titles: "Wrathful", "Venomous"; null for the first (plain "Gladiator") */
@@ -65,7 +79,7 @@ export interface PvpViciousMount extends SeasonMount {
 }
 
 /** A class that can use a piece of gear, as Blizzard names it (English) */
-export interface PvpGearClass {
+interface PvpGearClass {
   id: number;
   name: string;
 }
@@ -104,9 +118,9 @@ export interface PvpSeasonGear {
   gladiatorTabards: PvpGearItem[];
 }
 
-export interface PvpSeasonRewards extends PvpRewardSeason {
+interface PvpSeasonRewards extends PvpRewardSeason {
   /** By achievement id; empty until Rankwarden has read them */
-  achievements: SeasonAchievement[];
+  achievements: PvpSeasonAchievement[];
   /** Alliance first, then Horde; empty before season 26 */
   viciousMounts: PvpViciousMount[];
   gear: PvpSeasonGear;
@@ -120,7 +134,7 @@ export interface PvpSeasonRewardsResponse {
   seasons: PvpRewardSeason[] | null;
 }
 
-export interface MplusRewardSeason {
+interface MplusRewardSeason {
   /** As `GET /pve/mplus-seasons` has it */
   slug: string;
   /** Raider.io's name: "MN Season 2" */
@@ -131,7 +145,7 @@ export interface MplusRewardSeason {
   expansionId: number | null;
 }
 
-export interface MplusSeasonRewards extends MplusRewardSeason {
+interface MplusSeasonRewards extends MplusRewardSeason {
   /** By achievement id: the Keystone tiers and the top titles */
   achievements: SeasonAchievement[];
   /** The PvP season that opened with it */
@@ -152,7 +166,7 @@ export interface RewardRaid {
 }
 
 /** Ahead of the Curve (Heroic) or Cutting Edge (Mythic): the end boss killed while current */
-export type RaidFeatKind = 'ahead-of-the-curve' | 'cutting-edge';
+type RaidFeatKind = 'ahead-of-the-curve' | 'cutting-edge';
 
 /** An Ahead of the Curve or Cutting Edge achievement: a feat, no other reward */
 export interface RaidFeat {
@@ -178,7 +192,7 @@ export interface RaidMountDrop {
 }
 
 /** What a raid awards */
-export interface RaidRewards extends RewardRaid {
+interface RaidRewards extends RewardRaid {
   /** Its achievements that award something: the end boss's Mythic title, pets, toys… */
   achievements: SeasonAchievement[];
   feats: RaidFeat[];

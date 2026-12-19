@@ -137,7 +137,7 @@ export function submeshBlends(meta: ItemMeta): { triangles: number; blendingMode
  * model with exactly as many submeshes is tried first; then one with as many submeshes
  * nearly all alike, by position. Null when none matches.
  */
-export function pieceMatch<M extends ItemMeta>(
+function pieceMatch<M extends ItemMeta>(
   pieces: readonly number[],
   metas: readonly M[],
 ): { meta: M; submeshes: number[] } | null {

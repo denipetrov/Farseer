@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import type { MplusSeason, PveBoard } from '@/api/pve';
+import { mplusSeasonQuery, type MplusSeason, type PveBoard } from '@/api/pve';
+import { useQuery } from '@/api/useQuery';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { mplusSeasonName, tierCutoffs } from '@/lib/pve/mythic-plus/mplusBoard';
@@ -31,7 +32,7 @@ export function MplusSeasonInfo({
   scores?: boolean;
 }) {
   const dates = useDates();
-  const { t, locale } = useI18n();
+  const { t, locale, expansionName } = useI18n();
   const date = (iso: string) => dates.format(iso, { dateStyle: 'medium' });
   const regions =
     region === 'world' ? (Object.keys(season.starts) as (keyof typeof season.starts)[]) : [region];
@@ -48,7 +49,9 @@ export function MplusSeasonInfo({
         .filter((e): e is string => !!e)
         .sort()
         .at(-1) ?? null);
-  const cutoffs = !scores || region === 'world' ? null : tierCutoffs(season, region);
+  const wanted = scores && region !== 'world';
+  const details = useQuery(mplusSeasonQuery(wanted ? season.slug : undefined)).data;
+  const cutoffs = wanted ? tierCutoffs(details, region) : null;
   const score = (n: number) =>
     `${n.toLocaleString(locale.htmlLang, { maximumFractionDigits: 1 })}+`;
 
@@ -56,7 +59,7 @@ export function MplusSeasonInfo({
     <dl className={styles.facts}>
       <div>
         <dt>{t('season.label')}</dt>
-        <dd>{picker ?? mplusSeasonName(season)}</dd>
+        <dd>{picker ?? mplusSeasonName(season, expansionName)}</dd>
       </div>
       {starts[0] && (
         <div>

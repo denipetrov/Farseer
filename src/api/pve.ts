@@ -9,6 +9,7 @@
  * `src/pve/mplus-seasons/mplus-seasons.types.ts`. Names arrive in English; translate them
  * with `/i18n/names` (raids and bosses by slug, dungeons by slug, affixes by id).
  */
+import type { PveBoard, PveRegion } from '@/lib/wow/regions';
 import { queryOptions } from '@tanstack/react-query';
 import { useQuery } from '@/api/useQuery';
 import { packScoreColors, type ScoreScale } from '@/lib/pve/mythic-plus/mplusScoreColor';
@@ -16,7 +17,7 @@ import type { GameNamesResponse } from './gameNames';
 import { api } from '.';
 
 /** A PvE region key in `starts` / `ends` / `cutoffs`. */
-export type PveRegion = 'us' | 'eu' | 'kr' | 'tw' | 'cn';
+export type { PveBoard, PveRegion };
 
 /** Per region, ISO 8601. A region the raid or season never ran in is absent. */
 type Starts = Partial<Record<PveRegion, string>>;
@@ -68,7 +69,7 @@ export interface RaidsResponse {
 }
 
 /** One faction, or both together (`all`), at one cutoff */
-export interface MplusCutoffBand {
+interface MplusCutoffBand {
   /** The quantile reached, 0–1 */
   quantile: number | null;
   /** The lowest Mythic+ score that reaches the cutoff */
@@ -78,7 +79,7 @@ export interface MplusCutoffBand {
   totalPopulation: number | null;
 }
 
-export interface MplusCutoff {
+interface MplusCutoff {
   /** The title's own threshold (2000 for Keystone Master); null for the top-percent cutoffs */
   score: number | null;
   alliance: MplusCutoffBand | null;
@@ -130,6 +131,13 @@ export interface MplusSeason {
   ends: Ends;
   /** In the season's own order; a dungeon runs in several seasons, so it repeats */
   dungeons: MplusDungeon[];
+  /** The archive holds characters or runs of it, in at least one region; false while live */
+  hasArchivedData: boolean;
+}
+
+/** One season's cutoffs and score colours, left out of the list (most of its size) */
+export interface MplusSeasonDetails {
+  slug: string;
   /** Empty for a season without cutoffs (before TWW 3) */
   cutoffs: Partial<Record<PveRegion, MplusRegionCutoffs>>;
   /**
@@ -138,11 +146,9 @@ export interface MplusSeason {
    * Null where Raider.io has none.
    */
   scoreColors: ScoreScale | null;
-  /** The archive holds characters or runs of it, in at least one region; false while live */
-  hasArchivedData: boolean;
 }
 
-export interface MplusAffix {
+interface MplusAffix {
   id: number;
   name: string;
   slug: string | null;
@@ -151,10 +157,10 @@ export interface MplusAffix {
   icon: string | null;
 }
 
-/** `/pve/mplus-seasons` as Soulseeker sends it: the score colours as steps */
-interface MplusSeasonsAnswer extends Omit<MplusSeasonsResponse, 'seasons'> {
-  seasons: (Omit<MplusSeason, 'scoreColors'> & { scoreColors: MplusScoreColor[] | null })[];
-}
+/** `/pve/mplus-seasons/:season` as Soulseeker sends it: the season, its score colours as steps */
+type MplusSeasonAnswer = Omit<MplusSeasonDetails, 'scoreColors'> & {
+  scoreColors: MplusScoreColor[] | null;
+};
 
 export interface MplusSeasonsResponse {
   /** Newest expansion first, then the latest to open within it */
@@ -172,19 +178,33 @@ export const raidsQuery = () =>
     gcTime: 24 * 60 * 60_000,
   });
 
+/** Every season and affix, without the cutoffs and score colours (`mplusSeasonQuery` has them) */
 export const mplusSeasonsQuery = () =>
   queryOptions({
     queryKey: ['pve', 'mplus-seasons'],
-    queryFn: async ({ signal }): Promise<MplusSeasonsResponse> => {
-      const answer = await api.get<MplusSeasonsAnswer>('/pve/mplus-seasons', undefined, signal);
+    queryFn: ({ signal }) =>
+      api.get<MplusSeasonsResponse>('/pve/mplus-seasons', { details: 'none' }, signal),
+    staleTime: 30 * 60_000,
+    gcTime: 24 * 60 * 60_000,
+  });
+
+/** One season's cutoffs and score colours; waits for its slug */
+export const mplusSeasonQuery = (slug: string | undefined) =>
+  queryOptions({
+    queryKey: ['pve', 'mplus-season', slug],
+    queryFn: async ({ signal }): Promise<MplusSeasonDetails> => {
+      const season = await api.get<MplusSeasonAnswer>(
+        `/pve/mplus-seasons/${encodeURIComponent(slug!)}`,
+        undefined,
+        signal,
+      );
       return {
-        ...answer,
-        seasons: answer.seasons.map((s) => ({
-          ...s,
-          scoreColors: s.scoreColors ? packScoreColors(s.scoreColors) : null,
-        })),
+        slug: season.slug,
+        cutoffs: season.cutoffs,
+        scoreColors: season.scoreColors ? packScoreColors(season.scoreColors) : null,
       };
     },
+    enabled: !!slug,
     // Soulseeker keeps it an hour: a live season's cutoffs move every M+ pass
     staleTime: 30 * 60_000,
     gcTime: 24 * 60 * 60_000,
@@ -215,7 +235,6 @@ export function isRunningIn(
 }
 
 /** PvE boards' regions: one of Raider.io's, or `world` for all of them together. */
-export type PveBoard = PveRegion | 'world';
 
 /** A character's best run in one dungeon, as stored (`dungeonRuns[]`) */
 export interface MplusDungeonRun {
@@ -476,7 +495,7 @@ export const mplusRunsQuery = ({
   });
 
 /** One party member of a composition, as the runs store them */
-export interface MplusCompositionMember {
+interface MplusCompositionMember {
   /** Slugs; null for an id Soulseeker doesn't know */
   class: string | null;
   spec: string | null;
@@ -618,6 +637,14 @@ export interface MplusTalentPick {
 }
 
 /** A piece of gear on the run page */
+/** What an embellished piece adds */
+export interface GearEmbellishment {
+  spellId: number | null;
+  name: string | null;
+  /** The name is in the page's language (the PvP character's: `blizzardGear`), not English */
+  localized?: boolean;
+}
+
 export interface MplusRunItem {
   item_id?: number;
   name: string;
@@ -631,6 +658,11 @@ export interface MplusRunItem {
   gems_detail?: { id?: number; name: string; icon?: string }[];
   /** For Wowhead's tooltip of the item as worn: its bonus ids, enchant id and gem ids */
   bonuses?: number[];
+  /**
+   * Its embellishment (Soulseeker 5fbe8d5): null when it has none; its spell and name are null
+   * when Blizzard could not be asked. Absent on a run's gear and on pages cached before.
+   */
+  embellishment?: GearEmbellishment | null;
   enchant?: number;
   gems?: number[];
   /** `id`: the enchant's item (its scroll or kit): Wowhead names it and has its tooltip */
@@ -1006,11 +1038,11 @@ export interface RaidBoardParams {
   difficulty?: RaidBoardResponse['difficulty'];
 }
 
-export const raidBoardQuery = ({
-  raidSlug,
-  region = 'world',
-  difficulty = 'mythic',
-}: RaidBoardParams) =>
+/**
+ * A raid's top hundred guilds. Without a difficulty, Soulseeker answers at the hardest one
+ * with guilds in the region (the answer's `difficulty`).
+ */
+export const raidBoardQuery = ({ raidSlug, region = 'world', difficulty }: RaidBoardParams) =>
   queryOptions({
     queryKey: ['pve', 'raid', raidSlug, region, difficulty],
     queryFn: ({ signal }) =>

@@ -99,4 +99,3 @@ export const auth = import.meta.env.SSR ? serverAuth(requestBaseUrl) : browserAu
 export const api = createApiClient({ baseUrl: requestBaseUrl, auth });
 
 export { ApiError } from './errors';
-export type { QueryParams } from './client';

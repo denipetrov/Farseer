@@ -47,7 +47,7 @@ export function MplusRunsPage({
   onSearch: (next: MplusRunsSearch) => void;
 }) {
   const now = useNow();
-  const { t } = useI18n();
+  const { t, expansionName } = useI18n();
   const site = useSite();
   const region = search.region ?? 'world';
   const seasons = useQuery(mplusSeasonsQuery());
@@ -108,7 +108,7 @@ export function MplusRunsPage({
                 <SeasonSelect
                   options={past.map((s) => ({
                     value: s.slug,
-                    label: mplusSeasonName(s),
+                    label: mplusSeasonName(s, expansionName),
                     disabled: !s.hasArchivedData,
                   }))}
                   value={archived}

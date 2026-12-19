@@ -67,6 +67,10 @@ spec:
               value: {{ .Values.config.adSlots.homeLeft | quote }}
             - name: FARSEER_AD_SLOT_HOME_RIGHT
               value: {{ .Values.config.adSlots.homeRight | quote }}
+            - name: FARSEER_GLADIATOR_ROW_WINS
+              value: {{ .Values.config.gladiatorRow.wins | toString | quote }}
+            - name: FARSEER_GLADIATOR_ROW_RATING
+              value: {{ .Values.config.gladiatorRow.rating | toString | quote }}
             # The server's own reads (src/server/env.ts): never sent to the browser
             - name: SOULSEEKER_INTERNAL_URL
               value: {{ .Values.renderer.soulseekerInternalUrl | quote }}

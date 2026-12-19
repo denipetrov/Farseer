@@ -1,3 +1,4 @@
+import { useNumber } from '@/lib/ui/useNumber';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
@@ -57,7 +58,7 @@ export function MplusCompositionsPage({
   onSearch: (next: MplusCompositionsSearch) => void;
 }) {
   const now = useNow();
-  const { t, name, locale } = useI18n();
+  const { t, name, expansionName } = useI18n();
   const tree = useMemo(() => classSpecTree(name), [name]);
   const site = useSite();
   const region = search.region ?? 'world';
@@ -84,7 +85,7 @@ export function MplusCompositionsPage({
   const data = board.data;
   const { class: cls, spec } = search;
   const shown = data ? matchingCompositions(data.compositions, { cls, spec }) : [];
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const art = iconUrl('game-modes/mplus');
   const title = t(archive ? 'comp.archiveTitle' : 'comp.pageTitle');
 
@@ -140,7 +141,7 @@ export function MplusCompositionsPage({
                 <SeasonSelect
                   options={past.map((s) => ({
                     value: s.slug,
-                    label: mplusSeasonName(s),
+                    label: mplusSeasonName(s, expansionName),
                     disabled: !s.hasArchivedData,
                   }))}
                   value={archived}
@@ -220,7 +221,7 @@ export function MplusCompositionsPage({
             <span className={styles.chartMeta}>
               {[
                 regionLabel(t, region),
-                season && mplusSeasonName(season),
+                season && mplusSeasonName(season, expansionName),
                 dungeon ? dungeon.name : t('rep.allDungeons'),
               ]
                 .filter(Boolean)

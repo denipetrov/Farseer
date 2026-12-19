@@ -16,10 +16,10 @@ import {
 } from './auth/login';
 import { sessionQuery } from './session';
 
-export const CLIENT_ID = 'soulseeker-web';
+const CLIENT_ID = 'soulseeker-web';
 
 /** One ladder the character stands on this season, as `/pvp/character` names it */
-export interface MyPvpBracket {
+interface MyPvpBracket {
   /** `3v3`, `shuffle-mage-fire`, … */
   bracket: string;
   rating: number;
@@ -31,7 +31,7 @@ export interface MyPvpBracket {
 }
 
 /** One dungeon's best run this season */
-export interface MyMplusRun {
+interface MyMplusRun {
   dungeon: { id: number; name: string; slug: string; shortName: string | null };
   keystoneRunId: number;
   mythicLevel: number;

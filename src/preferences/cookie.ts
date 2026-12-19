@@ -9,7 +9,7 @@ import { defaultPreferences, sanitizePreferences, type Preferences } from './sto
 export const PREFERENCES_COOKIE = 'rw_prefs';
 
 /** What the cookie carries */
-export const COOKIE_PREFERENCES = [
+const COOKIE_PREFERENCES = [
   'faction',
   'assetStyle',
   'gameMode',

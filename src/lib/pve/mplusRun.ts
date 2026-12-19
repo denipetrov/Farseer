@@ -114,7 +114,7 @@ function widestGap(picks: readonly MplusTalentPick[]): number {
 }
 
 /** The most talents a summary shows (the user, 2026-11-30) */
-export const SUMMARY_SIZE = 4;
+const SUMMARY_SIZE = 4;
 
 /**
  * A tree's summary (the user, 2026-11-30): its talents whose node is important, or a choice
@@ -131,7 +131,7 @@ export const partyOrder = <T extends { role: string }>(roster: readonly T[]): T[
   [...roster].sort((a, b) => (ROLE_ORDER[a.role] ?? 3) - (ROLE_ORDER[b.role] ?? 3));
 
 /** The slots in the game's paper-doll order */
-export const GEAR_SLOTS = [
+const GEAR_SLOTS = [
   'head',
   'neck',
   'shoulder',

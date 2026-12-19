@@ -16,7 +16,7 @@
 export const ART = { width: 1200, height: 1485, positionY: 0.26 } as const;
 
 /** Between the two eye glints, in art pixels */
-export const EYES_CENTRE = { x: 597, y: 613.4 } as const;
+const EYES_CENTRE = { x: 597, y: 613.4 } as const;
 
 /** Where the art's pixel space sits over a `cover`-fitted box of `width` × `height` */
 export function coverPlacement(width: number, height: number) {

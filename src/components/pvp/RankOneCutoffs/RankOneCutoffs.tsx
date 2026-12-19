@@ -1,3 +1,6 @@
+import { useNumber } from '@/lib/ui/useNumber';
+import { COLUMN_STACKS, columnOf, REPRESENTATION_COLUMNS } from '@/lib/stats/representation';
+import { ROLE_GROUP_LABEL } from '@/i18n/labels';
 import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import type { CSSProperties, ReactNode } from 'react';
@@ -14,7 +17,6 @@ import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { classesAz, specsAz } from '@/lib/wow/gameOrder';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { regionLabel, roleText } from '@/i18n/labels';
-import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { useSite } from '@/lib/site/site';
 import { classColorKey, resolveClass } from '@/lib/wow/classes';
@@ -215,20 +217,6 @@ function SpecCards({
   );
 }
 
-/** The role columns, in the user's example's order */
-const SPLIT_ROLES = ['melee', 'ranged', 'healer', 'tank'] as const;
-type SplitRole = (typeof SPLIT_ROLES)[number];
-const SPLIT_LABEL: Record<SplitRole, MessageKey> = {
-  melee: 'tier.role.melee',
-  ranged: 'tier.role.ranged',
-  healer: 'tier.role.healer',
-  tank: 'tier.role.tank',
-};
-/** The columns' stacks: Tanks sit under Healers */
-const STACKS: readonly (readonly SplitRole[])[] = [['melee'], ['ranged'], ['healer', 'tank']];
-const splitRoleOf = (sp: Spec): SplitRole =>
-  sp.role === 'dps' ? (sp.subRole === 'melee' ? 'melee' : 'ranged') : (sp.role as SplitRole);
-
 /**
  * 3v3 and RBG: the title and its rating; how many hold a Rank One spot, and those not yet
  * identified (no spec known: Rankwarden has not read the character); the split by role, a
@@ -253,7 +241,7 @@ function RoleSplit({
   updated: string | null;
 }) {
   const { t, name, locale } = useI18n();
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const pct = (n: number, of: number) =>
     (of ? n / of : 0).toLocaleString(locale.htmlLang, { style: 'percent' });
 
@@ -272,12 +260,12 @@ function RoleSplit({
     filter.cls || filter.role
       ? 0
       : data.total - data.specs.reduce((n, s) => n + (s.class ? s.count : 0), 0);
-  const columns = SPLIT_ROLES.filter(
+  const columns = REPRESENTATION_COLUMNS.filter(
     (r) =>
       !filter.role || (filter.role === 'dps' ? r === 'melee' || r === 'ranged' : filter.role === r),
   ).map((r) => {
     const rows = known
-      .filter(({ sp }) => splitRoleOf(sp) === r)
+      .filter(({ sp }) => columnOf(sp) === r)
       .sort((a, b) => b.entry.count - a.entry.count);
     return { role: r, rows, count: rows.reduce((n, x) => n + x.entry.count, 0) };
   });
@@ -317,14 +305,14 @@ function RoleSplit({
               slices={columns.map((col) => ({
                 role: col.role,
                 count: col.count,
-                label: `${t(SPLIT_LABEL[col.role])} ${num(col.count)} (${pct(col.count, identified)})`,
+                label: `${t(ROLE_GROUP_LABEL[col.role])} ${num(col.count)} (${pct(col.count, identified)})`,
               }))}
             />
             <ul className={styles.legend}>
               {columns.map((col) => (
                 <li key={col.role} data-role={col.role}>
                   <PieRoleIcon role={col.role} />
-                  <span className={styles.legendName}>{t(SPLIT_LABEL[col.role])}</span>
+                  <span className={styles.legendName}>{t(ROLE_GROUP_LABEL[col.role])}</span>
                   <strong>{num(col.count)}</strong>
                   <span className={styles.pct}>{pct(col.count, identified)}</span>
                 </li>
@@ -336,7 +324,7 @@ function RoleSplit({
 
       {/* Three stacks, Tanks under Healers as in the user's example: tanks are few */}
       <div className={styles.columns}>
-        {STACKS.map((stack) => {
+        {COLUMN_STACKS.map((stack) => {
           const cols = columns.filter((col) => stack.includes(col.role));
           return cols.length ? (
             <div key={stack[0]} className={styles.stack}>
@@ -346,7 +334,7 @@ function RoleSplit({
                   <section key={col.role} className={styles.column} data-role={col.role}>
                     <h3 className={styles.columnTitle}>
                       <PieRoleIcon role={col.role} />
-                      {t(SPLIT_LABEL[col.role])} <span>{num(col.count)}</span>
+                      {t(ROLE_GROUP_LABEL[col.role])} <span>{num(col.count)}</span>
                     </h3>
                     {col.rows.length > 0 && (
                       <ol className={styles.rows}>

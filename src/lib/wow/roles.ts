@@ -29,10 +29,8 @@ import {
 
 export { SpecRole, SpecSubRole };
 
-/** `tank`, `healer`, `dps`, in the order filters show them. */
-export const ROLES: readonly SpecRole[] = [SpecRole.Tank, SpecRole.Healer, SpecRole.Dps];
 /** `melee`, `ranged`. */
-export const SUB_ROLES: readonly SpecSubRole[] = [SpecSubRole.Melee, SpecSubRole.Ranged];
+const SUB_ROLES: readonly SpecSubRole[] = [SpecSubRole.Melee, SpecSubRole.Ranged];
 
 /** A role, narrowed to a sub-role when it is known. */
 export interface RoleKind {

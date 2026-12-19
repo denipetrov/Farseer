@@ -13,7 +13,6 @@ import { useI18n } from '@/i18n/useI18n';
 import { classColorKey } from '@/lib/wow/classes';
 import { blizzardPicks } from '@/lib/pvp/pvpCharacter';
 import { wowheadTalentUrl } from '@/lib/character/talents';
-import { useSpellTooltip } from '@/lib/wowhead/wowheadSpell';
 import styles from './PvpTalents.module.css';
 
 /**
@@ -54,6 +53,7 @@ export function PvpTalents({ data }: { data: PvpCharacter }) {
             id: sel.talent.id,
             name: sel.spell_tooltip?.spell?.name ?? sel.talent.name,
             spellId: sel.spell_tooltip?.spell?.id ?? null,
+            iconUrl: slot.iconUrl,
           }
         : null;
     });
@@ -112,7 +112,7 @@ export function PvpTalents({ data }: { data: PvpCharacter }) {
                 data-compare={comparedPvp && talent ? mark(comparedPvp, talent.id) : undefined}
               >
                 <PvpTalentSlot talent={talent} classColor={classColor} />
-                {talent && <PvpTalentName spellId={talent.spellId} fallback={talent.name} />}
+                {talent && <span>{talent.name}</span>}
               </li>
             ))}
           </ul>
@@ -120,11 +120,4 @@ export function PvpTalents({ data }: { data: PvpCharacter }) {
       )}
     </section>
   );
-}
-
-/** A PvP talent's name in the site's language (Wowhead's), else Blizzard's */
-function PvpTalentName({ spellId, fallback }: { spellId: number | null; fallback: string }) {
-  const { locale } = useI18n();
-  const name = useSpellTooltip(spellId, locale.slug).data?.name;
-  return <span>{name ?? fallback}</span>;
 }

@@ -1,7 +1,7 @@
 import { useQuery } from '@/api/useQuery';
 import type { ReactNode } from 'react';
 import {
-  currentSeasonQuery,
+  currentPvpSeason,
   leaderboardQuery,
   pvpSeasonsQuery,
   type PvpBoard,
@@ -50,26 +50,27 @@ export function SeasonInfo({
   const fmt = useDates();
   const { faction } = usePreferences().preferences;
   const seasons = useQuery(pvpSeasonsQuery());
-  const season = seasons.data?.seasons.find((s) =>
-    seasonId != null ? s.seasonId === seasonId : s.current,
-  );
+  const season =
+    seasonId != null
+      ? seasons.data?.seasons.find((s) => s.seasonId === seasonId)
+      : currentPvpSeason(seasons.data?.seasons);
 
   // One spec's Shuffle or Blitz ladder: its title is in the board's answer
   const specLadder =
     seasonId == null && (bracket === 'shuffle' || bracket === 'blitz') && !!cls && !!spec;
-  const current = useQuery({ ...currentSeasonQuery('world'), enabled: specLadder });
   const board = useQuery({
     // The LeaderboardWidget's parameters exactly (large size: 50 a page)
     ...leaderboardQuery({
       region,
-      seasonId: current.data?.seasonId ?? 0,
+      seasonId: season?.seasonId ?? 0,
       bracket,
       class: cls,
       spec,
       page: Math.min(page, lastReachablePage(Infinity, 50)),
       pageSize: 50,
+      locale: locale.code,
     }),
-    enabled: specLadder && !!current.data,
+    enabled: specLadder && !!season,
   });
   if (!season) return null;
 

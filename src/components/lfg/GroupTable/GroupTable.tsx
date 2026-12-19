@@ -1,3 +1,4 @@
+import { useNumber } from '@/lib/ui/useNumber';
 import type { CSSProperties, ReactNode } from 'react';
 import { useQuery } from '@/api/useQuery';
 import { raidIconUrl, raidName, raidsQuery } from '@/api/pve';
@@ -41,7 +42,7 @@ export function GroupTable({
   const { decide } = useLfgActions();
   const mode = modeOfType(l.type);
   const owner = l.viewer.isOwner;
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
 
   const members: Member[] =
     kind === 'group'

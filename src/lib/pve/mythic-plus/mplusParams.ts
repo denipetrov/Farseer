@@ -11,7 +11,7 @@ export interface ArchiveSearch {
   season?: string;
 }
 
-export const validateArchiveSearch = (search: Record<string, unknown>): ArchiveSearch => ({
+export const validateMplusArchiveSearch = (search: Record<string, unknown>): ArchiveSearch => ({
   season:
     typeof search.season === 'string' && /^[a-z0-9-]{1,48}$/.test(search.season)
       ? search.season

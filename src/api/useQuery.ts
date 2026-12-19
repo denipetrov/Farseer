@@ -11,7 +11,7 @@
  * - Bots get the whole page at once; people get it streamed (TanStack's stream handler).
  * - A query the server must not fetch says `meta: { ssr: false }`: what is personal or
  *   depends on the viewer (the server renders as an anonymous visitor), what is large and
- *   not part of the page's content (Raidbots' tables, Wowhead tooltips, 3D assets).
+ *   not part of the page's content (the talent trees, Wowhead tooltips, 3D assets).
  * - A disabled query (`enabled: false`) is not waited for, so neither is anything that waits
  *   for the account (logged out on the server).
  * - A failure on the server is not retried there: the page renders its error state, and the

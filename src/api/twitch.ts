@@ -12,7 +12,7 @@ import type { LocaleCode } from '@/i18n/locales';
 import { api } from '.';
 
 /** Why a stream is in the answer */
-export type TwitchStreamSource =
+type TwitchStreamSource =
   /** Asked for in `featured` and live */
   | 'featured'
   /** In the site's language */

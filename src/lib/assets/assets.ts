@@ -8,7 +8,7 @@
  * A file missing from the chosen style falls back to the other style, so a
  * family can be completed one style at a time.
  *
- * Icons with a single look (race crests: icons/races/crests/<faction>/<name>.webp)
+ * Icons with a single look (game modes: icons/game-modes/<name>.webp)
  * are read by path with `iconUrl`.
  */
 
@@ -25,7 +25,7 @@ const files = import.meta.glob<string>('/src/assets/icons/**/*.{png,jpg,jpeg,svg
   import: 'default',
 });
 
-/** Path under icons/ without extension → URL: "races/modern/nightelf-female", "races/crests/horde/orc-crest" */
+/** Path under icons/ without extension → URL: "races/modern/nightelf-female", "game-modes/pvp" */
 const byKey = new Map<string, string>();
 for (const [path, url] of Object.entries(files)) {
   const match = /\/icons\/(.+)\.\w+$/.exec(path);
@@ -33,7 +33,7 @@ for (const [path, url] of Object.entries(files)) {
 }
 
 /**
- * URL of an icon that has no modern/classic styles (e.g. race crests), by its path
+ * URL of an icon that has no modern/classic styles (e.g. the game modes), by its path
  * under `icons/` without extension. Prefer a family mapper over calling this directly.
  */
 export function iconUrl(path: string): string | undefined {

@@ -1,3 +1,4 @@
+import { LADDER_COLUMNS, type PvpBracket } from '@/lib/pvp/pvpBoards';
 import type { PvpFavorite } from '@/api/favorites';
 import type { PvpAltBracket } from '@/api/pvp';
 import { PvpCharacterLink } from '@/components/character/characterLinks';
@@ -8,7 +9,7 @@ import { HeroTalentIcon } from '@/components/icons/HeroTalentIcon/HeroTalentIcon
 import { RaceIcon } from '@/components/icons/RaceIcon/RaceIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
-import { regionLabel } from '@/i18n/labels';
+import { ladderLabel, regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { rankForRating } from '@/lib/pvp/pvpRank';
 import { relativeTime } from '@/lib/ui/relativeTime';
@@ -20,11 +21,6 @@ import { specIconUrl } from '@/lib/wow/specs';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import styles from './PvpFavoritesTable.module.css';
 
-type Family = NonNullable<PvpAltBracket['family']>;
-
-/** A column per ladder, as the alts show them */
-const FAMILIES: readonly Family[] = ['2v2', '3v3', 'shuffle', 'blitz', 'rbg'];
-
 /**
  * The PvP Favorites page's characters, as a leaderboard shows its rows (the user,
  * 2026-12-15): race, class, spec and hero talent icons, the star, the name in the class
@@ -34,16 +30,13 @@ const FAMILIES: readonly Family[] = ['2v2', '3v3', 'shuffle', 'blitz', 'rbg'];
  */
 export function PvpFavoritesTable({ characters }: { characters: readonly PvpFavorite[] }) {
   const { t } = useI18n();
-  const ladder = (family: Family) =>
-    family === '2v2' || family === '3v3'
-      ? family
-      : t(family === 'shuffle' ? 'bracket.shuffle' : `bracketShort.${family}`);
+  const ladder = (bracket: PvpBracket) => ladderLabel(t, bracket);
   return (
     <div className={styles.scroll}>
       <table className={styles.table}>
         <colgroup>
           <col />
-          {FAMILIES.map((f) => (
+          {LADDER_COLUMNS.map((f) => (
             <col key={f} className={styles.colRating} />
           ))}
           <col className={styles.colFaction} />
@@ -54,7 +47,7 @@ export function PvpFavoritesTable({ characters }: { characters: readonly PvpFavo
             <th scope="col" className={styles.thPlayer}>
               {t('widget.player')}
             </th>
-            {FAMILIES.map((f) => (
+            {LADDER_COLUMNS.map((f) => (
               <th key={f} scope="col">
                 {ladder(f)}
               </th>
@@ -133,7 +126,7 @@ function Row({ character: c }: { character: PvpFavorite }) {
           </span>
         </span>
       </td>
-      {FAMILIES.map((f) => (
+      {LADDER_COLUMNS.map((f) => (
         <Rating key={f} best={c.brackets.find((b) => b.family === f)} cls={c.class} />
       ))}
       <td className={styles.faction}>

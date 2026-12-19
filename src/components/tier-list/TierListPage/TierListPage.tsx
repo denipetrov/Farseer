@@ -7,7 +7,6 @@ import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { TierListTabs } from '@/components/tier-list/TierListTabs/TierListTabs';
-import styles from './TierListPage.module.css';
 
 /**
  * A standalone tier list page (`/pvp/tier-list`, `/pve/tier-list`): "Solo Shuffle Tier
@@ -27,7 +26,7 @@ export function TierListPage({
   const bracket = active === 'mplus' ? t('nav.mythicPlus') : t(`bracket.${active}`);
   return (
     <Page>
-      <PageTitle className={styles.title}>
+      <PageTitle withIcon>
         {art && <GameIcon src={art} label="" size="md" shape="round" />}
         <span>{t('tier.pageTitle', { bracket })}</span>
       </PageTitle>

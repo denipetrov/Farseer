@@ -1,8 +1,7 @@
 import { loadQuery } from '@/api/useQuery';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { mplusLeaderboardQuery } from '@/api/pve';
-import { Muted, Page, Panel } from '@/components/pages/Page/Page';
-import { useI18n } from '@/i18n/useI18n';
+import { FindingPage, UnavailablePage } from '@/components/pages/FindingPage/FindingPage';
 import { visitor } from '@/preferences/visitor';
 
 /**
@@ -38,26 +37,6 @@ export const Route = createFileRoute('/$game/$locale/pve/character/')({
       replace: true,
     });
   },
-  pendingComponent: Finding,
-  errorComponent: Unavailable,
+  pendingComponent: () => <FindingPage message="character.finding" bracket="nav.mythicPlus" />,
+  errorComponent: () => <UnavailablePage message="character.unavailable" />,
 });
-
-function Finding() {
-  const { t } = useI18n();
-  return (
-    <Page>
-      <Muted role="status">{t('character.finding', { bracket: t('nav.mythicPlus') })}</Muted>
-    </Page>
-  );
-}
-
-function Unavailable() {
-  const { t } = useI18n();
-  return (
-    <Page>
-      <Panel>
-        <Muted>{t('character.unavailable')}</Muted>
-      </Panel>
-    </Page>
-  );
-}

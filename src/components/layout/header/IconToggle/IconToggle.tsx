@@ -4,7 +4,7 @@ import type { IconSize } from '@/styles/iconSizes';
 import type { Faction } from '@/styles/palette';
 import styles from './IconToggle.module.css';
 
-export interface IconToggleOption<T extends string> {
+interface IconToggleOption<T extends string> {
   value: T;
   /** Accessible name and hover title */
   label: string;

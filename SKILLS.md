@@ -279,7 +279,10 @@ src/api/
   pvp.ts                PvP seasons, leaderboard, bracket list
   pve.ts                PvE catalogue: GET /pve/raids, GET /pve/mplus-seasons
   gameNames.ts          GET /i18n/names
-  gameData.ts           GET /classes-and-specs, /races, /expansions (the game's lists, live)
+  gameData.ts           GET /classes-and-specs, /races, /expansions (the game's lists, live),
+                        /site-values (Soulseeker's limits: read them with `siteValues()`,
+                        `lib/site/siteValues.ts`; never copy one into code)
+  itemsAndSpells.ts     GET /items-and-spells: item names and icons, gathered into one request
 ```
 
 ### Adding an endpoint
@@ -428,6 +431,8 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
     (to the minute); `useTimeZone()` is UTC until hydrated, then the visitor's. Dates go
     through `useDates()` (`src/lib/ui/useDates.ts`: `ago`, `dateTime`, `format`), never
     `toLocaleString` / `Intl.DateTimeFormat` / `relativeTime` with the live clock.
+    Plain numbers: `const num = useNumber()` (`lib/ui/useNumber.ts`), never a local formatter.
+    Shared labels (`ROLE_LABEL`, `ROLE_GROUP_LABEL`, `ladderLabel`) are in `i18n/labels.ts`.
     Helpers that compare with now (`isRunningIn`, `liveSeason`, `raidTiers`,
     `currentExpansionRaids`, `raidEnd`, guild raids) take `new Date(useNow())`. Dates
     Soulseeker gives as UTC days keep `timeZone: 'UTC'` (charts, legal pages). Before
@@ -450,7 +455,8 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
     `staleTime` (at most an hour), so Soulseeker sees a page's queries once per
     `staleTime`, not once per visitor (the renderer's limit is 3000 a minute). Concurrent
     requests share one fetch; a request that stops waiting leaves the fetch running for the
-    next; failures are not kept; about 40 MB of JSON at most, least recently used dropped
+    next; failures are not kept, but an answer whose refresh fails (network, 5xx, 429) is served
+    on for up to 6 hours with its old time; about 40 MB of JSON at most, least recently used dropped
     first. Each request still renders with its own QueryClient, which gets the answer with
     the time it was fetched (`setQueryData(..., { updatedAt })`), so the browser refetches
     it when stale. **This is safe only because a query's key holds everything its answer
@@ -522,7 +528,7 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
     profiles answer 200 with a canonical equal to their sitemap address.
   - **`meta: { ssr: false }`** on a query options object keeps it browser-only: personal
     data (session, account, favorites, the viewer's LFG listings and groups), browser-only
-    sources (Wowhead, Raidbots, Twitch) and the 3D gear renders. Mark any new query of that
+    sources (Wowhead, Twitch, our `/data/` files) and the 3D gear renders. Mark any new query of that
     kind; otherwise the server fetches it with the renderer's token.
   - **Every page is rendered whole, in order** (people too since 2026-12-18; crawlers
     before). `src/server.tsx` uses React's `prerender` with
@@ -624,8 +630,8 @@ englishFallback)` looks up classes, specs, races, hero talents, affixes and dung
   the ids the API sends; until the answer arrives, and for anything Blizzard has no name
   for, our English name is used. Icon labels (class, spec, race, hero talent) use it.
 - **The game's lists are live** (Soulseeker e91aebd, 2026-12-16; `src/api/gameData.ts`,
-  `src/lib/wow/gameData.ts`): `/classes-and-specs` and `/races`, in English, are read once a
-  visit in the `$locale` route's **`beforeLoad`** (ahead of the class and spec addresses'
+  `src/lib/wow/gameData.ts`): `/classes-and-specs` and `/races`, in English, are read on the
+  first page (and again after `GAME_DATA_STALE_MS`, 4 hours, by a tab left open) in the `$locale` route's **`beforeLoad`** (ahead of the class and spec addresses'
   checks; at most 4 s, then the page renders on what is built in) and laid over the tables:
   `setClassTable`, `setSpecTable`, `setHeroTreeTable`, `setRaceTable`. So a class, spec,
   hero talent tree or race Blizzard adds, or a tree moved between specs, needs **no deploy**;
@@ -633,15 +639,15 @@ englishFallback)` looks up classes, specs, races, hero talents, affixes and dung
   `/classes-and-specs`, Soulseeker 5725779: `classIconUrl`/`specIconUrl` fall back to it, own
   art first; `<ClassIcon>` doesn't pad it) and a class gets **Soulseeker's `color`**:
   `lib/wow/classColors.ts` writes one `<style id="live-class-colors">` with the same two rules
-  `tokens.css`/`gameColors.css` hold, only for classes palette.ts lacks (hex checked). Still no
-  inline colours.
-  - The same visit-once read also takes **`/pvp/tiers`** (rank bands, `setPvpTiers`) and
+  `tokens.css`/`gameColors.css` hold, only for classes palette.ts lacks (hex checked). The server puts the same
+  sheet in the page's head, so the first paint has the colours. Still no inline colours.
+  - The same read also takes **`/pvp/tiers`** (rank bands, `setPvpTiers`) and
     **`/news/categories`** (the forum list, `setForumCategories`).
   - Read the tables through functions (`allClasses()`, `allSpecs()`, `allHeroTrees()`,
     `allRaces()`, `classesAz()`, `specHeroTrees()`), never a constant copied at import.
   - Classes and specs keep a seed (13 classes; spirit-link's 40 specs, also the only source
-    of melee/ranged). Races keep the built-in list for their art's names (`iconName`,
-    `crestName`); Soulseeker adds ids and sets factions. Hero trees have **no** built-in
+    of melee/ranged). Races keep the built-in list for their art's names (`iconName`);
+    Soulseeker adds ids and sets factions. Hero trees have **no** built-in
     list: Soulseeker's only.
   - **Hero tree cleaning** (`setHeroTreeTable`): drops `[DNT]` placeholders and folds same-name
     trees within a class to the lowest id. Soulseeker cleans them itself since 5725779; the
@@ -653,10 +659,14 @@ englishFallback)` looks up classes, specs, races, hero talents, affixes and dung
   with the language's text; `useI18n().expansionName(id)` (`#11` if unknown). No
   `expansion.<id>` keys any more. Blizzard writes "Burning Crusade" (no "The").
   `PvpExperience` matches the English names in titles to ids with `expansionIdOf` on the
-  English list. Logos stay in `EXPANSION_ART` (bundled).
+  English list. Logos stay in `EXPANSION_ART` (`lib/wow/expansionArt.ts`, bundled, 0–12).
+  **Never write an expansion's name or "the current expansion" in code**: `mplusSeasonName`
+  takes `expansionName`, and the current one is the first of `/expansions`.
 - **PvE catalogue**: `GET /pve/raids` (every raid with bosses, icon, `starts`/`ends` per
-  region) and `GET /pve/mplus-seasons` (every season with dungeons and cutoffs, plus all
-  affixes), in `src/api/pve.ts`. The PvE menu and many PvE pages need them, so
+  region) and `GET /pve/mplus-seasons?details=none` (every season with its dungeons, plus all
+  affixes), in `src/api/pve.ts`. **A season's cutoffs and score colours are not in the list**
+  (four fifths of its size): `mplusSeasonQuery(slug)` reads one season's, and
+  `useSeasonColors(slugs)` the colours for rows of several seasons. The PvE menu and many PvE pages need them, so
   `usePveCatalogue(mode === 'pve')` in `RootLayout` fetches both as soon as the visitor is
   on the PvE side (a `/pve/...` URL, or PvE chosen on a shared page) and never on PvP.
   Readers use `useQuery(raidsQuery())` / `useQuery(mplusSeasonsQuery())`: the same cache
@@ -759,8 +769,9 @@ listed (search, boards, rosters), use `<CharacterLine>`, the user's fixed order:
 - Pass ids first (`classId`, `specId`, `raceId`, `heroTalentId`), names as the fallback.
 - The name is in the class colour; the guild in `<>` only when given.
 - **Guilds** use `<GuildLine>` in the same shape: `[logo] Name / Realm · Region [faction]`.
-  The logo is the URL the data gives (Raider.io's CDN: a custom logo or its generic faction
-  icon); with none, or one that fails to load, it is `unknown.webp`. The faction slot shows
+  The logo is the URL the data gives: Soulseeker's copy, 128 px at most (`/guild-logos/…`, no
+  token; 5fbe8d5). A logo added since its last daily pass is still Raider.io's address, so the
+  privacy policy keeps naming Raider.io for them. With none, or one that fails to load, it is `unknown.webp`. The faction slot shows
   only when the source carries a guild faction (pass `faction`; `null` = unknown). Search
   suggestions send `logo` and `faction` (Soulseeker 839629d, 8de63f6). Soulseeker caches
   suggestions in Redis per prefix, so an answer cached before a field was added lacks it
@@ -851,7 +862,7 @@ below).
   its specs, Classes & Roles → each class → the roles it plays: tank, healer, melee, ranged;
   Stats →
   Spec Representation, Compositions, Cutoffs, Tier List, Archives → the same Leaderboards
-  and Stats, for past seasons: each season in `/pve/mplus-seasons` carries its own cutoffs,
+  and Stats, for past seasons: each season's own cutoffs (`mplusSeasonQuery`),
   empty before TWW 3) · Raids (each
   expansion of the catalogue, newest first and open by default → each raid, with
   Raider.io's icon → Hall of Fame, Boss Rankings → each boss). No Guild link (removed by the user,
@@ -864,9 +875,8 @@ below).
     `want(path, standIn)`, so a new entry can point at a file that does not exist yet and
     show a stand-in until it does: drop the SVG in `icons/nav/` with that name and it is
     used, no code change (then re-measure its optical size).
-  - **Expansion logos** (`icons/expansions/`, `EXPANSION_ART` by Raider.io id: legion, bfa,
-    shadowlands, dragonflight, tww, midnight; the folder also has vanilla … wod, `tlt`,
-    `forever`): 64×30 beside the translated name (the user's pick of 2026-11-26 from
+  - **Expansion logos** (`icons/expansions/`, `EXPANSION_ART` by expansion id, vanilla … `tlt`; the
+    folder also has `forever`, the forums' alone): 64×30 beside the translated name (the user's pick of 2026-11-26 from
     mockups: logo + name, not squeezed into the icon square, not replacing the name, as
     the logos are English). Icon `{ kind: 'art', path, wide: true }`; `object-fit: cover`
     trims the square file's empty top and bottom.
@@ -932,8 +942,7 @@ below).
 - **`--header-height`:** `AppHeader` publishes its height as this CSS variable (a
   ResizeObserver), for anything that must sit right below the sticky header.
 
-**PvP pages** (`src/routes/$game/$locale/pvp/`), all placeholders (`ComingSoonPage`: title, icon,
-"being built") until their content is built:
+**PvP pages** (`src/routes/$game/$locale/pvp/`), all built:
 
 - `leaderboards/$bracket/` (`2v2`, `3v3`, `shuffle`, `blitz`, `rbg`; anything else is not
   found; search params `region` and `page`, both optional). `leaderboards/` opens the first bracket, Solo Shuffle.
@@ -947,8 +956,8 @@ below).
 - `character/$region/$realm/$name`: the PvP character page. Opening one saves it as the
   preference `lastPvpCharacter`. PvP search results open it.
 - `character/` (the menu's Character link) has no page: it redirects to `lastPvpCharacter`,
-  else to the World Solo Shuffle #1 (`currentSeasonQuery`: `/pvp/cutoffs?region=world` gives
-  the current `seasonId`; then `/pvp/leaderboard?region=world&bracket=shuffle&pageSize=1`).
+  else to the World Solo Shuffle #1 (`currentPvpSeason` of `/pvp/seasons`, the one
+  source of the live season: the newest id live in any region, as Soulseeker's World boards; then `/pvp/leaderboard?region=world&bracket=shuffle&pageSize=1`).
   It shows "Finding the top Solo Shuffle player…" while that loads, and a hint to use the
   search if it fails. `src/api/pvp.ts` holds these queries and the bracket list.
 
@@ -989,7 +998,7 @@ below).
   per faction and daily history; 404 for some seasons: TWW 1, DF 2, DF 3) gives tiles,
   `CutoffChart` (end labels and a legend below; percentiles toggled, state not in the URL; ordinal ramp
   `--color-ordinal-1…6`) and the faction table. Keystone titles come from
-  `/pve/mplus-seasons` `cutoffs[region].keystones` (not on World), so they show without the
+  `mplusSeasonQuery`'s `cutoffs[region].keystones` (not on World), so they show without the
   analysis. Not in our data, so not shown: ladder pressure, forecasts, per-key-level
   percentiles. No archive top-10,000 note: cutoffs count Raider.io's whole population.
   Rules in `src/lib/pve/mythic-plus/mplusCutoffs.ts` (tested). `MplusPages.tsx` (placeholders) is gone.
@@ -1152,7 +1161,9 @@ below).
       (`await import('/src/api/index.ts')` then `api.get`). Never take the token out of
       the browser; writing it to disk is blocked.
   - **Header** (the profile header styles, `pages/profileView.module.css`):
-    - The faction emblem in the render's box (`GuildView.module.css .crest`).
+    - The guild's logo in the render's box (`Crest`, `GuildView.module.css .crest`; the user,
+      2026-12-19), the faction emblem when it has none or it fails. It is the summary's
+      `guild.logo` (Soulseeker 4ebb6a6); the roster, raid and boss answers have none.
     - The name in the faction colour.
     - Realm (region), then the guild master in their class colour (a PvE character link;
       realm slug from `profile_url`, `memberRealmSlug`).
@@ -1262,9 +1273,8 @@ true`.
     - **Sets:** `pveCompareSets(data, embellishments)`: Raider.io's item ids, enchant keys
       (`enchantKey`: Blizzard's enchantment id when there is one (PvP), else the enchant's
       item (PvE); GearDetailed marks with it), gem ids, and the active loadout's
-      `node:spell` + `node:*`. Embellishments come from Wowhead's tooltips of the pieces
-      (`usePveSets` runs GearDetailed's own `itemTooltipOptions` queries, so they are read
-      once). No PvP talents or brackets. The different-specs rule applies.
+      `node:spell` + `node:*`. Embellishments come from
+      `useEmbellishments`, as GearDetailed's (PvP's `compareSets` takes them the same way). No PvP talents or brackets. The different-specs rule applies.
     - **Rows** (`.columns[data-mode='pve']`): header · `mplus` · `raids` (one row each) ·
       `gear` (26, as PvP) · `talents`. The view's parts are `data-part` mplus / raids /
       gear / talents.
@@ -1302,8 +1312,7 @@ true`.
     bar and no PvP / PvE switch, and its header is compact and sticky under the site header
     (`top: var(--header-height)`). On a phone the columns stack.
   - **Marks:** `compareSets(other)` collects the other character's item ids, enchantment
-    ids, gem ids, embellishment spells (Blizzard's `spells` on "Embellished" pieces, the same
-    ids as Wowhead's) and talents. Talents are kept per spec as `node:spell` plus `node:*`;
+    ids, gem ids, embellishment spells (`useEmbellishments`) and talents. Talents are kept per spec as `node:spell` plus `node:*`;
     the other side's same spec is used, else its active spec. `CompareContext` gives them to
     `GearDetailed` (pieces, tier chips, enchants, gems, embellishments: `data-compare` from
     `mark()`) and `TalentTreesFull` (picked nodes; an apex compares by node, since Blizzard
@@ -1437,13 +1446,13 @@ previousRating` beside the rating, as a green triangle up or a red one down with
       the season history, so the tiles match it (Lesauceboss: Duelist 9, Rival 3,
       Combatant 1). Tier names reuse `pvpTier.*`.
   - **Bracket order:** the left menu's (Solo Shuffle, 3v3, 2v2, Blitz, RBG) for Season
-    Stats (`KIND_ORDER`) and for the Rank 1 counts.
+    Stats (`PVP_BRACKETS`) and for the Rank 1 counts.
   - **Tertiary stats:** `pvpMinorStats` (Speed, Leech, Avoidance; the API calls Leech
     `lifesteal`) shows as a smaller row under the secondary stats (`minorStats`).
   - **Enchant cards** (the user, 2026-12-01): Blizzard names an enchant only by its
-    `enchantment_id`, which Wowhead has no tooltip for. Raidbots'
-    `static/data/live/enchantments.json` (`enchantmentsQuery`, `src/lib/character/enchantments.ts`,
-    tested; CORS open, ~35 KB compressed) maps it to the enchant's item: 7991 → 243981,
+    `enchantment_id`, which Wowhead has no tooltip for. Our server's
+    `/data/enchantments.json` (Raidbots' data, below; `enchantmentsQuery`,
+    `src/lib/character/enchantments.ts`, tested; ~5 KB) maps it to the enchant's item: 7991 → 243981,
     with its icon. That item is the same one Raider.io names for PvE, so the card is the
     enchant's own tooltip ("Use: Permanently enchants…"). Only an enchant found in
     neither falls back to the enchanted piece's card (`SlotEnchant.piece`).
@@ -1462,8 +1471,7 @@ previousRating` beside the rating, as a green triangle up or a red one down with
     - **Gear:** `blizzardGear` turns Blizzard's equipment into the gear widgets' shape.
       Slots go `FINGER_1` → `finger1`; enchant text drops "Enchanted: " and `|A…|a`; gems
       come from sockets; a five-piece set with a 4-piece bonus is the tier set. Blizzard
-      names no icons, so `ItemIcon` / `ItemArt` fall back to the icon of Wowhead's tooltip
-      (`ItemTooltip.icon`).
+      names no icons, so `ItemIcon` / `ItemArt` take them from `useGameItem`.
     - **Talents:** `blizzardPicks` turns Blizzard talents into picks. `id` is the tree's
       node; a choice is named by its spell (`layNode` matches entries by id or `spellId`);
       a tiered apex node comes once per tier, with ranks added up.
@@ -1489,13 +1497,21 @@ previousRating` beside the rating, as a green triangle up or a red one down with
   - **Stats:** an optional prop. Raider.io has none, so PvE shows none. `pvpGearStats`
     turns `/pvp/character`'s Blizzard `statistics` into crit, haste, mastery and vers;
     versatility's percent is `versatilityDamageDoneBonus`.
-  - **Embellishments:** Raider.io doesn't mark them. Wowhead's raw item tooltip says
-    "Unique-Equipped: Embellished (2)", and its "Equip:" line links the embellishment's
-    spell, whose name is the embellishment's (`embellishmentSpell`, `wowheadItem.ts`;
-    `useItemTooltip` now returns `{ html, name, embellishment }`). Names come from
-    `useSpellTooltip`, in the site's language.
+  - **Embellishments** come with each piece (`embellishment: { spellId, name }`, Soulseeker
+    5fbe8d5): named in the page's language on PvP (`localized`), in English on PvE, where
+    another language takes Wowhead's spell name. A run's gear has none, and the spell is null
+    when Blizzard could not be asked: for a piece with bonus id 8960 (on every embellished
+    piece) `useEmbellishments` then reads Wowhead's item tooltip, **the English one only**,
+    whatever the page's language (its words are translated: until 2026-12-19 the other seven
+    languages showed none).
+  - **Item names and icons**: `useGameItem(id)` / `useItemName(id, english)`
+    (`lib/wowhead/gameItem.ts`), from Soulseeker's `/items-and-spells`. Components ask for one
+    item each; `api/itemsAndSpells.ts` sends what is asked together as one request (60 ids at
+    most). Wowhead is asked only for an item that has none there or could not be read.
+    **Wowhead is for hover cards**: never ask it for a name or an icon the data can carry.
+    `lib/wowhead/wowhead.ts` is the one Wowhead client (`fetchWowhead`, `WOWHEAD_QUERY`).
   - **Tier set and gems:** the tier set is the pieces with `tier`, out of
-    `TIER_SET_SIZE = 5`. Gems are counted by id; the name comes from Wowhead's item tooltip
+    `TIER_SET_SIZE = 5`. Gems are counted by id; the name comes from `useGameItem`
     and the stats from Raider.io's `name`.
   - **Armory link** (the user, 2026-11-30): next to Compact / Detailed, a link opens the
     character on Blizzard's Armory in a new tab (`armoryUrl`, `src/lib/character/armory.ts`,
@@ -1533,8 +1549,11 @@ previousRating` beside the rating, as a green triangle up or a red one down with
   without a code (the user, 2026-11-30).
   - **Data:** Raider.io's loadout lists only the picked nodes (no unpicked nodes, no links).
     The trees come from Raidbots' `https://www.raidbots.com/static/data/live/talents.json`
-    (CORS open, ~260 KB brotli, one query for every spec: `talentTreesQuery`,
-    `src/lib/character/talentTree.ts`, tested). Node and entry ids are the game's and match
+    **through our server** (the user, 2026-12-19; `src/server/raidbots.ts`, tested): it keeps
+    the file in memory, asks again hourly with `If-None-Match`, keeps the last good copy when
+    that fails, and serves one spec's trees as `/data/talents/<specId>.json` (~6 KB instead of
+    ~260 KB; 503 until the first read, 404 for an unknown spec). `talentTreesQuery(specId)`,
+    `src/lib/character/talentTree.ts`, tested. Node and entry ids are the game's and match
     Raider.io's `node.id` / `entries[entryIndex].id` (a choice is found by entry id).
     Positions are on a 600-unit grid (`col = (posX - min) / 600`); each hero tree sits
     elsewhere on the canvas, so each tree is placed from its own top-left node. The hero
@@ -1652,7 +1671,7 @@ spec | role }`): the filter comes from the path, the query keeps only `region` a
   - Heading "Mythic+ Leaderboard" with the season's facts on the right
     (`MplusSeasonInfo.tsx`, the PvP `SeasonInfo` look; the user, 2026-11-28): Season in
     full (`mplusSeasonName`: Soulseeker's "MN Season 2" → "Midnight Season 2", from the
-    season's Raider.io `expansionId`, English as Blizzard's PvP names; tested),
+    season's `expansionId` and the live expansion names, in the site's language; tested),
     Started (World: the first region's start), Ends ("In progress" while any region plays
     it), and on a region only Top 0.1% / Top 1% with their shields and scores (legendary
     orange / silver); region bar World, US, EU, KR,
@@ -1715,15 +1734,15 @@ region&dungeon&role`, `PveRepresentationPage.tsx`; the user, 2026-11-28, was Com
     4,092.8+". Judged by the **character's own region** (also on World). The season data
     has only those two cutoffs, so `fivepercent.webp` is unused until a 5% cutoff exists.
   - **Score colours** (`src/lib/pve/mythic-plus/mplusScoreColor.ts`, tested): the season's own
-    steps, `scoreColors` on `/pve/mplus-seasons` (Soulseeker 5725779, highest first, already
+    steps, `scoreColors` on `/pve/mplus-seasons/:season` (`mplusSeasonQuery`; Soulseeker 5725779, highest first, already
     scaled to the season; null for a season without them: no colour). `scoreColor(score,
-season.scoreColors)`: the first step the score reaches. Replaced the hand table scaled
+details.scoreColors)`: the first step the score reaches. Replaced the hand table scaled
     by the World #1's score (no top query any more). Applied through the `--score-color`
     custom property (data-only value).
 - **Archives** (past seasons): `mythic-plus/archives/{characters,runs}`,
   `…/archives/specs/$class/$spec`, `…/archives/roles/$class/$role`,
   `…/archives/stats/{representation,compositions}` (no Cutoffs); `archives/` opens
-  characters. Each takes an optional `?season=<slug>` (`validateArchiveSearch`; a
+  characters. Each takes an optional `?season=<slug>` (`validateMplusArchiveSearch`; a
   malformed value is dropped; checking it against the catalogue is the page's job). Every
   board and stat Soulseeker serves takes `season`, and `/pve/spec-representation` lists the
   seasons it has (`getSeasons=true`), for a season picker.
@@ -1838,7 +1857,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
   Rank 1 when `inTitleRange` (its own region's Rank 1 title cutoff) and the rating is Elite,
   2300+, since a tiny ladder's cutoff can be far lower: Korea 3v3 576; rows have no title
   history, so Gladiator (the user's rule) is an Elite rating with 150+ wins this season
-  or a 2650+ rating (`GLADIATOR_ROW_WINS`, `GLADIATOR_ROW_RATING`), below the Rank 1 cutoff; each colour is its icon's main tone, ≥ 5.8:1 on the panel),
+  or a 2650+ rating (runtime config `gladiatorRow`: raise the rating as ratings inflate), below the Rank 1 cutoff; each colour is its icon's main tone, ≥ 5.8:1 on the panel),
   and the faction icon; the line under each row is in the trim of the faction chosen in
   the header (`--color-trim-muted`: Alliance gold, Horde silver; the user's call, not the
   character's own faction). **Draw table dividers on the cells, with
@@ -1861,8 +1880,10 @@ losses · win % · PvP talents · talents · faction`, the user's order of 2026-
       `rowPvpTalents`: the row's spec's `pvpTalents` by slot number, Soulseeker 671cb4b. **Blizzard numbers the slots 2, 3, 4, not 1–3** (`PVP_TALENT_SLOTS`); always exactly three boxes; an
       empty slot or no data is `pvp-talent-empty.svg` as it is, green; a talent is
       `pvp-talent-frame.svg` drawn inline, its outline in the class colour through
-      `data-class-color` + `currentColor`, with the spell's icon from Wowhead clipped to the
-      octagon, linking to `wowheadSpellUrl`. The icon name comes from Wowhead's tooltip API,
+      `data-class-color` + `currentColor`, with the talent's icon clipped to the
+      octagon, linking to `wowheadSpellUrl`. The icon (`iconUrl`) and the name in the site's
+      language (`locale` on `/pvp/leaderboard`) come with the row (Soulseeker 5fbe8d5), so a
+      ladder asks Wowhead nothing until a talent is hovered. The hover card is Wowhead's tooltip API,
       open to other sites (CORS `*`): `nether.wowhead.com/tooltip/spell/<spellId>` →
       `wow.zamimg.com/images/wow/icons/large/<icon>.jpg`, `useSpellTooltip` in
       `src/lib/wowhead/wowheadSpell.ts`; one request per unique spell and language (rows share the query), and the answers are kept between visits for 7 days in localStorage `farseer:wowhead-spells` (`spellCache.ts`: at most 600 entries, writes batched, tooltip HTML re-sanitised on read), so a page asks Wowhead only for talents it hasn't seen, cached for the visit; asked in the site's language, `&locale=<WOWHEAD_LOCALE>`: en 0, ko 1, fr 2, de 3, cn 4, es 6, ru 7, pt 8, so names are translated. On hover or focus a slot shows Wowhead's full tooltip (cost, range, cast, cooldown, requirements, description in the game's gold) in a `HoverCard`: a portal placed with `--card-x`/`--card-y` above the slot, or below, closed on scroll. **Wowhead's tooltip HTML is never inserted as it is**: `wowheadTooltipHtml` rebuilds it from an allow-list (table/div/span/b/br, classes `whtt-name`, `q*`, `wowhead-tooltip-requirements`; links unwrapped; attributes, comments, scripts and media dropped), styled by `WowheadTooltip.module.css`; the plain `title` is the fallback until it loads), and a **Talents**
@@ -1901,7 +1922,7 @@ losses · win % · PvP talents · talents · faction`, the user's order of 2026-
 returnAvailableDates=true` for Today (Soulseeker e52974b, 2026-11-28: replaced
       `getEarliestDate` / `earliestDate`, which it no longer reads), then one request per other day. The 31-day
       `/history` endpoint is reserved for the FOTM page (the user's call).
-    - **Controls**: rating dropdown of `REPRESENTATION_RATINGS` (1500, 1800, 2100, 2300,
+    - **Controls**: rating dropdown of `siteValues().representationRatings` (1500, 1800, 2100, 2300,
       2700: the only ratings Rankwarden snapshots; 2100 default) instead of the example's
       "Top X"; role icon tabs (`TIER_ROLES`, as the tier list's); day tabs Today / 7 / 15 /
       30 days ago (the user's list), counted back from the newest snapshot's date. A tab is
@@ -2077,7 +2098,9 @@ region)`. A finished season with no brackets is left out of the dropdown (22–2
 - **Region dropdown remembered** per bracket (preference `pvpBoardRegions`): kept after
   navigating or reloading, shared by every widget of that bracket. The bracket and region
   lists live in `src/lib/pvp/pvpBoards.ts` (no API code, so the preferences can validate them;
-  `api/pvp.ts` re-exports them).
+  `api/pvp.ts` re-exports them), with their short names (`BRACKET_SHORT`) and the tables' column
+  order (`LADDER_COLUMNS`). **Regions** have one source, `src/lib/wow/regions.ts`: `PVP_REGIONS`,
+  `PVE_REGIONS` (plus China), `PVE_BOARDS` (plus World).
 - **Short names** on small widgets, where the full ones don't fit: "BG Blitz", "RBG"
   (`bracketShort.*`; the full name on hover and as the widget's label).
 - **The PvP home** (the user's layout): Solo Shuffle and 3v3 as medium boards, then 2v2,
@@ -2156,7 +2179,7 @@ The folders are grouped by **who uses them**, and PvE's groups follow the routes
 | Folder                                                           | Holds                                                                                                                                        |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `layout/`, `layout/header/`, `layout/nav/`                       | The app shell: `AppLayout`, `AppHeader`, `AppFooter`, `ScrollTopButton`; the header's controls and search; `SideNav` with `pveNav`/`pvpNav`  |
-| `pages/`                                                         | Page frames: `Page`, `ModeHome`, `HomeSection`, `LegalPage`, `ComingSoonPage`                                                                |
+| `pages/`                                                         | Page frames: `Page`, `ModeHome`, `HomeSection`, `LegalPage`, `FindingPage`                                                                   |
 | `ui/`                                                            | Generic building blocks that know nothing of WoW: `Hint`, `HoverCard`, `Pagination`, `ViewSwitch`, `Dropdown`, `SeasonSelect`, `TabBar`, …   |
 | `icons/`                                                         | Game icons: `GameIcon` and the class, spec, race, role, faction and hero-talent icons; `WowheadTooltip.module.css`                           |
 | `widgets/`                                                       | Widgets shared by PvP and PvE: `Widget`, `WidgetGrid`, `IconFilter` (+ `filterTrees`), `CompareToggle` (+ `comparePicks`), `SpecBarChart`, … |
@@ -2476,12 +2499,9 @@ README. `src/assets/README.md` has the rules. The key concept:
     icons and, if its art's name differs from its English name letters-only, an entry in
     `races.ts`'s seed.
 
-- **Race crests** are icons with a single look, at `icons/races/crests/<faction>/<name>-crest.webp`.
-  `raceCrestUrl(race, faction?)` and `<RaceCrest race faction />` give them; `iconUrl(path)`
-  in `src/lib/assets/assets.ts` reads icons that have no style.
-  - A single-faction race (`Race.faction`) always uses its own folder.
-  - A race both factions play uses the given faction, or either folder if none is given.
-  - File names that differ from the slug are declared in `crestName`.
+- `iconUrl(path)` in `src/lib/assets/assets.ts` reads icons that have no style. (The race crests
+  were removed on 2026-12-19, unused; the files are in `D:/Temp/_old/farseer-race-crests/`.)
+- **A picture named by the data can fail**: `GamePicture` (`icons/`) shows `info/unknown` then.
 - **Honor badges:** `src/lib/pvp/honor.ts` maps the PvP character's
   `honor: { level, honorableKills }` (or a bare level) to a badge. `HONOR_BADGES` is
   `{ tier, minLevel }`; a badge is shown from its level until the next one.
@@ -2602,7 +2622,8 @@ README. `src/assets/README.md` has the rules. The key concept:
 - **Runtime config** (since SSR). The server reads it from its environment
   (`FARSEER_SITE_URL` (canonical and hreflang addresses; default `https://rankwarden.gg`),
   `FARSEER_SOULSEEKER_API_URL`, `FARSEER_GEAR_ASSETS_URL`, `FARSEER_LOGIN_ENABLED`,
-  `FARSEER_GA_MEASUREMENT_ID`, `FARSEER_ADSENSE_CLIENT_ID`, `FARSEER_AD_SLOT_HOME_LEFT/RIGHT`;
+  `FARSEER_GA_MEASUREMENT_ID`, `FARSEER_ADSENSE_CLIENT_ID`, `FARSEER_AD_SLOT_HOME_LEFT/RIGHT`,
+  `FARSEER_GLADIATOR_ROW_WINS`, `FARSEER_GLADIATOR_ROW_RATING` (empty: 150 and 2650);
   `src/server/env.ts`), and every page it renders sets `window.__FARSEER_CONFIG__` to the same
   values (`__root.tsx`), which the browser reads. Unset values fall back to `VITE_*`.
   - Locally the environment is empty, so `.env.local` applies
@@ -2679,8 +2700,8 @@ README. `src/assets/README.md` has the rules. The key concept:
     Google Analytics and AdSense and their cookies; the Battle.net login (BattleTag, character
     list, account links, 30-day session); Looking for Group (what is stored, who sees it,
     how long); each localStorage/sessionStorage key; and every service the browser loads
-    from directly (Raider.io, Blizzard, Wowhead, Raidbots, Twitch player, Cloudflare R2,
-    forum image hosts). **Update it in the same change** when any of these is added or
+    from directly (Raider.io, Blizzard, Wowhead, Twitch player, Cloudflare R2, forum
+    image hosts; Raidbots is read by our server, so it is named as a data source only). **Update it in the same change** when any of these is added or
     changes (a new third-party host, storage key, preference, login scope or LFG field).
   - Rail ads stay vertically centred in the window below the header (`.sticky` in
     `AdRails.module.css`; the 300px in its `top` is half the ad's 600px height).
@@ -2818,9 +2839,10 @@ same DigitalOcean cluster as Rankwarden and Soulseeker. It contains:
 - a Service (port 80 → 8080);
 - an HTTPRoute for `rankwarden.gg` on Gateway `public` in namespace `gateway`;
 - a NetworkPolicy: ingress only from the gateway; egress only to the cluster DNS
-  (kube-system `k8s-app: kube-dns`, port 53) and Soulseeker's namespace on 3001. The server
-  calls no other host (Wowhead, Raidbots, R2, Twitch are browser-only queries,
-  `meta.ssr: false`): **a new server-side call to another host needs an egress rule**.
+  (kube-system `k8s-app: kube-dns`, port 53), Soulseeker's namespace on 3001, and port 443 on
+  the internet without the private ranges (`networkPolicy.egress.internet`, 2026-12-19). That
+  last rule is for Raidbots' files (`src/server/raidbots.ts`), the only other host the server
+  calls: a NetworkPolicy can't name a host. Wowhead, R2 and Twitch are the browser's alone.
 - the Deployment's environment: `config.*` → `FARSEER_*` (the public settings, handed to
   the browser in each page), `renderer.soulseekerInternalUrl` → `SOULSEEKER_INTERNAL_URL`,
   the renderer's client from the Secret `renderer.secretName` (`farseer-renderer`: keys
@@ -2868,7 +2890,15 @@ labels; check them on the cluster (`kubectl -n kube-system get pods --show-label
 
 ---
 
-## 11. Current state (2026-11-24)
+## 11. Current state (2026-12-19)
+
+- **Audit of 2026-12-19** (`docs/audit-2026-12-19.md`): all of it is done. Two items stay
+  manual (the user's decision): H9, new art (races, hero talents, backgrounds) is added to the
+  repo and deployed; H7, honor badges above level 500 (tiers 22–33 have art in the app, kept
+  for then) get their thresholds in `lib/pvp/honor.ts` by hand once known. Its proposals for Soulseeker (S1–S6) came with 5fbe8d5 and are in use:
+  **deploy Soulseeker 5fbe8d5 before this version** (`/pve/mplus-seasons/:season`,
+  `/items-and-spells` and `/site-values` are new there). `RaidRankingsWidget` makes one
+  request, near the screen (`useNearScreen`).
 
 - **Done:**
   - the stack scaffold;
@@ -2879,9 +2909,6 @@ labels; check them on the cluster (`kubectl -n kube-system get pods --show-label
     and `/guild/$region/$realm/$name`;
   - the complete auth flow and API client;
   - CI/CD and the chart.
-- **Placeholders:** the `/pvp` and `/pve` homes (`ModeHome`) and every PvP and PvE menu
-  page not built yet render their titles but don't fetch data. The character and guild
-  pages are built.
 - **Routing decision (2026-11-25):** each mode's pages live under its prefix:
   `/<game>/<lang>/pvp/character/…`, `/<game>/<lang>/pve/character/…`, `/<game>/<lang>/pve/guild/…`. The old
   `/<game>/<lang>/character/…` and `/<game>/<lang>/guild/…` redirect to the PvE ones.
@@ -2919,7 +2946,7 @@ Rules:
   - Quotes (`aside.quote`) are kept. Scripts, styles, iframes, forms and media are dropped.
   - Never set the raw `html` directly.
 - **Forums** come from Soulseeker's `/news/categories` (5725779; `lib/news/forumCategories.ts`,
-  read once a visit with the game data). `?category=` accepts any id (the URL is checked
+  read with the game data). `?category=` accepts any id (the URL is checked
   before the list is read); `NewsPage` treats a group or unknown id as all forums. The filter
   lists every sub-forum under its parent group. Many forums have no posts, so
   an empty result is normal.
@@ -2930,20 +2957,15 @@ Rules:
   name on hover). The Topic column has a 20rem minimum, so phones scroll the table sideways.
 - **Forum icons instead of thumbnails** (the user, 2026-12-06): `forumIcon(id)`
   (`lib/news/forumIcons.ts`) maps forums to our own icons:
-  - A class's forum shows its class icon (in the visitor's style).
-  - PVP shows `game-modes/pvp`, Arenas `pvp/brackets/3v3` and Battlegrounds `pvp/brackets/rbg`.
-  - Dungeons/Raids shows `game-modes/pve`. Transmog and Achievements use the `nav/gear` and
-    `nav/hall-of-fame` glyphs.
-  - Forever, Midnight (General Discussion and its Oceanic one, the PTRs and the bug report) and Classic (vanilla, with MoP and TBC on their
-    own) show the expansion logos.
-  - **Update on a new expansion.** The expansion mappings follow the expansions in use today:
-    Midnight (retail), MoP Classic and TBC Classic. When a new expansion or Classic
-    progression arrives, add its logo under `icons/expansions/` (keeping the user's file
-    name), then re-point the affected entries in `forumIcons.ts`:
-    - the `MIDNIGHT` constant (General Discussion, its Oceanic one, the PTRs, the bug report);
-    - the MoP Classic (254) and TBC Classic (335, 350) entries;
-    - any new forums: Blizzard adds and renames them with each expansion (new PTR forums,
-      "<Expansion> Bug Report"), so read `/news/categories` for new ids.
+  - **Read from the forum's name** (2026-12-19), so a new one needs no deploy: a class's forum
+    shows its class icon (`resolveClass`, in the visitor's style); "Forever", "Burning Crusade",
+    "Mists of Pandaria" and other expansion names their logo; "Classic" the vanilla one.
+  - General Discussion, its Oceanic one, the bug report and the PTR group, when their name gives
+    no other game, show the newest live expansion's logo (`/expansions`).
+  - By id, where the name can't tell: PVP `game-modes/pvp`, Arenas `pvp/brackets/3v3`,
+    Battlegrounds `pvp/brackets/rbg`, Dungeons/Raids `game-modes/pve`, Transmog and Achievements
+    the `nav/gear` and `nav/hall-of-fame` glyphs.
+  - A new expansion needs its logo under `icons/expansions/` and a line in `EXPANSION_ART`.
   - A forum without its own entry takes its group's icon, else the `nav/news` glyph.
   - `ForumIcon` (`newsParts`) draws them in a wide slot, 44×28 in rows and 64×40 on the
     widget. Logos are marked `wide` and cropped with `object-fit: cover`, as the menu does,
@@ -3021,7 +3043,7 @@ News (`nav.seasonsRewards`).
   left to right (TBC … Midnight, Galactic before Venomous; the user), though Soulseeker sends
   newest first. Soulseeker e76880b: `expansionId` in Blizzard's numbering (1 TBC … 11
   Midnight; the same ids as the raid catalogue, so `expansionName` / `EXPANSION_ART`
-  in pveNav cover 1–11). PvP's `label` is the season's word ("Wrathful"; null for season
+  cover them). PvP's `label` is the season's word ("Wrathful"; null for season
   1: "Season {n}"); Mythic+'s "Midnight Season 2", else Raider.io's `name`. A season with
   no `expansionId` yet goes under a last "Earlier seasons" choice. PvP seasons before 27
   are not on `/pvp/seasons`, so their dates and titles sections are left out.
@@ -3066,9 +3088,9 @@ News (`nav.seasonsRewards`).
   `fill wide` keeps a weapon whole (the page's weapons card passes both).
 - **Names in the site's language** (the user, 2026-12-10): Soulseeker's names are English, so
   every achievement and item name (achievements, reward items, mounts by the item that
-  teaches them, sets, arsenals, tabards, the 3D dialog's title) is Wowhead's tooltip `name`
-  in the site's language (`useWowheadName`, the same cached request as the tooltip and the
-  gear icon; none asked in English), else the English one. A set's translated prefix
+  teaches them, sets, arsenals, tabards, the 3D dialog's title) is in the
+  site's language: an item's from `useItemName` (Blizzard's), an achievement's from Wowhead's
+  tooltip (`useAchievementName`); none asked in English, else the English one. A set's translated prefix
   ("Ensemble :", "套装：") is dropped up to its first colon and the rest capitalised
   (`pvpGearName(item, local)`). Blizzard's `reward` words are fixed text (the user,
   2026-12-10): `localRewardWords` translates a known whole phrase ("Reward: Pennant &
@@ -3107,7 +3129,7 @@ News (`nav.seasonsRewards`).
   name in its colour (`data-class-color`), then a **Gladiator** and an **Elite** sub-section
   (`PvpGearTiers`, labels in the ranks' colours; a tier with nothing is left out), by item id. A set of an armour type (before Dragonflight, "Plate Armor") shows under each of
   its classes. The arsenals name no class: a last **Weapons** card (`WeaponsCard`). Each row:
-  Wowhead's item icon (from the same tooltip request the hover card uses, so one fetch), the
+  the item's icon (`useGameItem`), the
   name without "Ensemble: "/"Arsenal: " (`pvpGearName`) with tooltip and Wowhead link, the
   faction emblem of a pair, and Blizzard's `description` ("Legion Season 3 & 4") when a set
   spans seasons. The ensemble item stands in for the set: no picture of it worn (below).
@@ -3216,7 +3238,7 @@ News (`nav.seasonsRewards`).
     texture (`data-1`). Re-export as OBJ.
   - **Weapons in 3D**: each season's arsenal weapons on their own, one GLB per look (skill
     step 6), on R2 under `weapons/` (all approved 2026-12-10), listed by `weapons/index.json`,
-    which `weaponModels.ts` reads. The Weapons card shows
+    which `weaponModels.ts` reads (again after 10 minutes; only a 404 means none). The Weapons card shows
     the season's 2h sword (a see-through PNG) and opens `ModelDialog kind="weapon"` with
     `nav`: arrows and the arrow keys step round the looks, "n of m" beside the title, each
     named by its first item (Wowhead's name in the site's language). `frameWeapon` looks at a
@@ -3250,6 +3272,11 @@ Newest first.
 
 | Date       | Decision                                                                                                                                                           | Why                                                                                                                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-19 | New art and honor badge thresholds stay manual (audit H9, H7)                                                                                                      | The user's choice for now, over loading new art from R2.                                                                                                                                                       |
+| 2026-12-19 | Names, icons, embellishments, reward ranks and limits come with Soulseeker's data; Wowhead only for hover cards                                                    | Soulseeker 5fbe8d5 (audit S1–S6). Wowhead requests on a page view: 3v3 ladder 39–70 → 0, characters 26–31 → 0–1; guild logos on the PvE home 815 KB → 14 KB.                                                   |
+| 2026-12-19 | Raidbots' data read by our server and cut to one spec (`/data/…`), with an egress rule for port 443                                                                | The user's choice over an endpoint in Soulseeker. A visitor loaded about 290 KB from Raidbots to use about 9 KB; a plain NetworkPolicy can't allow one host name.                                              |
+| 2026-12-19 | Game facts come from live lists, names or runtime config, never ids or words in code (audit)                                                                       | A new season, expansion, PTR forum, rank or class must show up without a redeploy.                                                                                                                             |
+| 2026-12-19 | Race crests out of the app                                                                                                                                         | Nothing used them (the user: remove the code, move the art out).                                                                                                                                               |
 | 2026-12-18 | Performance pass: in-order render for everyone, two startup chunks, lazy overlay views and images, per-language script fonts, packed score colours                 | Slow 4G + 4× CPU, real Edge: PvP home FCP 3.08→2.52 s, LCP 5.10→2.52 s; character LCP 6.26→3.13 s; CLS 0.30→0 (home, tier list). Lighthouse mobile scores 48–65 → 60–78.                                       |
 | 2026-12-18 | Canonical addresses without search params; hreflang by language only (`zh-CN` for Chinese), English as `x-default`; personal and short-lived pages `noindex`       | Filters and pages are views of one page, so one URL per page collects the ranking. The text serves every country, so no region codes. Personal pages have nothing for search and would compete with real ones. |
 | 2026-12-18 | Header as see-through glass with a blur (H1), full width, accent line kept                                                                                         | The user wanted the panel glass on the header; picked the full-width bar over a floating rounded one (H2). The header is the one place where a blur shows: the page scrolls behind it.                         |

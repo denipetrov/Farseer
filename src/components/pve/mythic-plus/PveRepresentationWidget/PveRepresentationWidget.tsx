@@ -54,7 +54,7 @@ export function PveRepresentationWidget({
   size?: 'medium' | 'large';
 }) {
   const now = useNow();
-  const { t } = useI18n();
+  const { t, expansionName } = useI18n();
   const site = useSite();
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
   const season = archive
@@ -87,7 +87,7 @@ export function PveRepresentationWidget({
         <span className={styles.meta}>
           {[
             regionLabel(t, region),
-            season && mplusSeasonName(season),
+            season && mplusSeasonName(season, expansionName),
             dungeon && (dungeonInfo?.name ?? dungeon),
           ]
             .filter(Boolean)

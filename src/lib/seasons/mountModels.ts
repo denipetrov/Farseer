@@ -7,7 +7,7 @@ import { useQuery } from '@/api/useQuery';
 import { assetUrl, gearRendersQuery } from '@/lib/seasons/gearRenders';
 
 /** The URL of a mount's GLB, by its creature display id */
-export const mountModelUrl = (displayId: number) => assetUrl(`mounts/${displayId}.glb`);
+const mountModelUrl = (displayId: number) => assetUrl(`mounts/${displayId}.glb`);
 
 /** The mount's GLB URL when it has one; null while unknown, without one, or with no bucket */
 export function useMountModel(displayId: number | null | undefined): string | null {

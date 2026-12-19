@@ -9,7 +9,7 @@
 import en from './messages/en.json';
 import type { LocaleSlug } from './locales';
 
-export type Messages = typeof en;
+type Messages = typeof en;
 export type MessageKey = keyof Messages;
 export type MessageParams = Record<string, string | number>;
 

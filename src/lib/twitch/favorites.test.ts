@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { favoriteLogins, MAX_FAVORITES, toggleFavorite } from './favorites';
+import { favoriteLogins, MAX_TWITCH_FAVORITES, toggleFavorite } from './favorites';
 
 describe('favoriteLogins', () => {
   it('keeps valid logins, lowercased, once each', () => {
@@ -11,7 +11,7 @@ describe('favoriteLogins', () => {
 
   it('keeps at most ten', () => {
     const many = Array.from({ length: 14 }, (_, i) => `streamer_${i}`);
-    expect(favoriteLogins(many)).toHaveLength(MAX_FAVORITES);
+    expect(favoriteLogins(many)).toHaveLength(MAX_TWITCH_FAVORITES);
   });
 
   it('reads anything else as none', () => {
@@ -27,8 +27,8 @@ describe('toggleFavorite', () => {
   });
 
   it('adds none past ten, but still removes', () => {
-    const full = Array.from({ length: MAX_FAVORITES }, (_, i) => `streamer_${i}`);
+    const full = Array.from({ length: MAX_TWITCH_FAVORITES }, (_, i) => `streamer_${i}`);
     expect(toggleFavorite(full, 'one_more')).toEqual(full);
-    expect(toggleFavorite(full, 'streamer_0')).toHaveLength(MAX_FAVORITES - 1);
+    expect(toggleFavorite(full, 'streamer_0')).toHaveLength(MAX_TWITCH_FAVORITES - 1);
   });
 });

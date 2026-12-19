@@ -1,15 +1,14 @@
 import { loadQuery } from '@/api/useQuery';
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { currentSeasonQuery, leaderboardQuery } from '@/api/pvp';
-import { Muted, Page, Panel } from '@/components/pages/Page/Page';
-import { useI18n } from '@/i18n/useI18n';
+import { currentPvpSeason, leaderboardQuery, pvpSeasonsQuery } from '@/api/pvp';
+import { FindingPage, UnavailablePage } from '@/components/pages/FindingPage/FindingPage';
 import { visitor } from '@/preferences/visitor';
 
 /**
  * The menu's Character link: `/<lang>/pvp/character` has no page of its own.
  *
  * It opens the last PvP character this visitor viewed (preference `lastPvpCharacter`). With
- * none, it opens the World Solo Shuffle #1: `/pvp/cutoffs` gives the current season, and the
+ * none, it opens the World Solo Shuffle #1: `/pvp/seasons` gives the live season, and the
  * board's first row the character.
  */
 export const Route = createFileRoute('/$game/$locale/pvp/character/')({
@@ -24,10 +23,9 @@ export const Route = createFileRoute('/$game/$locale/pvp/character/')({
     }
   },
   loader: async ({ context, params }) => {
-    const { seasonId } = await loadQuery(
-      context.queryClient,
-      currentSeasonQuery('world', 'shuffle'),
-    );
+    const { seasons } = await loadQuery(context.queryClient, pvpSeasonsQuery());
+    const seasonId = currentPvpSeason(seasons)?.seasonId;
+    if (seasonId == null) throw new Error('No live PvP season');
     const board = await loadQuery(
       context.queryClient,
       leaderboardQuery({ region: 'world', seasonId, bracket: 'shuffle', pageSize: 10 }),
@@ -47,26 +45,6 @@ export const Route = createFileRoute('/$game/$locale/pvp/character/')({
       replace: true,
     });
   },
-  pendingComponent: Finding,
-  errorComponent: Unavailable,
+  pendingComponent: () => <FindingPage message="character.finding" bracket="bracket.shuffle" />,
+  errorComponent: () => <UnavailablePage message="character.unavailable" />,
 });
-
-function Finding() {
-  const { t } = useI18n();
-  return (
-    <Page>
-      <Muted role="status">{t('character.finding', { bracket: t('bracket.shuffle') })}</Muted>
-    </Page>
-  );
-}
-
-function Unavailable() {
-  const { t } = useI18n();
-  return (
-    <Page>
-      <Panel>
-        <Muted>{t('character.unavailable')}</Muted>
-      </Panel>
-    </Page>
-  );
-}

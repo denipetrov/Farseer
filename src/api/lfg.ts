@@ -17,21 +17,21 @@
  * Text (`message`, `note`) is cleaned by Soulseeker but is still the players' own: render it
  * as text only, never as HTML.
  */
+import { PVP_REGIONS, type PvpRegion } from '@/lib/wow/regions';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '.';
 import type { GenderInput } from '@/lib/wow/races';
 
 export type LfgRole = 'tank' | 'healer' | 'dps';
 export type LfgFaction = 'alliance' | 'horde';
-export type LfgRegion = 'us' | 'eu' | 'kr' | 'tw';
+export type LfgRegion = PvpRegion;
 export type LfgDifficulty = 'normal' | 'heroic' | 'mythic';
 export type ListingType = 'pvp' | 'mplus' | 'raid' | 'guild';
 /** Solo Shuffle and Blitz queue alone: no group to list */
 export type ListingBracket = '2v2' | '3v3' | 'rbg';
 
-export const LISTING_TYPES: readonly ListingType[] = ['pvp', 'mplus', 'raid', 'guild'];
 export const LISTING_BRACKETS: readonly ListingBracket[] = ['2v2', '3v3', 'rbg'];
-export const LFG_REGIONS: readonly LfgRegion[] = ['us', 'eu', 'kr', 'tw'];
+export const LFG_REGIONS: readonly LfgRegion[] = PVP_REGIONS;
 export const LFG_ROLES: readonly LfgRole[] = ['tank', 'healer', 'dps'];
 export const LFG_DIFFICULTIES: readonly LfgDifficulty[] = ['normal', 'heroic', 'mythic'];
 /** The game's languages a listing can name, two-letter codes */
@@ -47,23 +47,6 @@ export const WEEKDAYS = [
   'sunday',
 ] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
-
-/** Soulseeker's limits (`lfg.constants.ts`) */
-export const LFG_LIMITS = {
-  /** Players a PvP group takes besides the poster */
-  bracketCapacity: { '2v2': 1, '3v3': 2, rbg: 9 } as Record<ListingBracket, number>,
-  maxListingDays: 30,
-  maxSlots: 20,
-  maxSlotHours: 24,
-  messageMax: 500,
-  noteMax: 200,
-  maxListings: 5,
-  maxDungeons: 12,
-  /** Raid group size with the poster: 2–30, at most 20 on mythic */
-  raidSize: { min: 2, max: 30, mythicMax: 20 },
-  keyLevel: { min: 2, max: 40 },
-  rating: { min: 0, max: 5000 },
-} as const;
 
 /**
  * A character on a listing, read from Blizzard and Raider.io when it was put on it. Every
@@ -109,12 +92,12 @@ export interface Slot {
   end: string;
 }
 
-export interface PvpDetails {
+interface PvpDetails {
   bracket: ListingBracket;
   minRating: number | null;
 }
 
-export interface MplusDetails {
+interface MplusDetails {
   /** The region's live season when posted */
   season: string;
   /** Empty: any dungeon */
@@ -122,14 +105,14 @@ export interface MplusDetails {
   minKeyLevel: number | null;
 }
 
-export interface RaidDetails {
+interface RaidDetails {
   raid: { slug: string; name: string };
   difficulty: LfgDifficulty;
   /** Players in the group, the poster included */
   groupSize: number;
 }
 
-export interface GuildDetails {
+interface GuildDetails {
   guildName: string;
   realmSlug: string;
   days: Weekday[];
@@ -138,7 +121,7 @@ export interface GuildDetails {
   timeZone: string;
 }
 
-export interface RequestView {
+interface RequestView {
   id: string;
   character: CharacterCard;
   /** To the poster, and among approved players; null otherwise */

@@ -37,7 +37,7 @@ export function daysBetween(from: string, to: string): string[] {
   return out;
 }
 
-export interface FotmPoint {
+interface FotmPoint {
   /** Share of the day's players in the filter (0–1) */
   share: number;
   count: number;

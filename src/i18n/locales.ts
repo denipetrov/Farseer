@@ -22,7 +22,7 @@ export type LocaleCode = Locale['code'];
 
 export const DEFAULT_LOCALE: Locale = LOCALES[0];
 
-export const LOCALE_SLUGS = LOCALES.map((l) => l.slug) as readonly LocaleSlug[];
+const LOCALE_SLUGS = LOCALES.map((l) => l.slug) as readonly LocaleSlug[];
 
 export const isLocaleSlug = (v: unknown): v is LocaleSlug =>
   typeof v === 'string' && (LOCALE_SLUGS as readonly string[]).includes(v);

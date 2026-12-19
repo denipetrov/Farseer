@@ -5,11 +5,10 @@
  * en-gb elsewhere). Checked for us and eu, en and de, 2026-11-30. China's characters are on
  * no Blizzard armory: none for them.
  */
+import { isPvpRegion } from '@/lib/wow/regions';
 import type { LocaleSlug } from '@/i18n/locales';
 
 const ARMORY = 'https://worldofwarcraft.blizzard.com';
-
-const REGIONS = new Set(['us', 'eu', 'kr', 'tw']);
 
 /** Blizzard's site's language for ours, by region where it differs */
 function armoryLanguage(locale: LocaleSlug, region: string): string {
@@ -38,7 +37,7 @@ export function armoryUrl(
   locale: LocaleSlug,
 ): string | null {
   const r = region.toLowerCase();
-  if (!REGIONS.has(r)) return null;
+  if (!isPvpRegion(r)) return null;
   const path = [r, 'armory', 'character', realm.toLowerCase(), name].map(encodeURIComponent);
   return `${ARMORY}/${armoryLanguage(locale, r)}/worldsoul/${path.join('/')}`;
 }
@@ -55,7 +54,7 @@ export function armoryGuildUrl(
   locale: LocaleSlug,
 ): string | null {
   const r = region.toLowerCase();
-  if (!REGIONS.has(r)) return null;
+  if (!isPvpRegion(r)) return null;
   const path = [r, 'armory', 'guild', realm.toLowerCase(), name.toLowerCase()].map(
     encodeURIComponent,
   );

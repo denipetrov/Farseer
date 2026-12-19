@@ -78,7 +78,7 @@ export function MplusCharactersPage({
   onSearch: (next: MplusBoardSearch) => void;
 }) {
   const now = useNow();
-  const { t, name } = useI18n();
+  const { t, name, expansionName } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
   const tree = useMemo(
@@ -247,7 +247,7 @@ export function MplusCharactersPage({
                 <SeasonSelect
                   options={past.map((s) => ({
                     value: s.slug,
-                    label: mplusSeasonName(s),
+                    label: mplusSeasonName(s, expansionName),
                     disabled: !s.hasArchivedData,
                   }))}
                   value={archived}

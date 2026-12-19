@@ -199,7 +199,7 @@ function Progress({ killed, total }: { killed: number; total: number }) {
   );
 }
 
-/** A guild's logo (Raider.io's), `unknown.webp` without one; an empty slot without a guild */
+/** A guild's logo, `unknown.webp` without one; an empty slot without a guild */
 function GuildLogo({ guild }: { guild: PveGuildRef | undefined }) {
   const { t } = useI18n();
   const [failed, setFailed] = useState<string | null>(null);

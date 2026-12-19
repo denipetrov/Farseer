@@ -97,7 +97,7 @@ export const profilePath = (p: SitemapProfile): string =>
   [p.kind, p.region, p.realm, p.name].map((s, i) => (i ? encodeURIComponent(s) : s)).join('/');
 
 /** The games with pages (Forever redirects to Retail until it opens) */
-export const sitemapGames = (): string[] => GAMES.filter((g) => g.enabled).map((g) => g.slug);
+const sitemapGames = (): string[] => GAMES.filter((g) => g.enabled).map((g) => g.slug);
 
 const escapeXml = (s: string) =>
   s

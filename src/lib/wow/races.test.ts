@@ -2,13 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   ASSET_STYLES,
   hasStyledAsset,
-  iconNames,
   styledAssetNames,
   styledAssetUrl,
 } from '@/lib/assets/assets';
 import {
   allRaces,
-  raceCrestUrl,
   raceIconFileName,
   raceIconUrl,
   resolveGender,
@@ -202,54 +200,5 @@ describe('race icons', () => {
 
   it('gives nothing for an unknown race', () => {
     expect(raceIconUrl('Murloc', 'male', { style: 'modern' })).toBeUndefined();
-  });
-});
-
-describe('race crests', () => {
-  const FACTIONS = ['alliance', 'horde'] as const;
-  const crestFile = (slug: string) => {
-    const r = allRaces().find((x) => x.slug === slug)!;
-    return `${r.crestName ?? r.slug}-crest`;
-  };
-
-  it.each(FACTIONS)('every race %s can play has a crest in that folder', (faction) => {
-    const missing = allRaces()
-      .filter((r) => !r.faction || r.faction === faction)
-      .map((r) => crestFile(r.slug))
-      .filter((file) => !iconNames(`races/crests/${faction}`).includes(file));
-    expect(missing).toEqual([]);
-  });
-
-  it.each(FACTIONS)('every %s crest belongs to a race of that faction', (faction) => {
-    const expected = new Set(
-      allRaces()
-        .filter((r) => !r.faction || r.faction === faction)
-        .map((r) => crestFile(r.slug)),
-    );
-    expect(iconNames(`races/crests/${faction}`).filter((n) => !expected.has(n))).toEqual([]);
-  });
-
-  it('maps every race shape, with per-race file names', () => {
-    expect(raceCrestUrl(5)).toMatch(/crests\/horde\/forsaken-crest\.webp/);
-    expect(raceCrestUrl('Dark Iron Dwarf')).toMatch(/crests\/alliance\/darkiron-crest\.webp/);
-    expect(raceCrestUrl({ id: 31, name: 'Zandalari Troll' })).toMatch(
-      /crests\/horde\/zandalari-crest\.webp/,
-    );
-  });
-
-  it("uses a single-faction race's own folder, whatever the faction says", () => {
-    expect(raceCrestUrl('Orc', 'alliance')).toMatch(/crests\/horde\/orc-crest\.webp/);
-  });
-
-  it('uses the given faction for two-faction races, and works without one', () => {
-    expect(raceCrestUrl(24, 'horde')).toMatch(/crests\/horde\/pandaren-crest\.webp/);
-    expect(raceCrestUrl(24, { type: 'ALLIANCE' })).toMatch(
-      /crests\/alliance\/pandaren-crest\.webp/,
-    );
-    expect(raceCrestUrl('Dracthyr')).toMatch(/crests\/\w+\/dracthyr-crest\.webp/);
-  });
-
-  it('gives nothing for an unknown race', () => {
-    expect(raceCrestUrl('Murloc', 'horde')).toBeUndefined();
   });
 });

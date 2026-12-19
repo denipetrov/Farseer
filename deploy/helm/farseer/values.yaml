@@ -34,6 +34,11 @@ config:
   adSlots:
     homeLeft: ''
     homeRight: ''
+  # A ladder row with an Elite rating shows the Gladiator icon from this many wins this
+  # season, or from this rating (rows carry no title). Raise the rating as ratings inflate.
+  gladiatorRow:
+    wins: 150
+    rating: 2650
 
 # How the server renders pages (SSR): it reads Soulseeker itself, in the cluster.
 renderer:
@@ -82,8 +87,8 @@ httpRoute:
       namespace: gateway
       sectionName: https
 
-# Only the gateway's data plane may connect. Out: DNS and Soulseeker's service, nothing
-# else (the server calls no other host; the browser loads the rest itself).
+# Only the gateway's data plane may connect. Out: DNS, Soulseeker's service, and
+# public HTTPS (the browser loads the rest itself).
 networkPolicy:
   enabled: true
   allowedNamespaces:
@@ -97,6 +102,18 @@ networkPolicy:
       namespace: kube-system
       podLabels:
         k8s-app: kube-dns
+    # Raidbots' game data (src/server/raidbots.ts), the only public host the server calls. A
+    # NetworkPolicy names addresses, not hosts, so this opens port 443 to the internet, but
+    # not to private ranges (the cluster, the VPC, the cloud's metadata address). Off: talent
+    # trees and PvP enchant names stop loading.
+    internet:
+      enabled: true
+      except:
+        - 10.0.0.0/8
+        - 100.64.0.0/10
+        - 169.254.0.0/16
+        - 172.16.0.0/12
+        - 192.168.0.0/16
 
 # Applied whenever at least two replicas run.
 podDisruptionBudget:

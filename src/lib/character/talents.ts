@@ -22,6 +22,8 @@ export interface PvpTalent {
   id: number;
   name: string;
   spellId: number | null;
+  /** Blizzard's picture; null or absent until Soulseeker has read the talents */
+  iconUrl?: string | null;
 }
 
 /**
@@ -46,7 +48,7 @@ export function rowLoadoutCode(row: LoadoutRow): string | null {
  * The game's three PvP talent slots, by Blizzard's slot number: 2, 3 and 4 (every stored
  * loadout on the live ladders, 2026-11-27; there is no slot 1).
  */
-export const PVP_TALENT_SLOTS: readonly number[] = [2, 3, 4];
+const PVP_TALENT_SLOTS: readonly number[] = [2, 3, 4];
 
 /**
  * The row's spec's PvP talents, always three entries, one per slot in order: the talent,

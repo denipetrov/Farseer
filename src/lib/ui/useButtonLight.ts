@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import buttonStyles from '@/styles/button.module.css';
 
 /** The light's centre along a button, as a percentage of its width (0–100) */
-export function lightPosition(clientX: number, left: number, width: number): number {
+function lightPosition(clientX: number, left: number, width: number): number {
   if (width <= 0) return 50;
   return Math.min(100, Math.max(0, ((clientX - left) / width) * 100));
 }

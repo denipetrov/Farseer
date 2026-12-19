@@ -15,11 +15,11 @@ const EMPTY_URL = iconUrl('pvp/pvp-talent-empty');
  * - nothing known (an empty slot, or no data yet): `pvp-talent-empty.svg` as it is, green;
  * - a talent: `pvp-talent-frame.svg`, its outline in the class colour (`classColor`, through
  *   `data-class-color` and the frame's `currentColor`; drawn inline so its gold arrows keep
- *   their own colour), with the talent's Wowhead icon inside, linking to its Wowhead page.
- *   On hover or focus it shows Wowhead's tooltip in the site's language (cost, cast,
- *   cooldown, description: `HoverCard`, the HTML made safe by `wowheadTooltipHtml`); until
- *   that loads, or if Wowhead has none, the name (Soulseeker's English one as a last
- *   resort) is the plain hover text.
+ *   their own colour), with the talent's icon inside, linking to its Wowhead page. The icon
+ *   and the name (in the site's language) come with the data. On hover or focus it asks for
+ *   and shows Wowhead's tooltip (cost, cast, cooldown, description: `HoverCard`, the HTML made
+ *   safe by `wowheadTooltipHtml`); until that loads, or if Wowhead has none, the name is the
+ *   plain hover text. A talent without an icon yet takes Wowhead's.
  */
 export function PvpTalentSlot({
   talent,
@@ -29,7 +29,10 @@ export function PvpTalentSlot({
   classColor: string | undefined;
 }) {
   const { t, locale } = useI18n();
-  const tooltip = useSpellTooltip(talent?.spellId ?? null, locale.slug).data;
+  // Asked for once the card has been opened, then kept
+  const [asked, setAsked] = useState(false);
+  const wanted = talent && (asked || !talent.iconUrl) ? talent.spellId : null;
+  const tooltip = useSpellTooltip(wanted, locale.slug).data;
   const anchor = useRef<HTMLElement | null>(null);
   const setAnchor = (el: HTMLElement | null) => {
     anchor.current = el;
@@ -54,12 +57,16 @@ export function PvpTalentSlot({
     );
   }
 
-  const name = tooltip?.name ?? talent.name;
+  const name = talent.name;
   const html = tooltip?.html;
+  const show = () => {
+    setAsked(true);
+    setOpen(true);
+  };
   const hover = {
-    onMouseEnter: () => setOpen(true),
+    onMouseEnter: show,
     onMouseLeave: () => setOpen(false),
-    onFocus: () => setOpen(true),
+    onFocus: show,
     onBlur: () => setOpen(false),
     // The rich card replaces the browser's plain hover text once it is there
     title: html ? undefined : name,
@@ -67,7 +74,7 @@ export function PvpTalentSlot({
   };
   const content = (
     <>
-      <TalentIcon icon={tooltip?.icon} />
+      <TalentIcon icon={talent.iconUrl ?? tooltip?.icon} />
       <span className={styles.frame} aria-hidden dangerouslySetInnerHTML={{ __html: frameSvg }} />
       {html && open && (
         <HoverCard anchor={anchor} id={tipId}>

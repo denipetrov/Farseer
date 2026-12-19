@@ -1,3 +1,4 @@
+import { useNumber } from '@/lib/ui/useNumber';
 import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { ApiError } from '@/api/errors';
@@ -60,7 +61,7 @@ export function PveRepresentationPage({
   onSearch?: (next: PveRepresentationSearch) => void;
 }) {
   const now = useNow();
-  const { t, locale } = useI18n();
+  const { t, expansionName } = useI18n();
   const site = useSite();
   const region = search.region ?? 'world';
   const role: TierRole = search.role ?? 'all';
@@ -83,7 +84,7 @@ export function PveRepresentationPage({
   const missing = snapshot.error instanceof ApiError && snapshot.error.status === 404;
   const shown = data ? shownSpecs(asRepresentedSpecs(data.specs), role) : [];
   const columns = representationColumns(shown, role);
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const art = iconUrl('game-modes/mplus');
 
   const to = (next: Partial<{ region: PveBoard; dungeon: string | null; role: TierRole }>) => {
@@ -153,7 +154,7 @@ export function PveRepresentationPage({
               <SeasonSelect
                 options={past.map((s) => ({
                   value: s.slug,
-                  label: mplusSeasonName(s),
+                  label: mplusSeasonName(s, expansionName),
                   disabled: !s.hasArchivedData,
                 }))}
                 value={archived}
@@ -216,7 +217,7 @@ export function PveRepresentationPage({
           <span className={styles.chartMeta}>
             {[
               regionLabel(t, region),
-              season && mplusSeasonName(season),
+              season && mplusSeasonName(season, expansionName),
               dungeon ? dungeon.name : t('rep.allDungeons'),
             ]
               .filter(Boolean)

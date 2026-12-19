@@ -1,3 +1,4 @@
+import { PVP_REGIONS } from '@/lib/wow/regions';
 import type { PveBoard, PveRegion, Raid, RaidBossKill, RaidEncounter } from '@/api/pve';
 
 /**
@@ -6,8 +7,8 @@ import type { PveBoard, PveRegion, Raid, RaidBossKill, RaidEncounter } from '@/a
  */
 
 /** The raid boards' regions, World first: they have no China */
-export const RAID_REGIONS = ['world', 'us', 'eu', 'kr', 'tw'] as const;
-export type RaidRegion = 'world' | Exclude<PveRegion, 'cn'>;
+export const RAID_REGIONS = ['world', ...PVP_REGIONS] as const;
+export type RaidRegion = (typeof RAID_REGIONS)[number];
 
 export const RAID_DIFFICULTIES = ['mythic', 'heroic', 'normal'] as const;
 export type RaidDifficulty = (typeof RAID_DIFFICULTIES)[number];

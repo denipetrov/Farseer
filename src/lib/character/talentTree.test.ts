@@ -111,14 +111,14 @@ describe('playerTrees', () => {
   };
 
   it('keeps only the chosen hero tree, named', () => {
-    const trees = playerTrees([spec], 104, [], 24)!;
+    const trees = playerTrees(spec, [], 24)!;
     expect(trees.heroTree).toMatchObject({ id: 24, name: 'Elune’s Chosen' });
     expect(trees.heroTree!.nodes.map((n) => n.id)).toEqual([3]);
     expect(trees.classTree.nodes.map((n) => n.id)).toEqual([1]);
   });
 
   it('is null for an unknown spec, and has no hero tree without a choice', () => {
-    expect(playerTrees([spec], 1, [], 24)).toBeNull();
-    expect(playerTrees([spec], 104, [], null)!.heroTree).toBeNull();
+    expect(playerTrees(null, [], 24)).toBeNull();
+    expect(playerTrees(spec, [], null)!.heroTree).toBeNull();
   });
 });

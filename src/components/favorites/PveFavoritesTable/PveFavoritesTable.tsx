@@ -1,6 +1,7 @@
 import { useQuery } from '@/api/useQuery';
 import type { CSSProperties } from 'react';
 import type { MplusFavorite } from '@/api/favorites';
+import { useSeasonColors } from '@/lib/pve/mythic-plus/useSeasonColors';
 import { mplusSeasonsQuery, type MplusDungeon } from '@/api/pve';
 import { PveCharacterLink } from '@/components/character/characterLinks';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
@@ -32,7 +33,7 @@ export function PveFavoritesTable({ characters }: { characters: readonly MplusFa
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
   const dungeonsOf = (slug: string): readonly MplusDungeon[] =>
     seasons?.find((s) => s.slug === slug)?.dungeons ?? [];
-  const colorsOf = (slug: string) => seasons?.find((s) => s.slug === slug)?.scoreColors;
+  const colorsOf = useSeasonColors(characters.map((c) => c.season));
   return (
     <div className={styles.scroll}>
       <table className={styles.table}>

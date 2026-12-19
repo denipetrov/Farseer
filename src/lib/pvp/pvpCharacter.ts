@@ -3,6 +3,7 @@
  * answer read for the widgets the site already has (gear, talent trees) and for the
  * character's own sections (season stats, Rank 1 titles, experience, season history).
  */
+import { PVP_BRACKETS, type PvpBracket } from '@/lib/pvp/pvpBoards';
 import type { MplusRunItem, MplusTalentPick } from '@/api/pve';
 import type {
   BlizzardItem,
@@ -32,17 +33,17 @@ export const blizzardSlot = (type: string): string => type.toLowerCase().replace
 
 /**
  * Blizzard's "Enchanted: Enchant Helm - Empowered Blessing of Speed |A:Professions-…|a" as
- * the enchant's name: without "Enchanted: " (the widget says it) and the quality's atlas
- * markup
+ * the enchant's name: without "Enchanted: " (the widget says it; one word and a colon in every
+ * language: "Verzaubert: ", "Enchanté : ", "附魔：") and the quality's atlas markup
  */
 export const blizzardEnchantName = (display: string): string =>
-  gameText(display.replace(/\|A:[^|]*\|a/g, '').replace(/^Enchanted:\s*/, ''));
+  gameText(display.replace(/\|A:[^|]*\|a/g, '').replace(/^[^\s:：]+\s?[:：]\s*/, ''));
 
 /**
  * Blizzard's equipment in the gear widgets' shape (Raider.io's fields): bonuses, enchant and
  * gems for Wowhead's tooltip, the gems' stats, the enchants' names, the quality, and the
  * tier set (a set of five pieces, its bonuses at 2 and 4). Blizzard names no icons: the
- * widgets take them from Wowhead.
+ * widgets ask for them (`useGameItem`).
  */
 export function blizzardGear(items: readonly BlizzardItem[] | null | undefined): GearBySlot {
   const bySlot: GearBySlot = {};
@@ -58,6 +59,7 @@ export function blizzardGear(items: readonly BlizzardItem[] | null | undefined):
       item_level: it.level?.value,
       item_quality: QUALITY[it.quality?.type ?? ''] ?? 1,
       bonuses: it.bonus_list,
+      embellishment: it.embellishment && { ...it.embellishment, localized: true },
       enchant: enchant?.enchantment_id,
       gems: gems.map((g) => g.id),
       gems_detail: (it.sockets ?? []).flatMap((s) =>
@@ -110,26 +112,20 @@ export function blizzardPicks(talents: readonly BlizzardTalent[]): MplusTalentPi
 
 // ---------------------------------------------------------------- season stats
 
-export type BracketFamily = 'arena' | 'shuffle' | 'blitz';
-
-/** A ladder kind, as the stats title it (and its picture: icons/pvp/brackets/<kind>.webp) */
-export type BracketKind = '2v2' | '3v3' | 'rbg' | 'shuffle' | 'blitz';
-
-/** The left menu's order (the user, 2026-12-01) */
-const KIND_ORDER: readonly BracketKind[] = ['shuffle', '3v3', '2v2', 'blitz', 'rbg'];
+type BracketFamily = 'arena' | 'shuffle' | 'blitz';
 
 export interface BracketGroup {
-  kind: BracketKind;
+  kind: PvpBracket;
   rows: PvpCharacterBracket[];
 }
 
-export const bracketFamily = (bracket: string): BracketFamily =>
+const bracketFamily = (bracket: string): BracketFamily =>
   bracket.startsWith('shuffle') ? 'shuffle' : bracket.startsWith('blitz') ? 'blitz' : 'arena';
 
 /** A ladder's kind: `shuffle-paladin-holy` → `shuffle`; null for one the stats don't show */
-export const bracketKind = (bracket: string): BracketKind | null => {
-  const kind = bracket.split('-')[0] as BracketKind;
-  return KIND_ORDER.includes(kind) ? kind : null;
+export const bracketKind = (bracket: string): PvpBracket | null => {
+  const kind = bracket.split('-')[0] as PvpBracket;
+  return PVP_BRACKETS.includes(kind) ? kind : null;
 };
 
 /**
@@ -138,7 +134,7 @@ export const bracketKind = (bracket: string): BracketKind | null => {
  * highest rating first. Empty groups are left out.
  */
 export function bracketGroups(brackets: readonly PvpCharacterBracket[]): BracketGroup[] {
-  return KIND_ORDER.map((kind) => ({
+  return PVP_BRACKETS.map((kind) => ({
     kind,
     rows: brackets
       .filter((b) => bracketKind(b.bracket) === kind)
@@ -280,7 +276,7 @@ export function experienceCounts(
   );
 }
 
-export interface HistorySeason {
+interface HistorySeason {
   seasonNumber: number | null;
   /** The best title of the season; `rank` is its icon and colour */
   best: PvpHistoryEntry;

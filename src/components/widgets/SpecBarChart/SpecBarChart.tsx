@@ -1,3 +1,4 @@
+import { useNumber } from '@/lib/ui/useNumber';
 import { Link, type LinkOptions } from '@tanstack/react-router';
 import { useId, useRef, useState, type CSSProperties } from 'react';
 import { HoverCard } from '@/components/ui/HoverCard/HoverCard';
@@ -39,7 +40,7 @@ export function SpecBarChart({
   const anchor = useRef<HTMLElement | null>(null);
   const [hovered, setHovered] = useState<ShownSpec | null>(null);
   const { top, ticks } = niceAxis(specs[0]?.entry.count ?? 0);
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const pct = (n: number) =>
     n.toLocaleString(locale.htmlLang, { style: 'percent', maximumFractionDigits: 1 });
   const specName = ({ sp }: ShownSpec) =>

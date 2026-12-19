@@ -1,7 +1,7 @@
 import { useQuery } from '@/api/useQuery';
 import { expansionsQuery } from '@/api/gameData';
 import type { PvpCharacter, PvpHistoryEntry } from '@/api/pvp';
-import { EXPANSION_ART } from '@/components/layout/nav/pveNav';
+import { EXPANSION_ART } from '@/lib/wow/expansionArt';
 import { Hint } from '@/components/ui/Hint/Hint';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';

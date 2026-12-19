@@ -366,7 +366,7 @@ function HeaderStats({
   raidPart: PveRaidPart;
 }) {
   const dates = useDates();
-  const { t, locale, names } = useI18n();
+  const { t, locale, names, expansionName } = useI18n();
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
   const { season: slug, isCurrent, scores } = useSeasonScores(data, season);
   const best = scores?.scores.all ?? 0;
@@ -397,7 +397,7 @@ function HeaderStats({
         </span>
         <span className={styles.statName}>{t('pveChar.bestScore')}</span>
         <span className={styles.statNote}>
-          {seasonInfo ? mplusSeasonName(seasonInfo) : slug}
+          {seasonInfo ? mplusSeasonName(seasonInfo, expansionName) : slug}
           {scores?.topPercent && (
             <TopPercentBadge topPercent={scores.topPercent} region={region} size="sm" />
           )}

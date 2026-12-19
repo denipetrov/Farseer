@@ -22,6 +22,8 @@ interface RuntimeConfig {
   adsenseClientId?: string;
   /** AdSense ad unit ids of the home page's side rails; an empty one draws no rail */
   adSlots?: { homeLeft?: string; homeRight?: string };
+  /** A ladder row with an Elite rating shows as Gladiator from these (`lib/pvp/pvpRank.ts`) */
+  gladiatorRow?: { wins?: number; rating?: number };
 }
 
 declare global {
@@ -29,6 +31,10 @@ declare global {
     __FARSEER_CONFIG__?: RuntimeConfig;
   }
 }
+
+/** A whole number from a setting; undefined when it is empty or not one */
+const wholeNumber = (value: string | undefined) =>
+  value && /^\d+$/.test(value) ? Number(value) : undefined;
 
 /** On the server, from its environment; the page it renders hands the result to the browser */
 function serverRuntime(): RuntimeConfig {
@@ -43,6 +49,10 @@ function serverRuntime(): RuntimeConfig {
     adSlots: {
       homeLeft: serverEnv('FARSEER_AD_SLOT_HOME_LEFT'),
       homeRight: serverEnv('FARSEER_AD_SLOT_HOME_RIGHT'),
+    },
+    gladiatorRow: {
+      wins: wholeNumber(serverEnv('FARSEER_GLADIATOR_ROW_WINS')),
+      rating: wholeNumber(serverEnv('FARSEER_GLADIATOR_ROW_RATING')),
     },
   };
 }
@@ -69,5 +79,9 @@ export const config = {
   adSlots: {
     homeLeft: runtime.adSlots?.homeLeft || import.meta.env.VITE_AD_SLOT_HOME_LEFT || '',
     homeRight: runtime.adSlots?.homeRight || import.meta.env.VITE_AD_SLOT_HOME_RIGHT || '',
+  },
+  gladiatorRow: {
+    wins: runtime.gladiatorRow?.wins ?? 150,
+    rating: runtime.gladiatorRow?.rating ?? 2650,
   },
 };

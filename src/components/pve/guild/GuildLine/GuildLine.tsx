@@ -17,7 +17,7 @@ export interface GuildLineProps {
   realm: string;
   /** API region code: `us`, `eu`, `kr`, `tw`, `cn` */
   region: string;
-  /** The guild's logo URL from the data (Raider.io's CDN) */
+  /** The guild's logo URL from the data (Soulseeker's small copy; a new logo's original at first) */
   logo?: string | null;
   /**
    * The guild's faction, from sources that carry one (search suggestions, PvE raid and

@@ -1,3 +1,4 @@
+import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
 import { Link } from '@tanstack/react-router';
 import {
   PVP_BOARDS,
@@ -13,13 +14,7 @@ import { iconUrl } from '@/lib/assets/assets';
 import { ALL } from '@/lib/site/classParams';
 import { useSite } from '@/lib/site/site';
 import { usePreferences } from '@/preferences/PreferencesProvider';
-import type { MessageKey } from '@/i18n/messages';
 import { tabBar as styles } from '@/components/ui/TabBar/tabBar';
-
-const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
-  blitz: 'bracketShort.blitz',
-  rbg: 'bracketShort.rbg',
-};
 
 /**
  * The full leaderboard pages' bar (the user's design, 2026-11-27): the brackets on the
@@ -60,8 +55,8 @@ export function LeaderboardTabs({
             <>
               {art && <GameIcon src={art} label="" shape="round" />}
               {/* The short names ("BG Blitz", "RBG") keep the bar on one line; the full one on hover */}
-              <span title={b in SHORT ? t(`bracket.${b}`) : undefined}>
-                {t(SHORT[b] ?? `bracket.${b}`)}
+              <span title={b in BRACKET_SHORT ? t(`bracket.${b}`) : undefined}>
+                {t(BRACKET_SHORT[b] ?? `bracket.${b}`)}
               </span>
             </>
           );

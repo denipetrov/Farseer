@@ -4,6 +4,7 @@
  * guild, a run, a raid and a boss. Each name is the page's language's when known (the game's
  * names, `/i18n/names`; the page's own query), else the address's words.
  */
+import { ROLE_LABEL } from '@/i18n/labels';
 import type { Raid, RaidEncounter } from '@/api/pve';
 import { mplusRunQuery, pveCharacterQuery } from '@/api/pve';
 import { pveGuildQuery } from '@/api/pveGuild';
@@ -22,14 +23,6 @@ import {
   type Crumb,
   type HeadContext,
 } from './seo';
-
-/** Each Mythic+ board role's label (`all`: the whole class, no role) */
-const ROLE_LABEL: Readonly<Record<string, MessageKey>> = {
-  tank: 'role.tank',
-  healer: 'role.healer',
-  melee: 'role.meleeDps',
-  ranged: 'role.rangedDps',
-};
 
 const param = (ctx: HeadContext, key: string) => ctx.params[key] ?? '';
 
@@ -93,7 +86,7 @@ export async function mplusSpecHead(ctx: HeadContext, archive = false) {
 export async function mplusRoleHead(ctx: HeadContext, archive = false) {
   const names = await headNames(ctx);
   const cls = className(names, param(ctx, 'class'));
-  const role = ROLE_LABEL[param(ctx, 'role')];
+  const role = (ROLE_LABEL as Readonly<Record<string, MessageKey>>)[param(ctx, 'role')];
   if (!role) {
     // `roles/<class>/all` is the class's whole board, as `specs/<class>/all`: that one is canonical
     const base = archive ? 'pve/mythic-plus/archives' : 'pve/mythic-plus';

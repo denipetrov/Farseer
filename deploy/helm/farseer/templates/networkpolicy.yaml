@@ -7,7 +7,8 @@ metadata:
     {{- include "farseer.labels" . | nindent 4 }}
 spec:
   # Only the gateway may connect. Out, only what the server renders with: the cluster
-  # DNS and Soulseeker's service (the browser loads everything else itself).
+  # DNS, Soulseeker's service, and public HTTPS for Raidbots' game data
+  # (the browser loads everything else itself).
   podSelector:
     matchLabels:
       {{- include "farseer.selectorLabels" . | nindent 6 }}
@@ -35,6 +36,18 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .port }}
+    {{- end }}
+    {{- with .Values.networkPolicy.egress.internet }}
+    {{- if .enabled }}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              {{- toYaml .except | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: 443
+    {{- end }}
     {{- end }}
   ingress:
     {{- if .Values.networkPolicy.allowedNamespaces }}

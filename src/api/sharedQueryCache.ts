@@ -12,20 +12,24 @@
  *   the renderer client under its rate limit;
  * - a request that stops waiting (`SERVER_WAIT_MS`) leaves the fetch running, so the answer is
  *   there for the next one;
- * - failures are not kept: the next request asks again;
+ * - failures are not kept: the next request asks again. But when an answer it had fails to
+ *   refresh, the old one is served (up to `staleMs` more), with its old time, so the browser
+ *   asks again itself; Soulseeker is not asked again for `RETRY_MS`. Not for a 4xx: the thing
+ *   is gone, or the request wrong;
  * - the answers' size is capped (`budgetChars`, their JSON length): over it, the least
  *   recently used go first.
  */
 import { QueryClient, type QueryKey } from '@tanstack/react-query';
+import { ApiError } from './errors';
 
-export interface SharedAnswer<T = unknown> {
+interface SharedAnswer<T = unknown> {
   data: T;
   /** When it was fetched (epoch ms): the request's cache gets it, so the browser knows its age */
   updatedAt: number;
 }
 
 /** What `fetch` needs of a query: its defaulted options (`QueryClient.defaultQueryOptions`) */
-export interface SharedQueryOptions {
+interface SharedQueryOptions {
   queryKey: QueryKey;
   queryHash: string;
   queryFn?: unknown;
@@ -39,6 +43,13 @@ export interface SharedQueryCache {
   stats(): { entries: number; chars: number; hits: number; misses: number };
 }
 
+/** How long a failed refresh is not tried again, while the old answer is served */
+const RETRY_MS = 30_000;
+
+/** Soulseeker or the network failing, not an answer about the thing asked for */
+const isOutage = (error: unknown) =>
+  !(error instanceof ApiError) || error.status >= 500 || error.status === 429;
+
 /** A query's time to keep, from its `staleTime`: a function or none counts as the default */
 function keepFor(staleTime: unknown, maxAgeMs: number): number {
   if (staleTime === 'static' || staleTime === Infinity) return maxAgeMs;
@@ -48,7 +59,8 @@ function keepFor(staleTime: unknown, maxAgeMs: number): number {
 export function createSharedQueryCache({
   budgetChars = 40_000_000,
   maxAgeMs = 60 * 60_000,
-}: { budgetChars?: number; maxAgeMs?: number } = {}): SharedQueryCache {
+  staleMs = 6 * 60 * 60_000,
+}: { budgetChars?: number; maxAgeMs?: number; staleMs?: number } = {}): SharedQueryCache {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
   });
@@ -99,14 +111,34 @@ export function createSharedQueryCache({
       if (fresh) hits++;
       else misses++;
       touch(options.queryHash);
-      const data = await client.fetchQuery({
+      // An answer that may stand in when the refresh fails
+      const old =
+        before?.data !== undefined && Date.now() - before.dataUpdatedAt < keep + staleMs
+          ? { data: before.data as T, updatedAt: before.dataUpdatedAt }
+          : undefined;
+      if (
+        old &&
+        before?.status === 'error' &&
+        before.fetchStatus === 'idle' &&
+        isOutage(before.error) &&
+        Date.now() - before.errorUpdatedAt < RETRY_MS
+      )
+        return old;
+      const request = client.fetchQuery({
         queryKey: options.queryKey,
         queryFn: options.queryFn as () => Promise<T>,
         queryKeyHashFn: options.queryKeyHashFn as ((key: QueryKey) => string) | undefined,
         staleTime: keep,
-        // Dropped once stale: a stale answer is never used, and keeping it costs memory
-        gcTime: keep,
+        // Past its time only to stand in for a failed refresh; the budget bounds the memory
+        gcTime: keep + staleMs,
       });
+      let data: T;
+      try {
+        data = await request;
+      } catch (error) {
+        if (old && isOutage(error)) return old;
+        throw error;
+      }
       const updatedAt = cache.get(options.queryHash)?.state.dataUpdatedAt ?? Date.now();
       return { data, updatedAt };
     },

@@ -1,5 +1,7 @@
+import { useNumber } from '@/lib/ui/useNumber';
 import { useQuery } from '@/api/useQuery';
 import type { CSSProperties } from 'react';
+import { useSeasonColors } from '@/lib/pve/mythic-plus/useSeasonColors';
 import { mplusSeasonsQuery, type MplusAlt } from '@/api/pve';
 import { PveCharacterLink } from '@/components/character/characterLinks';
 import { FavoriteName } from '@/components/favorites/FavoriteName/FavoriteName';
@@ -32,15 +34,16 @@ const keys = (a: MplusAlt) => ({
  *
  */
 export function MplusAlts({ alts }: { alts: readonly MplusAlt[] }) {
-  const { t, locale } = useI18n();
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const { t } = useI18n();
+  const num = useNumber();
   // Each alt's season's dungeons, for its tiles; the first alt's over the column
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
   const dungeonsOf = (slug: string) => seasons?.find((s) => s.slug === slug)?.dungeons ?? [];
+  const colorsOf = useSeasonColors(alts.map((a) => a.season));
   // --score-color: the score's colour on its season's scale
   const colored = (score: number, season: string | undefined) =>
     ({
-      '--score-color': scoreColor(score, seasons?.find((s) => s.slug === season)?.scoreColors),
+      '--score-color': scoreColor(score, colorsOf(season)),
     }) as CSSProperties;
   const bestAlt = alts.reduce<MplusAlt | undefined>(
     (top, a) => (!top || a.mythicScore > top.mythicScore ? a : top),

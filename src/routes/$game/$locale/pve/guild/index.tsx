@@ -1,15 +1,14 @@
 import { loadQuery } from '@/api/useQuery';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { raidBoardQuery } from '@/api/pve';
-import { Muted, Page, Panel } from '@/components/pages/Page/Page';
-import { useI18n } from '@/i18n/useI18n';
+import { FindingPage, UnavailablePage } from '@/components/pages/FindingPage/FindingPage';
 import { visitor } from '@/preferences/visitor';
 
 /**
  * The menu's Guild link: `/<lang>/pve/guild` has no page of its own.
  *
  * It opens the last guild this visitor viewed (preference `lastPveGuild`). With none, it
- * opens the World #1 of the current raid on Mythic (`/pve/raid?raidSlug=current`).
+ * opens the World #1 of the current raid on the hardest difficulty with guilds (`/pve/raid?raidSlug=current`).
  */
 export const Route = createFileRoute('/$game/$locale/pve/guild/')({
   beforeLoad: async ({ params }) => {
@@ -39,26 +38,6 @@ export const Route = createFileRoute('/$game/$locale/pve/guild/')({
       replace: true,
     });
   },
-  pendingComponent: Finding,
-  errorComponent: Unavailable,
+  pendingComponent: () => <FindingPage message="guild.finding" />,
+  errorComponent: () => <UnavailablePage message="guild.unavailable" />,
 });
-
-function Finding() {
-  const { t } = useI18n();
-  return (
-    <Page>
-      <Muted role="status">{t('guild.finding')}</Muted>
-    </Page>
-  );
-}
-
-function Unavailable() {
-  const { t } = useI18n();
-  return (
-    <Page>
-      <Panel>
-        <Muted>{t('guild.unavailable')}</Muted>
-      </Panel>
-    </Page>
-  );
-}

@@ -5,17 +5,17 @@
  * Text may contain links written as `[label](url)`: `mailto:`, `https:` or a site path
  * starting with `/` (the current language is put in front: `/privacy` → `/de/privacy`).
  */
-export interface LegalBlockParagraph {
+interface LegalBlockParagraph {
   p: string;
 }
 
-export interface LegalBlockList {
+interface LegalBlockList {
   list: string[];
 }
 
 export type LegalBlock = LegalBlockParagraph | LegalBlockList;
 
-export interface LegalSection {
+interface LegalSection {
   /** Anchor id, stable across languages (`#rights`) */
   id: string;
   heading: string;

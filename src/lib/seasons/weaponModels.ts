@@ -16,7 +16,7 @@ import { assetUrl, gearRendersEnabled } from '@/lib/seasons/gearRenders';
 const file = (name: string) => assetUrl(`weapons/${name}`);
 
 /** One weapon look: its model, and the items wearing it (the first names it) */
-export interface WeaponLook {
+interface WeaponLook {
   model: string;
   items: { id: number; name: string }[];
 }
@@ -43,11 +43,13 @@ const weaponModelsQuery = () =>
       // None (or no bucket set): the card shows the character-held renders, as before
       if (!gearRendersEnabled()) return {};
       const res = await fetch(file('index.json'), { signal });
-      if (!res.ok) return {};
+      if (res.status === 404) return {};
+      if (!res.ok) throw new Error(`weapon index: ${res.status}`);
       return (await res.json()) as Record<string, Stored>;
     },
-    staleTime: Infinity,
-    retry: false,
+    // As the gear renders' manifest: uploads add seasons
+    staleTime: 10 * 60_000,
+    gcTime: 60 * 60_000,
   });
 
 /** A season's weapons in 3D; null while unknown or without */

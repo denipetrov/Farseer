@@ -16,7 +16,7 @@ import type { MplusRunItem, MplusTalentPick } from './pve';
 import { api } from '.';
 
 /** Raider.io's guild profile, in every answer but the boss kill */
-export interface PveGuildBase {
+interface PveGuildBase {
   name: string;
   faction: string | null;
   /** The realm's display name ("Tarren Mill"); the slug is the answer's `realmSlug` */
@@ -82,7 +82,11 @@ export interface PveGuildSummary extends GuildAnswer {
    * answers.
    */
   guildId?: number | null;
-  guild: PveGuildBase;
+  /**
+   * `logo`: Soulseeker's small copy, as on every other guild (Soulseeker 4ebb6a6); null when
+   * the guild has none
+   */
+  guild: PveGuildBase & { logo: string | null };
   /** By raid slug: the current expansion's raids (and its tiers, as `tier-mn-1`) */
   raidProgression: Record<string, PveGuildRaidProgress>;
   raidRankings: Record<string, Partial<Record<RaidDifficulty, PveGuildRaidRanks>>>;

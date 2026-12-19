@@ -2,6 +2,9 @@
  * Soulseeker's PvP boards. Only what the site uses so far; extend the types as pages read
  * more of each answer (Soulseeker's `src/pvp/**\/*.types.ts` are the source).
  */
+import type { LocaleCode } from '@/i18n/locales';
+import { PVP_REGIONS, type PvpRegion } from '@/lib/wow/regions';
+import type { GearEmbellishment } from './pve';
 import { queryOptions } from '@tanstack/react-query';
 import { useQuery } from '@/api/useQuery';
 import type { PvpBoard, PvpBracket } from '@/lib/pvp/pvpBoards';
@@ -17,20 +20,6 @@ export {
   type PvpBracket,
 } from '@/lib/pvp/pvpBoards';
 
-/** `GET /pvp/cutoffs`: here only the season it describes (the current one). */
-export interface CutoffsSeason {
-  seasonId: number;
-  /** As Blizzard names it: `Player vs. Player (Midnight Season 2)` */
-  seasonName: string | null;
-}
-
-export const currentSeasonQuery = (region: PvpBoard = 'world', bracket: PvpBracket = 'shuffle') =>
-  queryOptions({
-    queryKey: ['pvp', 'cutoffs', region, bracket, 'season'],
-    queryFn: ({ signal }) => api.get<CutoffsSeason>('/pvp/cutoffs', { region, bracket }, signal),
-    staleTime: 10 * 60_000,
-  });
-
 /** A title cutoff (Soulseeker's `Cutoff`): one for everyone, or per faction (RBG's Hero) */
 export interface PvpCutoff {
   rating: number | null;
@@ -44,7 +33,7 @@ export interface PvpCutoff {
 }
 
 /** The ladders that award a title, the ones `GET /pvp/cutoffs` takes (2v2 has none) */
-export const TITLE_BRACKETS = ['3v3', 'rbg', 'shuffle', 'blitz'] as const;
+const TITLE_BRACKETS = ['3v3', 'rbg', 'shuffle', 'blitz'] as const;
 export type TitleBracket = (typeof TITLE_BRACKETS)[number];
 export const isTitleBracket = (v: string): v is TitleBracket =>
   (TITLE_BRACKETS as readonly string[]).includes(v);
@@ -78,7 +67,7 @@ export interface PvpCutoffs {
 
 /** The regions cutoffs exist for: Blizzard sets them per region, so not World */
 export type CutoffRegion = Exclude<PvpBoard, 'world'>;
-export const CUTOFF_REGIONS: readonly CutoffRegion[] = ['us', 'eu', 'kr', 'tw'];
+export const CUTOFF_REGIONS: readonly CutoffRegion[] = PVP_REGIONS;
 export const isCutoffRegion = (v: unknown): v is CutoffRegion =>
   (CUTOFF_REGIONS as readonly unknown[]).includes(v);
 
@@ -94,15 +83,6 @@ export const pvpCutoffsQuery = (region: Exclude<PvpBoard, 'world'>, bracket: Tit
     // Rankwarden reads the cutoffs a few times a day
     staleTime: 10 * 60_000,
   });
-
-/**
- * The ratings Rankwarden writes spec representation snapshots at
- * (`REPRESENTATION_MIN_RATINGS` in spirit-link): the only ones the endpoint takes.
- */
-export const REPRESENTATION_RATINGS = [1500, 1800, 2100, 2300, 2700] as const;
-export type RepresentationRating = (typeof REPRESENTATION_RATINGS)[number];
-export const isRepresentationRating = (v: unknown): v is RepresentationRating =>
-  (REPRESENTATION_RATINGS as readonly unknown[]).includes(v);
 
 /** A spec in a representation snapshot */
 export interface RepresentedSpec {
@@ -144,7 +124,7 @@ export interface SpecRepresentation {
 export const specRepresentationQuery = (
   region: PvpBoard,
   bracket: PvpBracket,
-  rating: RepresentationRating,
+  rating: number,
   date: string,
 ) =>
   queryOptions({
@@ -177,7 +157,7 @@ export interface SpecRepresentationHistory {
 export const specRepresentationHistoryQuery = (
   region: PvpBoard,
   bracket: PvpBracket,
-  rating: RepresentationRating,
+  rating: number,
   /** Localhost only: a mocked full month (`lib/pvp/devMocks.ts`); its own cache entry */
   mock = false,
 ) =>
@@ -264,7 +244,7 @@ export interface PvpSeason {
    * `blitz`; Soulseeker 5725779): live ladders for a running season, archived ones after
    */
   brackets: PvpBracket[];
-  regions: Partial<Record<'us' | 'eu' | 'kr' | 'tw', PvpSeasonRegion>>;
+  regions: Partial<Record<PvpRegion, PvpSeasonRegion>>;
 }
 
 export const pvpSeasonsQuery = () =>
@@ -275,6 +255,18 @@ export const pvpSeasonsQuery = () =>
     staleTime: 30 * 60_000,
     gcTime: 24 * 60 * 60_000,
   });
+
+/**
+ * The live season: the newest one live in any region. While a season starts region by region
+ * the World boards are the new one's, as Soulseeker's are (`boardSeasons`). Season ids are
+ * global, so it is every region's.
+ */
+export const currentPvpSeason = (
+  seasons: readonly PvpSeason[] | undefined,
+): PvpSeason | undefined =>
+  seasons
+    ?.filter((s) => s.current)
+    .reduce<PvpSeason | undefined>((a, b) => (a && a.seasonId > b.seasonId ? a : b), undefined);
 
 /**
  * Fetches the PvP seasons while the visitor is on the PvP side (the user's request,
@@ -330,7 +322,7 @@ export interface LeaderboardEntry {
 }
 
 /** One spec's active talent loadout */
-export interface LeaderboardTalentLoadout {
+interface LeaderboardTalentLoadout {
   /** Soulseeker's spec slug (`mistweaver`) */
   spec: string | null;
   specId: number | null;
@@ -347,11 +339,14 @@ export interface LeaderboardTalentLoadout {
 }
 
 /** One chosen PvP talent */
-export interface LeaderboardPvpTalent {
+interface LeaderboardPvpTalent {
   slot: number;
   id: number;
+  /** In the language asked */
   name: string;
   spellId: number | null;
+  /** On Blizzard's image server; null until Soulseeker has read the talents */
+  iconUrl?: string | null;
 }
 
 export interface LeaderboardResponse {
@@ -368,7 +363,7 @@ export interface LeaderboardResponse {
    */
   cutoff: PvpCutoff | null;
   /** World only: each region's cutoff for the board */
-  regionCutoffs?: Partial<Record<'us' | 'eu' | 'kr' | 'tw', PvpCutoff | null>>;
+  regionCutoffs?: Partial<Record<PvpRegion, PvpCutoff | null>>;
   entries: LeaderboardEntry[];
 }
 
@@ -396,6 +391,8 @@ export interface LeaderboardParams {
   role?: LadderRole;
   page?: number;
   pageSize?: number;
+  /** Blizzard's language code, for the PvP talents' names; English by default */
+  locale?: LocaleCode;
 }
 
 export const leaderboardQuery = ({
@@ -407,9 +404,22 @@ export const leaderboardQuery = ({
   role,
   page = 1,
   pageSize = 50,
+  locale = 'en_US',
 }: LeaderboardParams) =>
   queryOptions({
-    queryKey: ['pvp', 'leaderboard', region, seasonId, bracket, cls, spec, role, page, pageSize],
+    queryKey: [
+      'pvp',
+      'leaderboard',
+      region,
+      seasonId,
+      bracket,
+      cls,
+      spec,
+      role,
+      page,
+      pageSize,
+      locale,
+    ],
     queryFn: ({ signal }) =>
       api.get<LeaderboardResponse>(
         '/pvp/leaderboard',
@@ -424,6 +434,7 @@ export const leaderboardQuery = ({
           subRole: role === 'melee' || role === 'ranged' ? role : undefined,
           page,
           pageSize,
+          locale,
         },
         signal,
       ),
@@ -431,7 +442,7 @@ export const leaderboardQuery = ({
   });
 
 /** A name with Blizzard's id */
-export interface NamedRef {
+interface NamedRef {
   id: number;
   name: string;
 }
@@ -465,12 +476,14 @@ export interface BlizzardTalent {
   default_points?: number;
 }
 
-export interface BlizzardPvpTalentSlot {
+interface BlizzardPvpTalentSlot {
   slotNumber: number;
   selected: {
     talent?: { id: number; name: string };
     spell_tooltip?: { spell?: { id: number; name: string } };
   } | null;
+  /** The talent's icon (Soulseeker's addition); null for an empty slot */
+  iconUrl?: string | null;
 }
 
 /** One equipped item, as Blizzard gives it (only what Farseer reads) */
@@ -490,9 +503,8 @@ export interface BlizzardItem {
   level?: { value: number };
   /** `POOR` … `EPIC`, `LEGENDARY`, `ARTIFACT`, `HEIRLOOM` */
   quality?: { type: string };
-  /** "Unique-Equipped: Embellished (2)" on an embellished piece */
-  limit_category?: string;
-  spells?: { spell?: { id: number; name: string } }[];
+  /** Its embellishment, in the page's language (Soulseeker's addition); null when it has none */
+  embellishment?: GearEmbellishment | null;
 }
 
 /** A PvP title the account earned (`pvpHistory`), newest first */

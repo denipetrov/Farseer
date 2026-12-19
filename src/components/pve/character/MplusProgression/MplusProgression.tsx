@@ -48,7 +48,7 @@ export function MplusProgression({
   season: string | null;
   onSeason: (season: string) => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, expansionName } = useI18n();
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons ?? [];
   const { season, isCurrent, scores, pending } = useSeasonScores(data, chosen);
   const roles = roleScores(scores);
@@ -66,7 +66,10 @@ export function MplusProgression({
         <SectionTitle icon="nav/mplus-runs">{t('pveChar.mplus')}</SectionTitle>
         {seasons.length > 0 && (
           <SeasonSelect
-            options={seasons.map((s) => ({ value: s.slug, label: mplusSeasonName(s) }))}
+            options={seasons.map((s) => ({
+              value: s.slug,
+              label: mplusSeasonName(s, expansionName),
+            }))}
             value={season}
             onChange={onSeason}
           />

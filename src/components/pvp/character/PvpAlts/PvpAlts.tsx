@@ -1,3 +1,5 @@
+import { useNumber } from '@/lib/ui/useNumber';
+import { LADDER_COLUMNS, type PvpBracket } from '@/lib/pvp/pvpBoards';
 import type { PvpAlt, PvpAltBracket } from '@/api/pvp';
 import { PvpCharacterLink } from '@/components/character/characterLinks';
 import { FavoriteName } from '@/components/favorites/FavoriteName/FavoriteName';
@@ -5,17 +7,12 @@ import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { RaceIcon } from '@/components/icons/RaceIcon/RaceIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
-import { regionLabel } from '@/i18n/labels';
+import { ladderLabel, regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { rankForRating } from '@/lib/pvp/pvpRank';
 import { classColorKey } from '@/lib/wow/classes';
 import styles from './PvpAlts.module.css';
 import { useDates } from '@/lib/ui/useDates';
-
-type Family = NonNullable<PvpAltBracket['family']>;
-
-/** The table's ladder columns, in the order the summary counts them */
-const FAMILIES: readonly Family[] = ['2v2', '3v3', 'shuffle', 'blitz', 'rbg'];
 
 /**
  * The character's alts (the user, 2026-12-14): every character of the same player account on
@@ -27,17 +24,14 @@ const FAMILIES: readonly Family[] = ['2v2', '3v3', 'shuffle', 'blitz', 'rbg'];
  */
 export function PvpAlts({ alts }: { alts: readonly PvpAlt[] }) {
   const dates = useDates();
-  const { t, locale } = useI18n();
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
-  const played = (family: Family) =>
+  const { t } = useI18n();
+  const num = useNumber();
+  const played = (family: PvpBracket) =>
     alts.reduce(
       (sum, a) => sum + a.brackets.reduce((s, b) => s + (b.family === family ? b.played : 0), 0),
       0,
     );
-  const ladder = (family: Family) =>
-    family === '2v2' || family === '3v3'
-      ? family
-      : t(family === 'shuffle' ? 'bracket.shuffle' : `bracketShort.${family}`);
+  const ladder = (bracket: PvpBracket) => ladderLabel(t, bracket);
 
   return (
     <section className={styles.alts}>
@@ -48,7 +42,7 @@ export function PvpAlts({ alts }: { alts: readonly PvpAlt[] }) {
           <dd className={styles.total}>{num(alts.length)}</dd>
           <dt>{t('alts.characters')}</dt>
         </div>
-        {FAMILIES.map((f) => (
+        {LADDER_COLUMNS.map((f) => (
           <div key={f} className={styles.tile}>
             <dd>{num(played(f))}</dd>
             <dt>{t(f === 'shuffle' ? 'alts.rounds' : 'alts.games', { bracket: ladder(f) })}</dt>
@@ -64,7 +58,7 @@ export function PvpAlts({ alts }: { alts: readonly PvpAlt[] }) {
                 {t('alts.character')}
               </th>
               <th scope="col">{t('alts.spec')}</th>
-              {FAMILIES.map((f) => (
+              {LADDER_COLUMNS.map((f) => (
                 <th key={f} scope="col">
                   {ladder(f)}
                 </th>
@@ -124,7 +118,7 @@ export function PvpAlts({ alts }: { alts: readonly PvpAlt[] }) {
                     )}
                   </span>
                 </td>
-                {FAMILIES.map((f) => (
+                {LADDER_COLUMNS.map((f) => (
                   <Rating key={f} best={a.brackets.find((b) => b.family === f)} alt={a} />
                 ))}
                 <td

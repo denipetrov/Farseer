@@ -11,7 +11,7 @@ import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { classesAz, rolesAz, specsAz } from '@/lib/wow/gameOrder';
-import { EXPANSION_ART } from '@/components/layout/nav/pveNav';
+import { EXPANSION_ART } from '@/lib/wow/expansionArt';
 import { roleText } from '@/i18n/labels';
 import type { Translate } from '@/i18n/messages';
 import type { ExpansionName, GameName } from '@/i18n/useI18n';

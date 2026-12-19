@@ -1,3 +1,4 @@
+import { ROLE_GROUP_LABEL } from '@/i18n/labels';
 import { Link, type LinkOptions } from '@tanstack/react-router';
 import { useState } from 'react';
 import { TIERS, type TierList, type TierListSpec } from '@/api/tierList';
@@ -5,7 +6,6 @@ import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
-import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { cx } from '@/lib/ui/cx';
@@ -17,15 +17,6 @@ import { WidgetFooter, WidgetFrame } from '@/components/widgets/Widget/Widget';
 import styles from './TierListWidget.module.css';
 import { useDates } from '@/lib/ui/useDates';
 import { RollText } from '@/components/ui/RollText/RollText';
-
-const ROLE_LABEL: Record<TierRole, MessageKey> = {
-  all: 'tier.role.all',
-  dps: 'tier.role.dps',
-  healer: 'tier.role.healer',
-  melee: 'tier.role.melee',
-  ranged: 'tier.role.ranged',
-  tank: 'tier.role.tank',
-};
 
 /**
  * A tier list (the user's design, 2026-11-27): every spec in its tier, S to D, from
@@ -182,8 +173,8 @@ export function TierListWidget({
                 type="button"
                 className={cx(tabBar.tab, styles.roleTab)}
                 aria-pressed={r === role}
-                aria-label={t(ROLE_LABEL[r])}
-                title={t(ROLE_LABEL[r])}
+                aria-label={t(ROLE_GROUP_LABEL[r])}
+                title={t(ROLE_GROUP_LABEL[r])}
                 onClick={() => setRole(r)}
               >
                 <RoleTabIcon role={r} size={compact ? 'sm' : 'md'} />

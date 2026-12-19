@@ -21,7 +21,7 @@
  */
 import { ApiError } from '../errors';
 
-export interface TokenSet {
+interface TokenSet {
   accessToken: string;
   refreshToken: string | null;
   /** Epoch ms */

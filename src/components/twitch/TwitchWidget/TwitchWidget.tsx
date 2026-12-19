@@ -5,7 +5,7 @@ import { twitchStreamsQuery, type TwitchStream } from '@/api/twitch';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { useI18n } from '@/i18n/useI18n';
-import { MAX_FAVORITES, toggleFavorite } from '@/lib/twitch/favorites';
+import { MAX_TWITCH_FAVORITES, toggleFavorite } from '@/lib/twitch/favorites';
 import { playerUrl, TWITCH_WOW_DIRECTORY } from '@/lib/twitch/twitch';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import styles from './TwitchWidget.module.css';
@@ -43,7 +43,7 @@ export function TwitchWidget() {
     <FavoriteStar
       name={s.displayName}
       on={favorites.includes(s.login)}
-      full={favorites.length >= MAX_FAVORITES}
+      full={favorites.length >= MAX_TWITCH_FAVORITES}
       onToggle={() => toggle(s.login)}
     />
   );
@@ -245,7 +245,7 @@ function FavoriteStar({
   const { t } = useI18n();
   const blocked = !on && full;
   const label = blocked
-    ? t('twitch.favoritesFull', { max: MAX_FAVORITES })
+    ? t('twitch.favoritesFull', { max: MAX_TWITCH_FAVORITES })
     : t(on ? 'twitch.unfavorite' : 'twitch.favorite', { name });
   return (
     <button

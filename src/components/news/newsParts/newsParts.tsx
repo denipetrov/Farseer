@@ -1,3 +1,5 @@
+import { expansionsQuery } from '@/api/gameData';
+import { useQuery } from '@/api/useQuery';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { useI18n } from '@/i18n/useI18n';
@@ -22,7 +24,10 @@ export function CategoryTag({ id }: { id: number }) {
  * the forum's name is beside it.
  */
 export function ForumIcon({ id, size = 'sm' }: { id: number; size?: 'sm' | 'md' }) {
-  const icon = forumIcon(id);
+  const { locale } = useI18n();
+  // Newest first; loaded with the language's text
+  const current = useQuery(expansionsQuery(locale.code)).data?.expansions[0]?.id;
+  const icon = forumIcon(id, current);
   const src = icon.kind === 'art' ? iconUrl(icon.path) : undefined;
   return (
     <span className={styles.icon} data-size={size} aria-hidden>

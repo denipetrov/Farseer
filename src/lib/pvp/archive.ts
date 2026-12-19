@@ -52,7 +52,7 @@ export interface ArchiveSearch {
   page?: number;
 }
 
-export const validateArchiveSearch = (search: Record<string, unknown>): ArchiveSearch => ({
+export const validatePvpArchiveSearch = (search: Record<string, unknown>): ArchiveSearch => ({
   season:
     Number.isInteger(Number(search.season)) && Number(search.season) > 0
       ? Number(search.season)

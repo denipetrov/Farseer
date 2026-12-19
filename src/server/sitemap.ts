@@ -6,7 +6,7 @@
  */
 import { QueryClient } from '@tanstack/react-query';
 import { mplusLeaderboardQuery, raidBoardQuery, raidsQuery } from '@/api/pve';
-import { currentSeasonQuery, leaderboardQuery, PVP_BRACKETS } from '@/api/pvp';
+import { currentPvpSeason, leaderboardQuery, PVP_BRACKETS, pvpSeasonsQuery } from '@/api/pvp';
 import { loadQuery } from '@/api/useQuery';
 import { loadGameData } from '@/lib/wow/gameData';
 import {
@@ -46,10 +46,12 @@ async function raids(queryClient: QueryClient): Promise<SitemapRaid[]> {
 }
 
 async function pvpProfiles(queryClient: QueryClient): Promise<SitemapProfile[]> {
+  const { seasons } = await loadQuery(queryClient, pvpSeasonsQuery());
+  const seasonId = currentPvpSeason(seasons)?.seasonId;
+  if (seasonId == null) return [];
   return settled(
     PVP_BRACKETS.flatMap((bracket) =>
       PROFILE_PAGES.map(async (page) => {
-        const { seasonId } = await loadQuery(queryClient, currentSeasonQuery('world', bracket));
         const board = await loadQuery(
           queryClient,
           leaderboardQuery({ region: 'world', seasonId, bracket, page }),
@@ -94,7 +96,8 @@ async function pveProfiles(queryClient: QueryClient): Promise<SitemapProfile[]> 
 
 /** Every profile once (a character on several boards is listed once) */
 async function profilePaths(queryClient: QueryClient): Promise<string[]> {
-  const all = [...(await pvpProfiles(queryClient)), ...(await pveProfiles(queryClient))];
+  // One side's season or boards failing leaves the other's
+  const all = await settled([pvpProfiles(queryClient), pveProfiles(queryClient)]);
   return [...new Set(all.map(profilePath))];
 }
 

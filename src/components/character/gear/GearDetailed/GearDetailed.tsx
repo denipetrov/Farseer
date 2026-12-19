@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from '@/api/useQuery';
+import { useQuery } from '@/api/useQuery';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { gameIconUrl, pveCharacterQuery, type MplusRunItem } from '@/api/pve';
 import { useI18n } from '@/i18n/useI18n';
@@ -6,6 +6,7 @@ import { iconUrl } from '@/lib/assets/assets';
 import { characterBackgroundUrl } from '@/lib/character/characterBackgrounds';
 import { enchantKey, mark } from '@/lib/compare/compare';
 import {
+  GEAR_QUALITY,
   gameText,
   enchantShortName,
   gemCounts,
@@ -21,7 +22,8 @@ import {
   type SlotEnchant,
 } from '@/lib/character/gear';
 import { enchantmentsQuery } from '@/lib/character/enchantments';
-import { itemTooltipOptions, useItemTooltip } from '@/lib/wowhead/wowheadItem';
+import { useGameItem } from '@/lib/wowhead/gameItem';
+import { useEmbellishments, type WornEmbellishment } from '@/lib/wowhead/wowheadItem';
 import { useSpellTooltip } from '@/lib/wowhead/wowheadSpell';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { useCompareMarks } from '@/components/compare/compareContext';
@@ -34,8 +36,6 @@ const EMBELLISHMENT_ART = iconUrl('info/embellishments');
 const TIER_ART = iconUrl('info/tier-set');
 const GEMS_ART = iconUrl('info/gems');
 const ENCHANTS_ART = iconUrl('info/enchants');
-
-const QUALITY = ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact', 'heirloom'];
 
 /**
  * A character's gear, detailed (the user's design, 2026-11-30):
@@ -95,16 +95,8 @@ export function GearDetailed({
   const scene = characterBackgroundUrl(classId ?? character.data?.character.classId);
   const stats = allStats.filter((s) => s.rating > 0).sort((a, b) => b.percent - a.percent);
 
-  // Every piece's tooltip, for its embellishment (each card on hover reuses it)
   const slots = Object.keys(items).filter((s) => items[s]);
-  const tooltips = useQueries({
-    queries: slots.map((s) => itemTooltipOptions(items[s]!, locale.slug)),
-  });
-  const embellished = new Map<string, number>();
-  slots.forEach((s, i) => {
-    const spell = tooltips[i]?.data?.embellishment;
-    if (spell) embellished.set(s, spell);
-  });
+  const embellished = useEmbellishments(items);
 
   if (!given && givenRender === undefined && character.isPending)
     return <div className={styles.skeleton} aria-busy />;
@@ -174,10 +166,10 @@ export function GearDetailed({
         <Card kind="embellishments" art={EMBELLISHMENT_ART} title={t('gear.embellishments')}>
           {embellished.size ? (
             <ul className={styles.pairs}>
-              {[...embellished].map(([slot, spell]) => (
+              {[...embellished].map(([slot, embellishment]) => (
                 <li key={slot}>
                   <span className={styles.muted}>{slotName(slot)}</span>
-                  <Embellishment spellId={spell} />
+                  <Embellishment worn={embellishment} />
                 </li>
               ))}
             </ul>
@@ -362,7 +354,7 @@ function Piece({
   slot: string;
   item: MplusRunItem | undefined;
   label: string;
-  embellishment: number | undefined;
+  embellishment: WornEmbellishment | undefined;
   worn: readonly string[];
   /** Which side the icon is on; by default the column's */
   side?: 'left' | 'right';
@@ -380,7 +372,7 @@ function Piece({
         </span>
       </li>
     );
-  const quality = QUALITY[item.item_quality ?? 1];
+  const quality = GEAR_QUALITY[item.item_quality ?? 1];
   return (
     <li
       className={styles.piece}
@@ -412,40 +404,35 @@ function Piece({
             <GemName id={g.id ?? null} fallback={g.name} />: {g.name}
           </span>
         ))}
-        {embellishment && <SpellName spellId={embellishment} className={styles.line} embellished />}
+        {embellishment && <EmbellishmentLine worn={embellishment} />}
       </span>
     </li>
   );
 }
 
-/** A spell's name in the site's language (an embellishment) */
-function SpellName({
-  spellId,
-  className,
-  embellished = false,
-}: {
-  spellId: number;
-  className?: string;
-  embellished?: boolean;
-}) {
+/** An embellishment's name in the site's language: the gear's own, else Wowhead's */
+function useEmbellishmentName({ spellId, name, localized }: WornEmbellishment): string {
   const { locale } = useI18n();
-  const name = useSpellTooltip(spellId, locale.slug).data?.name;
+  const known = name && (localized || locale.slug === 'en') ? name : null;
+  const wowhead = useSpellTooltip(known ? null : spellId, locale.slug).data?.name;
+  return known ?? wowhead ?? name ?? '…';
+}
+
+/** A piece's embellishment, under its name */
+function EmbellishmentLine({ worn }: { worn: WornEmbellishment }) {
+  const name = useEmbellishmentName(worn);
   return (
-    <span
-      className={className}
-      data-embellishment={embellished || undefined}
-      title={name ?? undefined}
-    >
-      {name ?? '…'}
+    <span className={styles.line} data-embellishment title={name}>
+      {name}
     </span>
   );
 }
 
 /** An embellishment: its name, and Wowhead's tooltip of its spell on hover */
-function Embellishment({ spellId }: { spellId: number }) {
-  const { locale } = useI18n();
+function Embellishment({ worn }: { worn: WornEmbellishment }) {
+  const { spellId } = worn;
   const other = useCompareMarks();
-  const name = useSpellTooltip(spellId, locale.slug).data?.name ?? '…';
+  const name = useEmbellishmentName(worn);
   return (
     <HoverIcon
       label={name}
@@ -459,14 +446,13 @@ function Embellishment({ spellId }: { spellId: number }) {
 }
 
 /**
- * An enchant: its icon and own name (the site's language, from Wowhead, without the "Enchant
+ * An enchant: its icon and own name (the site's language, Blizzard's, without the "Enchant
  * Helm - " the slot beside it already says), Wowhead's tooltip of its item on hover. Raider.io
  * names the item; Blizzard (the PvP character) only the enchantment, whose item Raidbots'
  * enchantments name (enchantments.ts). Only an enchant found in neither shows the enchanted
  * piece's card instead (it lists the enchant).
  */
 function Enchant({ enchant: e }: { enchant: SlotEnchant }) {
-  const { locale } = useI18n();
   const other = useCompareMarks();
   const known = useQuery({
     ...enchantmentsQuery(),
@@ -476,7 +462,7 @@ function Enchant({ enchant: e }: { enchant: SlotEnchant }) {
   const key = enchantKey(e);
   const icon = e.icon ?? known?.itemIcon ?? null;
   const item = itemId ? { item_id: itemId, name: e.name, icon, item_quality: 3 } : null;
-  const name = enchantShortName(useItemTooltip(item, locale.slug).data?.name ?? e.name);
+  const name = enchantShortName(useGameItem(itemId).name ?? e.name);
   const src = gameIconUrl(icon);
   return (
     <HoverIcon
@@ -506,9 +492,8 @@ function GemRow({
   stats: string;
   children: ReactNode;
 }) {
-  const { locale } = useI18n();
   const other = useCompareMarks();
-  const name = useItemTooltip({ item_id: id, name: stats }, locale.slug).data?.name ?? stats;
+  const name = useGameItem(id).name ?? stats;
   return (
     <HoverIcon
       label={`${count}× ${name} (${stats})`}
@@ -521,17 +506,15 @@ function GemRow({
   );
 }
 
-/** An item's picture: Raider.io's icon, else Wowhead's (Blizzard's gear names none) */
+/** An item's picture: Raider.io's icon, else Blizzard's (its gear names none) */
 function ItemArt({ item }: { item: MplusRunItem }) {
-  const { locale } = useI18n();
-  const fallback = useItemTooltip(item.icon || !item.item_id ? null : item, locale.slug).data?.icon;
+  const fallback = useGameItem(item.icon ? null : item.item_id).icon;
   const src = gameIconUrl(item.icon) ?? fallback;
   return src ? <img loading="lazy" src={src} alt="" draggable={false} /> : <span />;
 }
 
-/** A gem's name in the site's language (Wowhead's), else Raider.io's stats */
+/** A gem's name in the site's language (Blizzard's), else Raider.io's stats */
 function GemName({ id, fallback }: { id: number | null; fallback: string }) {
-  const { locale } = useI18n();
-  const name = useItemTooltip(id ? { item_id: id, name: fallback } : null, locale.slug).data?.name;
+  const { name } = useGameItem(id);
   return <span className={styles.gemName}>{name ?? fallback}</span>;
 }

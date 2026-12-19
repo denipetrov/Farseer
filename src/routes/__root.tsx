@@ -18,6 +18,7 @@ import { Page, PageTitle, Muted } from '@/components/pages/Page/Page';
 import { DEFAULT_LOCALE, localeBySlug, resolveLocaleSlug } from '@/i18n/locales';
 import { preferredLocale } from '@/i18n/preferredLocale';
 import { useI18n } from '@/i18n/useI18n';
+import { liveClassColorCss, SHEET_ID } from '@/lib/wow/classColors';
 import { canonicalFix } from '@/lib/site/sitePath';
 import { drawVisitSeed } from '@/lib/site/visitSeed';
 import { SERVER_TIME_ZONE } from '@/lib/ui/clock';
@@ -94,7 +95,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
       { name: 'color-scheme', content: 'dark' },
       // AdSense site ownership. The ad and analytics scripts load from src/lib/google.
-      { name: 'google-adsense-account', content: 'ca-pub-4473131186027588' },
+      ...(config.adsenseClientId
+        ? [{ name: 'google-adsense-account', content: config.adsenseClientId }]
+        : []),
       { title: 'Rankwarden' },
     ],
     links: [
@@ -137,10 +140,13 @@ function RootDocument({ children }: { children: ReactNode }) {
   const preferences =
     useMatch({ from: '__root__', shouldThrow: false })?.loaderData?.preferences ??
     defaultPreferences;
+  // Colours of classes added since the last deploy (the lists are in use before any render)
+  const classColors = liveClassColorCss();
   return (
     <html lang={lang} data-faction={preferences.faction} suppressHydrationWarning>
       <head>
         <HeadContent />
+        {classColors && <style id={SHEET_ID} dangerouslySetInnerHTML={{ __html: classColors }} />}
         <ScriptOnce>{CONFIG_SCRIPT}</ScriptOnce>
         <ScriptOnce>{FACTION_SCRIPT}</ScriptOnce>
       </head>

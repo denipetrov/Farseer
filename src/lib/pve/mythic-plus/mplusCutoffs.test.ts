@@ -64,9 +64,12 @@ describe('keystoneRows', () => {
       keystones: {
         keystoneExplorer: { score: 1000, all: { populationFraction: 0.7 } },
         keystoneMyth: { score: 3400, all: { populationFraction: 0.05 } },
+        // A title added since: its name from its key
+        keystoneTitan: { score: 4000, all: { populationFraction: 0.01 } },
       },
     } as unknown as MplusRegionCutoffs;
     expect(keystoneRows(cutoffs).map((r) => [r.title, r.score, r.all])).toEqual([
+      ['Keystone Titan', 4000, 0.01],
       ['Keystone Myth', 3400, 0.05],
       ['Keystone Explorer', 1000, 0.7],
     ]);

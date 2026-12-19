@@ -1,14 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { MplusCutoffsPage } from '@/components/pve/mythic-plus/MplusCutoffsPage/MplusCutoffsPage';
 import { validateMplusCutoffsSearch } from '@/lib/pve/mythic-plus/mplusCutoffs';
-import { validateArchiveSearch } from '@/lib/pve/mythic-plus/mplusParams';
+import { validateMplusArchiveSearch } from '@/lib/pve/mythic-plus/mplusParams';
 import { pageHead } from '@/lib/site/seo';
 
 /** A finished season's score cutoffs (`?season&region`) */
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/stats/cutoffs')({
   validateSearch: (search: Record<string, unknown>) => ({
     ...validateMplusCutoffsSearch(search),
-    ...validateArchiveSearch(search),
+    ...validateMplusArchiveSearch(search),
   }),
   head: (ctx) => pageHead(ctx, 'mplusArchiveCutoffs'),
   component: function Page() {

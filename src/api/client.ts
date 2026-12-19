@@ -5,7 +5,7 @@
 import { ApiError } from './errors';
 import type { TokenManager } from './auth/tokenManager';
 
-export type QueryParams = Record<string, string | number | boolean | undefined | null>;
+type QueryParams = Record<string, string | number | boolean | undefined | null>;
 
 export interface ApiClientOptions {
   baseUrl: string;

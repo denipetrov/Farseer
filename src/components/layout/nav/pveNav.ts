@@ -1,9 +1,10 @@
+import { ROLE_LABEL } from '@/i18n/labels';
+import { EXPANSION_ART } from '@/lib/wow/expansionArt';
 import { linkOptions } from '@tanstack/react-router';
 import type { SiteParams } from '@/lib/site/site';
 import type { GameNamesResponse } from '@/api/gameNames';
 import { bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import type { ExpansionName, GameName } from '@/i18n/useI18n';
-import type { MessageKey } from '@/i18n/messages';
 import { iconUrl } from '@/lib/assets/assets';
 import type { WowClass } from '@/lib/wow/classes';
 import { roleSlug } from '@/lib/wow/roles';
@@ -283,35 +284,6 @@ function leaderboardsGroup(site: SiteParams, name: GameName, archive: boolean): 
     ],
   };
 }
-
-// Classes, specs and roles A–Z by their English names (gameOrder.ts)
-/** Healer, Melee DPS, Ranged DPS, Tank */
-
-const ROLE_LABEL: Record<ReturnType<typeof roleSlug>, MessageKey> = {
-  tank: 'role.tank',
-  healer: 'role.healer',
-  dps: 'role.dps',
-  melee: 'role.meleeDps',
-  ranged: 'role.rangedDps',
-};
-
-/**
- * Each expansion's logo (`icons/expansions/`), by expansion id. The
- * folder also holds `vanilla`, `tlt` and `forever`, unused.
- */
-export const EXPANSION_ART: Record<number, string> = {
-  1: 'expansions/tbc',
-  2: 'expansions/wotlk',
-  3: 'expansions/cataclysm',
-  4: 'expansions/mop',
-  5: 'expansions/wod',
-  6: 'expansions/legion',
-  7: 'expansions/bfa',
-  8: 'expansions/shadowlands',
-  9: 'expansions/dragonflight',
-  10: 'expansions/tww',
-  11: 'expansions/midnight',
-};
 
 function raidsGroup(
   site: SiteParams,

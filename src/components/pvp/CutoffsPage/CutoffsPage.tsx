@@ -1,3 +1,4 @@
+import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
 import { Link } from '@tanstack/react-router';
 import {
   CUTOFF_REGIONS,
@@ -11,20 +12,13 @@ import { Page, PageTitle } from '@/components/pages/Page/Page';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { regionLabel } from '@/i18n/labels';
-import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { useSite } from '@/lib/site/site';
 import { RankOneCutoffs } from '@/components/pvp/RankOneCutoffs/RankOneCutoffs';
-import styles from './CutoffsPage.module.css';
 
 /** The ladders with a title, in the menus' order (Solo, 3v3, Blitz, RBG) */
 const BRACKETS = PVP_BRACKETS.filter(isTitleBracket);
-
-const SHORT: Partial<Record<TitleBracket, MessageKey>> = {
-  blitz: 'bracketShort.blitz',
-  rbg: 'bracketShort.rbg',
-};
 
 /**
  * The standalone Rank One cutoffs page (Stats → Cutoffs; the user, 2026-11-27): "Solo
@@ -38,7 +32,7 @@ export function CutoffsPage({ bracket, region }: { bracket: TitleBracket; region
   const art = iconUrl(`pvp/brackets/${bracket}`);
   return (
     <Page>
-      <PageTitle className={styles.title}>
+      <PageTitle withIcon>
         {art && <GameIcon src={art} label="" size="md" shape="round" />}
         <span>{t('cutoffs.pageTitle', { bracket: t(`bracket.${bracket}`) })}</span>
       </PageTitle>
@@ -56,8 +50,8 @@ export function CutoffsPage({ bracket, region }: { bracket: TitleBracket; region
                 aria-current={b === bracket ? 'page' : undefined}
               >
                 {bArt && <GameIcon src={bArt} label="" shape="round" />}
-                <span title={SHORT[b] ? t(`bracket.${b}`) : undefined}>
-                  {t(SHORT[b] ?? `bracket.${b}`)}
+                <span title={BRACKET_SHORT[b] ? t(`bracket.${b}`) : undefined}>
+                  {t(BRACKET_SHORT[b] ?? `bracket.${b}`)}
                 </span>
               </Link>
             );

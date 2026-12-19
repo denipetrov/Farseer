@@ -3,13 +3,14 @@ import { useQuery } from '@/api/useQuery';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { myCharactersQuery, useAccount } from '@/api/account';
 import { ApiError } from '@/api/errors';
-import { lfgListingQuery, LFG_LIMITS, useLfgActions, type ListingView } from '@/api/lfg';
+import { lfgListingQuery, useLfgActions, type ListingView } from '@/api/lfg';
 import { useI18n } from '@/i18n/useI18n';
 import type { MessageKey } from '@/i18n/messages';
 import { regionLabel } from '@/i18n/labels';
 import { modeOfType, ownCharacterKey, viewerStanding } from '@/lib/lfg/lfg';
 import { relativeTime } from '@/lib/ui/relativeTime';
 import { useSite } from '@/lib/site/site';
+import { siteValues } from '@/lib/site/siteValues';
 import { LoginButton } from '@/components/account/LoginButton/LoginButton';
 import { Muted, Page, PageTitle, Panel } from '@/components/pages/Page/Page';
 import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
@@ -342,11 +343,11 @@ function JoinForm({ listing: l }: { listing: ListingView }) {
       </LfgField>
       <LfgField
         label={t('lfg.note')}
-        hint={t('lfg.form.charsLeft', { count: LFG_LIMITS.noteMax - note.length })}
+        hint={t('lfg.form.charsLeft', { count: siteValues().lfg.noteMax - note.length })}
       >
         <textarea
           value={note}
-          maxLength={LFG_LIMITS.noteMax}
+          maxLength={siteValues().lfg.noteMax}
           rows={3}
           onChange={(e) => setNote(e.target.value)}
         />

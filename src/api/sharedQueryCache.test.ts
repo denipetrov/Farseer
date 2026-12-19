@@ -1,5 +1,6 @@
 import { hashKey } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from './errors';
 import { createSharedQueryCache } from './sharedQueryCache';
 
 const query = <T>(key: string, queryFn: () => Promise<T>, staleTime: unknown = 60_000) => ({
@@ -59,6 +60,35 @@ describe('shared query cache', () => {
     await expect(cache.fetch(query('news', fn))).rejects.toThrow('503');
     expect((await cache.fetch(query('news', fn))).data).toBe('ok');
     expect(cache.stats().entries).toBe(1);
+  });
+
+  it('serves the old answer, with its time, while a refresh fails', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const cache = createSharedQueryCache({ staleMs: 100_000 });
+    const fn = vi.fn<() => Promise<string>>().mockResolvedValueOnce('old');
+    const first = await cache.fetch(query('board', fn, 5_000));
+    fn.mockRejectedValue(new ApiError(503, 'http_503', 'down'));
+    vi.setSystemTime(Date.now() + 6_000);
+    expect(await cache.fetch(query('board', fn, 5_000))).toEqual(first);
+    // Not asked again at once, then asked again, and the new answer used when it comes
+    await cache.fetch(query('board', fn, 5_000));
+    expect(fn).toHaveBeenCalledTimes(2);
+    fn.mockResolvedValue('new');
+    vi.setSystemTime(Date.now() + 31_000);
+    expect((await cache.fetch(query('board', fn, 5_000))).data).toBe('new');
+  });
+
+  it('serves no old answer past staleMs, or for a 4xx', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const cache = createSharedQueryCache({ staleMs: 10_000 });
+    const fn = vi.fn<() => Promise<string>>().mockResolvedValueOnce('old');
+    await cache.fetch(query('character', fn, 5_000));
+    fn.mockRejectedValue(new ApiError(404, 'http_404', 'gone'));
+    vi.setSystemTime(Date.now() + 6_000);
+    await expect(cache.fetch(query('character', fn, 5_000))).rejects.toThrow('gone');
+    fn.mockRejectedValue(new ApiError(503, 'http_503', 'down'));
+    vi.setSystemTime(Date.now() + 20_000);
+    await expect(cache.fetch(query('character', fn, 5_000))).rejects.toThrow('down');
   });
 
   it('drops the least recently used answers when over its budget', async () => {

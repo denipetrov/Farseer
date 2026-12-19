@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { PvpSeason } from '@/api/pvp';
-import { archiveBrackets, archiveSeasons, resolveArchive, validateArchiveSearch } from './archive';
+import {
+  archiveBrackets,
+  archiveSeasons,
+  resolveArchive,
+  validatePvpArchiveSearch,
+} from './archive';
 
 /** The ladders Soulseeker listed on 2026-12-16 */
 const bracketsOf = (id: number): PvpSeason['brackets'] =>
@@ -57,10 +62,10 @@ describe('archiveBrackets', () => {
   });
 });
 
-describe('validateArchiveSearch', () => {
+describe('validatePvpArchiveSearch', () => {
   it('drops what is not valid', () => {
     expect(
-      validateArchiveSearch({
+      validatePvpArchiveSearch({
         season: 'x',
         bracket: 'arena',
         region: 'cn',
@@ -79,7 +84,7 @@ describe('validateArchiveSearch', () => {
       page: undefined,
     });
     expect(
-      validateArchiveSearch({
+      validatePvpArchiveSearch({
         season: '41',
         bracket: 'blitz',
         region: 'eu',

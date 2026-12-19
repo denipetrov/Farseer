@@ -67,23 +67,6 @@ icons/races/classic/nightelf-female.webp
 - Kept but not mapped: `classic/dracthyr-visage-*`. The API doesn't say which form a
   Dracthyr is in.
 
-### Race crests
-
-Crests have **one look** (no modern/classic) and are grouped by faction:
-
-```
-icons/races/crests/<alliance|horde>/<name>-crest.webp
-```
-
-- Each faction folder holds a crest for every race that faction can play: 15 each. Races
-  both factions play (Pandaren, Dracthyr, Earthen, Haranir) are in both folders, with
-  identical art today.
-- `<name>` is the race slug, except `forsaken` (Undead), `darkiron` (Dark Iron Dwarf) and
-  `zandalari` (Zandalari Troll). These are declared as `crestName` in
-  `src/lib/wow/races.ts`.
-- Use `raceCrestUrl(race, faction?)` or `<RaceCrest race faction />`. Tests fail on a
-  missing or misnamed crest.
-
 ### PvP honor badges
 
 - `pvp/honor/pvptier-<tier>.webp`, 33 tiers, one look (no modern/classic), already 128 px.

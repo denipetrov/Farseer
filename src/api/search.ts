@@ -40,7 +40,7 @@ export interface GuildSuggestion {
   realmName: string;
   /** Lowercase: `alliance` or `horde`, as on characters; null when not stored */
   faction: string | null;
-  /** Raider.io's logo image URL, as Rankwarden stores it; null when the guild has none */
+  /** A small copy of the logo, served by Soulseeker; null when the guild has none */
   logo: string | null;
 }
 
@@ -54,8 +54,8 @@ export interface SuggestionsResponse {
 }
 
 /** Soulseeker's limits on `q` (`suggestions-query.dto.ts`). */
-export const MIN_QUERY_LENGTH = 2;
-export const MAX_QUERY_LENGTH = 32;
+const MIN_QUERY_LENGTH = 2;
+const MAX_QUERY_LENGTH = 32;
 /** Everything a stored name can contain: letters of any script, digits, space, `!`, `*`, `-`. */
 const NAME_CHARACTERS = /^[\p{L}\p{N} !*-]+$/u;
 

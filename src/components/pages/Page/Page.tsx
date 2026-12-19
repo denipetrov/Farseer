@@ -7,8 +7,13 @@ export function Page({ className, ...props }: ComponentProps<'main'>) {
   return <main className={cx(styles.page, className)} {...props} />;
 }
 
-export function PageTitle({ className, ...props }: ComponentProps<'h1'>) {
-  return <h1 className={cx(styles.title, className)} {...props} />;
+/** `withIcon`: an icon before the words, on their line */
+export function PageTitle({
+  className,
+  withIcon,
+  ...props
+}: ComponentProps<'h1'> & { withIcon?: boolean }) {
+  return <h1 className={cx(styles.title, withIcon && styles.iconTitle, className)} {...props} />;
 }
 
 export function Panel({ className, ...props }: ComponentProps<'section'>) {

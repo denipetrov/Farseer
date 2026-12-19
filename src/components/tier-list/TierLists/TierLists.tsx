@@ -1,3 +1,4 @@
+import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
 import { useQuery } from '@/api/useQuery';
 import { linkOptions } from '@tanstack/react-router';
 import type { PvpBoard, PvpBracket } from '@/api/pvp';
@@ -6,15 +7,8 @@ import { pveTierListQuery, pvpTierListQuery } from '@/api/tierList';
 import { regionLabel } from '@/i18n/labels';
 import { useI18n } from '@/i18n/useI18n';
 import { useSite } from '@/lib/site/site';
-import type { MessageKey } from '@/i18n/messages';
 import type { TierRole } from '@/lib/stats/tierRoles';
 import { TierListWidget } from '@/components/tier-list/TierListWidget/TierListWidget';
-
-/** Names too long for a small widget (as the ladders do) */
-const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
-  blitz: 'bracketShort.blitz',
-  rbg: 'bracketShort.rbg',
-};
 
 /**
  * A PvP bracket's tier list (`/pvp/tier-list`) in a region; each spec links to its ladder
@@ -43,7 +37,9 @@ export function PvpTierList({
         mini
           ? t('tier.pageTitle', {
               bracket: t(
-                mini === 'small' && SHORT[bracket] ? SHORT[bracket] : `bracket.${bracket}`,
+                mini === 'small' && BRACKET_SHORT[bracket]
+                  ? BRACKET_SHORT[bracket]
+                  : `bracket.${bracket}`,
               ),
             })
           : t('nav.tierList')

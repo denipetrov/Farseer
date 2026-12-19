@@ -20,7 +20,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /** The clips a mount GLB holds, by their animation ids in wow.export's clip names */
-export const MOUNT_CLIPS = { stand: 0, special: 94 } as const;
+const MOUNT_CLIPS = { stand: 0, special: 94 } as const;
 export type MountClip = keyof typeof MOUNT_CLIPS;
 
 /** wow.export names a clip "Stand (ID 0 variation 0)" */

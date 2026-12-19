@@ -58,7 +58,7 @@ export function MplusCompositionsWidget({
   archive?: string;
 }) {
   const now = useNow();
-  const { t, name, locale } = useI18n();
+  const { t, name, locale, expansionName } = useI18n();
   const site = useSite();
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
   const season = archive
@@ -95,7 +95,7 @@ export function MplusCompositionsWidget({
         <span className={styles.meta}>
           {[
             regionLabel(t, region),
-            season && mplusSeasonName(season),
+            season && mplusSeasonName(season, expansionName),
             dungeon && (dungeonInfo?.name ?? dungeon),
             c && name('classes', c.id, c.name),
             sp && name('specs', sp.id, sp.name),

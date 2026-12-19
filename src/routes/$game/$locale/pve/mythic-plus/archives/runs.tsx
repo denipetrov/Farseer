@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { MplusRunsPage } from '@/components/pve/mythic-plus/MplusRunsPage/MplusRunsPage';
-import { validateArchiveSearch } from '@/lib/pve/mythic-plus/mplusParams';
+import { validateMplusArchiveSearch } from '@/lib/pve/mythic-plus/mplusParams';
 import { validateMplusRunsSearch } from '@/lib/pve/mythic-plus/mplusRuns';
 import { pageHead } from '@/lib/site/seo';
 
@@ -8,7 +8,7 @@ import { pageHead } from '@/lib/site/seo';
 export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/archives/runs')({
   validateSearch: (search: Record<string, unknown>) => ({
     ...validateMplusRunsSearch(search),
-    ...validateArchiveSearch(search),
+    ...validateMplusArchiveSearch(search),
   }),
   head: (ctx) => pageHead(ctx, 'mplusArchiveRuns'),
   component: function Page() {

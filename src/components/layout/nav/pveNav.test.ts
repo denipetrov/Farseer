@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Raid } from '@/api/pve';
 import { iconUrl } from '@/lib/assets/assets';
 import { isNavGroup, isNavNote, navLinks, type NavGroup, type NavItem } from './navTypes';
-import { EXPANSION_ART, PVE_ART, PVE_ICONS, pveNav } from './pveNav';
+import { EXPANSION_ART } from '@/lib/wow/expansionArt';
+import { PVE_ART, PVE_ICONS, pveNav } from './pveNav';
 
 const raid = (slug: string, expansionId: number, bosses: string[]): Raid => ({
   slug,

@@ -1,8 +1,10 @@
+import { PVE_BOARDS } from '@/lib/wow/regions';
 import {
   isRunningIn,
   type MplusDungeon,
   type MplusDungeonRun,
   type MplusSeason,
+  type MplusSeasonDetails,
   type PveBoard,
   type PveRegion,
 } from '@/api/pve';
@@ -16,7 +18,7 @@ import { resolveSpec } from '@/lib/wow/specs';
  */
 
 /** The PvE boards' regions, World first: Raider.io covers China too */
-export const MPLUS_BOARDS: readonly PveBoard[] = ['world', 'us', 'eu', 'kr', 'tw', 'cn'];
+export const MPLUS_BOARDS: readonly PveBoard[] = PVE_BOARDS;
 
 /** The page's URL: all optional, invalid values dropped */
 export interface MplusBoardSearch {
@@ -87,7 +89,7 @@ export type ScoreTier = 'p999' | 'p990';
  * by its own region's: Raider.io sets cutoffs per region.
  */
 export function tierCutoffs(
-  season: Pick<MplusSeason, 'cutoffs'> | undefined,
+  season: Pick<MplusSeasonDetails, 'cutoffs'> | undefined,
   region: PveRegion,
 ): Record<ScoreTier, number | null> | null {
   const q = season?.cutoffs[region]?.quantiles;
@@ -121,26 +123,19 @@ export function liveSeason(
   return region === 'world' ? seasons[0] : seasons.find((s) => isRunningIn(s, region, now));
 }
 
-/** Raider.io's expansion ids → their names (as Blizzard writes them, in English) */
-const EXPANSIONS: Readonly<Record<number, string>> = {
-  6: 'Legion',
-  7: 'Battle for Azeroth',
-  8: 'Shadowlands',
-  9: 'Dragonflight',
-  10: 'The War Within',
-  11: 'Midnight',
-};
-
 /**
- * A season's full name (the user, 2026-11-28): Soulseeker's `MN Season 2` → `Midnight Season
- * 2`, `TWW Season 3 • With Pre Patch` → `The War Within Season 3 • With Pre Patch`, Legion's
- * `Season 7.3` → `Legion Season 7.3`. An expansion it doesn't know keeps the name as sent.
+ * A season's full name (the user, 2026-11-28): Soulseeker's `MN Season 2` with its expansion's
+ * name in front instead of the short form, and Legion's `Season 7.3` the same way. The name is
+ * the live list's, in the page's language (`useI18n().expansionName`); an expansion the list
+ * doesn't have (`#12`) keeps the season's name as sent.
  */
-export function mplusSeasonName(season: Pick<MplusSeason, 'name' | 'expansionId'>): string {
-  const expansion = EXPANSIONS[season.expansionId];
-  if (!expansion) return season.name;
+export function mplusSeasonName(
+  season: Pick<MplusSeason, 'name' | 'expansionId'>,
+  expansionName: (id: number) => string,
+): string {
+  const expansion = expansionName(season.expansionId);
   const m = /^(?:[A-Z]+\s+)?(Season\b.*)$/.exec(season.name.trim());
-  return m ? `${expansion} ${m[1]}` : season.name;
+  return m && !expansion.startsWith('#') ? `${expansion} ${m[1]}` : season.name;
 }
 
 /**

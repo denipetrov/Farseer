@@ -1,3 +1,5 @@
+import { useNumber } from '@/lib/ui/useNumber';
+import { PVP_REGIONS } from '@/lib/wow/regions';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useQuery } from '@/api/useQuery';
 import { pvpSeasonsQuery } from '@/api/pvp';
@@ -9,7 +11,6 @@ import { classRender, gearRendersQuery, weaponRenders } from '@/lib/seasons/gear
 import { useI18n } from '@/i18n/useI18n';
 import {
   orderPvpAchievements,
-  PVP_REWARD_REGIONS,
   pvpGearByClass,
   pvpGearClasses,
   pvpRegionDates,
@@ -51,7 +52,7 @@ export function PvpRewardsPage({
   search: PvpRewardsSearch;
   onSearch: (next: PvpRewardsSearch) => void;
 }) {
-  const { t, name, locale } = useI18n();
+  const { t, name } = useI18n();
   const rewards = useQuery({
     ...pvpSeasonRewardsQuery(search.season),
     placeholderData: keepPreviousData,
@@ -75,7 +76,7 @@ export function PvpRewardsPage({
   const classed = gearClasses.size > 0;
   const hasWeapons = !!gear && gear.weapons.gladiator.length + gear.weapons.elite.length > 0;
   const hasTabards = !!gear && gear.tabards.length > 0;
-  const number = (n: number) => n.toLocaleString(locale.htmlLang);
+  const number = useNumber();
 
   return (
     <RewardsShell
@@ -120,7 +121,7 @@ export function PvpRewardsPage({
                     head={
                       <>
                         <th scope="col">{t('season.reward')}</th>
-                        {PVP_REWARD_REGIONS.map((r) => (
+                        {PVP_REGIONS.map((r) => (
                           <th key={r} scope="col" data-num>
                             {r.toUpperCase()}
                           </th>
@@ -133,7 +134,7 @@ export function PvpRewardsPage({
                         <th scope="row">
                           <TitleName faction={row.faction}>{row.title}</TitleName>
                         </th>
-                        {PVP_REWARD_REGIONS.map((r) => {
+                        {PVP_REGIONS.map((r) => {
                           const rating = row.ratings[r];
                           return (
                             <td key={r} data-num>

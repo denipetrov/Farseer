@@ -68,22 +68,18 @@ const character = {
         item: { id: 200 },
         slot: { type: 'WAIST', name: 'Waist' },
         name: 'Belt',
-        limit_category: 'Unique-Equipped: Embellished (2)',
-        spells: [{ spell: { id: 1283697, name: 'Arcanoweave Lining' } }],
       },
       {
         item: { id: 300 },
         slot: { type: 'TRINKET_1', name: 'Trinket' },
         name: 'Badge',
-        // An equip effect, not an embellishment
-        spells: [{ spell: { id: 345228, name: "Gladiator's Badge" } }],
       },
     ],
   },
 } as unknown as PvpCharacter;
 
 describe('compareSets', () => {
-  const sets = compareSets(character);
+  const sets = compareSets(character, new Set([1283697]));
 
   it('collects gear, enchants, gems and embellishments', () => {
     expect([...sets.items]).toEqual([100, 200, 300]);

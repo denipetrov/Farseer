@@ -1,14 +1,18 @@
+import { keystoneKey } from '@/lib/pve/mythic-plus/mplusCutoffs';
 import { describe, expect, it } from 'vitest';
 import type { PvpBracket, PvpSeason } from '@/api/pvp';
-import type { MplusSeason } from '@/api/pve';
-import type { PvpGearItem, PvpViciousMount, SeasonAchievement } from '@/api/seasonRewards';
+import type { MplusSeason, MplusSeasonDetails } from '@/api/pve';
+import type {
+  PvpGearItem,
+  PvpSeasonAchievement,
+  PvpViciousMount,
+  SeasonAchievement,
+} from '@/api/seasonRewards';
 import {
   mplusAchievementScore,
-  mplusKeystoneKey,
   mplusRegionDates,
   mplusTopCutoffs,
   orderPvpAchievements,
-  pvpAchievementRank,
   pvpGearFactions,
   pvpGearByClass,
   pvpGearClasses,
@@ -136,66 +140,47 @@ describe('achievements', () => {
   });
 
   it('reads the Keystone tier from the achievement name', () => {
-    expect(mplusKeystoneKey('Midnight Keystone Master: Season 2')).toBe('keystoneMaster');
-    expect(mplusKeystoneKey('Keystone Hero: Season Two')).toBe('keystoneHero');
-    expect(mplusKeystoneKey('Venomous Hero: Midnight Season 2')).toBeNull();
+    expect(keystoneKey('Midnight Keystone Master: Season 2')).toBe('keystoneMaster');
+    expect(keystoneKey('Keystone Hero: Season Two')).toBe('keystoneHero');
+    expect(keystoneKey('Venomous Hero: Midnight Season 2')).toBeNull();
   });
 });
 
 describe('PvP achievements in rank order', () => {
-  const named = (name: string): SeasonAchievement => ({
+  const ranked = (name: string, key?: string, division: 1 | 2 | null = null) => ({
     achievementId: null,
     name,
     reward: null,
     title: null,
     mount: null,
     item: null,
+    rank: key ? { key, division } : null,
   });
 
-  it('reads the rank from the name', () => {
-    expect(pvpAchievementRank('Venomous Gladiator: Midnight Season 2')?.key).toBe('rank-one-arena');
-    expect(pvpAchievementRank('Venomous Legend: Midnight Season 2')?.key).toBe('rank-one-shuffle');
-    expect(pvpAchievementRank('Venomous Warlord: Midnight Season 2')?.key).toBe('rank-one-rbg');
-    expect(pvpAchievementRank('Hero of the Alliance: Astral')?.key).toBe('rank-one-rbg');
-    expect(pvpAchievementRank('Battle Mender: Midnight Season 2')?.key).toBe('battle-mender');
-    expect(pvpAchievementRank('Rival II: Midnight Season 2')).toEqual({
-      key: 'rival',
-      division: 2,
-    });
-    expect(pvpAchievementRank('Deadly Gladiator')?.key).toBe('gladiator');
-    expect(pvpAchievementRank("Deadly Gladiator's Frost Wyrm")).toBeNull();
-  });
-
-  it('puts the highest first, division II above I, the unknown last', () => {
-    const season = [
-      'Rival II: Midnight Season 2',
-      'Battle Mender: Midnight Season 2',
-      'Venomous Gladiator: Midnight Season 2',
-      'Venomous Legend: Midnight Season 2',
-      'Venomous Marshal: Midnight Season 2',
-      'Combatant I: Midnight Season 2',
-      'Something Else',
-      'Rival I: Midnight Season 2',
-      'Duelist: Midnight Season 2',
-      'Gladiator: Midnight Season 2',
-      'Elite: Midnight Season 2',
-      'Legend: Midnight Season 2',
-      'Strategist: Midnight Season 2',
-    ].map(named);
+  it('puts the highest first, division II above I, the unknown last as sent', () => {
+    const season: PvpSeasonAchievement[] = [
+      ranked('A legacy mount'),
+      ranked('Rival I', 'rival', 1),
+      ranked('Rival II', 'rival', 2),
+      ranked('A rank added later', 'grand-marshal'),
+      ranked('Battle Mender', 'battle-mender'),
+      ranked('Venomous Gladiator', 'rank-one-arena'),
+      ranked('Venomous Legend', 'rank-one-shuffle'),
+      ranked('Combatant I', 'combatant', 1),
+      ranked('Gladiator', 'gladiator'),
+      ranked('Elite', 'elite'),
+    ];
     expect(orderPvpAchievements(season).map((a) => a.name)).toEqual([
-      'Venomous Legend: Midnight Season 2',
-      'Venomous Gladiator: Midnight Season 2',
-      'Venomous Marshal: Midnight Season 2',
-      'Gladiator: Midnight Season 2',
-      'Legend: Midnight Season 2',
-      'Strategist: Midnight Season 2',
-      'Battle Mender: Midnight Season 2',
-      'Elite: Midnight Season 2',
-      'Duelist: Midnight Season 2',
-      'Rival II: Midnight Season 2',
-      'Rival I: Midnight Season 2',
-      'Combatant I: Midnight Season 2',
-      'Something Else',
+      'Venomous Legend',
+      'Venomous Gladiator',
+      'Gladiator',
+      'Battle Mender',
+      'Elite',
+      'Rival II',
+      'Rival I',
+      'Combatant I',
+      'A legacy mount',
+      'A rank added later',
     ]);
   });
 });
@@ -225,7 +210,7 @@ describe('Mythic+', () => {
         },
       },
     },
-  } as unknown as MplusSeason;
+  } as unknown as MplusSeason & MplusSeasonDetails;
 
   it('gives each region its dates, open while it runs', () => {
     expect(mplusRegionDates(season)).toEqual([

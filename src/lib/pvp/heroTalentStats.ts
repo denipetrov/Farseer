@@ -53,7 +53,7 @@ export const validateHeroTalentStatsSearch = (
   };
 };
 
-export interface TreeRow {
+interface TreeRow {
   tree: HeroTree;
   count: number;
   /** Of the spec's players with a known tree (0–1) */
