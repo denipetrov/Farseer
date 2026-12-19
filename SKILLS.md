@@ -823,12 +823,28 @@ below).
 
 **The left menu** (`src/components/layout/nav/`): the current game mode's site navigation.
 
-- **Where:** a sidebar on desktop (`Sidebar` in `__root.tsx`, 17.5rem). The column runs the
-  full height down to the footer and carries the border; the menu inside (`SidebarInner`)
+- **Where:** a sidebar on desktop (`nav/SideBar`, 17.5rem; a rail below 1600px, next point). The
+  column runs the full height down to the footer and carries the border; the menu inside (`.panel`)
   is sticky right below the header and scrolls on its own. Don't make the column itself
   sticky: its border then stops where the menu ends, which looked cut off. At 820px and
   below it is the bottom of the mobile drawer (`<MobileMenu>` children in `AppHeader`).
   Both modes have one; `SideNav` picks `pvpNav` or `pveNav`.
+- **The rail** (the user, 2026-12-19): from 821 to 1599px the column is 66px wide, the top
+  rows' icons alone, so the page gets 214px more. The full menu opens over the page as glass,
+  from the button on top or from a section's icon (Mythic+, Raids), which opens that section too.
+  Another page, Escape, or a click or focus outside closes it.
+  - The collapsed look is **CSS only** (`data-rail` plus the media query), so the server's page
+    has it with no shift. `useMediaQuery` only decides what a click does. The width range is in
+    three places: `COMPACT` in `SideBar.tsx`, `SideBar.module.css`, `SideNav.module.css`.
+  - Icons sit at the same place in both states (66 = 8 + 12 + 26 + 12 + 8); keep that when
+    changing row padding.
+  - Rows ask `useRail()`; outside `SideBar` (the phone's drawer) it says "not collapsed".
+    Names show beside the icons in a `HoverCard side="right"`.
+  - On the open glass `--nav-face` is transparent; a hovered or current row gets a solid face, or
+    the light under it would fill the row.
+- **Raids not open yet** (the user, 2026-12-19): `NavUpcoming`, a dimmed row with no link and an "i"
+  saying when it opens (`nav.notLive`). `raidOpens` decides: disabled until the raid's first
+  regional start, by the page's clock (`useNow`). Their pages still answer by address.
 - **The model** (`navTypes.ts`): `NavLink`, `NavGroup` (children nest to any depth;
   `defaultOpen` opens it on arrival; an optional `link` gives the section its own page) and `NavNote` (a muted line: "Loading raids…"). A
   label is a message key or `{ text }` (a game name already translated). An icon is a
@@ -2339,10 +2355,11 @@ sections). The middle of the page (`AppLayout .content`) is pure black (`--color
   not the panel's. The blur sits on `.header::before`, **never on `.header`**: a
   backdrop-filter makes an element the containing block of its fixed children, and the mobile
   menu's drawer is one.
-- **The left menu matches** (`AppLayout .sidebar`, 2026-12-18): a solid black face (the nav's
+- **The left menu matches** (`SideBar .sidebar`, 2026-12-18; opened from the rail it is
+  see-through glass with a blur, as the header): a solid black face (the nav's
   rows take `--nav-face` from it to blend in, so it can't be see-through), a drop shadow and a
-  light rim down its right edge (`::after`), brightest under the header. No blur, because
-  nothing scrolls behind it.
+  light rim down its right edge (`::after`), brightest under the header. No blur beside the
+  page, because nothing scrolls behind it there.
 - **The footer matches** (`AppFooter .footer`, 2026-12-18): the header mirrored. It has a black
   face with the panels' faint top light, the accent line on top, a light rim just below that line
   (`::after`), and a shadow up onto the page. No blur, because nothing scrolls behind it.
@@ -3272,6 +3289,7 @@ Newest first.
 
 | Date       | Decision                                                                                                                                                           | Why                                                                                                                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-19 | The left menu is a rail of icons from 821 to 1599px, opening over the page as glass; raids not open yet are disabled with their date                               | The user: more room for the page on smaller desktop screens; a raid's boards are empty before it opens.                                                                                                        |
 | 2026-12-19 | New art and honor badge thresholds stay manual (audit H9, H7)                                                                                                      | The user's choice for now, over loading new art from R2.                                                                                                                                                       |
 | 2026-12-19 | Names, icons, embellishments, reward ranks and limits come with Soulseeker's data; Wowhead only for hover cards                                                    | Soulseeker 5fbe8d5 (audit S1–S6). Wowhead requests on a page view: 3v3 ladder 39–70 → 0, characters 26–31 → 0–1; guild logos on the PvE home 815 KB → 14 KB.                                                   |
 | 2026-12-19 | Raidbots' data read by our server and cut to one spec (`/data/…`), with an egress rule for port 443                                                                | The user's choice over an endpoint in Soulseeker. A visitor loaded about 290 KB from Raidbots to use about 9 KB; a plain NetworkPolicy can't allow one host name.                                              |

@@ -53,6 +53,12 @@ export const currentRaid = (raids: readonly Raid[]): Raid | undefined =>
 const openedAt = (raid: Raid) =>
   Math.min(...Object.values(raid.starts).map((s) => Date.parse(s)), Infinity);
 
+/** When a raid that has not opened anywhere yet first will (ISO 8601); null once it has */
+export function raidOpens(raid: Raid, now: Date): string | null {
+  const at = openedAt(raid);
+  return Number.isFinite(at) && at > now.getTime() ? new Date(at).toISOString() : null;
+}
+
 /**
  * The raids that have opened, newest first (by their earliest regional start; ties keep the
  * catalogue's order): the home's raid widgets take the first few

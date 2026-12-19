@@ -7,6 +7,7 @@ import { bossName, raidIconUrl, raidName, type Raid } from '@/api/pve';
 import type { ExpansionName, GameName } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import type { WowClass } from '@/lib/wow/classes';
+import { raidOpens } from '@/lib/pve/raids/raids';
 import { roleSlug } from '@/lib/wow/roles';
 import { ALL } from '@/lib/site/classParams';
 import { classesAz, rolesAz, specsAz } from '@/lib/wow/gameOrder';
@@ -55,6 +56,8 @@ export interface PveNavInput {
   expansionName: ExpansionName;
   /** The raid catalogue (`/pve/raids`), while it loads, failed, or with its raids */
   raids: { status: 'pending' | 'error' | 'success'; data: Raid[] | undefined };
+  /** The time the page is drawn at (`useNow`): a raid opening after it is disabled */
+  now: Date;
 }
 
 /**
@@ -67,13 +70,13 @@ export interface PveNavInput {
  *   Archives (past seasons: the same Leaderboards and Stats; every season in
  *   `/pve/mplus-seasons` carries its own cutoffs).
  * - Raids: every raid in the catalogue grouped by expansion (the newest one open), each with
- *   its Hall of Fame and Boss Rankings (every boss). No Guild link (the user, 2026-12-04:
+ *   its Hall of Fame and Boss Rankings (every boss); one not open yet is disabled. No Guild link (the user, 2026-12-04:
  *   it added nothing; guilds are found by the search and on the raid boards).
  * - Seasons & Rewards: each Mythic+ season's dates, titles and mounts (the user, 2026-12-07).
  * - News (Blizzard's forum posts) at the bottom (the user, 2026-12-06).
  * Page addresses did not move: Character is `/pve/character`, Stats `/pve/stats/mythic-plus/…`.
  */
-export function pveNav({ site, name, names, expansionName, raids }: PveNavInput): NavItem[] {
+export function pveNav({ site, name, names, expansionName, raids, now }: PveNavInput): NavItem[] {
   return [
     {
       id: 'home',
@@ -89,7 +92,7 @@ export function pveNav({ site, name, names, expansionName, raids }: PveNavInput)
       link: linkOptions({ to: '/$game/$locale/pve/compare', params: site }),
     },
     mythicPlusGroup(site, name),
-    raidsGroup(site, names, expansionName, raids),
+    raidsGroup(site, names, expansionName, raids, now),
     {
       id: 'seasons',
       label: 'nav.seasonsRewards',
@@ -290,6 +293,7 @@ function raidsGroup(
   names: GameNamesResponse | undefined,
   expansionName: ExpansionName,
   raids: PveNavInput['raids'],
+  now: Date,
 ): NavGroup {
   const group = { id: 'raids', label: 'nav.raids', icon: PVE_ART.raids } as const;
   if (raids.status !== 'success' || !raids.data) {
@@ -321,41 +325,49 @@ function raidsGroup(
           icon: { kind: 'art', path: EXPANSION_ART[expansionId], wide: true } as NavIcon,
         }),
         defaultOpen: expansionId === newest,
-        children: list.map((raid) => ({
-          id: `raid-${raid.slug}`,
-          label: { text: raidName(names, raid) },
-          icon: { kind: 'image', src: raidIconUrl(raid) },
-          children: [
-            {
-              id: `raid-${raid.slug}-hall-of-fame`,
-              label: 'nav.hallOfFame',
-              icon: PVE_ICONS.hallOfFame,
-              link: linkOptions({
-                to: '/$game/$locale/pve/raids/$raid/hall-of-fame',
-                params: { ...site, raid: raid.slug },
-              }),
-            },
-            {
-              id: `raid-${raid.slug}-bosses`,
-              label: 'nav.bossRankings',
-              icon: PVE_ICONS.bossRankings,
-              // The row opens the raid's rankings; its arrow, the bosses (the user, 2026-11-30)
-              link: linkOptions({
-                to: '/$game/$locale/pve/raids/$raid/bosses',
-                params: { ...site, raid: raid.slug },
-              }),
-              children: raid.encounters.map((boss) => ({
-                id: `raid-${raid.slug}-boss-${boss.slug}`,
-                label: { text: bossName(names, raid, boss) },
-                icon: { kind: 'image', src: boss.iconUrl },
+        children: list.map((raid): NavItem => {
+          const row = {
+            id: `raid-${raid.slug}`,
+            label: { text: raidName(names, raid) },
+            icon: { kind: 'image', src: raidIconUrl(raid) },
+          } as const;
+          // Not open in any region yet: its boards would be empty (the user, 2026-12-19)
+          const opens = raidOpens(raid, now);
+          if (opens) return { ...row, opens };
+          return {
+            ...row,
+            children: [
+              {
+                id: `raid-${raid.slug}-hall-of-fame`,
+                label: 'nav.hallOfFame',
+                icon: PVE_ICONS.hallOfFame,
                 link: linkOptions({
-                  to: '/$game/$locale/pve/raids/$raid/bosses/$boss',
-                  params: { ...site, raid: raid.slug, boss: boss.slug },
+                  to: '/$game/$locale/pve/raids/$raid/hall-of-fame',
+                  params: { ...site, raid: raid.slug },
                 }),
-              })),
-            },
-          ],
-        })),
+              },
+              {
+                id: `raid-${raid.slug}-bosses`,
+                label: 'nav.bossRankings',
+                icon: PVE_ICONS.bossRankings,
+                // The row opens the raid's rankings; its arrow, the bosses (the user, 2026-11-30)
+                link: linkOptions({
+                  to: '/$game/$locale/pve/raids/$raid/bosses',
+                  params: { ...site, raid: raid.slug },
+                }),
+                children: raid.encounters.map((boss) => ({
+                  id: `raid-${raid.slug}-boss-${boss.slug}`,
+                  label: { text: bossName(names, raid, boss) },
+                  icon: { kind: 'image', src: boss.iconUrl },
+                  link: linkOptions({
+                    to: '/$game/$locale/pve/raids/$raid/bosses/$boss',
+                    params: { ...site, raid: raid.slug, boss: boss.slug },
+                  }),
+                })),
+              },
+            ],
+          };
+        }),
       })),
     ],
   };
