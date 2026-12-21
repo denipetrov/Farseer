@@ -26,6 +26,7 @@ import {
 import { renderSsrHtmlResponse } from '@tanstack/react-router/ssr/server';
 import { prerender } from 'react-dom/static';
 import { compress } from '@/server/compress';
+import { unrefQueryTimers } from '@/server/queryTimers';
 import { loadRaidbots, raidbotsResponse } from '@/server/raidbots';
 import { sitemapResponse } from '@/server/sitemap';
 
@@ -47,6 +48,8 @@ const handler = defineHandlerCallback((context) => {
 
 const start = createStartHandler(handler);
 
+// Before any QueryClient exists: the caches' timers must not hold the process on SIGTERM
+unrefQueryTimers();
 loadRaidbots();
 
 export default createServerEntry({

@@ -1,90 +1,138 @@
 # Farseer
 
-The World of Warcraft front end for rankwarden.gg. It shows leaderboards, characters, guilds and widgets, using data from the
-[Soulseeker](../Soulseeker) API. [docs/soulseeker.md](docs/soulseeker.md) covers how
-Farseer talks to Soulseeker: origins, tokens and conventions.
+The World of Warcraft front end served at **https://rankwarden.gg**. It shows PvP ladders,
+Mythic+ and raid rankings, characters, guilds, tier lists, statistics and Looking for
+Group listings, in eight languages. Every number on it comes from the
+[Soulseeker](../Soulseeker) API (`https://api.rankwarden.gg`).
 
-Agents and maintainers should read [SKILLS.md](SKILLS.md) for conventions, traps, decisions and the current state.
+| Read                                                                           | For                                                                                     |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [Farseer Handbook](https://claude.ai/artifact/QNZMevvir5XYEnvA7K8hH2) (online) | Everyone: how the site works, its pages, configuration, deployment and operations.      |
+| [docs/soulseeker.md](docs/soulseeker.md)                                       | How Farseer talks to Soulseeker: origins, tokens, the server renderer, error handling.  |
+| [src/assets/README.md](src/assets/README.md)                                   | The icons, images and fonts, and the rules for adding art.                              |
+| [SKILLS.md](SKILLS.md)                                                         | Agents and maintainers: conventions, traps, decisions and the current state, in detail. |
+| [Soulseeker Handbook](https://claude.ai/artifact/NinpdHpweHpZmjF6N5kmxv)       | Every API endpoint with its parameters and response.                                    |
+
+## How it works
+
+```
+browser ──► rankwarden.gg (Farseer, Node server) ──► Soulseeker, inside the cluster
+   │              renders every page (SSR)               (the renderer's own client)
+   └──────────► api.rankwarden.gg (Soulseeker), after the page has loaded
+```
+
+- **The server renders every page** (TanStack Start). Search engines and link previews
+  get the full content; the browser then takes over (hydration).
+- **The server reads Soulseeker inside the cluster** with its own OAuth client
+  (`farseer-renderer`). It shares the answers between visitors for as long as each one is
+  fresh, so Soulseeker sees a page's queries once, not once per visitor.
+- **The browser then talks to Soulseeker directly** with an anonymous token, or the
+  user's own after Battle.net login. Personal things (favourites, the account, LFG) are
+  only ever read by the browser.
+- **Preferences** (faction, language, game mode, ...) live in localStorage and are copied
+  to a cookie, so the server renders the page the way the browser will show it.
 
 ## Stack
 
-- React 19 + TypeScript 6, built with Vite
-- TanStack Query for server state
-- TanStack Router (file-based routes in `src/routes/`). URL search params act as data filters.
-- styled-components, with no UI library
-- localStorage for user preferences (`src/preferences/`)
-- ESLint, Prettier and Vitest
-
-TypeScript stays on 6.x until typescript-eslint supports TypeScript 7. Soulseeker does the same.
+- React 19 and TypeScript 6. TypeScript stays on 6 until typescript-eslint supports 7.
+- TanStack Start and Router: server rendering and file-based routes (`src/routes/`).
+- TanStack Query: all server state.
+- Nitro builds the production server (`.output/server/index.mjs`, self-contained).
+- CSS Modules: one `Component.module.css` per component, with no styling library and no
+  inline styles.
+- Vite 8, Vitest with jsdom, ESLint and Prettier. Node 24 (`.nvmrc`).
+- `@denipetrov/spirit-link`: constants shared with Soulseeker and Rankwarden. It is a
+  private GitHub package, so `npm install` needs a GitHub Packages token with
+  `read:packages` in `~/.npmrc`.
 
 ## Getting started
 
+You need Node 24 and a local Soulseeker on `:3001` (see its README).
+
 ```bash
 npm install
-cp .env.example .env.local   # VITE_SOULSEEKER_API_URL, local Soulseeker on :3001
-npm run dev                  # http://localhost:5173. Keep this port: Soulseeker's CORS allows it
+cp .env.example .env.local   # Soulseeker's address and the optional settings
+npm run dev                  # http://localhost:5173
 ```
 
-| Command                | What it does                                               |
-| ---------------------- | ---------------------------------------------------------- |
-| `npm run check`        | Typecheck, lint, format check and unit tests: what CI runs |
-| `npm test`             | Unit tests (`src/**/*.test.ts(x)`)                         |
-| `npm run docker:build` | Builds the image as `farseer:local`                        |
-| `npm run docker:run`   | Serves that image on http://localhost:8080                 |
+Keep the dev server on port **5173**: it is the only local origin Soulseeker's CORS allows.
 
-On Windows, run Vitest from a shell whose path uses an uppercase drive letter (`D:\...`, as PowerShell does). From Git Bash's `/d/...`, Vitest loads itself twice and reports "failed to find the current suite".
+| Command                | What it does                                                          |
+| ---------------------- | --------------------------------------------------------------------- |
+| `npm run dev`          | Dev server with server rendering, on http://localhost:5173            |
+| `npm run check`        | Typecheck, lint, format check and unit tests: what CI runs            |
+| `npm test`             | Unit tests only (`src/**/*.test.ts(x)`)                               |
+| `npm run format`       | Formats every file with Prettier                                      |
+| `npm run build`        | Production build into `.output/`                                      |
+| `npm run docker:build` | Builds the image as `farseer:local` (reads the token from `~/.npmrc`) |
+| `npm run docker:run`   | Serves that image on http://localhost:8080                            |
 
-If an antivirus or proxy re-signs HTTPS on your machine, set `DOCKER_EXTRA_CA` or `NODE_EXTRA_CA_CERTS` to its root certificate before `npm run docker:build`. Otherwise, `npm ci` fails inside the image.
+On Windows, run Vitest from PowerShell. From Git Bash's `/d/...` paths, Vitest can load
+itself twice and report "failed to find the current suite".
+
+If an antivirus or proxy re-signs HTTPS on your machine, point `DOCKER_EXTRA_CA` or
+`NODE_EXTRA_CA_CERTS` at its root certificate before `npm run docker:build`, or `npm ci`
+fails inside the image.
 
 ## Configuration
 
-The app reads `/config.js` (`window.__FARSEER_CONFIG__`) before it starts, then falls back to `VITE_*` variables.
+One image serves every environment. The server reads its settings from the environment
+when it starts (`src/server/env.ts`) and hands the public ones to the browser inside each
+page. Changing a value doesn't need a rebuild.
 
-- **Locally**, `public/config.js` is left empty, so `.env.local` applies.
-- **In the cluster**, the Helm chart replaces `config.js` from `runtimeConfig` in `values.yaml`. One image therefore serves every environment, and changing a value doesn't need a rebuild.
+| Variable                                                                                                            | What it is                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `FARSEER_SITE_URL`                                                                                                  | The public address, for canonical links and sitemaps (default `https://rankwarden.gg`)     |
+| `FARSEER_SOULSEEKER_API_URL`                                                                                        | Soulseeker's public address, which browsers call                                           |
+| `SOULSEEKER_INTERNAL_URL`                                                                                           | Soulseeker as the server reaches it (in the cluster, its Service)                          |
+| `RENDERER_CLIENT_ID`, `RENDERER_CLIENT_SECRET`                                                                      | The server's own Soulseeker client. A production server refuses to render data without it. |
+| `FARSEER_GEAR_ASSETS_URL`                                                                                           | Where the 3D gear renders are served from (Cloudflare R2)                                  |
+| `FARSEER_LOGIN_ENABLED`                                                                                             | Shows Log in with Battle.net                                                               |
+| `FARSEER_GA_MEASUREMENT_ID`, `FARSEER_ADSENSE_CLIENT_ID`, `FARSEER_AD_SLOT_HOME_LEFT`, `FARSEER_AD_SLOT_HOME_RIGHT` | Google Analytics and AdSense; empty turns each off                                         |
+| `FARSEER_GLADIATOR_ROW_WINS`, `FARSEER_GLADIATOR_ROW_RATING`                                                        | When a ladder row shows the Gladiator icon (default 150 wins, 2650 rating)                 |
 
-## Styling conventions
+Locally, `.env.local` sets the `VITE_*` equivalents (see `.env.example`). The dev server
+also copies the server-only variables from it. In the cluster the Helm values set them
+(`deploy/helm/farseer/values.yaml`).
 
-1. **`src/styles/palette.ts`** is the only place raw hex values live.
-2. **`src/styles/tokens.ts`** maps the palette to shared CSS variables (`--color-bg`, `--color-text`, `--color-accent`, `--space-4`, ...). `--color-accent*` changes with `<html data-faction="horde|alliance">`, which is set from the user's preference.
-3. **Components** declare their own local variables, which default to the shared tokens:
-   ```ts
-   const Panel = styled.section`
-     --panel-bg: var(--color-surface);
-     background: var(--panel-bg);
-   `;
-   ```
+## Deployment
 
-## CI/CD
-
-It follows Soulseeker's pattern: CI on every change, an image for each version tag, and deploys run by hand.
+Farseer follows Soulseeker's pattern: CI on every change, an image for each version tag,
+and deploys run by hand.
 
 | Workflow      | Trigger                                   | What it does                                                                                                                                                       |
 | ------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `ci.yml`      | pull request, push to `main` or `develop` | Typecheck, lint (no warnings allowed), format check, unit tests, build. Lints and renders the Helm chart, parses the scripts, builds the image without pushing it. |
 | `release.yml` | tag `v*`                                  | Publishes `ghcr.io/denipetrov/farseer:<tag>` and `:sha-<commit>`. Never `latest`.                                                                                  |
-| `deploy.yml`  | manual, input `image_tag`                 | Connects to the DigitalOcean cluster, then runs `create-secrets.sh` and `deploy.sh`                                                                                |
+| `deploy.yml`  | manual, input `image_tag`                 | Waits for the `production` environment's reviewer, connects to the DigitalOcean cluster, then runs `create-secrets.sh` and `deploy.sh`.                            |
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0   # publishes the image
 # then run the Deploy workflow with image_tag=v0.1.0
 ```
 
-### Deployment
+Farseer runs in the `farseer` namespace of the same cluster as Rankwarden and Soulseeker,
+as one Helm release (`deploy/helm/farseer`):
 
-Farseer runs in the `farseer` namespace of the same cluster as Rankwarden and Soulseeker. It is one Helm release (`deploy/helm/farseer`):
-
-- unprivileged nginx serving the static build;
-- 2–4 replicas under an autoscaler;
-- a PodDisruptionBudget;
+- the Node server as uid 1000, with a read-only root filesystem and every capability
+  dropped;
+- 2–4 replicas under an autoscaler, with a PodDisruptionBudget;
 - an HTTPRoute for `rankwarden.gg` on the cluster Gateway;
-- a NetworkPolicy that admits only the gateway namespace, and lets the pods out to the cluster DNS, Soulseeker and port 443 on the internet (Raidbots' data).
+- a NetworkPolicy. Only the gateway namespace may connect in. The pods may connect out
+  only to the cluster DNS, Soulseeker's Service and HTTPS on the internet, which they need
+  for Raidbots' game data.
 
-Before the first deploy:
+**Before the first deploy:**
 
-1. In GitHub, create a `production` environment with a required reviewer. Add the secrets `DIGITALOCEAN_ACCESS_TOKEN`, `GHCR_USERNAME` and `GHCR_TOKEN` (`read:packages`), and the variable `DO_CLUSTER_NAME`.
-2. The Gateway (`public` in namespace `gateway`, listener `https`) needs a listener for `rankwarden.gg`.
-3. Soulseeker's `CORS_ORIGINS` must list every hostname in `httpRoute.hostnames`.
+1. Deploy Soulseeker with its renderer client first. Farseer's `create-secrets.sh` copies
+   the client's secret from Soulseeker's Secret inside the cluster.
+2. In GitHub, create a `production` environment with a required reviewer. Give it the
+   secrets `DIGITALOCEAN_ACCESS_TOKEN`, `GHCR_USERNAME` and `GHCR_TOKEN`
+   (`read:packages`), and the variable `DO_CLUSTER_NAME`.
+3. Give the cluster Gateway (`public` in namespace `gateway`, listener `https`) a
+   certificate for `rankwarden.gg`, and point DNS at it.
+4. Soulseeker's `CORS_ORIGINS` and `OIDC_REDIRECT_URIS` must cover every hostname in
+   `httpRoute.hostnames`. Today that is `https://rankwarden.gg` only.
 
 To deploy by hand:
 
@@ -94,35 +142,30 @@ bash deploy/scripts/deploy.sh v0.1.0
 kubectl -n farseer port-forward svc/farseer 8080:80 && curl localhost:8080/healthz
 ```
 
-For a local kind cluster:
-
-```bash
-npm run docker:build && kind load docker-image farseer:local --name <cluster>
-kubectl create namespace farseer
-FARSEER_HELM_ARGS="--set image.repository=farseer --set imagePullSecrets=null --set httpRoute.enabled=false" \
-  bash deploy/scripts/deploy.sh local
-```
+The [handbook](https://claude.ai/artifact/QNZMevvir5XYEnvA7K8hH2) has the checks to run after a deploy, rollback, and what to do
+when something fails.
 
 ## Layout
 
 ```
 src/
-  api/          HTTP client and query client; Soulseeker endpoints go here
-  assets/       imported static files: icons/, images/, fonts/ (see its README)
+  routes/       file routes: /<game>/<locale>/pvp/..., /pve/..., /account/...
+  api/          the Soulseeker client, tokens, queries, the server's shared cache
   components/   one folder per component (Name.tsx + Name.module.css), grouped by
-                who uses them: layout/ pages/ ui/ icons/ widgets/ tier-list/
-                compare/ character/ pvp/ pve/{mythic-plus,raids,guild,character}/
-  lib/          plain logic (no JSX), grouped the same way: site/ ui/ assets/ wow/
-                character/ compare/ wowhead/ stats/ pvp/ pve/{mythic-plus,raids,guild,character}/
-  preferences/  localStorage-backed user preferences (faction, ...)
-  routes/       TanStack Router file routes (routeTree.gen.ts is generated)
-  styles/       palette, CSS-variable tokens, global styles
-  config.ts     runtime config (/config.js, then VITE_*)
-public/config.js   runtime config placeholder, replaced in the cluster
+                area: layout/ pages/ ui/ widgets/ pvp/ pve/ character/ lfg/ ...
+  lib/          plain logic (no JSX), grouped the same way
+  server/       server-only code: environment, compression, sitemaps, Raidbots data
+  server.tsx    the server's entry: health check, redirects, rendering
+  preferences/  the visitor's preferences (localStorage and the cookie)
+  i18n/         languages and the message files (8 languages)
+  legal/        privacy and terms texts, per language
+  styles/       palette.ts (the only hex values), tokens.css, shared button and glass styles
+  assets/       icons, images and fonts (see its README)
+  config.ts     the public settings, on the server and in the browser
+public/         files with fixed addresses: favicons, ads.txt
 deploy/
-  nginx/        nginx config baked into the image
-  helm/farseer  the chart
+  helm/farseer  the Helm chart
   scripts/      create-secrets.sh, deploy.sh
-docs/           integration notes (Soulseeker)
+docs/           the Soulseeker integration guide
 scripts/        local tooling (docker-build.mjs)
 ```

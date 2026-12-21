@@ -6,8 +6,11 @@ leaderboards, characters, guilds and widgets. All of its data comes from the
 
 This file is for agents and maintainers who change, test or deploy Farseer. It records
 decisions, conventions, traps and recipes that the code alone doesn't make obvious.
-[README.md](README.md) is the human overview, and [docs/soulseeker.md](docs/soulseeker.md)
-is the integration guide.
+[README.md](README.md) is the human overview, the online
+[Farseer Handbook](https://claude.ai/artifact/QNZMevvir5XYEnvA7K8hH2) the reference for people
+(pages, data, configuration, deployment, runbook: a claude.ai artifact, edit it there and keep
+it in step with §10 when deployment changes), and [docs/soulseeker.md](docs/soulseeker.md)
+the integration guide.
 
 **Where to start:**
 
@@ -1849,7 +1852,7 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
     chevron; the user's example of 2026-11-27), the explanation opening below it in a box.
   - Each tier a row: the letter, dark, on the tier's colour (the user's chart, 2026-12-21, the
     classic tier-list pastels: S `#ff7f7f`, A `#ffbf7f`, B `#ffff7f`, C `#7fff7f`, D `#7fffff`;
-    F `#7f7fff` if a tier is ever added; `TierListWidget.module.css`), then chips: the spec icon (40px) and name in the class colour
+    F `#7f7fff` if a tier is ever added; `palette.tier` → `--color-tier-*`), then chips: the spec icon (40px) and name in the class colour
     with a class-colour line, the score breakdown on hover, linking to that spec's board
     (PvP ladder on the bracket, M+ spec board). Empty tiers are left out.
   - **Placed:** `/pvp/tier-list?bracket=&region=` and `/pve/tier-list?region=` (standalone:
@@ -2860,17 +2863,27 @@ ones finish (`SERVER_SHUTDOWN_TIMEOUT`, 5 s). Settings come from the environment
   are compressed at build time (Nitro `compressPublicAssets`, `.br` and `.gz` beside each);
 - sets `Cache-Control: private, no-cache` on pages (drawn per visitor: the preferences
   cookie), `public, max-age=31536000, immutable` on `/assets/*`, and `nosniff`,
-  `strict-origin-when-cross-origin`, `DENY` framing on everything (Nitro `routeRules`,
-  `vite.config.ts`).
+  `strict-origin-when-cross-origin`, `DENY` framing and HSTS (`max-age=31536000`, no
+  `includeSubDomains`, 2026-12-21) on everything (Nitro `routeRules`, `vite.config.ts`).
+
+**Trap: a timer that holds the process.** Node exits on SIGTERM only once no timer is
+pending. The shared cache's answers each hold a React Query cleanup timer for hours, so
+before 2026-12-21 the server closed but the process stayed until it was killed at the end
+of the grace period (30 s per pod, every rollout). `src/server/queryTimers.ts` gives React
+Query unref'd timers on the server (set first thing in `server.tsx`). Any new long timer in
+server code must be `unref`'d too. Check it with `docker stop` (below): it must take
+seconds, not the full timeout.
 
 The server's code uses Node APIs (`node:zlib`, `node:stream`) declared in
 `src/server/node.d.ts`: the app's TypeScript project has no Node types on purpose (browser
 code would see Node's `process` and `setTimeout`). Declare more there when needed.
 
 It runs with a read-only root filesystem, `/tmp` as an emptyDir, all capabilities dropped,
-uid 1000. That setup was smoke-tested locally on 2026-12-18 (`docker run --read-only
---cap-drop ALL --user 1000:1000`, against local Soulseeker with the renderer client: real
-data rendered, Brotli pages, graceful stop in 0.5 s). Locally: `npm run docker:build
+uid 1000. That setup was smoke-tested locally on 2026-12-18 and again on 2026-12-21
+(`docker run --read-only --tmpfs /tmp --cap-drop ALL --user 1000:1000`, against local
+Soulseeker with the renderer client). Results: real data rendered; Brotli pages; robots,
+sitemaps with the public address, 404 and 308; immutable assets; stop in about 4 s after
+pages were served. Locally: `npm run docker:build
 farseer:ssr`; in Git Bash set `MSYS_NO_PATHCONV=1` before `docker run --tmpfs /tmp`, or
 Git Bash turns `/tmp` into a Windows path.
 
@@ -2935,10 +2948,28 @@ and pages render without data.
   `RENDERER_CLIENT_SECRET` in `soulseeker-app` (its `create-secrets.sh`), and its
   NetworkPolicy admitting the `farseer` namespace.
 
-**Not verified yet:** the GitHub workflows have never run, and no deploy to a real or kind
-cluster has been done (the chart was linted and rendered with Helm 3.19 in Docker, the
-image run locally, 2026-12-18). The NetworkPolicy's DNS rule assumes DigitalOcean's CoreDNS
-labels; check them on the cluster (`kubectl -n kube-system get pods --show-labels`).
+**Verified (2026-12-21):**
+
+- CI is green on `develop` (PR #1). Release and Deploy have never run.
+- The chart lints and renders (Helm 3.19 in Docker).
+- Soulseeker's production values match ours:
+  - `CORS_ORIGINS` and `OIDC_REDIRECT_URIS` (`/auth/callback`) for `https://rankwarden.gg`;
+  - the `farseer-renderer` client;
+  - its NetworkPolicy admitting `farseer`;
+  - its Service on 3001.
+- The R2 bucket's CORS answers `rankwarden.gg`, `www.` and `localhost:5173`.
+
+**Not verified yet:**
+
+- No deploy to a real or kind cluster has been done, and the hostnames do not resolve yet.
+- No repository defines the Gateway (`public` in `gateway`, listener `https`, its
+  certificate): it is cluster setup, done by hand.
+- The ingress rule admits the `gateway` namespace: check that the gateway's data plane
+  really runs there (some implementations proxy from elsewhere, and every request would
+  then be refused).
+- The HPA needs metrics-server on the cluster.
+- The NetworkPolicy's DNS rule assumes DigitalOcean's CoreDNS labels; check them on the
+  cluster (`kubectl -n kube-system get pods --show-labels`).
 
 ---
 

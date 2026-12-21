@@ -121,6 +121,17 @@ export const palette = {
     tank: '#d07cf2',
   },
   /**
+   * Tier list rows (the user's chart, 2026-12-21: the classic tier-list pastels, S red to D
+   * cyan; its F, violet #7f7fff, is not used), all light, so the letters on them are dark
+   */
+  tier: {
+    s: '#ff7f7f',
+    a: '#ffbf7f',
+    b: '#ffff7f',
+    c: '#7fff7f',
+    d: '#7fffff',
+  },
+  /**
    * One hue, light to dark, for ordered series (the cutoff chart's percentiles); passes the
    * dataviz validator's ordinal checks on the surface
    */

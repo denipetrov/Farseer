@@ -10,11 +10,16 @@ import { nitro } from 'nitro/vite';
  */
 const SERVER_ENV_PREFIXES = ['RENDERER_CLIENT_', 'SOULSEEKER_INTERNAL_URL', 'FARSEER_'];
 
-/** On every response (they were nginx's) */
+/**
+ * On every response (they were nginx's). HSTS: browsers keep to HTTPS for a year once they
+ * have seen it over HTTPS (they ignore it over plain HTTP, so local development is unaffected).
+ * Not `includeSubDomains`: it would bind every rankwarden.gg subdomain too.
+ */
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'x-frame-options': 'DENY',
+  'strict-transport-security': 'max-age=31536000',
 };
 
 /**

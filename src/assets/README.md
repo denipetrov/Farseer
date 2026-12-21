@@ -1,7 +1,8 @@
 # Assets
 
 Static files that the app imports. Vite gives each one a content-hashed name at build
-time, so nginx can cache them for a year and a changed file always gets a new URL.
+time, so the server can let browsers cache them for a year, and a changed file always gets
+a new URL.
 
 | Folder    | For                                                                                |
 | --------- | ---------------------------------------------------------------------------------- |
@@ -337,7 +338,8 @@ horde and alliance colours.
 - `rankwarden-emblem.svg`: the emblem (laurel, podium, crown, ribbon), for square places; no
   longer part of the logo.
 - Favicons are copies in `public/`: `favicon.svg`, `favicon.ico` (16/32/48 px) and
-  `apple-touch-icon.webp` (180 px on the app background, as iOS shows no transparency).
+  `apple-touch-icon.png` (180 px on the app background, as iOS shows no transparency; also
+  the logo in the site's structured data).
   Regenerate them from the emblem when it changes.
 
 ## Rules
@@ -348,5 +350,6 @@ horde and alliance colours.
 - **Licensing:** only add art we may publish on a public site. Game art falls under
   Blizzard's terms for fan sites. Per-character images (avatars, dungeon art) come as
   URLs from Soulseeker (`thumbnailUrl`, `media.avatar`, `iconUrl`) and aren't stored here.
-- **`public/` is not for assets.** It holds only files that need a fixed, unhashed URL
-  (`config.js`, and later `favicon` or `robots.txt`).
+- **`public/` is not for assets.** It holds only files that need a fixed, unhashed URL: the
+  favicons and `ads.txt`. `robots.txt` and the sitemaps are drawn by the server
+  (`src/server/sitemap.ts`).

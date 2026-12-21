@@ -112,6 +112,13 @@
   --color-role-healer: #3fb950;
   --color-role-tank: #d07cf2;
 
+  /* Tier list rows: --color-tier-s ... --color-tier-d */
+  --color-tier-s: #ff7f7f;
+  --color-tier-a: #ffbf7f;
+  --color-tier-b: #ffff7f;
+  --color-tier-c: #7fff7f;
+  --color-tier-d: #7fffff;
+
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
