@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { PVP_BOARDS, isPvpBracket, type PvpBoard, type PvpBracket } from '@/api/pvp';
 import { TierListPage } from '@/components/tier-list/TierListPage/TierListPage';
 import { PvpTierList } from '@/components/tier-list/TierLists/TierLists';
+import { pageHead } from '@/lib/site/seo';
 
 /** `?bracket=` (Solo Shuffle when absent) and `?region=` (World when absent) */
 interface TierListSearch {
@@ -17,6 +18,7 @@ export const Route = createFileRoute('/$game/$locale/pvp/tier-list')({
       ? (search.region as PvpBoard)
       : undefined,
   }),
+  head: (ctx) => pageHead(ctx, 'pvpTierList'),
   component: function Page() {
     const { bracket = 'shuffle', region = 'world' } = Route.useSearch();
     return (

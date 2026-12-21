@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-19",
   "intro": [
     {
       "p": "Dies ist eine Übersetzung. Bei Abweichungen gilt die englische Fassung."
@@ -40,7 +40,7 @@
           "p": "**Gruppensuche.** Wenn du ein Angebot einstellst oder einer Gruppe beitreten möchtest, speichern wir, was du eingibst (Charakter, Nachricht oder Notiz, gesuchte Rollen und Spezialisierungen, Zeiten, Sprache und Discord-Einladungslink), zusammen mit deinem BattleTag und einer Karte deines Charakters, gelesen von Blizzard und Raider.io (Spezialisierung, Gegenstandsstufe, Gilde, Wertungen, Mythisch+-Wertung und Schlachtzugsfortschritt). Ein Angebot ist mit dem BattleTag seines Erstellers öffentlich. Eine Anfrage und ihre Notiz sieht nur der Ersteller des Angebots, und die Mitglieder einer Gruppe sehen die BattleTags der anderen."
         },
         {
-          "p": "**In deinem Browser gespeicherte Daten.** Rankwarden speichert deine Einstellungen, deine Favoriten (markierte Charaktere, Gilden und Twitch-Streamer), einen Zwischenspeicher für Wowhead-Tooltips und dein Zugriffstoken im Speicher deines Browsers. Diese Daten bleiben auf deinem Gerät; siehe den Abschnitt über Cookies und lokalen Speicher. Um deine Favoriten anzuzeigen, sendet dein Browser ihre Namen an unsere API, die sie nachschlägt und die Liste nicht speichert."
+          "p": "**In deinem Browser gespeicherte Daten.** Rankwarden speichert deine Einstellungen, deine Favoriten (markierte Charaktere, Gilden und Twitch-Streamer), einen Zwischenspeicher für Wowhead-Tooltips und dein Zugriffstoken im Speicher deines Browsers. Diese Daten bleiben auf deinem Gerät, nur deine Anzeigeeinstellungen gehen zusätzlich in einem Cookie mit jedem Seitenaufruf an unseren Server; siehe den Abschnitt über Cookies und lokalen Speicher. Um deine Favoriten anzuzeigen, sendet dein Browser ihre Namen an unsere API, die sie nachschlägt und die Liste nicht speichert."
         },
         {
           "p": "**Analyse- und Werbedaten.** Rankwarden nutzt Google Analytics, um Besuche zu zählen und zu sehen, welche Seiten genutzt werden, und Google AdSense, um Werbung anzuzeigen. Wenn sie laden, erhält Google deine IP-Adresse, Angaben zu Browser und Gerät, die Seiten, die du ansiehst, und wie du mit ihnen interagierst, und setzt und liest – wenn du einwilligst oder keine Einwilligung nötig ist – Cookies oder ähnliche Kennungen auf deinem Gerät. Google Analytics speichert keine IP-Adressen. Mit deiner Einwilligung kann Werbung auf deine Interessen zugeschnitten werden; ohne sie zeigt Google nicht personalisierte Werbung, die sich nur nach der Seite und deinem ungefähren Standort richtet."
@@ -77,21 +77,22 @@
     {
       "id": "storage",
       "heading": "Verwenden wir Cookies?",
-      "summary": "Rankwarden selbst speichert deine Einstellungen im Speicher deines Browsers und setzt Cookies nur, um dich durch eine Battle.net-Anmeldung zu führen. Google nutzt Cookies für Analyse und Werbung, im EWR, im Vereinigten Königreich und in der Schweiz nur mit deiner Einwilligung, und der Twitch-Player setzt eigene.",
+      "summary": "Rankwarden selbst speichert deine Einstellungen im Speicher deines Browsers, eine Kopie der Anzeigeeinstellungen in einem Cookie, und setzt weitere Cookies nur, um dich durch eine Battle.net-Anmeldung zu führen. Google nutzt Cookies für Analyse und Werbung, im EWR, im Vereinigten Königreich und in der Schweiz nur mit deiner Einwilligung, und der Twitch-Player setzt eigene.",
       "blocks": [
         {
-          "p": "Rankwarden selbst setzt auf seinen Seiten keine Cookies. Es speichert diese Einträge im Speicher deines Browsers:"
+          "p": "Rankwarden speichert diese Einträge im Speicher deines Browsers und ein Cookie:"
         },
         {
           "list": [
             "farseer:preferences — deine gewählte Fraktion, der Symbolstil, der Spielmodus und die Sprache; die auf jedem Ranglisten-Widget gewählte Region; die zuletzt geöffnete PvP-Charakterseite, PvE-Charakterseite und Gildenseite, damit dich das Menü dorthin zurückbringen kann; und deine Favoriten: markierte PvP-Charaktere, PvE-Charaktere und Gilden (je bis zu fünfzig) und Twitch-Streamer (bis zu zehn).",
+            "rw_prefs (Cookie) — eine Kopie der Einstellungen, die das Aussehen der Seiten bestimmen: deine Fraktion, der Symbolstil, der Spielmodus und die Sprache, die auf jedem Ranglisten-Widget gewählte Region und die zuletzt geöffneten Charakter- und Gildenseiten. Dein Browser sendet es mit jedem Seitenaufruf, damit unser Server die Seite mit deinen Einstellungen darstellen kann. Es enthält keine Favoriten, geht nur an rankwarden.gg und läuft ein Jahr nach deiner letzten Änderung einer Einstellung ab.",
             "farseer:auth — ein Zugriffstoken für unsere API. Ohne Anmeldung ist es anonym: Es kennzeichnet eine Browsersitzung, keine Person, gilt etwa 10 Minuten und wird höchstens 12 Stunden lang erneuert. Nach einer Battle.net-Anmeldung gehört es zu deinem Konto und wird erneuert, solange du die Seite weiter besuchst, höchstens 30 Tage lang oder bis du dich abmeldest.",
             "farseer:wowhead-spells — Zaubernamen, Symbole und Tooltip-Texte von Wowhead, 7 Tage gespeichert, damit Talente sofort erscheinen. Er enthält keine personenbezogenen Daten.",
             "farseer:login (Sitzungsspeicher) — nur während einer Battle.net-Anmeldung: die Sicherheitscodes der Anmeldung und die Seite, zu der du zurückkehrst. Er wird entfernt, wenn die Anmeldung endet oder der Tab geschlossen wird."
           ]
         },
         {
-          "p": "Beide bleiben auf deinem Gerät, und du kannst sie entfernen, indem du die Daten dieser Seite in deinem Browser löschst. Die Seite startet dann einfach wieder mit den Standardeinstellungen."
+          "p": "Sie bleiben auf deinem Gerät; nur das Cookie geht auch an unseren Server, der es zum Darstellen der Seite liest und nicht speichert. Du kannst sie entfernen, indem du die Daten dieser Seite in deinem Browser löschst. Die Seite startet dann einfach wieder mit den Standardeinstellungen."
         },
         {
           "p": "**Anmelde-Cookies.** Während einer Battle.net-Anmeldung setzt unsere API (api.rankwarden.gg) kurzlebige Cookies, die dich durch die Anmeldeschritte führen, und Battle.net setzt auf seinen Seiten eigene. Sie sind für die von dir gewünschte Anmeldung unbedingt erforderlich."
@@ -118,8 +119,8 @@
             "**Google**: Google Ireland Limited (für Besucher im EWR, im Vereinigten Königreich und in der Schweiz) und Google LLC stellen Google Analytics und Google AdSense bereit. Für die Analyse verarbeitet Google Daten in unserem Auftrag; für Werbung handeln Google und die im Einwilligungsbanner genannten Werbepartner als eigenständige Verantwortliche nach ihren eigenen Richtlinien, etwa der [Datenschutzerklärung von Google](https://policies.google.com/privacy).",
             "**Blizzard Entertainment**: Wenn du dich anmeldest, wickelt Battle.net die Anmeldung nach Blizzards eigener Datenschutzerklärung ab, und wir lesen mit deiner Erlaubnis deine Charakterliste. Über deine Nutzung von Rankwarden senden wir Blizzard nichts.",
             "**Andere Spieler**: Angebote der Gruppensuche sind mit BattleTag, Charakterkarte, Nachricht und Discord-Link ihres Erstellers öffentlich. Deine Anfragen gehen an den Ersteller des Angebots, und die Mitglieder einer Gruppe sehen die BattleTags der anderen.",
-            "**Dienste, deren Inhalte dein Browser direkt lädt**: Die Seiten zeigen Bilder und Daten, die dein Browser direkt bei diesen Diensten abruft, die dadurch deine IP-Adresse und Browserangaben nach ihren eigenen Datenschutzbestimmungen erhalten: Raider.io (Gildenlogos und Mythisch+-Bilder), Blizzard (Spielsymbole und Charakterbilder), Wowhead (Tooltips und Symbole), Raidbots (Verzauberungsdaten), Twitch (Stream-Bilder und der eingebettete Player), Cloudflare (Ausrüstungsbilder) und die Hosts der Bilder in den Blizzard-Forenbeiträgen unter News.",
-            "**Blizzard Entertainment und Raider.io als Datenquellen**: Wir rufen bei ihnen öffentliche Spieldaten ab. Wir übermitteln ihnen keine Informationen über unsere Besucher.",
+            "**Dienste, deren Inhalte dein Browser direkt lädt**: Die Seiten zeigen Bilder und Daten, die dein Browser direkt bei diesen Diensten abruft, die dadurch deine IP-Adresse und Browserangaben nach ihren eigenen Datenschutzbestimmungen erhalten: Raider.io (Gildenlogos und Mythisch+-Bilder), Blizzard (Spielsymbole und Charakterbilder), Wowhead (Tooltips und Symbole), Twitch (Stream-Bilder und der eingebettete Player), Cloudflare (Ausrüstungsbilder) und die Hosts der Bilder in den Blizzard-Forenbeiträgen unter News.",
+            "**Blizzard Entertainment, Raider.io und Raidbots als Datenquellen**: Wir rufen bei ihnen öffentliche Spieldaten ab. Wir übermitteln ihnen keine Informationen über unsere Besucher.",
             "**Behörden**: Wir geben Daten nur heraus, wenn das Gesetz es verlangt, etwa auf eine gültige gerichtliche Anordnung hin."
           ]
         },
@@ -134,7 +135,7 @@
       "summary": "Unsere Server stehen in der EU; wenn ein Anbieter mit Sitz außerhalb der EU auf Daten zugreifen kann, ist die Übermittlung durch von der EU anerkannte Garantien geschützt.",
       "blocks": [
         {
-          "p": "Unsere Server stehen in Frankfurt, Deutschland. DigitalOcean ist ein Unternehmen mit Sitz in den USA und kann daher auch von außerhalb des Europäischen Wirtschaftsraums auf Daten zugreifen, etwa für den Support. Solche Übermittlungen stützen sich auf die EU-Standardvertragsklauseln oder das EU-US Data Privacy Framework. Wenn dein Browser Gildenlogos von Raider.io lädt, geht diese Anfrage direkt an Raider.io mit Sitz in den USA. Google kann Analyse- und Werbedaten in den USA und anderen Ländern verarbeiten; Google LLC ist unter dem EU-US Data Privacy Framework zertifiziert und stützt sich zudem auf die EU-Standardvertragsklauseln. Dasselbe gilt für die anderen Dienste, deren Inhalte dein Browser direkt lädt (Blizzard, Wowhead, Raidbots, Twitch und Cloudflare), die meisten mit Sitz in den USA."
+          "p": "Unsere Server stehen in Frankfurt, Deutschland. DigitalOcean ist ein Unternehmen mit Sitz in den USA und kann daher auch von außerhalb des Europäischen Wirtschaftsraums auf Daten zugreifen, etwa für den Support. Solche Übermittlungen stützen sich auf die EU-Standardvertragsklauseln oder das EU-US Data Privacy Framework. Wenn dein Browser Gildenlogos von Raider.io lädt, geht diese Anfrage direkt an Raider.io mit Sitz in den USA. Google kann Analyse- und Werbedaten in den USA und anderen Ländern verarbeiten; Google LLC ist unter dem EU-US Data Privacy Framework zertifiziert und stützt sich zudem auf die EU-Standardvertragsklauseln. Dasselbe gilt für die anderen Dienste, deren Inhalte dein Browser direkt lädt (Blizzard, Wowhead, Twitch und Cloudflare), die meisten mit Sitz in den USA."
         }
       ]
     },

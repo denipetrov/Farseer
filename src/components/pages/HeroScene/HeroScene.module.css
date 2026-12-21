@@ -1,0 +1,130 @@
+/* Behind the hero's text, filling it */
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  /* Set by heroMotion.ts; the resting values until it runs */
+  --hero-scale: 1;
+  --hero-x: 0px;
+  --hero-y: 0px;
+  --look-x: 0;
+  --look-y: 0;
+  --lid: 1;
+  --glow: 0.3;
+}
+
+/* The art and the snow: centred on the figure's face and shoulders, dimmed, faded out (mask) */
+.scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  mask-image:
+    linear-gradient(to bottom, #000 0%, #000 35%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.art,
+.snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Object position y: keep in step with ART.positionY in heroMotion.ts */
+.art {
+  object-fit: cover;
+  object-position: center 26%;
+}
+
+/* The art's own pixel space (1200 × 1485) over the cover-fitted art; hidden until placed */
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 1485px;
+  transform: translate(var(--hero-x), var(--hero-y)) scale(var(--hero-scale));
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+
+.root[data-ready] .frame {
+  visibility: visible;
+}
+
+/* The visor with the eye glints painted out, exactly over the same spot of the art */
+.patch {
+  position: absolute;
+  top: 602px;
+  left: 564px;
+  width: 66px;
+  height: 24px;
+}
+
+/* The eye lights: above the dimming (a light, not paint), still under the text */
+.lights {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+}
+
+/* One eye, at its glint's centre in the art; the glint follows the look inside the visor slit */
+.eye {
+  position: absolute;
+  width: 0;
+  height: 0;
+  --tilt: 14deg;
+}
+
+.eyeLeft {
+  top: 613.2px;
+  left: 580.5px;
+}
+
+.eyeRight {
+  top: 613.6px;
+  left: 613.5px;
+  --tilt: -14deg;
+}
+
+.glint,
+.halo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%)
+    translate(calc(var(--look-x) * 1.4px), calc(var(--look-y) * 0.5px)) rotate(var(--tilt));
+}
+
+.glint {
+  width: 7px;
+  height: 4px;
+  /* Fel green, as the user's reference art: a pale core into green */
+  background: radial-gradient(
+    closest-side,
+    rgb(213 255 167) 0%,
+    rgb(173 237 143) 40%,
+    rgb(117 196 104 / 0.8) 72%,
+    transparent 100%
+  );
+  scale: 1 var(--lid);
+}
+
+.halo {
+  width: 22px;
+  height: 12px;
+  background: radial-gradient(
+    closest-side,
+    rgb(150 235 120 / 0.85),
+    rgb(60 190 70 / 0.4) 55%,
+    transparent
+  );
+  opacity: calc((0.25 + var(--glow) * 0.5) * var(--lid));
+  scale: 1 calc(0.4 + var(--lid) * 0.6);
+}

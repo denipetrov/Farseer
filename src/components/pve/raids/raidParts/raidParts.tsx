@@ -74,10 +74,12 @@ export function RaidTabs({
   );
 }
 
-/** A difficulty's art (`icons/difficulty/<d>.png`), as given */
+/** A difficulty's art (`icons/difficulty/<d>.webp`), as given */
 export function DifficultyIcon({ difficulty }: { difficulty: RaidDifficulty }) {
   const src = iconUrl(`difficulty/${difficulty}`);
-  return src ? <img className={styles.difficulty} src={src} alt="" draggable={false} /> : null;
+  return src ? (
+    <img loading="lazy" className={styles.difficulty} src={src} alt="" draggable={false} />
+  ) : null;
 }
 
 /** A place's badge (`places/place-1…3`, its number drawn in), as given */
@@ -86,7 +88,14 @@ export function Place({ place, size = 'md' }: { place: number; size?: 'sm' | 'md
   const src = iconUrl(`places/place-${place}`);
   const label = t('hof.place', { place });
   return src ? (
-    <img className={styles.place} data-size={size} src={src} alt={label} draggable={false} />
+    <img
+      loading="lazy"
+      className={styles.place}
+      data-size={size}
+      src={src}
+      alt={label}
+      draggable={false}
+    />
   ) : (
     <span className={styles.place} data-size={size}>
       {place}

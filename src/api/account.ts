@@ -2,7 +2,9 @@
  * The Battle.net account (SKILLS.md, auth rule 8): who is logged in, their characters, and
  * the login and logout actions. All of it is off unless `config.loginEnabled`.
  */
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { ProfileStatus } from '@/lib/pvp/profileStatus';
+import { queryOptions, type QueryClient } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useCallback, useSyncExternalStore } from 'react';
 import { config } from '@/config';
 import { api, auth, apiBaseUrl } from '.';
@@ -13,13 +15,12 @@ import {
   takePendingLogin,
   type CallbackParams,
 } from './auth/login';
-import { queryClient } from './queryClient';
 import { sessionQuery } from './session';
 
-export const CLIENT_ID = 'soulseeker-web';
+const CLIENT_ID = 'soulseeker-web';
 
 /** One ladder the character stands on this season, as `/pvp/character` names it */
-export interface MyPvpBracket {
+interface MyPvpBracket {
   /** `3v3`, `shuffle-mage-fire`, … */
   bracket: string;
   rating: number;
@@ -31,7 +32,7 @@ export interface MyPvpBracket {
 }
 
 /** One dungeon's best run this season */
-export interface MyMplusRun {
+interface MyMplusRun {
   dungeon: { id: number; name: string; slug: string; shortName: string | null };
   keystoneRunId: number;
   mythicLevel: number;
@@ -68,7 +69,12 @@ export interface MyCharacter {
   /** The character pages know it (on a current ladder or board, not hidden): link only then */
   accessible: boolean;
   /** Its current PvP season, ladders highest rating first; null when on none */
-  pvp: { seasonId: number; brackets: MyPvpBracket[] } | null;
+  pvp: {
+    seasonId: number;
+    brackets: MyPvpBracket[];
+    /** Not `ok`: its PvP page cannot open (Soulseeker e62eaf6) */
+    profileStatus?: ProfileStatus | null;
+  } | null;
   /** Its current Mythic+ season; null when not on the board */
   mplus: {
     season: string;
@@ -90,6 +96,8 @@ export interface MyCharactersResponse {
 
 export const myCharactersQuery = queryOptions({
   queryKey: ['me', 'characters'],
+  // The visitor's account: the browser's alone (api/useQuery.ts)
+  meta: { ssr: false },
   queryFn: ({ signal }) => api.get<MyCharactersResponse>('/me/characters', undefined, signal),
   staleTime: 5 * 60_000,
 });
@@ -137,7 +145,7 @@ export function useLogin() {
 }
 
 /** Logs out: revokes the session, drops the account's data, back to anonymous */
-export async function logout() {
+export async function logout(queryClient: QueryClient) {
   await auth.logout();
   queryClient.removeQueries({ queryKey: ['me'] });
   queryClient.removeQueries({ queryKey: ['session'] });
@@ -147,7 +155,10 @@ export async function logout() {
  * The callback's work: checks the answer, swaps the code for the user's tokens, and gives the
  * page to go back to. Throws `LoginError` (or the token endpoint's `ApiError`).
  */
-export async function completeLogin(params: CallbackParams): Promise<string> {
+export async function completeLogin(
+  params: CallbackParams,
+  queryClient: QueryClient,
+): Promise<string> {
   const deps = loginDeps();
   const pending = takePendingLogin(deps.storage, params);
   await auth.exchangeCode(pending.code, pending.verifier, redirectUriFor(deps.origin));

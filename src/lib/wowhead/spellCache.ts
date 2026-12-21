@@ -13,7 +13,7 @@ import { wowheadTooltipHtml } from './wowheadTooltipHtml';
 
 export const SPELL_CACHE_KEY = 'farseer:wowhead-spells';
 const VERSION = 1;
-export const SPELL_CACHE_DAYS = 7;
+const SPELL_CACHE_DAYS = 7;
 export const SPELL_CACHE_MAX = 600;
 const DAY = 24 * 60 * 60 * 1000;
 

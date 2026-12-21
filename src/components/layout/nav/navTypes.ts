@@ -56,10 +56,20 @@ export interface NavNote {
   note: NavLabel;
 }
 
-export type NavItem = NavLink | NavGroup | NavNote;
+/** A page that is not there yet (a raid before it opens): a disabled row saying when. */
+export interface NavUpcoming {
+  id: string;
+  label: NavLabel;
+  icon?: NavIcon;
+  /** When it opens, ISO 8601 */
+  opens: string;
+}
+
+export type NavItem = NavLink | NavGroup | NavNote | NavUpcoming;
 
 export const isNavGroup = (item: NavItem): item is NavGroup => 'children' in item;
 export const isNavNote = (item: NavItem): item is NavNote => 'note' in item;
+export const isNavUpcoming = (item: NavItem): item is NavUpcoming => 'opens' in item;
 
 /** Every link in a list of items, at any depth: sections' own pages included. */
 export function navLinks(items: readonly NavItem[]): NavLink[] {
@@ -69,7 +79,7 @@ export function navLinks(items: readonly NavItem[]): NavLink[] {
           ...(item.link ? [{ id: item.id, label: item.label, link: item.link, exact: true }] : []),
           ...navLinks(item.children),
         ]
-      : isNavNote(item)
+      : isNavNote(item) || isNavUpcoming(item)
         ? []
         : [item],
   );

@@ -21,38 +21,88 @@ spec:
     metadata:
       labels:
         {{- include "farseer.selectorLabels" . | nindent 8 }}
+      {{- with .Values.renderer.secretChecksum }}
       annotations:
-        # A subPath mount never sees ConfigMap updates, so roll the pods instead.
-        checksum/config: {{ include "farseer.configJs" . | sha256sum }}
+        # A Secret's new value reaches no running pod: a new checksum rolls them
+        checksum/renderer-secret: {{ . | quote }}
+      {{- end }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       automountServiceAccountToken: false
+      # The server lets open requests finish on SIGTERM (5 s); the preStop pause first
+      # gives the gateway time to stop sending new ones
+      terminationGracePeriodSeconds: 30
       securityContext:
         runAsNonRoot: true
-        runAsUser: 101
-        runAsGroup: 101
+        # The node image's `node` user
+        runAsUser: 1000
+        runAsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: nginx
+        - name: farseer
           image: {{ include "farseer.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
               containerPort: 8080
+          env:
+            # The public settings, handed to the browser inside each page (src/config.ts)
+            - name: FARSEER_SITE_URL
+              value: {{ .Values.config.siteUrl | quote }}
+            - name: FARSEER_SOULSEEKER_API_URL
+              value: {{ .Values.config.soulseekerApiUrl | quote }}
+            - name: FARSEER_GEAR_ASSETS_URL
+              value: {{ .Values.config.gearAssetsUrl | quote }}
+            - name: FARSEER_LOGIN_ENABLED
+              value: {{ .Values.config.loginEnabled | toString | quote }}
+            - name: FARSEER_GA_MEASUREMENT_ID
+              value: {{ .Values.config.gaMeasurementId | quote }}
+            - name: FARSEER_ADSENSE_CLIENT_ID
+              value: {{ .Values.config.adsenseClientId | quote }}
+            - name: FARSEER_AD_SLOT_HOME_LEFT
+              value: {{ .Values.config.adSlots.homeLeft | quote }}
+            - name: FARSEER_AD_SLOT_HOME_RIGHT
+              value: {{ .Values.config.adSlots.homeRight | quote }}
+            - name: FARSEER_GLADIATOR_ROW_WINS
+              value: {{ .Values.config.gladiatorRow.wins | toString | quote }}
+            - name: FARSEER_GLADIATOR_ROW_RATING
+              value: {{ .Values.config.gladiatorRow.rating | toString | quote }}
+            # The server's own reads (src/server/env.ts): never sent to the browser
+            - name: SOULSEEKER_INTERNAL_URL
+              value: {{ .Values.renderer.soulseekerInternalUrl | quote }}
+            - name: RENDERER_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.renderer.secretName }}
+                  key: RENDERER_CLIENT_ID
+            - name: RENDERER_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.renderer.secretName }}
+                  key: RENDERER_CLIENT_SECRET
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size={{ .Values.nodeHeapMb }}"
           readinessProbe:
             httpGet:
               path: /healthz
               port: http
             periodSeconds: 5
+            timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /healthz
               port: http
             periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 4
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
@@ -61,16 +111,11 @@ spec:
             capabilities:
               drop: [ALL]
           volumeMounts:
-            - name: config
-              mountPath: /usr/share/nginx/html/config.js
-              subPath: config.js
-              readOnly: true
-            # nginx's pid file and temp paths, with a read-only root filesystem
+            # The only writable path (the root filesystem is read-only); the server
+            # itself writes nothing
             - name: tmp
               mountPath: /tmp
       volumes:
-        - name: config
-          configMap:
-            name: {{ .Release.Name }}-config
         - name: tmp
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 64Mi

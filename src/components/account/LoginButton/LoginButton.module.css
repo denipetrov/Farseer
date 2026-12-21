@@ -1,27 +1,15 @@
-/* The language dropdown's button, in the accent: the one call to action in the header */
+/* Log in: the shared button */
 .button {
-  --login-border: var(--color-accent);
+  composes: button from '../../../styles/button.module.css';
 
-  display: inline-flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
   height: 40px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--login-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-highlight);
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.button:hover {
-  background: var(--color-surface-hover);
+  /*
+   * 2px more below lifts the text 1px (the user, 2026-12-21: it sat low). Inter's ascent is
+   * taller than its capitals, so a centred line box puts them about 1px below the middle, and
+   * "g" and "p" hang lower still.
+   */
+  padding: 0 var(--space-4) 2px;
 }
 
 .button:disabled {
@@ -30,6 +18,6 @@
 }
 
 .button[data-compact] {
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-3) 2px;
   font-size: var(--font-size-sm);
 }

@@ -38,10 +38,6 @@
   text-decoration: none;
 }
 
-.guildLink:hover {
-  text-decoration: underline;
-}
-
 .podium {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));

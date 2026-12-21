@@ -1,8 +1,10 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useNumber } from '@/lib/ui/useNumber';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useState, type CSSProperties } from 'react';
 import { ApiError } from '@/api/errors';
-import { mplusCutoffsQuery, mplusSeasonsQuery } from '@/api/pve';
+import { mplusCutoffsQuery, mplusSeasonQuery, mplusSeasonsQuery } from '@/api/pve';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { Page, PageTitle } from '@/components/pages/Page/Page';
 import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
@@ -19,13 +21,11 @@ import {
   pastSeasons,
 } from '@/lib/pve/mythic-plus/mplusBoard';
 import {
-  CUTOFF_PERCENTILES,
-  DEFAULT_PERCENTILES,
+  cutoffPercentiles,
   atPercentile,
   cutoffHistory,
   factionPopulations,
   keystoneRows,
-  type CutoffPercentile,
   type MplusCutoffsSearch,
 } from '@/lib/pve/mythic-plus/mplusCutoffs';
 import { useSite } from '@/lib/site/site';
@@ -33,8 +33,10 @@ import { scoreColor } from '@/lib/pve/mythic-plus/mplusScoreColor';
 import { CutoffChart } from '@/components/pve/mythic-plus/CutoffChart/CutoffChart';
 import { MplusSeasonInfo } from '@/components/pve/mythic-plus/MplusSeasonInfo/MplusSeasonInfo';
 import styles from './MplusCutoffsPage.module.css';
+import { useDates } from '@/lib/ui/useDates';
+import { useNow } from '@/lib/ui/clock';
 
-const SHIELDS: Partial<Record<CutoffPercentile, string>> = {
+const SHIELDS: Partial<Record<number, string>> = {
   0.1: iconUrl('pve/ranks/zeropointonepercent'),
   1: iconUrl('pve/ranks/onepercent'),
   5: iconUrl('pve/ranks/fivepercent'),
@@ -63,15 +65,17 @@ export function MplusCutoffsPage({
   /** The season dropdown (the archive page) */
   onSearch?: (next: MplusCutoffsSearch) => void;
 }) {
-  const { t, locale } = useI18n();
+  const now = useNow();
+  const dates = useDates();
+  const { t, locale, expansionName } = useI18n();
   const site = useSite();
   const region = search.region ?? 'world';
-  const [shown, setShown] = useState<readonly CutoffPercentile[]>(DEFAULT_PERCENTILES);
+  const [picked, setPicked] = useState<readonly number[]>();
   const seasons = useQuery(mplusSeasonsQuery());
   const past = archive ? pastSeasons(seasons.data?.seasons) : [];
   const season = archive
     ? archiveSeason(past, search.season)
-    : liveSeason(seasons.data?.seasons, region);
+    : liveSeason(seasons.data?.seasons, region, new Date(now));
   const archived = archive ? season?.slug : undefined;
   const analysis = useQuery({
     ...mplusCutoffsQuery(region, archived),
@@ -80,15 +84,21 @@ export function MplusCutoffsPage({
     enabled: !archive || !!archived,
     retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 2,
   });
+  // Its Keystone titles and score colours
+  const details = useQuery(mplusSeasonQuery(season?.slug)).data;
   const data = analysis.data;
   const missing = analysis.error instanceof ApiError && analysis.error.status === 404;
   const factions = data ? factionPopulations(data) : [];
   const overall = factions[0];
-  const titles = region === 'world' ? [] : keystoneRows(season?.cutoffs[region]);
+  const percentiles = overall ? cutoffPercentiles(overall) : [];
+  // The tiles, and the chart's first lines: the three highest
+  const top = percentiles.slice(0, 3);
+  const shown = picked ?? top;
+  const titles = region === 'world' ? [] : keystoneRows(details?.cutoffs[region]);
   const art = iconUrl('game-modes/mplus');
   const title = t(archive ? 'cut.archiveTitle' : 'cut.title');
 
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const score = (n: number) =>
     n.toLocaleString(locale.htmlLang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const percent = (fraction: number, digits = 1) =>
@@ -96,25 +106,25 @@ export function MplusCutoffsPage({
       style: 'percent',
       maximumFractionDigits: digits,
     });
-  const topLabel = (p: CutoffPercentile) => t('cut.topPercent', { percent: percent(p / 100) });
+  const topLabel = (p: number) => t('cut.topPercent', { percent: percent(p / 100) });
   // --score-color: the score's colour on the season's scale
   const colored = (n: number) =>
-    ({ '--score-color': scoreColor(n, season?.scoreColors) }) as CSSProperties;
+    ({ '--score-color': scoreColor(n, details?.scoreColors) }) as CSSProperties;
 
   const to = (r: (typeof MPLUS_BOARDS)[number]) => {
-    const picked = { region: r === 'world' ? undefined : r };
+    const inRegion = { region: r === 'world' ? undefined : r };
     const activeOptions = { explicitUndefined: true };
     if (archive)
       return {
         to: '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs' as const,
         params: site,
-        search: { season: search.season, ...picked },
+        search: { season: search.season, ...inRegion },
         activeOptions,
       };
     return {
       to: '/$game/$locale/pve/stats/mythic-plus/cutoffs' as const,
       params: site,
-      search: picked,
+      search: inRegion,
       activeOptions,
     };
   };
@@ -147,7 +157,7 @@ export function MplusCutoffsPage({
                 <SeasonSelect
                   options={past.map((s) => ({
                     value: s.slug,
-                    label: mplusSeasonName(s),
+                    label: mplusSeasonName(s, expansionName),
                     disabled: !s.hasArchivedData,
                   }))}
                   value={archived}
@@ -163,10 +173,10 @@ export function MplusCutoffsPage({
         {t('cut.estimate')}
         {data &&
           ` ${t('cut.updated', {
-            date: new Intl.DateTimeFormat(locale.htmlLang, {
+            date: dates.format(`${data.snapshotDate}T00:00:00Z`, {
               dateStyle: 'medium',
               timeZone: 'UTC',
-            }).format(new Date(`${data.snapshotDate}T00:00:00Z`)),
+            }),
           })}`}
       </p>
 
@@ -196,14 +206,14 @@ export function MplusCutoffsPage({
       ) : (
         <div className={styles.body} data-stale={analysis.isPlaceholderData || undefined}>
           <dl className={styles.tiles}>
-            {DEFAULT_PERCENTILES.map((p) => {
+            {top.map((p) => {
               const cut = atPercentile(overall, p);
               if (!cut) return null;
               return (
                 <div key={p} className={styles.tile}>
                   <dt>{topLabel(p)}</dt>
                   <dd>
-                    {SHIELDS[p] && <img src={SHIELDS[p]} alt="" draggable={false} />}
+                    {SHIELDS[p] && <img loading="lazy" src={SHIELDS[p]} alt="" draggable={false} />}
                     <strong className={styles.score} style={colored(cut.cutoffScore)}>
                       {score(cut.cutoffScore)}
                     </strong>
@@ -224,7 +234,7 @@ export function MplusCutoffsPage({
             <WidgetHeader className={styles.header}>
               <WidgetTitle className={styles.sectionTitle}>{t('cut.chartTitle')}</WidgetTitle>
               <div className={styles.toggles} role="group" aria-label={t('cut.show')}>
-                {CUTOFF_PERCENTILES.map((p) => {
+                {percentiles.map((p) => {
                   const on = shown.includes(p);
                   return (
                     <button
@@ -234,7 +244,7 @@ export function MplusCutoffsPage({
                       aria-pressed={on}
                       // The last one stays: an empty chart says nothing
                       onClick={() =>
-                        setShown(
+                        setPicked(
                           on
                             ? shown.length > 1
                               ? shown.filter((s) => s !== p)
@@ -250,7 +260,12 @@ export function MplusCutoffsPage({
               </div>
             </WidgetHeader>
             <div className={styles.chart}>
-              <CutoffChart history={cutoffHistory(data)} shown={shown} label={topLabel} />
+              <CutoffChart
+                history={cutoffHistory(data)}
+                percentiles={percentiles}
+                shown={shown}
+                label={topLabel}
+              />
             </div>
           </WidgetFrame>
 
@@ -264,7 +279,7 @@ export function MplusCutoffsPage({
                   <tr>
                     <th scope="col">{t('widget.faction')}</th>
                     <th scope="col">{t('cut.population')}</th>
-                    {CUTOFF_PERCENTILES.map((p) => (
+                    {percentiles.map((p) => (
                       <th key={p} scope="col">
                         {topLabel(p)}
                       </th>
@@ -278,7 +293,7 @@ export function MplusCutoffsPage({
                         {t(f.faction === 'all' ? 'cut.all' : `faction.${f.faction}`)}
                       </th>
                       <td>{num(f.population)}</td>
-                      {CUTOFF_PERCENTILES.map((p) => {
+                      {percentiles.map((p) => {
                         const cut = atPercentile(f, p);
                         return (
                           <td key={p}>

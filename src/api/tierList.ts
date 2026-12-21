@@ -14,9 +14,6 @@ import type { PvpBoard, PvpBracket } from '@/lib/pvp/pvpBoards';
 import { api } from '.';
 import type { PveBoard } from './pve';
 
-/** The Mythic+ list's regions: Raider.io's, China included */
-export const PVE_TIER_REGIONS: readonly PveBoard[] = ['world', 'us', 'eu', 'kr', 'tw', 'cn'];
-
 export type Tier = 'S' | 'A' | 'B' | 'C' | 'D';
 export const TIERS: readonly Tier[] = ['S', 'A', 'B', 'C', 'D'];
 

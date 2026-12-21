@@ -21,7 +21,7 @@
  */
 import { ApiError } from '../errors';
 
-export interface TokenSet {
+interface TokenSet {
   accessToken: string;
   refreshToken: string | null;
   /** Epoch ms */
@@ -118,7 +118,8 @@ export function createTokenManager(options: TokenManagerOptions): TokenManager {
   }
 
   function load(): TokenSet | null {
-    if (!storage) return current;
+    // Without storage (memory only: privacy mode, the server) there is nothing to load yet
+    if (!storage) return null;
     try {
       const raw = storage.getItem(storageKey);
       if (!raw) return null;

@@ -1,10 +1,14 @@
 /**
  * Each forum's icon, in place of the reference's thumbnails (the user, 2026-12-06: our own
- * icons mapped to the forums: a class's forum its class, PvP's the PvP art, and so on). A
- * forum not listed takes its group's icon; one with neither, the News glyph.
+ * icons mapped to the forums: a class's forum its class, PvP's the PvP art, and so on).
+ *
+ * Read from the forum's name wherever it says enough, so a forum Blizzard opens (a PTR, a new
+ * class) needs no deploy (audit H3, 2026-12-19): ids only where the name cannot tell. A forum
+ * that matches nothing takes its group's icon, else the News glyph.
  */
+import { resolveClass, type ClassSlug } from '@/lib/wow/classes';
+import { EXPANSION_ART } from '@/lib/wow/expansionArt';
 import { forumCategoryById } from './forumCategories';
-import type { ClassSlug } from '@/lib/wow/classes';
 
 export type ForumIcon =
   /** A class, in the visitor's icon style */
@@ -18,66 +22,58 @@ export type ForumIcon =
   /** A single-colour SVG under `icons/` (`nav/news`) */
   | { kind: 'glyph'; icon: string };
 
-const cls = (c: ClassSlug): ForumIcon => ({ kind: 'class', cls: c });
 const art = (path: string): ForumIcon => ({ kind: 'art', path });
 const logo = (path: string): ForumIcon => ({ kind: 'art', path, wide: true });
 const glyph = (icon: string): ForumIcon => ({ kind: 'glyph', icon });
 
-/*
- * The expansions in use today: Midnight (retail), MoP Classic, TBC Classic. A new expansion
- * or Classic progression re-points these (SKILLS.md, News).
- */
-const MIDNIGHT = logo('expansions/midnight');
-const FOREVER = logo('expansions/forever');
-const CLASSIC = logo('expansions/vanilla');
+/** The group of the PTR and beta forums: the live game's, unless their name says another */
+const IN_DEVELOPMENT = 23;
+/** The live game's own forums: General Discussion, its Oceanic one, and the bug report */
+const CURRENT = new Set([171, 173, 17]);
 
-/** By forum id (`/news/categories`); groups cover their forums */
-const ICONS: Record<number, ForumIcon> = {
-  // Classes
-  175: cls('deathknight'),
-  176: cls('demonhunter'),
-  177: cls('druid'),
-  178: cls('hunter'),
-  179: cls('mage'),
-  180: cls('monk'),
-  181: cls('paladin'),
-  182: cls('priest'),
-  183: cls('rogue'),
-  184: cls('shaman'),
-  185: cls('warlock'),
-  186: cls('warrior'),
-  275: cls('evoker'),
+const BY_ID: Readonly<Record<number, ForumIcon>> = {
   // PVP: the group and War Mode the PvP art; Arenas 3v3, Battlegrounds rated battlegrounds
   20: art('game-modes/pvp'),
   21: art('pvp/brackets/3v3'),
   22: art('pvp/brackets/rbg'),
-  // Gameplay
+  // Gameplay: Dungeons, Raids and Scenarios; Transmogrification; Achievements
   40: art('game-modes/pve'),
   41: glyph('nav/gear'),
   42: glyph('nav/hall-of-fame'),
-  // WoW: Forever, its beta included
-  346: FOREVER,
-  349: FOREVER,
-  // The current game: General Discussion and its Oceanic one (the user, 2026-12-06), its PTRs
-  // and bug report
-  171: MIDNIGHT,
-  173: MIDNIGHT,
-  351: MIDNIGHT,
-  353: MIDNIGHT,
-  17: MIDNIGHT,
-  // WoW Classic: the original logo; its expansions their own
-  197: CLASSIC,
-  254: logo('expansions/mop'),
-  335: logo('expansions/tbc'),
-  // In Development: the TBC Classic PTR
-  350: logo('expansions/tbc'),
 };
+
+/** Games and expansions a forum's name can give, the first match first */
+const BY_NAME: readonly [RegExp, ForumIcon][] = [
+  [/\bForever\b/i, logo('expansions/forever')],
+  [/\bBurning Crusade\b/i, logo('expansions/tbc')],
+  [/\bLich King\b/i, logo('expansions/wotlk')],
+  [/\bCataclysm\b/i, logo('expansions/cataclysm')],
+  [/\bMists of Pandaria\b/i, logo('expansions/mop')],
+  [/\bWarlords of Draenor\b/i, logo('expansions/wod')],
+  [/\bLast Titan\b/i, logo('expansions/tlt')],
+  // WoW Classic itself: the original logo
+  [/\bClassic\b/i, logo('expansions/vanilla')],
+];
 
 const NEWS = glyph('nav/news');
 
-export function forumIcon(id: number): ForumIcon {
-  const own = ICONS[id];
+/** A forum's icon; `currentExpansion` is the live game's expansion id (`/expansions`) */
+export function forumIcon(id: number, currentExpansion?: number): ForumIcon {
+  const forum = forumCategoryById(id);
+  if (!forum) return NEWS;
+  const own = ownIcon(id, forum.name);
   if (own) return own;
-  const parent = forumCategoryById(id)?.parentId;
-  return (parent != null && ICONS[parent]) || NEWS;
+  if (CURRENT.has(id) || forum.parentId === IN_DEVELOPMENT) {
+    const current = currentExpansion != null && EXPANSION_ART[currentExpansion];
+    return current ? logo(current) : NEWS;
+  }
+  const parent = forum.parentId != null ? forumCategoryById(forum.parentId) : undefined;
+  return (parent && ownIcon(parent.id, parent.name)) ?? NEWS;
+}
+
+function ownIcon(id: number, name: string): ForumIcon | undefined {
+  if (BY_ID[id]) return BY_ID[id];
+  const cls = resolveClass(name);
+  if (cls) return { kind: 'class', cls: cls.slug };
+  return BY_NAME.find(([pattern]) => pattern.test(name))?.[1];
 }

@@ -31,7 +31,8 @@ export function DateInput({
   return (
     <span className={styles.date}>
       <button type="button" className={styles.button} onClick={open}>
-        {deviceDate(value) || '—'}
+        <span>{deviceDate(value) || '—'}</span>
+        <span className={styles.chevron} aria-hidden />
       </button>
       <input
         ref={picker}

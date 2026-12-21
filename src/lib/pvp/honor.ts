@@ -7,7 +7,7 @@
  *
  * A badge is earned at its threshold and kept until the next one; below the
  * first threshold there is none. Icons have one look (no modern/classic):
- * icons/pvp/honor/pvptier-<tier>.png.
+ * icons/pvp/honor/pvptier-<tier>.webp.
  *
  * Thresholds supplied by the project owner (2026-11-18). Tiers 22–33 exist as
  * files but have no known threshold yet, so they are never shown.
@@ -15,7 +15,7 @@
 import { iconUrl } from '@/lib/assets/assets';
 
 export interface HonorBadge {
-  /** Icon number: pvptier-<tier>.png */
+  /** Icon number: pvptier-<tier>.webp */
   tier: number;
   /** Lowest honor level that shows this badge */
   minLevel: number;

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { mplusSeasonsQuery, type PveBoard } from '@/api/pve';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
@@ -25,6 +25,7 @@ import { MplusRunsBoard } from '@/components/pve/mythic-plus/MplusRunsBoard/Mplu
 import { MplusSeasonInfo } from '@/components/pve/mythic-plus/MplusSeasonInfo/MplusSeasonInfo';
 import { PveRepresentationWidget } from '@/components/pve/mythic-plus/PveRepresentationWidget/PveRepresentationWidget';
 import styles from '@/components/pve/mythic-plus/MplusCharactersPage/MplusCharactersPage.module.css';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * Mythic+ → Leaderboards → Runs (the user's design, 2026-11-28): the season's best timed
@@ -45,14 +46,15 @@ export function MplusRunsPage({
   search: MplusRunsSearch;
   onSearch: (next: MplusRunsSearch) => void;
 }) {
-  const { t } = useI18n();
+  const now = useNow();
+  const { t, expansionName } = useI18n();
   const site = useSite();
   const region = search.region ?? 'world';
   const seasons = useQuery(mplusSeasonsQuery());
   const past = archive ? pastSeasons(seasons.data?.seasons) : [];
   const season = archive
     ? archiveSeason(past, search.season)
-    : liveSeason(seasons.data?.seasons, region);
+    : liveSeason(seasons.data?.seasons, region, new Date(now));
   // A dungeon the season does not run (an old link) shows them all
   const dungeon = season?.dungeons.find((d) => d.slug === search.dungeon) ?? null;
   const art = iconUrl('game-modes/mplus');
@@ -106,7 +108,7 @@ export function MplusRunsPage({
                 <SeasonSelect
                   options={past.map((s) => ({
                     value: s.slug,
-                    label: mplusSeasonName(s),
+                    label: mplusSeasonName(s, expansionName),
                     disabled: !s.hasArchivedData,
                   }))}
                   value={archived}

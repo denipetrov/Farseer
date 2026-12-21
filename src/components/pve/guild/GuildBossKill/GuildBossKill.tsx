@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { bossName, raidsQuery, type Raid } from '@/api/pve';
 import { pveGuildBossQuery, type GuildRef } from '@/api/pveGuild';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
@@ -9,7 +9,6 @@ import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { preciseClock } from '@/lib/pve/mplusRun';
 import { currentExpansionRaids, type RaidDifficulty } from '@/lib/pve/raids/raids';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import {
   killDeaths,
   killPlayerAsMember,
@@ -18,6 +17,7 @@ import {
 } from '@/lib/pve/guild/guild';
 import { GuildSpecChart } from '@/components/pve/guild/GuildSpecChart/GuildSpecChart';
 import run from '@/components/pve/runHeader.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 const ITEM_LEVEL_ART = iconUrl('info/item-level');
 const DEATHS_ART = iconUrl('info/deaths');
@@ -42,11 +42,13 @@ export function GuildBossKill({
   boss: string;
   difficulty: RaidDifficulty;
 }) {
+  const dates = useDates();
   const { t, locale, names } = useI18n();
   const query = useQuery(pveGuildBossQuery(guild, raid.slug, boss, difficulty));
   // An earlier expansion's kill: its talents fit no tree of today's (the user, 2026-12-04)
   const catalogue = useQuery(raidsQuery()).data?.raids;
-  const current = catalogue && currentExpansionRaids(catalogue)[0]?.expansionId;
+  const current =
+    catalogue && currentExpansionRaids(catalogue, new Date(dates.now))[0]?.expansionId;
   const legacy = current != null && raid.expansionId !== current;
   if (query.isError)
     return (
@@ -95,9 +97,9 @@ export function GuildBossKill({
         </h3>
         <p className={run.summary}>
           <span>{t(`difficulty.${difficulty}`)}</span>
-          <span title={new Date(data.kill.defeatedAt).toLocaleString(locale.htmlLang)}>
+          <span title={dates.dateTime(data.kill.defeatedAt)}>
             {t('guild.killSummary', {
-              when: relativeTime(data.kill.defeatedAt, locale.htmlLang),
+              when: dates.ago(data.kill.defeatedAt),
               // The pull's length to the second (m:ss), as the run's timer
               time: preciseClock(data.kill.durationMs).slice(3, 8).replace(/^0/, ''),
             })}
@@ -107,7 +109,13 @@ export function GuildBossKill({
           {ilvl != null && (
             <li>
               {ITEM_LEVEL_ART && (
-                <img className={run.round} src={ITEM_LEVEL_ART} alt="" draggable={false} />
+                <img
+                  loading="lazy"
+                  className={run.round}
+                  src={ITEM_LEVEL_ART}
+                  alt=""
+                  draggable={false}
+                />
               )}
               <strong className={run.bigNumber}>
                 {ilvl.toLocaleString(locale.htmlLang, {
@@ -127,14 +135,14 @@ export function GuildBossKill({
           ))}
           {deaths != null && (
             <li title={t('guild.deathsHint', { pulls: String(data.pulls) })}>
-              {DEATHS_ART && <img src={DEATHS_ART} alt="" draggable={false} />}
+              {DEATHS_ART && <img loading="lazy" src={DEATHS_ART} alt="" draggable={false} />}
               <strong className={run.bigNumber}>{deaths.toLocaleString(locale.htmlLang)}</strong>
               <span>{t('guild.deaths')}</span>
             </li>
           )}
           {data.vantusCount != null && (
             <li>
-              {VANTUS_ART && <img src={VANTUS_ART} alt="" draggable={false} />}
+              {VANTUS_ART && <img loading="lazy" src={VANTUS_ART} alt="" draggable={false} />}
               <strong className={run.bigNumber}>{data.vantusCount}</strong>
               <span>{t('guild.vantus')}</span>
             </li>

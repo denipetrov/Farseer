@@ -15,8 +15,6 @@ export interface FavoriteGuild extends CharacterRef {
   id: number;
 }
 
-export type FavoriteKind = 'pvp' | 'pve' | 'guild';
-
 const isText = (v: unknown, max = 64): v is string =>
   typeof v === 'string' && v.length > 0 && v.length <= max;
 

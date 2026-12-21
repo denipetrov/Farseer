@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useState } from 'react';
 import { ApiError } from '@/api/errors';
 import { raidIconUrl, raidName, raidsQuery, type Raid } from '@/api/pve';
@@ -10,7 +11,6 @@ import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { useI18n } from '@/i18n/useI18n';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { useCooldown } from '@/lib/ui/useCooldown';
 import { armoryGuildUrl } from '@/lib/character/armory';
 import { classColorKey } from '@/lib/wow/classes';
@@ -23,6 +23,8 @@ import card from '@/components/pve/raidCard.module.css';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import styles from '@/components/pages/profileView.module.css';
 import own from './GuildView.module.css';
+import { useDates } from '@/lib/ui/useDates';
+import { useNow } from '@/lib/ui/clock';
 
 /** How long Refresh waits after a refresh (as the character's) */
 const REFRESH_COOLDOWN_MS = 3_000;
@@ -37,7 +39,7 @@ const TAB_GLYPH: Record<GuildTab, string> = {
 
 /**
  * A guild (the user's design, 2026-12-04; Raider.io's guild page for a reference), from
- * `/pve/guild`: a header as the PvE character's (the faction's emblem for a render, the name
+ * `/pve/guild`: a header as the PvE character's (the guild's logo for a render, the name
  * in the faction's colour, realm, guild master, Refresh, the Armory and Copy link, when it was read; on
  * the right the raids on now, each its art over "8/8 M" and [CE]), then two tabs. Raid Progression: the
  * current expansion's raids, a row per difficulty (progress, world and region ranks)
@@ -63,6 +65,7 @@ export function GuildView({
   expansion?: number | null;
   onExpansion?: (id: number) => void;
 }) {
+  const now = useNow();
   const { t } = useI18n();
   const comparing = shownTab !== undefined;
   const query = pveGuildQuery(guild);
@@ -85,7 +88,7 @@ export function GuildView({
   }
   if (!data) return <LoadingDots />;
 
-  const headerRaids = catalogue ? guildHeaderRaids(catalogue, data) : [];
+  const headerRaids = catalogue ? guildHeaderRaids(catalogue, data, new Date(now)) : [];
   return (
     <div className={styles.view} data-comparing={comparing || undefined}>
       <Header
@@ -144,6 +147,45 @@ export function GuildTabs({ tab, onChange }: { tab: GuildTab; onChange: (tab: Gu
   );
 }
 
+/**
+ * The guild's logo (the user, 2026-12-19); its faction's emblem when it has none or it fails to
+ * load.
+ */
+function Crest({
+  logo,
+  name,
+  faction: factionInput,
+}: {
+  logo: string | null;
+  name: string;
+  faction: string | null;
+}) {
+  const { t } = useI18n();
+  const { assetStyle: style } = usePreferences().preferences;
+  const [failed, setFailed] = useState<string | null>(null);
+  const faction = resolveFaction(factionInput)?.slug;
+  const emblem = factionIconUrl(factionInput, { style });
+
+  return (
+    <div className={own.crest} data-faction={faction}>
+      {logo && failed !== logo ? (
+        <img
+          key={logo}
+          // It may have failed before hydration, when no handler was there yet
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth === 0 && img.currentSrc) setFailed(logo);
+          }}
+          src={logo}
+          alt={t('guild.logo', { name })}
+          onError={() => setFailed(logo)}
+        />
+      ) : (
+        emblem && <img src={emblem} alt={faction ? t(`faction.${faction}`) : ''} />
+      )}
+    </div>
+  );
+}
+
 function Header({
   data,
   guild,
@@ -158,12 +200,11 @@ function Header({
   raids: readonly Raid[];
   heading: 'h1' | 'h2';
 }) {
+  const dates = useDates();
   const { t, locale, names } = useI18n();
-  const { preferences } = usePreferences();
   const queryClient = useQueryClient();
   const g = data.guild;
   const faction = resolveFaction(g.faction)?.slug;
-  const emblem = factionIconUrl(g.faction, { style: preferences.assetStyle });
   const master = data.members.find((m) => m.rank === 0);
   const armory = armoryGuildUrl(data.region, guild.realm, g.name, locale.slug);
   // A refresh asked of the browser here (failed ones too: they spend Raider.io's budget)
@@ -180,9 +221,7 @@ function Header({
 
   return (
     <header className={styles.header}>
-      <div className={own.crest} data-faction={faction}>
-        {emblem && <img src={emblem} alt={faction ? t(`faction.${faction}`) : ''} />}
-      </div>
+      <Crest logo={g.logo} name={g.name} faction={g.faction} />
       <div className={styles.identity}>
         <Heading className={styles.name}>
           {/* Only a guild Rankwarden knows can be starred: favorites are kept by its id */}
@@ -246,11 +285,8 @@ function Header({
           <CopyLinkButton mode="guild" region={guild.region} realm={guild.realm} name={g.name} />
         </div>
         {data.fetchedAt && (
-          <span
-            className={styles.updated}
-            title={new Date(data.fetchedAt).toLocaleString(locale.htmlLang)}
-          >
-            {t('pvpChar.updated', { when: relativeTime(data.fetchedAt, locale.htmlLang) })}
+          <span className={styles.updated} title={dates.dateTime(data.fetchedAt)}>
+            {t('pvpChar.updated', { when: dates.ago(data.fetchedAt) })}
             {data.stale && <> · {t('guild.stale')}</>}
           </span>
         )}

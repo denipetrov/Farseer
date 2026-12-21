@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
 import { logout, useAccount } from '@/api/account';
@@ -36,6 +37,7 @@ export function AccountMenu({ inline }: AccountMenuProps) {
   const { t } = useI18n();
   const site = useSite();
   const { enabled, loggedIn, battletag } = useAccount();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -85,7 +87,7 @@ export function AccountMenu({ inline }: AccountMenuProps) {
 
   const leave = () => {
     setLeaving(true);
-    void logout().finally(() => {
+    void logout(queryClient).finally(() => {
       setLeaving(false);
       setOpen(false);
     });
@@ -99,11 +101,11 @@ export function AccountMenu({ inline }: AccountMenuProps) {
         {t('favorites.menu')}
       </span>
       <Link className={styles.item} to="/$game/$locale/pvp/favorites" params={site} onClick={close}>
-        <img className={styles.mode} src={iconUrl('game-modes/pvp')} alt="" />
+        <img loading="lazy" className={styles.mode} src={iconUrl('game-modes/pvp')} alt="" />
         {GAME_MODE_LABELS.pvp}
       </Link>
       <Link className={styles.item} to="/$game/$locale/pve/favorites" params={site} onClick={close}>
-        <img className={styles.mode} src={iconUrl('game-modes/pve')} alt="" />
+        <img loading="lazy" className={styles.mode} src={iconUrl('game-modes/pve')} alt="" />
         {GAME_MODE_LABELS.pve}
       </Link>
     </div>

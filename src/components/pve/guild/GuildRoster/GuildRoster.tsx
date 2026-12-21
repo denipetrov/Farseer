@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useMemo, useState } from 'react';
 import { pveGuildRosterQuery, type GuildRef } from '@/api/pveGuild';
 import { PveCharacterLink } from '@/components/character/characterLinks';
@@ -11,7 +11,6 @@ import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { classColorKey, resolveClass } from '@/lib/wow/classes';
 import {
   memberRealmSlug,
@@ -22,6 +21,7 @@ import {
 import { resolveSpec } from '@/lib/wow/specs';
 import { GuildSpecChart } from '@/components/pve/guild/GuildSpecChart/GuildSpecChart';
 import styles from './GuildRoster.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 const PAGE_SIZE = 50;
 
@@ -34,6 +34,7 @@ const PAGE_SIZE = 50;
  * 2026-12-04, as Raider.io's class bars), each bar opening the spec's Mythic+ board.
  */
 export function GuildRoster({ guild }: { guild: GuildRef }) {
+  const dates = useDates();
   const { t, locale } = useI18n();
   const roster = useQuery(pveGuildRosterQuery(guild));
   const [rank, setRank] = useState('all');
@@ -121,13 +122,9 @@ export function GuildRoster({ guild }: { guild: GuildRef }) {
                   <td>{c.achievement_points?.toLocaleString(locale.htmlLang) ?? '–'}</td>
                   <td
                     className={styles.muted}
-                    title={
-                      c.last_crawled_at
-                        ? new Date(c.last_crawled_at).toLocaleString(locale.htmlLang)
-                        : undefined
-                    }
+                    title={c.last_crawled_at ? dates.dateTime(c.last_crawled_at) : undefined}
                   >
-                    {c.last_crawled_at ? relativeTime(c.last_crawled_at, locale.htmlLang) : '–'}
+                    {c.last_crawled_at ? dates.ago(c.last_crawled_at) : '–'}
                   </td>
                 </tr>
               );

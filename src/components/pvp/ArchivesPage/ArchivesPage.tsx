@@ -1,7 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useMemo } from 'react';
-import { PVP_BOARDS, isLadderRole, pvpSeasonsQuery, type PvpBracket } from '@/api/pvp';
+import { PVP_BOARDS, isLadderRole, pvpSeasonsQuery } from '@/api/pvp';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { Page, PageTitle } from '@/components/pages/Page/Page';
 import { SeasonSelect } from '@/components/ui/SeasonSelect/SeasonSelect';
@@ -12,7 +13,6 @@ import { WidgetFrame } from '@/components/widgets/Widget/Widget';
 import { classSpecRoleTree } from '@/components/widgets/IconFilter/filterTrees';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { regionLabel } from '@/i18n/labels';
-import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import {
   archiveBrackets,
@@ -26,11 +26,6 @@ import { useSite } from '@/lib/site/site';
 import { seasonLabel } from '@/lib/pvp/pvpSeason';
 import { SeasonInfo } from '@/components/pvp/SeasonInfo/SeasonInfo';
 import styles from './ArchivesPage.module.css';
-
-const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
-  blitz: 'bracketShort.blitz',
-  rbg: 'bracketShort.rbg',
-};
 
 /**
  * The PvP archives (the user's design, 2026-11-27): a finished season's ladder, as the
@@ -135,8 +130,8 @@ export function ArchivesPage({
                 aria-current={b === bracket ? 'page' : undefined}
               >
                 {bArt && <GameIcon src={bArt} label="" shape="round" />}
-                <span title={SHORT[b] ? t(`bracket.${b}`) : undefined}>
-                  {t(SHORT[b] ?? `bracket.${b}`)}
+                <span title={BRACKET_SHORT[b] ? t(`bracket.${b}`) : undefined}>
+                  {t(BRACKET_SHORT[b] ?? `bracket.${b}`)}
                 </span>
               </Link>
             );

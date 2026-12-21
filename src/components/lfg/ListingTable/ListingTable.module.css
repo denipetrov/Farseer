@@ -15,15 +15,14 @@
   --bell-room: 20px;
 }
 
-/* The frame on the table itself, so the scroll box's padding stays outside it */
+/* The glass frame on the table itself, so the scroll box's padding stays outside it */
 .table {
+  composes: glass from '../../../styles/glass.module.css';
+
   width: 100%;
   min-width: 72rem;
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-lg);
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--color-surface);
   font-variant-numeric: tabular-nums;
 }
 
@@ -158,9 +157,11 @@
   place-items: center;
   width: 36px;
   height: 36px;
+  /* Over the glass's rim */
+  z-index: 3;
   border: 1px solid var(--color-warning);
   border-radius: 50%;
-  background: var(--color-bg);
+  background: var(--color-bg-sunken);
   color: var(--color-warning);
   transform: translate(-50%, -50%);
 }
@@ -181,53 +182,58 @@
   text-align: center;
 }
 
-/* A request's standing (My groups) */
+/*
+ * A request's standing (My groups): the shared button's face, lit underneath in its tone
+ * (in the group: success, declined: danger; waiting: unlit). Shown, not pressed.
+ */
 .badge {
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border-muted);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
+  composes: button from '../../../styles/button.module.css';
+
+  --button-light-x: 50%;
+
+  min-height: 26px;
+  padding: 0 var(--space-3);
   font-size: var(--font-size-xs);
   font-weight: 700;
-  white-space: nowrap;
   text-transform: uppercase;
+  cursor: inherit;
 }
 
-.badge[data-standing='approved'] {
-  border-color: var(--color-success);
+/* As the approve/reject buttons' size */
+.standing {
+  composes: button from '../../../styles/button.module.css';
+
+  --button-light-x: 50%;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--color-text-highlight);
+  cursor: inherit;
+}
+
+:is(.badge, .standing)[data-standing='approved'] {
+  --button-light: var(--color-success);
+
   color: var(--color-success);
 }
 
-.badge[data-standing='rejected'] {
-  border-color: var(--color-danger);
+:is(.badge, .standing)[data-standing='rejected'] {
+  --button-light: var(--color-danger);
+
   color: var(--color-danger);
 }
 
 .badge[data-standing='owner'] {
-  border-color: var(--color-accent);
   color: var(--color-text-highlight);
 }
 
-/* A request's standing as its icon, framed in its tone (the approve/reject buttons' size) */
-.standing {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--color-border-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-highlight);
-}
-
-.standing[data-standing='approved'] {
-  border-color: var(--color-success);
-  color: var(--color-success);
-}
-
-.standing[data-standing='rejected'] {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
+:is(.badge, .standing):is(
+    [data-standing='approved'],
+    [data-standing='rejected'],
+    [data-standing='owner']
+  )::before {
+  opacity: 1;
 }
 
 /*

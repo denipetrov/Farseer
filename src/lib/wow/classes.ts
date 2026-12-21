@@ -13,6 +13,7 @@
  * The list is Soulseeker's (`/classes-and-specs`, Blizzard's, read at start; `gameData.ts`)
  * over a built-in seed.
  */
+import { foldName } from '@/lib/wow/foldName';
 import { styledAssetUrl, type AssetStyle } from '@/lib/assets/assets';
 
 /** Soulseeker's slug: the English name, letters only (`deathknight`); also the icon file name */
@@ -52,9 +53,6 @@ const SEED: readonly WowClass[] = [
   { slug: 'evoker', name: 'Evoker', id: 13 },
 ];
 
-/** Letters only, lowercase: "Death Knight" → "deathknight" */
-const fold = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
-
 let classes: readonly WowClass[] = [];
 const byId = new Map<number, WowClass>();
 const byName = new Map<string, WowClass>();
@@ -79,7 +77,7 @@ export function setClassTable(list: readonly WowClass[]): void {
   byName.clear();
   for (const c of classes) {
     byId.set(c.id, c);
-    byName.set(fold(c.name), c);
+    byName.set(foldName(c.name), c);
     byName.set(c.slug, c);
   }
 }
@@ -99,11 +97,11 @@ export function resolveClass(input: ClassInput): WowClass | null {
   if (typeof input === 'string') {
     const asId = Number(input);
     if (input.trim() !== '' && Number.isInteger(asId)) return byId.get(asId) ?? null;
-    return byName.get(fold(input)) ?? null;
+    return byName.get(foldName(input)) ?? null;
   }
   return (
     (input.id != null ? byId.get(input.id) : undefined) ??
-    (input.name ? byName.get(fold(input.name)) : undefined) ??
+    (input.name ? byName.get(foldName(input.name)) : undefined) ??
     null
   );
 }

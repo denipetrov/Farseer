@@ -1,6 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
-import { useId } from 'react';
 import { mplusSeasonsQuery } from '@/api/pve';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { WidgetFooter, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
@@ -10,9 +9,12 @@ import { MPLUS_BOARDS, liveSeason } from '@/lib/pve/mythic-plus/mplusBoard';
 import { useSite } from '@/lib/site/site';
 import { roleKindOfSlug } from '@/lib/wow/roles';
 import { usePreferences } from '@/preferences/PreferencesProvider';
-import type { MplusRegion, MplusWidgetRole } from '@/preferences/storage';
+import type { MplusWidgetRole } from '@/preferences/storage';
 import { MplusLeaderboard } from '@/components/pve/mythic-plus/MplusLeaderboard/MplusLeaderboard';
 import styles from './MplusRoleWidget.module.css';
+import { useNow } from '@/lib/ui/clock';
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * One role's Mythic+ top 10 on the PvE home (the user, 2026-11-28: Melee DPS, Ranged DPS,
@@ -21,12 +23,12 @@ import styles from './MplusRoleWidget.module.css';
  * widgets' per bracket) and a link to the full board on that role and region.
  */
 export function MplusRoleWidget({ role }: { role: MplusWidgetRole }) {
+  const now = useNow();
   const { t } = useI18n();
   const site = useSite();
-  const selectId = useId();
   const { preferences, setPreference } = usePreferences();
   const region = preferences.mplusBoardRegions[role] ?? 'world';
-  const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, region);
+  const season = liveSeason(useQuery(mplusSeasonsQuery()).data?.seasons, region, new Date(now));
   // "Melee DPS", "Ranged DPS", "Healers", "Tanks" (the user's names: the board's people)
   const title =
     role === 'healer'
@@ -53,26 +55,18 @@ export function MplusRoleWidget({ role }: { role: MplusWidgetRole }) {
             )}
             <span>{title}</span>
           </WidgetTitle>
-          <label htmlFor={selectId} className="sr-only">
-            {t('widget.region')}
-          </label>
-          <select
-            id={selectId}
+          <Dropdown
             className={styles.regionSelect}
+            label={t('widget.region')}
             value={region}
-            onChange={(e) =>
+            options={MPLUS_BOARDS.map((r) => ({ value: r, label: regionLabel(t, r) }))}
+            onChange={(r) =>
               setPreference('mplusBoardRegions', {
                 ...preferences.mplusBoardRegions,
-                [role]: e.target.value as MplusRegion,
+                [role]: r,
               })
             }
-          >
-            {MPLUS_BOARDS.map((r) => (
-              <option key={r} value={r}>
-                {regionLabel(t, r)}
-              </option>
-            ))}
-          </select>
+          />
         </WidgetHeader>
       }
       footer={
@@ -83,7 +77,7 @@ export function MplusRoleWidget({ role }: { role: MplusWidgetRole }) {
               params={site}
               search={{ role, region: region === 'world' ? undefined : region }}
             >
-              {t('widget.viewFullLeaderboard')}
+              <RollText>{t('widget.viewFullLeaderboard')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           </span>

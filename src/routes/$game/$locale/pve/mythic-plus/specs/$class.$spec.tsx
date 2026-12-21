@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { MplusCharactersPage } from '@/components/pve/mythic-plus/MplusCharactersPage/MplusCharactersPage';
 import { validateMplusBoardSearch, type MplusBoardSearch } from '@/lib/pve/mythic-plus/mplusBoard';
 import { isSpecParams } from '@/lib/site/classParams';
+import { mplusSpecHead } from '@/lib/site/routeHeads';
 
 /**
  * One spec's Mythic+ board, the current season's: `…/specs/mage/fire`, or the whole class
@@ -16,6 +17,7 @@ export const Route = createFileRoute('/$game/$locale/pve/mythic-plus/specs/$clas
     const { region, page } = validateMplusBoardSearch(search);
     return { region, page };
   },
+  head: (ctx) => mplusSpecHead(ctx),
   component: function Page() {
     const { class: cls, spec } = Route.useParams();
     const navigate = Route.useNavigate();

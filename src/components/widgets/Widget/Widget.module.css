@@ -1,13 +1,12 @@
-/* A widget's frame: a panel with an accent line along its top, as in the user's example */
+/* A widget's frame: a glass panel (styles/glass.module.css) with an accent line along its top */
 .frame {
+  composes: glass from '../../../styles/glass.module.css';
+
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--color-trim-muted);
   border-top: 2px solid var(--color-accent);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
 }
 
 .header {

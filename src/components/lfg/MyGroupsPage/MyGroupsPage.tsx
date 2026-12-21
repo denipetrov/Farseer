@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useAccount } from '@/api/account';
 import { myGroupsQuery, type ListingView } from '@/api/lfg';

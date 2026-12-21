@@ -22,7 +22,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -44,18 +44,9 @@
 }
 
 .link {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  text-decoration: none;
-  transition: border-color var(--transition-fast);
-}
+  composes: button from '../../../styles/button.module.css';
 
-.link:hover,
-.link:focus-visible {
-  border-color: var(--color-trim);
-  color: var(--color-text-highlight);
+  min-height: 30px;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--font-size-sm);
 }

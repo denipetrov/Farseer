@@ -1,5 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { mplusSeasonsQuery } from '@/api/pve';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
+import { mplusSeasonQuery, mplusSeasonsQuery } from '@/api/pve';
 import { mplusSeasonRewardsQuery } from '@/api/seasonRewards';
 import { useI18n } from '@/i18n/useI18n';
 import {
@@ -48,11 +49,12 @@ export function MplusRewardsPage({
   const season = rewards.data?.season;
   const list = seasons.data?.seasons.find((s) => s.slug === season?.slug);
   const dates = mplusRegionDates(list);
-  const top = mplusTopCutoffs(list);
+  const details = useQuery(mplusSeasonQuery(season?.slug)).data;
+  const top = mplusTopCutoffs(details);
   const mounts = season ? seasonMounts(season.achievements) : [];
   const number = (n: number) => Math.round(n).toLocaleString(locale.htmlLang);
   const score = (name: string) => {
-    const n = mplusAchievementScore(list, name);
+    const n = mplusAchievementScore(details, name);
     return n != null ? number(n) : '—';
   };
 

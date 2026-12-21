@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { ApiError } from '@/api/errors';
 import { mplusSeasonsQuery, pveSpecRepresentationQuery, type PveBoard } from '@/api/pve';
@@ -17,6 +18,8 @@ import { shownSpecs } from '@/lib/stats/representation';
 import { useSite } from '@/lib/site/site';
 import type { TierRole } from '@/lib/stats/tierRoles';
 import styles from './PveRepresentationWidget.module.css';
+import { useNow } from '@/lib/ui/clock';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * The Mythic+ spec representation as a widget (the user, 2026-11-28; the PvP home's
@@ -50,10 +53,13 @@ export function PveRepresentationWidget({
   archive?: string;
   size?: 'medium' | 'large';
 }) {
-  const { t } = useI18n();
+  const now = useNow();
+  const { t, expansionName } = useI18n();
   const site = useSite();
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
-  const season = archive ? seasons?.find((s) => s.slug === archive) : liveSeason(seasons, region);
+  const season = archive
+    ? seasons?.find((s) => s.slug === archive)
+    : liveSeason(seasons, region, new Date(now));
   const dungeonInfo = dungeon ? season?.dungeons.find((d) => d.slug === dungeon) : undefined;
   const { data, error, isError, isPlaceholderData } = useQuery({
     ...pveSpecRepresentationQuery(region, dungeon ?? 'all', archive),
@@ -81,7 +87,7 @@ export function PveRepresentationWidget({
         <span className={styles.meta}>
           {[
             regionLabel(t, region),
-            season && mplusSeasonName(season),
+            season && mplusSeasonName(season, expansionName),
             dungeon && (dungeonInfo?.name ?? dungeon),
           ]
             .filter(Boolean)
@@ -131,7 +137,7 @@ export function PveRepresentationWidget({
                   search: fullSearch,
                 })}
           >
-            {t('rep.viewFull')}
+            <RollText>{t('rep.viewFull')}</RollText>
             <span aria-hidden>→</span>
           </Link>
         </span>

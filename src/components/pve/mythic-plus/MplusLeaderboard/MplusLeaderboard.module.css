@@ -193,10 +193,6 @@
   white-space: nowrap;
 }
 
-.nameLink > a:hover {
-  text-decoration: underline;
-}
-
 .realm {
   flex: none;
   max-width: 45%;

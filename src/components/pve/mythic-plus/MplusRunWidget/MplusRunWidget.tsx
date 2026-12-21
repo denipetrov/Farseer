@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { ApiError } from '@/api/errors';
 import { gameIconUrl, mplusRunQuery } from '@/api/pve';
@@ -7,11 +7,12 @@ import { WidgetFrame } from '@/components/widgets/Widget/Widget';
 import { useI18n } from '@/i18n/useI18n';
 import { partyItemLevel, preciseClock, raiderIoImage, runPace } from '@/lib/pve/mplusRun';
 import { iconUrl } from '@/lib/assets/assets';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { useSite } from '@/lib/site/site';
 import { RunRoster } from '@/components/pve/RunRoster/RunRoster';
 import header from '@/components/pve/runHeader.module.css';
 import styles from './MplusRunWidget.module.css';
+import { useDates } from '@/lib/ui/useDates';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 const ITEM_LEVEL_ART = iconUrl('info/item-level');
 const SCORE_ART = iconUrl('info/tier-set');
@@ -44,6 +45,7 @@ export function MplusRunWidget({
   /** Opened on the archives' board: its players open no character (the user, 2026-12-15) */
   archived?: boolean;
 }) {
+  const dates = useDates();
   const site = useSite();
   const { t, locale } = useI18n();
   const run = useQuery({
@@ -86,7 +88,7 @@ export function MplusRunWidget({
             params={{ ...site, runId: String(runId) }}
             search={{ season }}
           >
-            {t('run.permalink')}
+            <RollText>{t('run.permalink')}</RollText>
             <span aria-hidden>→</span>
           </Link>
         )}
@@ -98,7 +100,7 @@ export function MplusRunWidget({
           {data.completed_at && data.clear_time_ms != null && (
             <span>
               {t('run.cleared', {
-                when: relativeTime(data.completed_at, locale.htmlLang),
+                when: dates.ago(data.completed_at),
                 // The timer's seconds, never rounded up
                 time: preciseClock(data.clear_time_ms).slice(0, 8),
               })}
@@ -118,7 +120,7 @@ export function MplusRunWidget({
             const src = gameIconUrl(a.icon);
             return (
               <li key={a.id} title={a.description}>
-                {src && <img src={src} alt="" draggable={false} />}
+                {src && <img loading="lazy" src={src} alt="" draggable={false} />}
                 <strong>{a.name}</strong>
                 <span>{t('run.affix')}</span>
               </li>
@@ -128,7 +130,13 @@ export function MplusRunWidget({
             <li>
               {/* The site's item level art (info/item-level), over the number as the affixes' */}
               {ITEM_LEVEL_ART && (
-                <img className={header.round} src={ITEM_LEVEL_ART} alt="" draggable={false} />
+                <img
+                  loading="lazy"
+                  className={header.round}
+                  src={ITEM_LEVEL_ART}
+                  alt=""
+                  draggable={false}
+                />
               )}
               <strong className={header.bigNumber}>{num(ilvl, 1)}</strong>
               <span>{t('run.partyItemLevel')}</span>
@@ -138,7 +146,13 @@ export function MplusRunWidget({
             <li>
               {/* The site's tier set art (info/tier-set), over the score */}
               {SCORE_ART && (
-                <img className={header.round} src={SCORE_ART} alt="" draggable={false} />
+                <img
+                  loading="lazy"
+                  className={header.round}
+                  src={SCORE_ART}
+                  alt=""
+                  draggable={false}
+                />
               )}
               <strong className={header.bigNumber}>{num(data.score, 1)}</strong>
               <span>{t('run.score')}</span>

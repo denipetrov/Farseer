@@ -56,7 +56,8 @@
   width: 220px;
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  background: var(--color-bg);
+  /* A faint pane on the black glass */
+  background: rgb(255 255 255 / 0.02);
 }
 
 /* The class's icon and name, in its colour (data-class-color) */
@@ -278,7 +279,8 @@
   padding: var(--space-3);
   border-top: 2px solid var(--role);
   border-radius: var(--radius-md);
-  background: var(--color-bg);
+  /* A faint pane on the black glass */
+  background: rgb(255 255 255 / 0.02);
 }
 
 .columnTitle {

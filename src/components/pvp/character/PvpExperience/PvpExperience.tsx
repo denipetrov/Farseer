@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { expansionsQuery } from '@/api/gameData';
 import type { PvpCharacter, PvpHistoryEntry } from '@/api/pvp';
-import { EXPANSION_ART } from '@/components/layout/nav/pveNav';
+import { EXPANSION_ART } from '@/lib/wow/expansionArt';
 import { Hint } from '@/components/ui/Hint/Hint';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
@@ -17,6 +17,7 @@ import { iconUrl } from '@/lib/assets/assets';
 import { expansionIdOf } from '@/lib/wow/expansions';
 import { PVP_RANKS, pvpRankIconUrl, type PvpRankId } from '@/lib/pvp/pvpRank';
 import styles from './PvpExperience.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 const rankArt = (id: PvpRankId) => pvpRankIconUrl(PVP_RANKS.find((r) => r.id === id)!);
 
@@ -91,7 +92,7 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
               return (
                 <li key={key} className={styles.count}>
                   <span className={styles.countArt}>
-                    {art && <img src={art} alt="" draggable={false} />}
+                    {art && <img loading="lazy" src={art} alt="" draggable={false} />}
                     <span className={styles.countBadge}>{count}</span>
                   </span>
                   <span>
@@ -115,7 +116,7 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
             return (
               <div key={x.expansion ?? ''} className={styles.expansion}>
                 <h4 className={styles.expansionName}>
-                  {art && <img src={art} alt="" draggable={false} />}
+                  {art && <img loading="lazy" src={art} alt="" draggable={false} />}
                   {x.expansion
                     ? id != null
                       ? expansionName(id)
@@ -127,7 +128,7 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
                     const art = pvpRankIconUrl(s.rank);
                     return (
                       <li key={s.seasonNumber} className={styles.season}>
-                        {art && <img src={art} alt="" draggable={false} />}
+                        {art && <img loading="lazy" src={art} alt="" draggable={false} />}
                         <span className={styles.seasonText}>
                           <span className={styles.muted}>
                             {t('pvpChar.season', { number: s.seasonNumber ?? '' })}
@@ -157,9 +158,10 @@ export function PvpExperience({ data }: { data: PvpCharacter }) {
 
 /** A Rank 1 title: the emblem with the season's id on it; the title and date on hover */
 function RankOneEmblem({ title }: { title: PvpHistoryEntry }) {
-  const { t, locale } = useI18n();
+  const dates = useDates();
+  const { t } = useI18n();
   const art = rankArt('rank-one');
-  const when = new Date(title.completedAt).toLocaleDateString(locale.htmlLang, {
+  const when = dates.format(title.completedAt, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -179,7 +181,7 @@ function RankOneEmblem({ title }: { title: PvpHistoryEntry }) {
         </span>
       )}
     >
-      {art && <img src={art} alt="" draggable={false} />}
+      {art && <img loading="lazy" src={art} alt="" draggable={false} />}
       {title.seasonId != null && <span className={styles.emblemNumber}>{title.seasonId}</span>}
     </HoverIcon>
   );

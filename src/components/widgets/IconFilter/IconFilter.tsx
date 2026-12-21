@@ -1,3 +1,4 @@
+import { cx } from '@/lib/ui/cx';
 import type { ReactNode } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 import { filterRows, nextFilterPath } from '@/lib/ui/filterPath';
@@ -28,6 +29,8 @@ export interface FilterOption {
   text?: boolean;
   /** Nothing to show for it here (a class with no set that season): shown, not pickable */
   disabled?: boolean;
+  /** Its hover text, when more than its name is to be said (why it is disabled) */
+  hint?: string;
 }
 
 /**
@@ -82,11 +85,11 @@ export function IconFilter({
             <button
               key={c.id}
               type="button"
-              className={styles.choice}
+              className={cx(styles.choice, c.caption || c.text ? styles.labelled : styles.pictured)}
               aria-pressed={picked === c.id}
               disabled={c.disabled}
               aria-label={c.label}
-              title={c.label}
+              title={c.hint ?? c.label}
               data-wide={c.wide || undefined}
               data-caption={c.caption || undefined}
               data-text={c.text || undefined}

@@ -49,5 +49,4 @@
 
 .fullLink > a:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }

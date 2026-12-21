@@ -1,6 +1,6 @@
 /*
  * Menu sizes (the user chose the larger set, 2026-11-26): 17px text (15.5px for sub-items),
- * 26px icons, 46px rows (42px for sub-items), in a 17.5rem sidebar (AppLayout). Deeper
+ * 26px icons, 46px rows (42px for sub-items), in a 17.5rem sidebar (SideBar). Deeper
  * levels (PvE) keep the sub-item text, with 22px icons and 38px rows.
  *
  * Indent by depth (data-depth on each row): level 1 lines its icons up under the section's
@@ -15,14 +15,15 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  /* Room for the light under each row */
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .subList {
-  margin: 2px 0 var(--space-1);
+  margin: var(--space-2) 0 var(--space-1);
 }
 
 /* display: flex above would otherwise override the hidden attribute */
@@ -30,37 +31,38 @@
   display: none;
 }
 
-/* A row: a link (inside .rowFrame, whose <a> it styles) or a section's button */
-.rowFrame > a,
-.groupButton {
+/* A row: a link (.row, inside .rowFrame) or a section's button; the shared button, full width */
+.row {
+  composes: button from '../../../../styles/button.module.css';
+
   --nav-indent: 12px;
 
-  display: flex;
-  align-items: center;
+  justify-content: flex-start;
   gap: 14px;
   width: 100%;
   min-height: 46px;
   padding: var(--space-2) var(--space-3) var(--space-2) var(--nav-indent);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
   font-size: 1.0625rem; /* 17px */
   font-weight: 500;
   line-height: 1.3;
   text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast);
+  white-space: normal;
 }
 
-.rowFrame > a:hover,
-.groupButton:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text-highlight);
+.groupButton {
+  composes: row;
+}
+
+/*
+ * The nav's buttons blend into what is behind them (the user, 2026-12-18): the face takes the
+ * background's colour, no highlight or shadow, so at rest a row is only its text; the hover
+ * light still shows under it and the selected plate as a glowing ring round a dark middle.
+ * --nav-face: the page, or the phone menu's panel (MobileMenu sets it).
+ */
+.row::after,
+.toggle::after {
+  background: var(--nav-face, var(--color-bg));
+  box-shadow: none;
 }
 
 /* Smaller text and rows below the top; deeper still, tighter icons */
@@ -121,13 +123,7 @@
   --nav-indent: 122px;
 }
 
-/* The current page: accent bar, bright text, icon in the accent */
-.rowFrame > a[data-status='active'] {
-  background: var(--color-surface-hover);
-  box-shadow: inset 3px 0 0 var(--color-accent);
-  color: var(--color-text-highlight);
-}
-
+/* The current page sits on the button's lit plate; its icon in the accent */
 .rowFrame > a[data-status='active'] > span[aria-hidden] {
   color: var(--color-accent-strong);
 }
@@ -201,7 +197,7 @@
 .linkGroup {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-2);
 }
 
 .linkGroup > a {
@@ -215,37 +211,14 @@
 }
 
 .toggle {
+  composes: button from '../../../../styles/button.module.css';
+
   display: grid;
   flex: none;
   place-items: center;
   width: 34px;
   height: 34px;
   padding: 0;
-  /* Framed like the site's other small buttons, so the arrow reads as its own click target */
-  border: 1px solid var(--color-trim-muted);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.toggle:hover {
-  border-color: var(--color-trim);
-  background: var(--color-surface-hover);
-  color: var(--color-text-highlight);
-}
-
-.toggle[aria-expanded='true'] {
-  border-color: var(--color-trim);
-}
-
-.toggle:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
 }
 
 /*
@@ -277,4 +250,78 @@
 
 .chevron[data-open] {
   transform: rotate(45deg);
+}
+
+/* A raid not open yet: dimmed (the shared button's disabled state), its "i" at full strength */
+.upcoming {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.upcoming > a {
+  flex: 1;
+  min-width: 0;
+}
+
+/* An "i" in a ring, as the Experience section's; centred over the sections' chevrons */
+.info {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+  border: 1.5px solid var(--color-text-muted);
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.info:hover,
+.info:focus-visible {
+  border-color: var(--color-text-highlight);
+  color: var(--color-text-highlight);
+}
+
+.info:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/*
+ * The rail (SideBar, the same window widths): the top rows' icons alone. Names stay for screen
+ * readers. A section holding the current page keeps a light under its icon.
+ */
+@media (min-width: 821px) and (max-width: 1599px) {
+  :global([data-rail='collapsed']) .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :global([data-rail='collapsed']) .chevron,
+  :global([data-rail='collapsed']) .subList {
+    display: none;
+  }
+
+  :global([data-rail='collapsed']) .groupButton[data-has-active]::before {
+    opacity: 1;
+  }
+
+  /*
+   * The open menu is glass: rows have no face at rest. Hovered or current they get a solid
+   * one, or the light under the row would fill it.
+   */
+  :global([data-rail='expanded']) .row:hover:not([aria-disabled])::after,
+  :global([data-rail='expanded']) .row[data-status='active']::after,
+  :global([data-rail='expanded']) .toggle:hover::after {
+    background: var(--color-bg-sunken);
+  }
 }

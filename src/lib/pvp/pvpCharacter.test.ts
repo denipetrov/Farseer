@@ -74,6 +74,9 @@ describe('blizzardGear', () => {
   });
 
   it('cleans enchant names', () => {
+    expect(blizzardEnchantName('Verzaubert: Helm - Segen')).toBe('Helm - Segen');
+    expect(blizzardEnchantName('Enchanté : +41 Intelligence')).toBe('+41 Intelligence');
+    expect(blizzardEnchantName('附魔：头盔')).toBe('头盔');
     expect(blizzardEnchantName('Enchanted: +41 Intellect & +4% Mana |A:x:20:20|a')).toBe(
       '+41 Intellect & +4% Mana',
     );

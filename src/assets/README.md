@@ -9,15 +9,17 @@ time, so nginx can cache them for a year and a changed file always gets a new UR
 | `images/` | Larger graphics: backgrounds, banners, logos (WebP/AVIF for photos, SVG for logos) |
 | `fonts/`  | Self-hosted web fonts (`.woff2` only)                                              |
 
+Raster icons are WebP (lossy quality 90, alpha 100, the source's own size). See SKILLS.md.
+
 ## Icon families have two styles
 
 Every icon family comes in a **modern** and a **classic** look. The user picks one
 (preference `assetStyle`, default `modern`), and the whole UI follows it.
 
 ```
-icons/<family>/<style>/<name>.<png|svg|webp>
-icons/races/modern/nightelf-female.png
-icons/races/classic/nightelf-female.png
+icons/<family>/<style>/<name>.<webp|svg>
+icons/races/modern/nightelf-female.webp
+icons/races/classic/nightelf-female.webp
 ```
 
 - **Name files after the API slug** in lowercase, without separators, as Soulseeker
@@ -48,7 +50,7 @@ icons/races/classic/nightelf-female.png
 
 ### Factions
 
-- `factions/<style>/{alliance,horde}.png`, the faction emblems, in both styles. Use
+- `factions/<style>/{alliance,horde}.webp`, the faction emblems, in both styles. Use
   `factionIconUrl(faction, { style })` or `<FactionIcon faction />`
   (`src/lib/wow/factions.ts`).
 - The faction colours in `src/styles/palette.ts` are sampled from the **classic** emblems:
@@ -58,33 +60,16 @@ icons/races/classic/nightelf-female.png
 
 ### Races
 
-- `races/<style>/<slug>-<male|female>.png`, 26 races. The race ids each one covers are in
+- `races/<style>/<slug>-<male|female>.webp`, 26 races. The race ids each one covers are in
   `src/lib/wow/races.ts`.
 - Every race has a portrait in both styles. A future gap would fall back to the other style;
   list it in `KNOWN_MISSING` in `races.test.ts`.
 - Kept but not mapped: `classic/dracthyr-visage-*`. The API doesn't say which form a
   Dracthyr is in.
 
-### Race crests
-
-Crests have **one look** (no modern/classic) and are grouped by faction:
-
-```
-icons/races/crests/<alliance|horde>/<name>-crest.png
-```
-
-- Each faction folder holds a crest for every race that faction can play: 15 each. Races
-  both factions play (Pandaren, Dracthyr, Earthen, Haranir) are in both folders, with
-  identical art today.
-- `<name>` is the race slug, except `forsaken` (Undead), `darkiron` (Dark Iron Dwarf) and
-  `zandalari` (Zandalari Troll). These are declared as `crestName` in
-  `src/lib/wow/races.ts`.
-- Use `raceCrestUrl(race, faction?)` or `<RaceCrest race faction />`. Tests fail on a
-  missing or misnamed crest.
-
 ### PvP honor badges
 
-- `pvp/honor/pvptier-<tier>.png`, 33 tiers, one look (no modern/classic), already 128 px.
+- `pvp/honor/pvptier-<tier>.webp`, 33 tiers, one look (no modern/classic), already 128 px.
 - `HONOR_BADGES` in `src/lib/pvp/honor.ts` gives the lowest honor level for each tier (5 →
   tier 1 … 500 → tier 21). Below level 5 there is no badge. Use `honorBadgeUrl(honor)` or
   `<HonorBadge honor />`.
@@ -93,14 +78,14 @@ icons/races/crests/<alliance|horde>/<name>-crest.png
 
 ### PvP ranks
 
-- `pvp/ranked/rankedpvp_0<1-8>.png`, one look, 128 px: Unranked, Combatant, Challenger,
+- `pvp/ranked/rankedpvp_0<1-8>.webp`, one look, 128 px: Unranked, Combatant, Challenger,
   Rival, Duelist, Elite, Gladiator/Legend, Rank 1.
 - `src/lib/pvp/pvpRank.ts` maps both `pvpHistory` titles and current ratings to them. Use
   `<PvpRankIcon rank />`.
 
 ### Expansions
 
-`icons/expansions/<name>.png`, one look, 128 px: each expansion's logo, trimmed, shrunk to fit
+`icons/expansions/<name>.webp`, one look, 128 px: each expansion's logo, trimmed, shrunk to fit
 and centred on a transparent square (the logos are wide, so most are 50–62 px tall). Names:
 `vanilla`, `tbc`, `wotlk`, `cataclysm`, `mop`, `wod`, `legion`, `bfa`, `shadowlands`,
 `dragonflight`, `tww`, `midnight`, `tlt` (The Last Titan) and `forever`. Read them by path:
@@ -108,15 +93,15 @@ and centred on a transparent square (the logos are wide, so most are 50–62 px 
 
 ### Raid difficulty
 
-`icons/difficulty/<normal|heroic|mythic>.png` (128 px) and `icons/difficulty/svg/<…>.svg`:
+`icons/difficulty/<normal|heroic|mythic>.webp` (128 px) and `icons/difficulty/svg/<…>.svg`:
 the Raid icon's dragon coiled around a dark well holding the difficulty's skull. The dragon's
 metal rises with the difficulty: bronze (normal, plain skull), silver (heroic, fanged skull),
 gold (mythic, fanged skull with red eyes).
 
-- The SVGs are posterised traces of the PNGs (fixed dragon and skull colours). Only the well
+- The SVGs are posterised traces of the raster art (fixed dragon and skull colours). Only the well
   behind the skull is `currentColor` (the faction accent) under a dark gradient, so inline
   them; as an `<img>` the well falls back to black. Gradient ids are `rw-diff-<difficulty>-well`.
-- The SVGs live in `svg/` because `iconUrl` keys files by path without extension: a `.png`
+- The SVGs live in `svg/` because `iconUrl` keys files by path without extension: a `.webp`
   and `.svg` of the same name in one folder would clash.
 - Read them by path: `iconUrl('difficulty/mythic')` or `iconUrl('difficulty/svg/mythic')`.
 
@@ -134,17 +119,17 @@ an octagonal frame whose side ends run into an arrow on each side.
 
 ### PvP brackets
 
-- `pvp/brackets/<bracket>.png`, one look, 128 px, named by Soulseeker's bracket slug (`2v2`,
+- `pvp/brackets/<bracket>.webp`, one look, 128 px, named by Soulseeker's bracket slug (`2v2`,
   `3v3`, `rbg`, `shuffle`, `blitz`), so an icon is looked up straight from the bracket. Game
   art in the role icons' round frame, zoomed out to fit the circle whole, its background
   continued to the rim.
-- `2v2.png`: two crossed golden axes on dark red, in the DPS frame.
-- `3v3.png`: three golden swords on purple, in the DPS frame; the blades, cut by the source's
+- `2v2.webp`: two crossed golden axes on dark red, in the DPS frame.
+- `3v3.webp`: three golden swords on purple, in the DPS frame; the blades, cut by the source's
   bottom edge, are continued down to the rim.
-- `rbg.png`: a charging rider with a banner in silhouette on magenta, fitted to the circle
+- `rbg.webp`: a charging rider with a banner in silhouette on magenta, fitted to the circle
   (the scene leaves through the rim), in the DPS frame.
-- `blitz.png`: the same scene as `rbg` in orange, made the same way.
-- `shuffle.png`: a classic orange-guarded sword with a glowing coin (cut from a model
+- `blitz.webp`: the same scene as `rbg` in orange, made the same way.
+- `shuffle.webp`: a classic orange-guarded sword with a glowing coin (cut from a model
   render, set upright), on a dark red field in the DPS frame.
 - Read them by path with `iconUrl('pvp/brackets/2v2')`.
 - SVG versions in `pvp/brackets/svg/<bracket>.svg` (a subfolder, because `iconUrl` keys by
@@ -160,11 +145,11 @@ Both have one look and are grouped by class, in a folder named after the class i
 case (`death-knight`, `demon-hunter`):
 
 ```
-icons/specs/<class>/<spec slug>.png           specs/hunter/beastmastery.png
-icons/hero-talents/<class>/<tree>.png         hero-talents/druid/elunes-chosen.png
+icons/specs/<class>/<spec slug>.webp           specs/hunter/beastmastery.webp
+icons/hero-talents/<class>/<tree>.webp         hero-talents/druid/elunes-chosen.webp
 ```
 
-- **Specs:** 40 (spirit-link's `SPECIALIZATIONS`), named by Soulseeker's slug. They are 56 px round PNGs (the art kept at its original
+- **Specs:** 40 (spirit-link's `SPECIALIZATIONS`), named by Soulseeker's slug. They are 56 px round WebPs (the art kept at its original
   size) with the class's rim, like the class and hero talent icons. Use `specIconUrl(spec, cls?)` or `<SpecIcon spec cls />`
   (`src/lib/wow/specs.ts`).
 - **Hero talents:** 41 trees, 128 px, round, with the class's rim. The file is the tree name in kebab case without
@@ -173,7 +158,7 @@ icons/hero-talents/<class>/<tree>.png         hero-talents/druid/elunes-chosen.p
 
 ### Style switch
 
-`icons/styles/<classic|modern>-<horde|alliance>.png`, 128 px, for the header switch between
+`icons/styles/<classic|modern>-<horde|alliance>.webp`, 128 px, for the header switch between
 the two asset styles. Each shows three icons of its style together, as they are (no filters):
 Horde a monk class icon, a male Blood Elf portrait and the Horde emblem; Alliance a mage class
 icon, a female Gnome portrait and the Alliance emblem. Pick the pair by the user's faction.
@@ -259,11 +244,11 @@ accent in both factions. No frame, no text.
 
 ### Game modes
 
-`icons/game-modes/<mode>.png`, one look, 128 px: `pvp`, `pve`, `mplus` and `raid`.
+`icons/game-modes/<mode>.webp`, one look, 128 px: `pvp`, `pve`, `mplus` and `raid`.
 Navigation icons that switch the site between game modes, so they have no round frame: the
 art's own shape with its label ("PvP", "PvE", "Mythic+", "Raid") underneath in light gold
 (Georgia Bold, dark outline; a long label is shrunk to fit the width). PvP is
-`pvp/ranked/rankedpvp_07.png`; PvE is a shield with fist, warhammer and pauldron; Mythic+ is
+`pvp/ranked/rankedpvp_07.webp`; PvE is a shield with fist, warhammer and pauldron; Mythic+ is
 the keystone banner (hourglass orb), its cloth recoloured to the PvE shield's off-white and
 its gems to sapphire. Raid is the same banner with a boss skull in a red orb, a gold dragon
 coiled round it, and the three strips in role colours with gold role marks: healer cross on
@@ -272,7 +257,7 @@ Read them by path with `iconUrl('game-modes/pvp')`.
 
 ### Places
 
-`icons/places/place-<1|2|3>.png`, one look, 128 px: badges for the top three (e.g. top
+`icons/places/place-<1|2|3>.webp`, one look, 128 px: badges for the top three (e.g. top
 guilds). A crowned, studded medallion with the embossed place number, a laurel wreath, a
 crimson ribbon with stars (3, 2, 1) and a light burst. 1st is palette gold with rubies, 2nd
 palette silver with sapphires, 3rd bronze (not in the palette: `#c27a3c` family) with
@@ -280,7 +265,7 @@ emeralds. Read them by path with `iconUrl('places/place-1')`.
 
 ### PvE ranks
 
-`icons/pve/ranks/<rank>.png`, one look, 128 px: the score-cutoff badges (a Spartan helmet on a
+`icons/pve/ranks/<rank>.webp`, one look, 128 px: the score-cutoff badges (a Spartan helmet on a
 shield over crossed swords). `zeropointonepercent` (top 0.1%) is gold, the art as drawn;
 `onepercent` is palette silver and `fivepercent` a rich bronze, recoloured from it (each
 pixel's brightness mapped onto the metal, so the shading is the same; the red sword grips
@@ -288,23 +273,23 @@ unchanged). Read them by path: `iconUrl('pve/ranks/onepercent')`.
 
 ### Info
 
-`icons/info/<name>.png`, one look, 128 px: informational icons in the role icons' round frame
+`icons/info/<name>.webp`, one look, 128 px: informational icons in the role icons' round frame
 (stone and copper rings, a coloured field).
 
-- `item-level.png`: a sword in a plate gauntlet with a green up-arrow (game art), in the
+- `item-level.webp`: a sword in a plate gauntlet with a green up-arrow (game art), in the
   healer frame. The arrowhead's right half and the stem's end were completed to fit the
   circle.
-- `deaths.png`: a human skull (game art, `inv_misc_bone_humanskull_02`), in the DPS frame.
-- `vantus-rune.png`: the glowing Vantus rune (game art), in the DPS frame.
-- `embellishments.png`: a rolled hide with a red ribbon and three gold quality stars (game
+- `deaths.webp`: a human skull (game art, `inv_misc_bone_humanskull_02`), in the DPS frame.
+- `vantus-rune.webp`: the glowing Vantus rune (game art), in the DPS frame.
+- `embellishments.webp`: a rolled hide with a red ribbon and three gold quality stars (game
   art), in the tank frame; the art is zoomed out and its teal background continued to the rim.
-- `enchants.png`: a glowing enchanting scroll (game art), in the DPS frame; fitted to the
+- `enchants.webp`: a glowing enchanting scroll (game art), in the DPS frame; fitted to the
   circle, the scroll leaves through the rim as it leaves the original image.
-- `tier-set.png`: a tier set as a bust: helm (game art) in front of the two pauldrons
+- `tier-set.webp`: a tier set as a bust: helm (game art) in front of the two pauldrons
   (emblems facing in, blades out), on a dark blue field in the tank frame.
-- `unknown.png`: the game's red 3D question mark, for anything unknown, in the DPS frame;
+- `unknown.webp`: the game's red 3D question mark, for anything unknown, in the DPS frame;
   zoomed out to fit the circle, the top of its arc (cut by the source's edge) completed.
-- `gems.png`: a sack spilling coloured gems (600 px art, fits the circle whole), in the tank
+- `gems.webp`: a sack spilling coloured gems (600 px art, fits the circle whole), in the tank
   frame.
 - The art of `deaths` and `vantus-rune` is zoomed out so the whole image fits the circle;
   its background fades into a dark fill in its own tone, and the subject is kept intact.
@@ -313,9 +298,9 @@ Read them by path with `iconUrl('info/item-level')`.
 
 ### Roles
 
-`icons/roles/<role>.png`, one look, 128 px: `tank`, `healer`, `dps`, plus `dps-melee`
+`icons/roles/<role>.webp`, one look, 128 px: `tank`, `healer`, `dps`, plus `dps-melee`
 (crossed daggers) and `dps-ranged` (bow and arrow). The two DPS variants were built from
-`dps.png`'s frame, background and glow; their full-size art is with the originals. Use
+`dps.webp`'s frame, background and glow; their full-size art is with the originals. Use
 `roleIconUrl(role, subRole?)`, `specRoleIconUrl(spec, cls?)`, or
 `<RoleIcon role subRole />` / `<RoleIcon spec cls />` (`src/lib/wow/roles.ts`). `dps` is
 for a damage dealer whose melee/ranged split is unknown. `all` (a green flag on a teal field,
@@ -324,11 +309,11 @@ in the tank frame) stands for every role, e.g. a "show all roles" filter; it isn
 
 ### Classes
 
-- `classes/<style>/<slug>.png`, 13 classes. The slug is Soulseeker's (`deathknight`,
+- `classes/<style>/<slug>.webp`, 13 classes. The slug is Soulseeker's (`deathknight`,
   `demonhunter`). Ids and names are in `src/lib/wow/classes.ts`.
 - Use `classIconUrl(cls, { style })` or `<ClassIcon cls />`. Class colours come from
   `classColorVar(cls)`.
-- Both styles are round, transparent PNGs. Modern: 88 px, a gold frame with corner
+- Both styles are round, transparent WebPs. Modern: 88 px, a gold frame with corner
   ornaments. Classic: 128 px, a metal rim tinted in the class colour.
 
 - **Modern class files pad the art:** an 88 px canvas with the round icon 63 px wide in the
@@ -352,7 +337,7 @@ horde and alliance colours.
 - `rankwarden-emblem.svg`: the emblem (laurel, podium, crown, ribbon), for square places; no
   longer part of the logo.
 - Favicons are copies in `public/`: `favicon.svg`, `favicon.ico` (16/32/48 px) and
-  `apple-touch-icon.png` (180 px on the app background, as iOS shows no transparency).
+  `apple-touch-icon.webp` (180 px on the app background, as iOS shows no transparency).
   Regenerate them from the emblem when it changes.
 
 ## Rules

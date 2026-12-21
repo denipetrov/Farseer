@@ -12,6 +12,8 @@ export interface Session {
 
 export const sessionQuery = queryOptions({
   queryKey: ['session'],
+  // The visitor's account: the browser's alone (api/useQuery.ts)
+  meta: { ssr: false },
   queryFn: ({ signal }) => api.get<Session>('/session', undefined, signal),
   staleTime: 5 * 60_000,
 });

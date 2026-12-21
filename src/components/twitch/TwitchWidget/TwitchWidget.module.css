@@ -15,7 +15,6 @@
 
 .all:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }
 
 .body {
@@ -83,7 +82,6 @@
 
 .name:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }
 
 .title {
@@ -295,7 +293,6 @@
 
 .offlineItem > a:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }
 
 .message {

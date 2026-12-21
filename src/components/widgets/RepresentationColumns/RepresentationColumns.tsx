@@ -1,3 +1,4 @@
+import { useNumber } from '@/lib/ui/useNumber';
 import { Link, type LinkOptions } from '@tanstack/react-router';
 import type { CSSProperties } from 'react';
 import type { RepresentedSpec } from '@/api/pvp';
@@ -7,24 +8,15 @@ import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
-import type { RepresentationColumn, representationColumns } from '@/lib/stats/representation';
+import {
+  COLUMN_STACKS,
+  type RepresentationColumn,
+  type representationColumns,
+} from '@/lib/stats/representation';
+import { ROLE_GROUP_LABEL } from '@/i18n/labels';
 import { classColorKey } from '@/lib/wow/classes';
 import { classOfSpec, type Spec } from '@/lib/wow/specs';
 import styles from './RepresentationColumns.module.css';
-
-const COLUMN_LABEL: Record<RepresentationColumn, MessageKey> = {
-  melee: 'tier.role.melee',
-  ranged: 'tier.role.ranged',
-  healer: 'tier.role.healer',
-  tank: 'tier.role.tank',
-};
-
-/** The columns' stacks: Tanks sit under Healers, as in the user's example */
-const STACKS: readonly (readonly RepresentationColumn[])[] = [
-  ['melee'],
-  ['ranged'],
-  ['healer', 'tank'],
-];
 
 /**
  * The spec representation's columns (PvP, and Mythic+: the user, 2026-11-28): Melee,
@@ -43,12 +35,12 @@ export function RepresentationColumns({
   countKey?: MessageKey;
 }) {
   const { t, name, locale } = useI18n();
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const pct = (n: number) =>
     n.toLocaleString(locale.htmlLang, { style: 'percent', maximumFractionDigits: 2 });
   return (
     <div className={styles.columns}>
-      {STACKS.map((stack) => {
+      {COLUMN_STACKS.map((stack) => {
         const cols = columns.filter((c) => stack.includes(c.column));
         return cols.length ? (
           <div key={stack[0]} className={styles.stack}>
@@ -59,7 +51,7 @@ export function RepresentationColumns({
                   <header className={styles.columnHeader}>
                     <h2>
                       <ColumnRoleIcon column={col.column} />
-                      {t(COLUMN_LABEL[col.column])}
+                      {t(ROLE_GROUP_LABEL[col.column])}
                     </h2>
                     <span>{t(countKey, { count: num(col.players) })}</span>
                   </header>

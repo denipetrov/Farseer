@@ -1,11 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import {
   mplusLeaderboardQuery,
   type MplusDungeon,
   type MplusLeaderboardEntry,
-  type MplusScoreColor,
+  mplusSeasonQuery,
   type MplusSeason,
+  type MplusSeasonDetails,
   type PveBoard,
 } from '@/api/pve';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
@@ -26,7 +27,7 @@ import { lastReachablePage } from '@/lib/ui/pagination';
 import { classColorKey, classIconUrl } from '@/lib/wow/classes';
 import { factionIconUrl } from '@/lib/wow/factions';
 import { raceIconUrl } from '@/lib/wow/races';
-import { scoreColor } from '@/lib/pve/mythic-plus/mplusScoreColor';
+import { scoreColor, type ScoreScale } from '@/lib/pve/mythic-plus/mplusScoreColor';
 import { specIconUrl } from '@/lib/wow/specs';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { PveCharacterLink } from '@/components/character/characterLinks';
@@ -112,6 +113,8 @@ export function MplusLeaderboard({
     // The previous rows stay while the next page or filter loads
     placeholderData: (previous) => previous,
   });
+  // The season's cutoffs (the places' badges) and score colours
+  const details = useQuery(mplusSeasonQuery(season?.slug)).data;
   const entries = board.data?.entries;
   // One player's characters light up together on hover (linkedRows.ts)
   const shared = sharedAccounts(entries ?? []);
@@ -199,8 +202,9 @@ export function MplusLeaderboard({
                         account={accountKey(entry, shared)}
                         place={offset + i + 1}
                         dungeons={dungeons}
-                        colors={season?.scoreColors}
+                        colors={details?.scoreColors}
                         season={season}
+                        details={details}
                         compact={!large}
                         archived={!!archive}
                         comparable={comparable}
@@ -234,6 +238,7 @@ function Row({
   dungeons,
   colors,
   season,
+  details,
   compact,
   archived,
   comparable,
@@ -248,10 +253,11 @@ function Row({
   place: number;
   dungeons: readonly MplusDungeon[];
   season: MplusSeason | undefined;
+  details: MplusSeasonDetails | undefined;
   /** A home widget's row: no realm, no dungeon tiles */
   compact: boolean;
   /** The season's score colours */
-  colors: readonly MplusScoreColor[] | null | undefined;
+  colors: ScoreScale | null | undefined;
 }) {
   const { t, locale } = useI18n();
   const { assetStyle: style } = usePreferences().preferences;
@@ -264,7 +270,7 @@ function Row({
   return (
     <tr className={styles.row} data-account={account}>
       <td className={styles.place}>
-        <TierPlace place={place} entry={entry} season={season} />
+        <TierPlace place={place} entry={entry} season={details} />
       </td>
       <td>
         <span className={styles.player}>
@@ -377,7 +383,7 @@ function TierPlace({
 }: {
   place: number;
   entry: MplusLeaderboardEntry;
-  season: MplusSeason | undefined;
+  season: MplusSeasonDetails | undefined;
 }) {
   const { t, locale } = useI18n();
   const cutoffs = tierCutoffs(season, entry.region);
@@ -392,7 +398,7 @@ function TierPlace({
   });
   return (
     <span className={styles.badge} data-digits={Math.min(digits.length, 5)} title={label}>
-      <img src={src} alt="" draggable={false} />
+      <img loading="lazy" src={src} alt="" draggable={false} />
       <span className={styles.badgeNumber}>{digits}</span>
       <span className="sr-only">{label}</span>
     </span>

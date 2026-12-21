@@ -4,10 +4,13 @@
  * (`src/api/seasonRewards.ts`); the dates and the title cutoffs come from the season lists
  * the other pages already load (`GET /pvp/seasons`, `GET /pve/mplus-seasons`).
  */
+import { PVE_REGIONS, PVP_REGIONS, type PvpRegion } from '@/lib/wow/regions';
+import { keystoneKey } from '@/lib/pve/mythic-plus/mplusCutoffs';
 import type { PvpSeason } from '@/api/pvp';
-import type { MplusSeason, PveRegion } from '@/api/pve';
+import type { MplusSeason, MplusSeasonDetails, PveRegion } from '@/api/pve';
 import type {
   PvpGearItem,
+  PvpSeasonAchievement,
   PvpSeasonGear,
   PvpViciousMount,
   SeasonAchievement,
@@ -53,10 +56,6 @@ export const validateMplusRewardsSearch = (
   raid: slugParam(search.raid),
 });
 
-/** The regions a season's dates and cutoffs are shown for, in this order */
-export const PVP_REWARD_REGIONS = ['us', 'eu', 'kr', 'tw'] as const;
-export const MPLUS_REWARD_REGIONS: readonly PveRegion[] = ['us', 'eu', 'kr', 'tw', 'cn'];
-
 export interface RegionDates {
   /** PvP has no China */
   region: PveRegion;
@@ -70,7 +69,7 @@ export interface RegionDates {
 /** A PvP season's run in each region it has one */
 export function pvpRegionDates(season: PvpSeason | undefined): RegionDates[] {
   if (!season) return [];
-  return PVP_REWARD_REGIONS.flatMap((region) => {
+  return PVP_REGIONS.flatMap((region) => {
     const run = season.regions[region];
     if (!run || (!run.startsAt && !run.endsAt && !run.current)) return [];
     return [{ region, startsAt: run.startsAt, endsAt: run.endsAt, ongoing: run.current }];
@@ -85,7 +84,7 @@ export function mplusRegionDates(
   season: Pick<MplusSeason, 'starts' | 'ends'> | undefined,
 ): RegionDates[] {
   if (!season) return [];
-  return MPLUS_REWARD_REGIONS.flatMap((region) => {
+  return PVE_REGIONS.flatMap((region) => {
     const startsAt = season.starts[region];
     if (!startsAt) return [];
     const endsAt = season.ends[region] ?? null;
@@ -99,7 +98,7 @@ export interface PvpTitleRow {
   title: string;
   bracket: '3v3' | 'rbg';
   faction: 'alliance' | 'horde' | null;
-  ratings: Partial<Record<(typeof PVP_REWARD_REGIONS)[number], number | null>>;
+  ratings: Partial<Record<PvpRegion, number | null>>;
 }
 
 /**
@@ -115,7 +114,7 @@ export function pvpTitles(season: PvpSeason | undefined): PvpTitleRow[] {
     title: string | null | undefined,
     bracket: PvpTitleRow['bracket'],
     faction: PvpTitleRow['faction'],
-    region: (typeof PVP_REWARD_REGIONS)[number],
+    region: PvpRegion,
     rating: number | null | undefined,
   ) => {
     if (!title) return;
@@ -123,7 +122,7 @@ export function pvpTitles(season: PvpSeason | undefined): PvpTitleRow[] {
     row.ratings[region] = rating ?? null;
     rows.set(key, row);
   };
-  for (const region of PVP_REWARD_REGIONS) {
+  for (const region of PVP_REGIONS) {
     const cutoffs = season.regions[region]?.cutoffs;
     if (!cutoffs) continue;
     for (const bracket of ['3v3', 'rbg'] as const) {
@@ -169,24 +168,12 @@ export function viciousMountItem(mount: PvpViciousMount): number | null {
   return mount.itemId ?? mount.itemCandidateIds?.[0] ?? null;
 }
 
-/**
- * The Keystone tier an achievement is, by its English name ("Midnight Keystone Master: Season
- * 2", "Keystone Hero: Season Two"): Soulseeker sends no tier, and names arrive in English. The
- * key is the tier's in the season's cutoffs; null for any other achievement (the top titles).
- */
-const KEYSTONE_TIER = /\bKeystone (Explorer|Conqueror|Master|Hero|Legend|Myth)\b/;
-
-export function mplusKeystoneKey(achievementName: string): string | null {
-  const tier = KEYSTONE_TIER.exec(achievementName)?.[1];
-  return tier ? `keystone${tier}` : null;
-}
-
 /** The score a Keystone tier's achievement takes (the same in every region), or null */
 export function mplusAchievementScore(
-  season: MplusSeason | undefined,
+  season: MplusSeasonDetails | undefined,
   achievementName: string,
 ): number | null {
-  const key = mplusKeystoneKey(achievementName);
+  const key = keystoneKey(achievementName);
   if (!season || !key) return null;
   for (const cutoffs of Object.values(season.cutoffs)) {
     const score = cutoffs?.keystones[key]?.score;
@@ -197,10 +184,10 @@ export function mplusAchievementScore(
 
 /** The top 0.1% score in each region, for the season's title (`p999`, both factions) */
 export function mplusTopCutoffs(
-  season: MplusSeason | undefined,
+  season: MplusSeasonDetails | undefined,
 ): { region: PveRegion; score: number }[] {
   if (!season) return [];
-  return MPLUS_REWARD_REGIONS.flatMap((region) => {
+  return PVE_REGIONS.flatMap((region) => {
     const score = season.cutoffs[region]?.quantiles.p999?.all?.minScore;
     return score != null ? [{ region, score }] : [];
   });
@@ -247,52 +234,16 @@ export function localRewardWords(words: string, t: (key: MessageKey) => string):
   return words;
 }
 
-/** A PvP season achievement's rank by the title its English name starts with */
-const PVP_RANK_OF: Record<string, ExperienceKey> = {
-  Gladiator: 'gladiator',
-  Legend: 'legend',
-  Strategist: 'strategist',
-  'Battle Mender': 'battle-mender',
-  Elite: 'elite',
-  Duelist: 'duelist',
-  Rival: 'rival',
-  Challenger: 'challenger',
-  Combatant: 'combatant',
-};
-
 /**
- * Where a PvP season achievement stands among the ranks (`EXPERIENCE_ORDER`), by its
- * English name, and its division (II above I):
- * - "Venomous Gladiator: …" Rank 1 in arena, "Venomous Legend: …" in Solo Shuffle,
- *   "Venomous Strategist: …" in Blitz; "Venomous Marshal / Warlord: …" and "Hero of the
- *   Alliance / Horde: …" in RBG;
- * - "Gladiator: …", "Elite: …", "Rival II: …" their own rank;
- * - a legacy season's title with no season in its name ("Deadly Gladiator") its Gladiator.
- * Null for anything else (a legacy mount's achievement).
+ * A PvP season's achievements in rank order (`EXPERIENCE_ORDER`, by Soulseeker's `rank`),
+ * highest first, division II above I; those with no rank, or one not known here, last, as sent
  */
-export function pvpAchievementRank(name: string): { key: ExperienceKey; division: number } | null {
-  const at = name.lastIndexOf(': ');
-  const head = at >= 0 ? name.slice(0, at) : name;
-  const own = /^(.+?)(?: (I{1,3}))?$/.exec(head)!;
-  const division = own[2]?.length ?? 0;
-  const rank = PVP_RANK_OF[own[1]!];
-  if (rank) return { key: rank, division };
-  if (/^Hero of the (Alliance|Horde)$/.test(head) || /^\S+ (Marshal|Warlord)$/.test(head))
-    return { key: 'rank-one-rbg', division: 0 };
-  const titled = /^\S+ (Gladiator|Legend|Strategist)$/.exec(head)?.[1];
-  if (!titled) return null;
-  if (at < 0) return titled === 'Gladiator' ? { key: 'gladiator', division: 0 } : null;
-  const family = { Gladiator: 'arena', Legend: 'shuffle', Strategist: 'blitz' }[titled];
-  return { key: `rank-one-${family}` as ExperienceKey, division: 0 };
-}
-
-/** A PvP season's achievements in rank order, highest first; the unknown last, as sent */
 export function orderPvpAchievements(
-  achievements: readonly SeasonAchievement[],
-): SeasonAchievement[] {
-  const place = (a: SeasonAchievement) => {
-    const rank = pvpAchievementRank(a.name);
-    return rank ? EXPERIENCE_ORDER.indexOf(rank.key) * 10 - rank.division : Infinity;
+  achievements: readonly PvpSeasonAchievement[],
+): PvpSeasonAchievement[] {
+  const place = ({ rank }: PvpSeasonAchievement) => {
+    const at = rank ? EXPERIENCE_ORDER.indexOf(rank.key as ExperienceKey) : -1;
+    return at < 0 ? Infinity : at * 10 - (rank?.division ?? 0);
   };
   return achievements
     .map((a, i) => ({ a, i, at: place(a) }))
@@ -308,7 +259,7 @@ export interface PvpGearPiece {
 
 /** Gladiator's or its Elite look: a card's two sub-sections */
 export const PVP_GEAR_TIERS = ['gladiator', 'elite'] as const;
-export type PvpGearTier = (typeof PVP_GEAR_TIERS)[number];
+type PvpGearTier = (typeof PVP_GEAR_TIERS)[number];
 
 /** A card's pieces by tier, each in item id order (a pair: Horde, Alliance); empty where none */
 export type PvpGearTiers = Record<PvpGearTier, PvpGearPiece[]>;

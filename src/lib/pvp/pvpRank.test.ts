@@ -122,7 +122,7 @@ describe('pvpHistory', () => {
 describe('rank icons', () => {
   it('every rank has its icon, and every file is used', () => {
     for (const r of PVP_RANKS) {
-      expect(pvpRankIconUrl(r)).toMatch(new RegExp(`rankedpvp_0${r.icon}\\.png`));
+      expect(pvpRankIconUrl(r)).toMatch(new RegExp(`rankedpvp_0${r.icon}\\.webp`));
     }
     const used = new Set(PVP_RANKS.map((r) => `rankedpvp_0${r.icon}`));
     expect(iconNames('pvp/ranked').filter((n) => !used.has(n))).toEqual([]);
@@ -196,8 +196,22 @@ describe("rankForRating: Blizzard's bands (/pvp/tiers)", () => {
     expect(rankOfLadderRow({ rating: 2350 }, 'shuffle').id).toBe('duelist');
   });
 
+  it('gives a tier added above Elite its own name, and keeps the bands it knows', () => {
+    const added = { name: 'Paragon I', minRating: 2975, maxRating: 3200 };
+    const top = { name: 'Paragon II', minRating: 3175, maxRating: null };
+    const below = tiers(2500).map((x) => (x.name === 'Elite' ? { ...x, maxRating: 3000 } : x));
+    setPvpTiers({ '3v3': [...below, added, top] });
+    expect(rankForRating({ rating: 2499 }).id).toBe('duelist');
+    expect(rankForRating({ rating: 2500 }).id).toBe('elite');
+    const rank = rankForRating({ rating: 3300 });
+    expect(rank).toMatchObject({ id: 'other', name: 'Paragon' });
+    expect(pvpRankIconUrl(rank)).toBeDefined();
+    // Still Rank 1 in title range
+    expect(rankOfLadderRow({ rating: 3300, inTitleRange: true }).id).toBe('rank-one');
+  });
+
   it("keeps the built-in bands for a family whose names it can't read", () => {
-    setPvpTiers({ '3v3': [...tiers(2500), { name: 'Mythic', minRating: 3000, maxRating: null }] });
+    setPvpTiers({ '3v3': [{ name: 'Mythic', minRating: 0, maxRating: null }] });
     expect(rankForRating({ rating: 2300 }).id).toBe('elite');
   });
 });

@@ -269,10 +269,6 @@
   text-overflow: ellipsis;
 }
 
-a.name:hover {
-  text-decoration: underline;
-}
-
 .score {
   color: var(--color-text-highlight);
   font-weight: 700;

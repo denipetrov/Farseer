@@ -13,6 +13,7 @@
  *   (`id` as `expansionId` everywhere: 0 Classic … 11 Midnight). 503 before the first read.
  * - `GET /pvp/tiers`: each ladder family's rated tiers (Unranked, Combatant I … Elite), lowest
  *   first, with their rating bands (Soulseeker 5725779). 503 before the first read.
+ * - `GET /site-values`: the limits Soulseeker validates with (`lib/site/siteValues.ts`).
  *
  * The first two are read in English once per visit, before the first page renders, and laid
  * over the built-in tables (`lib/wow/gameData.ts`); names on screen still come from
@@ -20,15 +21,16 @@
  */
 import { queryOptions } from '@tanstack/react-query';
 import type { LocaleCode } from '@/i18n/locales';
+import type { SiteValues } from '@/lib/site/siteValues';
 import type { SpecRole, SpecSubRole } from '@denipetrov/spirit-link/constants';
 import { api } from '.';
 
-export interface PlayableHeroTree {
+interface PlayableHeroTree {
   id: number;
   name: string;
 }
 
-export interface PlayableSpec {
+interface PlayableSpec {
   id: number;
   /** Soulseeker's slug: the English name, letters only (`beastmastery`) */
   slug: string;
@@ -42,7 +44,7 @@ export interface PlayableSpec {
   iconUrl: string | null;
 }
 
-export interface PlayableClass {
+interface PlayableClass {
   id: number;
   slug: string;
   name: string;
@@ -60,7 +62,7 @@ export interface ClassesAndSpecsResponse {
   classes: PlayableClass[];
 }
 
-export interface PlayableRace {
+interface PlayableRace {
   /** Blizzard's race id (`raceId`): one per faction for a race both play */
   id: number;
   name: string;
@@ -91,7 +93,7 @@ export interface ExpansionsResponse {
   expansions: Expansion[];
 }
 
-export interface PvpTier {
+interface PvpTier {
   id: number;
   name: string;
   minRating: number;
@@ -106,8 +108,9 @@ export interface PvpTiersResponse {
   brackets: Record<'2v2' | '3v3' | 'rbg' | 'shuffle' | 'blitz', PvpTier[]>;
 }
 
-/** Read once a visit: Soulseeker re-reads Blizzard once a day */
-const ONCE = { staleTime: Infinity, gcTime: Infinity, retry: 1 } as const;
+/** Good for a few hours: Soulseeker re-reads Blizzard once a day */
+export const GAME_DATA_STALE_MS = 4 * 60 * 60_000;
+const KEPT = { staleTime: GAME_DATA_STALE_MS, gcTime: Infinity, retry: 1 } as const;
 
 /** The structure, always in English (slugs, icon file names): names on screen are elsewhere */
 export const classesAndSpecsQuery = () =>
@@ -115,21 +118,29 @@ export const classesAndSpecsQuery = () =>
     queryKey: ['game', 'classes-and-specs'],
     queryFn: ({ signal }) =>
       api.get<ClassesAndSpecsResponse>('/classes-and-specs', { locale: 'en_US' }, signal),
-    ...ONCE,
+    ...KEPT,
   });
 
 export const racesQuery = () =>
   queryOptions({
     queryKey: ['game', 'races'],
     queryFn: ({ signal }) => api.get<RacesResponse>('/races', { locale: 'en_US' }, signal),
-    ...ONCE,
+    ...KEPT,
   });
 
 export const expansionsQuery = (locale: LocaleCode) =>
   queryOptions({
     queryKey: ['game', 'expansions', locale],
     queryFn: ({ signal }) => api.get<ExpansionsResponse>('/expansions', { locale }, signal),
-    ...ONCE,
+    ...KEPT,
+  });
+
+/** Soulseeker's own limits: they change only when it is deployed */
+export const siteValuesQuery = () =>
+  queryOptions({
+    queryKey: ['game', 'site-values'],
+    queryFn: ({ signal }) => api.get<SiteValues>('/site-values', undefined, signal),
+    ...KEPT,
   });
 
 /** In English: the names only tell the ranks apart (`Combatant I` → combatant) */
@@ -137,5 +148,5 @@ export const pvpTiersQuery = () =>
   queryOptions({
     queryKey: ['game', 'pvp-tiers'],
     queryFn: ({ signal }) => api.get<PvpTiersResponse>('/pvp/tiers', { locale: 'en_US' }, signal),
-    ...ONCE,
+    ...KEPT,
   });

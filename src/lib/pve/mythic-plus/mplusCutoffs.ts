@@ -13,10 +13,8 @@ import { MPLUS_BOARDS } from './mplusBoard';
  */
 
 /** The percentiles Raider.io gives, best first: the top 0.1% … the top 40% */
-export const CUTOFF_PERCENTILES = [0.1, 1, 5, 10, 25, 40] as const;
-export type CutoffPercentile = (typeof CUTOFF_PERCENTILES)[number];
-/** The chart opens on the three highest */
-export const DEFAULT_PERCENTILES: readonly CutoffPercentile[] = [0.1, 1, 5];
+export const cutoffPercentiles = (population: MplusCutoffPopulation): number[] =>
+  population.percentiles.map((p) => p.percentile).sort((a, b) => a - b);
 
 /** The page's URL: all optional, invalid values dropped */
 export interface MplusCutoffsSearch {
@@ -43,7 +41,7 @@ export const factionPopulations = (
   FACTIONS.flatMap((f) => analysis.populations.filter((p) => p.faction === f).slice(0, 1));
 
 /** A population's score and characters at a percentile */
-export const atPercentile = (population: MplusCutoffPopulation, percentile: CutoffPercentile) =>
+export const atPercentile = (population: MplusCutoffPopulation, percentile: number) =>
   population.percentiles.find((p) => p.percentile === percentile);
 
 export interface CutoffDay {
@@ -51,7 +49,7 @@ export interface CutoffDay {
   date: string;
   /** Days since the first: the chart's x, so a missing day leaves its width */
   day: number;
-  scores: Partial<Record<CutoffPercentile, number>>;
+  scores: Partial<Record<number, number>>;
 }
 
 /** The history as the chart draws it, oldest first */
@@ -82,15 +80,20 @@ export function scoreAxis(min: number, max: number): { from: number; to: number;
   };
 }
 
-/** The season's Keystone titles, the highest first (as Blizzard names them) */
-export const KEYSTONE_TITLES = [
-  ['keystoneMyth', 'Keystone Myth'],
-  ['keystoneLegend', 'Keystone Legend'],
-  ['keystoneHero', 'Keystone Hero'],
-  ['keystoneMaster', 'Keystone Master'],
-  ['keystoneConqueror', 'Keystone Conqueror'],
-  ['keystoneExplorer', 'Keystone Explorer'],
-] as const;
+/** A title's key in the season's cutoffs: `keystoneMyth` */
+const KEYSTONE_KEY = /^keystone(?=[A-Z])/;
+
+/** "keystoneMyth" → "Keystone Myth", as Blizzard names it */
+const keystoneTitle = (key: string) => key.replace(KEYSTONE_KEY, 'Keystone ');
+
+/**
+ * The key of the Keystone title an achievement is, by its English name ("Midnight Keystone
+ * Master: Season 2" → `keystoneMaster`); null for any other achievement
+ */
+export function keystoneKey(achievementName: string): string | null {
+  const tier = /\bKeystone ([A-Z][a-z]+)\b/.exec(achievementName)?.[1];
+  return tier ? `keystone${tier}` : null;
+}
 
 export interface KeystoneRow {
   key: string;
@@ -103,16 +106,17 @@ export interface KeystoneRow {
   alliance: number | null;
 }
 
-/** The titles a season awarded in a region (one it didn't award is absent) */
+/**
+ * The titles a season awarded in a region, the highest first: every `keystone…` the answer
+ * has, so one Blizzard adds needs no deploy
+ */
 export function keystoneRows(cutoffs: MplusRegionCutoffs | undefined): KeystoneRow[] {
-  if (!cutoffs) return [];
-  return KEYSTONE_TITLES.flatMap(([key, title]) => {
-    const c = cutoffs.keystones[key];
-    if (!c || c.score == null) return [];
+  const rows = Object.entries(cutoffs?.keystones ?? {}).flatMap(([key, c]): KeystoneRow[] => {
+    if (!KEYSTONE_KEY.test(key) || c?.score == null) return [];
     return [
       {
         key,
-        title,
+        title: keystoneTitle(key),
         score: c.score,
         all: c.all?.populationFraction ?? null,
         horde: c.horde?.populationFraction ?? null,
@@ -120,4 +124,5 @@ export function keystoneRows(cutoffs: MplusRegionCutoffs | undefined): KeystoneR
       },
     ];
   });
+  return rows.sort((a, b) => b.score - a.score);
 }

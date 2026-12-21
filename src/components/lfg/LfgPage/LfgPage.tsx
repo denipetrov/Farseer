@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { useAccount } from '@/api/account';
 import {
@@ -44,6 +45,7 @@ import { iconUrl } from '@/lib/assets/assets';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import { ListingTable } from '@/components/lfg/ListingTable/ListingTable';
 import styles from './LfgPage.module.css';
+import { useNow } from '@/lib/ui/clock';
 
 const ALL = '';
 
@@ -64,6 +66,7 @@ export function LfgPage({
   search: LfgSearch;
   onSearch: (next: LfgSearch) => void;
 }) {
+  const now = useNow();
   const { t, name, names, expansionName } = useI18n();
   const site = useSite();
   const { enabled, loggedIn } = useAccount();
@@ -104,14 +107,15 @@ export function LfgPage({
       : set({ class: first, spec: second, role: undefined });
 
   const raidOptions = useMemo(
-    () => raidTree(currentExpansionRaids(raids.data?.raids ?? []), names, expansionName),
-    [raids.data, names, expansionName],
+    () =>
+      raidTree(currentExpansionRaids(raids.data?.raids ?? [], new Date(now)), names, expansionName),
+    [raids.data, names, expansionName, now],
   );
 
   const typeFilters = (() => {
     switch (type) {
       case 'mplus': {
-        const season = liveSeason(seasons.data?.seasons, 'world');
+        const season = liveSeason(seasons.data?.seasons, 'world', new Date(now));
         const dungeons = (season?.dungeons ?? []).flatMap((d) => {
           if (!d.slug) return [];
           const full = name('dungeons', d.id, d.name ?? d.slug);
@@ -303,7 +307,7 @@ function TypeIcon({ type }: { type: ListingType }) {
   if (type === 'guild') return <NavGlyph icon={`nav/guild-${faction}`} />;
   const art =
     type === 'pvp' ? undefined : iconUrl(type === 'mplus' ? 'game-modes/mplus' : 'game-modes/raid');
-  return art ? <img className={styles.tabArt} src={art} alt="" aria-hidden /> : null;
+  return art ? <img loading="lazy" className={styles.tabArt} src={art} alt="" aria-hidden /> : null;
 }
 
 /** A bracket tab's picture: the bracket's art, as the PvP boards' tabs */

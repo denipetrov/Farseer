@@ -17,6 +17,7 @@ import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { GearRender, ModelDialog } from '@/components/seasons/GearRender/GearRender';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
+import { useDates } from '@/lib/ui/useDates';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import {
   tabardRender,
@@ -31,7 +32,12 @@ import { wowheadItemUrl } from '@/lib/character/talents';
 import tipStyles from '@/components/icons/WowheadTooltip.module.css';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
-import { useWowheadName, useWowheadTooltip, type WowheadKind } from '@/lib/wowhead/wowheadTooltip';
+import { useGameItem, useItemName } from '@/lib/wowhead/gameItem';
+import {
+  useAchievementName,
+  useWowheadTooltip,
+  type WowheadKind,
+} from '@/lib/wowhead/wowheadTooltip';
 import {
   localRewardWords,
   viciousMountItem,
@@ -181,9 +187,8 @@ export function RewardSection({
 
 /** A date in the site's language */
 function useDate() {
-  const { locale } = useI18n();
-  const format = new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' });
-  return (iso: string) => <time dateTime={iso}>{format.format(new Date(iso))}</time>;
+  const dates = useDates();
+  return (iso: string) => <time dateTime={iso}>{dates.format(iso, { dateStyle: 'medium' })}</time>;
 }
 
 /** The season's start and end in each region; nothing when no region has dates */
@@ -343,13 +348,8 @@ export function MountCard({
   const { locale } = useI18n();
   const item = achievement.item;
   // In the site's language: the item teaching the mount bears its name
-  const name = useWowheadName('item', item?.id, mount.name, locale.slug);
-  const by = useWowheadName(
-    'achievement',
-    achievement.achievementId,
-    achievement.name,
-    locale.slug,
-  );
+  const name = useItemName(item?.id, mount.name);
+  const by = useAchievementName(achievement.achievementId, achievement.name, locale.slug);
   return (
     <li className={styles.card} data-compact={compact || undefined}>
       <MountArt mount={mount} name={name} />
@@ -368,10 +368,10 @@ export function MountCard({
  * Soulseeker knows it, see viciousMountItem), and its faction's emblem with "Vicious mount"
  */
 export function ViciousMountCard({ mount }: { mount: PvpViciousMount }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const item = viciousMountItem(mount);
   // In the site's language: the item teaching the mount bears its name
-  const name = useWowheadName('item', item, mount.name, locale.slug);
+  const name = useItemName(item, mount.name);
   return (
     <li className={styles.card}>
       <MountArt mount={mount} name={name} />
@@ -393,10 +393,9 @@ export function GearGrid({ children }: { children: ReactNode }) {
   return <ul className={styles.gearGrid}>{children}</ul>;
 }
 
-/** An item's Wowhead icon (from the tooltip its hover card shows); an empty box until in */
-function ItemIcon({ id, name }: { id: number; name: string }) {
-  const { locale } = useI18n();
-  const icon = useWowheadTooltip('item', id, locale.slug).data?.icon;
+/** An item's icon; an empty box until in */
+function RewardIcon({ id, name }: { id: number; name: string }) {
+  const { icon } = useGameItem(id);
   return icon ? (
     <GameIcon src={icon} label={name} size="md" />
   ) : (
@@ -406,8 +405,7 @@ function ItemIcon({ id, name }: { id: number; name: string }) {
 
 /** A set's, arsenal's or tabard's name in the site's language, Blizzard's prefix dropped */
 function useGearName(item: PvpGearItem | undefined): string | null {
-  const { locale } = useI18n();
-  const local = useWowheadName('item', item?.itemId, item?.name ?? '', locale.slug);
+  const local = useItemName(item?.itemId, item?.name ?? '');
   return item ? pvpGearName(item, local === item.name ? undefined : local) : null;
 }
 
@@ -421,7 +419,7 @@ function GearPieceRow({ piece: { item, faction } }: { piece: PvpGearPiece }) {
   const spans = item.seasonIds.length > 1 && item.description;
   return (
     <li className={styles.piece}>
-      <ItemIcon id={item.itemId} name={name} />
+      <RewardIcon id={item.itemId} name={name} />
       <div className={styles.caption}>
         <span className={styles.pieceName}>
           <WowheadHover kind="item" id={item.itemId} name={name} />
@@ -558,9 +556,9 @@ export function WeaponsCard({
 
 /** The 2h sword's picture; a click opens the season's weapons at it */
 function WeaponsArt({ weapons }: { weapons: SeasonWeapons }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const first = weapons.looks[weapons.start]!.items[0]!;
-  const name = useWowheadName('item', first.id, first.name, locale.slug);
+  const name = useItemName(first.id, first.name);
   return (
     <div className={styles.renders}>
       <figure className={styles.render} data-fill>
@@ -579,11 +577,10 @@ function WeaponsArt({ weapons }: { weapons: SeasonWeapons }) {
 
 /** The season's weapons in 3D, one at a time, the arrows stepping round them */
 function WeaponsDialog({ weapons, onClose }: { weapons: SeasonWeapons; onClose: () => void }) {
-  const { locale } = useI18n();
   const [at, setAt] = useState(weapons.start);
   const look = weapons.looks[at]!;
   const first = look.items[0]!;
-  const name = useWowheadName('item', first.id, first.name, locale.slug);
+  const name = useItemName(first.id, first.name);
   const count = weapons.looks.length;
   return (
     <ModelDialog
@@ -741,8 +738,7 @@ function Award({ achievement: a }: { achievement: SeasonAchievement }) {
 
 /** A reward item by its name in the site's language, with its tooltip and link */
 function AwardItem({ item }: { item: { id: number; name: string } }) {
-  const { locale } = useI18n();
-  const name = useWowheadName('item', item.id, item.name, locale.slug);
+  const name = useItemName(item.id, item.name);
   return <WowheadHover kind="item" id={item.id} name={name} />;
 }
 
@@ -753,7 +749,7 @@ function AchievementName({
   achievement: Pick<SeasonAchievement, 'achievementId' | 'name'>;
 }) {
   const { locale } = useI18n();
-  const name = useWowheadName('achievement', a.achievementId, a.name, locale.slug);
+  const name = useAchievementName(a.achievementId, a.name, locale.slug);
   return <WowheadHover kind="achievement" id={a.achievementId} name={name} />;
 }
 
@@ -841,13 +837,8 @@ export function RaidMountCard({
   raid: Raid | undefined;
   compact?: boolean;
 }) {
-  const { locale, names } = useI18n();
-  const name = useWowheadName(
-    'item',
-    drop.item.id,
-    drop.mount?.name ?? drop.item.name,
-    locale.slug,
-  );
+  const { names } = useI18n();
+  const name = useItemName(drop.item.id, drop.mount?.name ?? drop.item.name);
   const boss = raid?.encounters.find((e) => e.slug === drop.encounterSlug);
   const mount: SeasonMount = drop.mount ?? {
     id: 0,
@@ -909,9 +900,9 @@ export function ClassSetTile({
 
 /** The season's weapons as a compact card: the 2h sword's picture, stepping through them all */
 export function WeaponsTile({ weapons }: { weapons: SeasonWeapons }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const first = weapons.looks[weapons.start]!.items[0]!;
-  const name = useWowheadName('item', first.id, first.name, locale.slug);
+  const name = useItemName(first.id, first.name);
   return (
     <li className={styles.card} data-compact>
       <div className={styles.tileArt}>

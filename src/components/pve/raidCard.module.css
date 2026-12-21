@@ -20,15 +20,10 @@
   gap: var(--space-3);
 }
 
-/* The tier's raids can make a long option: the select never wider than the widget */
+/* The tier's raids can make a long option: the dropdown never wider than the widget */
 .picker {
   max-width: 100%;
   min-width: 0;
-}
-
-.picker > select {
-  max-width: 100%;
-  text-overflow: ellipsis;
 }
 
 .note {

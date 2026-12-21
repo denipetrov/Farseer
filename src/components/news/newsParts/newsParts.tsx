@@ -1,11 +1,13 @@
+import { expansionsQuery } from '@/api/gameData';
+import { useQuery } from '@/api/useQuery';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { forumIcon } from '@/lib/news/forumIcons';
 import { categoryName, topicAuthors, type NewsTopic } from '@/lib/news/news';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import styles from './newsParts.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /** A topic's forum category, as a tag ("General Discussion") */
 export function CategoryTag({ id }: { id: number }) {
@@ -22,7 +24,10 @@ export function CategoryTag({ id }: { id: number }) {
  * the forum's name is beside it.
  */
 export function ForumIcon({ id, size = 'sm' }: { id: number; size?: 'sm' | 'md' }) {
-  const icon = forumIcon(id);
+  const { locale } = useI18n();
+  // Newest first; loaded with the language's text
+  const current = useQuery(expansionsQuery(locale.code)).data?.expansions[0]?.id;
+  const icon = forumIcon(id, current);
   const src = icon.kind === 'art' ? iconUrl(icon.path) : undefined;
   return (
     <span className={styles.icon} data-size={size} aria-hidden>
@@ -72,15 +77,11 @@ export function Authors({ topic }: { topic: NewsTopic }) {
 
 /** When the topic's newest post was made: "1 day ago", the date and time on hover */
 export function Posted({ iso }: { iso: string | null }) {
-  const { locale } = useI18n();
+  const dates = useDates();
   if (!iso) return <span className={styles.when}>–</span>;
   return (
-    <time
-      className={styles.when}
-      dateTime={iso}
-      title={new Date(iso).toLocaleString(locale.htmlLang)}
-    >
-      {relativeTime(iso, locale.htmlLang)}
+    <time className={styles.when} dateTime={iso} title={dates.dateTime(iso)}>
+      {dates.ago(iso)}
     </time>
   );
 }

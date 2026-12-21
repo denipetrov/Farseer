@@ -3,18 +3,14 @@
  * node in its place with its links, and a player's loadout drawn on them.
  *
  * Raider.io's loadout (a run's `talentLoadout.loadout`) lists only the nodes picked, so the
- * trees themselves come from Raidbots' copy of the game's data:
- * `https://www.raidbots.com/static/data/live/talents.json` (open to other sites,
- * `Access-Control-Allow-Origin: *`; ~260 KB compressed, cached an hour by its CDN). One
- * entry per spec; nodes carry the game's ids, which Raider.io's picks share (`node.id`,
+ * trees themselves come from Raidbots' copy of the game's data, which our server reads and
+ * hands out a spec at a time (`server/raidbots.ts`: ~9 KB, not Raidbots' ~260). Nodes carry the game's ids, which Raider.io's picks share (`node.id`,
  * entry ids), and positions on a 600-unit grid (Raider.io's `posX`/`posY` differ by a unit
  * or two). Checked against ten players' loadouts, 2026-11-30: 2 of 773 picks (older nodes)
  * are not in the trees and are left out.
  */
 import { queryOptions } from '@tanstack/react-query';
 import type { MplusTalentPick } from '@/api/pve';
-
-const TREES_URL = 'https://www.raidbots.com/static/data/live/talents.json';
 
 /** One talent a node offers (a choice node has two) */
 export interface TreeEntry {
@@ -45,7 +41,7 @@ export interface TreeNode {
   freeNode?: boolean;
 }
 
-/** One spec's trees, as Raidbots gives them */
+/** One spec's trees, as `/data/talents/<specId>.json` gives them */
 export interface SpecTrees {
   specId: number;
   classNodes: TreeNode[];
@@ -55,16 +51,20 @@ export interface SpecTrees {
 }
 
 /**
- * Every spec's trees: one file, asked for once per visit (and on its CDN's hour). Kept
- * while the page lives: a run's five players and every other run share it.
+ * A spec's trees, null for a spec our server doesn't know. Kept while the page lives: every
+ * player of the spec shares them.
  */
-export const talentTreesQuery = () =>
+export const talentTreesQuery = (specId: number | null | undefined) =>
   queryOptions({
-    queryKey: ['raidbots', 'talents'],
-    queryFn: async (): Promise<SpecTrees[]> => {
-      const res = await fetch(TREES_URL);
-      if (!res.ok) throw new Error(`Raidbots talents: ${res.status}`);
-      return (await res.json()) as SpecTrees[];
+    queryKey: ['talents', specId],
+    // From this site's own address, which only the browser has (api/useQuery.ts)
+    meta: { ssr: false },
+    enabled: specId != null,
+    queryFn: async (): Promise<SpecTrees | null> => {
+      const res = await fetch(`/data/talents/${specId}.json`);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`Talent trees ${specId}: ${res.status}`);
+      return (await res.json()) as SpecTrees;
     },
     staleTime: 60 * 60_000,
     gcTime: Infinity,
@@ -75,13 +75,13 @@ export const talentTreesQuery = () =>
 const STEP = 600;
 
 /** How a node is drawn: square (an ability), round (a passive), octagon (a choice) */
-export type NodeShape = 'square' | 'circle' | 'octagon';
+type NodeShape = 'square' | 'circle' | 'octagon';
 
 /**
  * A node's state: picked with every rank (gold in game), picked with some (green), or not
  * picked (grey)
  */
-export type NodeState = 'full' | 'partial' | 'open';
+type NodeState = 'full' | 'partial' | 'open';
 
 export interface LaidNode {
   id: number;
@@ -102,7 +102,7 @@ export interface LaidNode {
   given: boolean;
 }
 
-export interface LaidEdge {
+interface LaidEdge {
   from: { col: number; row: number };
   to: { col: number; row: number };
   /** Both ends picked: drawn in the picked colour */
@@ -123,14 +123,12 @@ export interface PlayerTrees {
   heroTree: (LaidTree & { id: number; name: string }) | null;
 }
 
-/** A spec's trees with a player's loadout drawn on them; null when the spec is unknown */
+/** A spec's trees with a player's loadout drawn on them; null without its trees */
 export function playerTrees(
-  all: readonly SpecTrees[] | undefined,
-  specId: number | null | undefined,
+  spec: SpecTrees | null | undefined,
   loadout: readonly MplusTalentPick[] | undefined,
   heroSubTreeId: number | null | undefined,
 ): PlayerTrees | null {
-  const spec = all?.find((s) => s.specId === specId);
   if (!spec) return null;
   const picks = new Map((loadout ?? []).map((p) => [p.node.id, p]));
   const hero = heroSubTreeId ? spec.heroNodes.filter((n) => n.subTreeId === heroSubTreeId) : [];

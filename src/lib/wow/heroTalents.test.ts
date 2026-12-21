@@ -88,9 +88,9 @@ describe('hero talent icons', () => {
   });
 
   it('resolves to the class folder', () => {
-    expect(heroTreeIconUrl('Trickster')).toMatch(/hero-talents\/rogue\/trickster\.png/);
+    expect(heroTreeIconUrl('Trickster')).toMatch(/hero-talents\/rogue\/trickster\.webp/);
     expect(heroTreeIconUrl({ id: 126, name: 'Void-Scarred' })).toMatch(
-      /hero-talents\/demon-hunter\/void-scarred\.png/,
+      /hero-talents\/demon-hunter\/void-scarred\.webp/,
     );
   });
 });

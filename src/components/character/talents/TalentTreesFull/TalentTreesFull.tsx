@@ -1,7 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { createContext, useContext, useId, type CSSProperties, type ReactNode } from 'react';
 import { gameIconUrl, type MplusTalentPick } from '@/api/pve';
 import { HeroTalentIcon } from '@/components/icons/HeroTalentIcon/HeroTalentIcon';
+import { GamePicture } from '@/components/icons/GamePicture/GamePicture';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { useCompareMarks } from '@/components/compare/compareContext';
 import { nodeKey, talentKey, talentsFor } from '@/lib/compare/compare';
@@ -42,12 +43,12 @@ export function TalentTreesFull({
   heroSubTreeId: number | null | undefined;
 }) {
   const { t, name } = useI18n();
-  const trees = useQuery(talentTreesQuery());
+  const trees = useQuery(talentTreesQuery(specId));
   // In a comparison: the other character's picks for this spec (compare.ts)
   const other = useCompareMarks();
   const compareWith = other && specId ? talentsFor(other, specId) : null;
-  if (trees.isPending) return <div className={styles.skeleton} aria-busy />;
-  const laid = playerTrees(trees.data, specId, loadout, heroSubTreeId);
+  if (specId != null && trees.isPending) return <div className={styles.skeleton} aria-busy />;
+  const laid = playerTrees(trees.data, loadout, heroSubTreeId);
   if (!laid) return <p className={styles.message}>{t('talents.unavailable')}</p>;
   const hero = laid.heroTree;
   const art = talentBackgroundUrl(specId);
@@ -179,9 +180,7 @@ function Node({ node }: { node: LaidNode }) {
         <span className={styles.art}>
           {node.shown.map((e) => {
             const src = gameIconUrl(e.icon);
-            return src ? (
-              <img key={e.id} src={src} alt="" loading="lazy" draggable={false} />
-            ) : null;
+            return src ? <GamePicture key={e.id} src={src} /> : null;
           })}
         </span>
         {ranks && <span className={styles.ranks}>{ranks}</span>}

@@ -1,4 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useNumber } from '@/lib/ui/useNumber';
+import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
+import { useQuery } from '@/api/useQuery';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
@@ -20,7 +22,6 @@ import { IconFilter } from '@/components/widgets/IconFilter/IconFilter';
 import { WidgetGrid } from '@/components/widgets/WidgetGrid/WidgetGrid';
 import { classSpecRoleTree } from '@/components/widgets/IconFilter/filterTrees';
 import { regionLabel } from '@/i18n/labels';
-import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import {
@@ -34,11 +35,7 @@ import { classColorKey } from '@/lib/wow/classes';
 import { classOfSpec } from '@/lib/wow/specs';
 import { TopSelect } from '@/components/widgets/StatsControls/StatsControls';
 import styles from './HeroTalentsPage.module.css';
-
-const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
-  blitz: 'bracketShort.blitz',
-  rbg: 'bracketShort.rbg',
-};
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * PvP Stats → Hero Talents (the user's design, 2026-11-27): which hero talent trees each
@@ -109,8 +106,8 @@ export function HeroTalentsPage({ search }: { search: HeroTalentStatsSearch }) {
                 aria-current={b === bracket ? 'page' : undefined}
               >
                 {bArt && <GameIcon src={bArt} label="" shape="round" />}
-                <span title={SHORT[b] ? t(`bracket.${b}`) : undefined}>
-                  {t(SHORT[b] ?? `bracket.${b}`)}
+                <span title={BRACKET_SHORT[b] ? t(`bracket.${b}`) : undefined}>
+                  {t(BRACKET_SHORT[b] ?? `bracket.${b}`)}
                 </span>
               </Link>
             );
@@ -228,7 +225,7 @@ function CoverageInfo({ card, top }: { card: SpecCard; top: number }) {
   const [hover, setHover] = useState(false);
   const [held, setHeld] = useState(false);
   const { sp, entry } = card;
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const cls = classOfSpec(sp);
   const specName = t('spec.label', {
     spec: name('specs', sp.id, sp.name),
@@ -303,7 +300,7 @@ function SpecBlock({
   const { t, name, locale } = useI18n();
   const site = useSite();
   const { sp, entry, trees } = card;
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const pct = (n: number) =>
     n.toLocaleString(locale.htmlLang, {
       style: 'percent',
@@ -323,7 +320,7 @@ function SpecBlock({
           className={styles.specName}
         >
           <SpecIcon spec={sp.id} size="sm" />
-          {name('specs', sp.id, sp.name)}
+          <RollText>{name('specs', sp.id, sp.name)}</RollText>
         </Link>
         {entry.minRating != null && entry.maxRating != null && (
           <span className={styles.range}>

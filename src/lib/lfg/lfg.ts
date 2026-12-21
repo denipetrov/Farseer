@@ -7,10 +7,10 @@
  * RBG); `/pve/lfg` Mythic+, raid and guild listings, one type at a time (Soulseeker filters by
  * one type).
  */
+import { siteValues } from '@/lib/site/siteValues';
 import { deviceHour12 } from './deviceFormat';
 import {
   LFG_DIFFICULTIES,
-  LFG_LIMITS,
   LFG_REGIONS,
   LFG_ROLES,
   LISTING_BRACKETS,
@@ -332,7 +332,7 @@ export function buildListing(
 ): { body: CreateListingBody; issues: [] } | { body: null; issues: DraftIssue[] } {
   const issues: DraftIssue[] = [];
   const issue = (field: DraftIssue['field'], key: string) => issues.push({ field, key });
-  const L = LFG_LIMITS;
+  const L = siteValues().lfg;
 
   const character = parseKey(d.character);
   if (!character) issue('character', 'lfg.form.needCharacter');

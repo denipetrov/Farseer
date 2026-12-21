@@ -1,4 +1,5 @@
-import { useQueries } from '@tanstack/react-query';
+import { useNumber } from '@/lib/ui/useNumber';
+import { useQueries } from '@/api/useQuery';
 import {
   isPvpBoard,
   isTitleBracket,
@@ -62,7 +63,7 @@ export function PvpSeasonStats({ data }: { data: PvpCharacter }) {
         return (
           <div key={g.kind} className={styles.group} data-kind={g.kind}>
             <h4 className={styles.groupTitle}>
-              {art && <img src={art} alt="" draggable={false} />}
+              {art && <img loading="lazy" src={art} alt="" draggable={false} />}
               {t(`bracket.${g.kind}`)}
             </h4>
             <ul className={styles.rows}>
@@ -83,7 +84,7 @@ export function PvpSeasonStats({ data }: { data: PvpCharacter }) {
         return (
           <div key={kind} className={styles.group} data-kind={kind}>
             <h4 className={styles.groupTitle}>
-              {art && <img src={art} alt="" draggable={false} />}
+              {art && <img loading="lazy" src={art} alt="" draggable={false} />}
               {t(`bracket.${kind}`)}
             </h4>
             <p className={styles.notRated}>{t('pvpChar.notRated')}</p>
@@ -105,7 +106,7 @@ function Row({
   cutoff: number | null;
 }) {
   const { t, locale } = useI18n();
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const rank = rankForRating({
     rating: b.rating,
     history: ladderHistory(data.pvpHistory, b.bracket),
@@ -113,6 +114,8 @@ function Row({
     rankOneCutoff: cutoff,
     bracket: b.bracket,
   });
+  // A tier added since the last deploy: its own name
+  const rankName = rank.id === 'other' ? rank.name : t(`pvpTier.${rank.id}`);
   const inRankOne = rank.id === 'rank-one';
   const record = bracketRecord(b);
   const highest =
@@ -136,11 +139,11 @@ function Row({
             </Hint>
           </span>
         ) : (
-          <PvpRankIcon rank={rank} label={t(`pvpTier.${rank.id}`)} size="md" />
+          <PvpRankIcon rank={rank} label={rankName} size="md" />
         )}
       </span>
       <span className={styles.label}>
-        <span className={styles.tier}>{t(`pvpTier.${rank.id}`)}</span>
+        <span className={styles.tier}>{rankName}</span>
       </span>
       <span className={styles.ratingCell}>
         <strong className={styles.rating}>{b.rating}</strong>
@@ -189,11 +192,11 @@ function Row({
  * or a red one down, and by how much; nothing when unchanged or unknown
  */
 function Trend({ rating, previous }: { rating: number; previous: number | null }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
+  const fmt = useNumber();
   const diff = previous == null ? 0 : rating - previous;
   if (!diff) return null;
   const up = diff > 0;
-  const fmt = (n: number) => n.toLocaleString(locale.htmlLang);
   const label = t(up ? 'widget.trendUp' : 'widget.trendDown', {
     diff: fmt(Math.abs(diff)),
     previous: fmt(previous!),

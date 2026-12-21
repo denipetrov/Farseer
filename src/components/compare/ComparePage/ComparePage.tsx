@@ -1,8 +1,8 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { pveCharacterQuery, type PveCharacter } from '@/api/pve';
-import { pvpCharacterQuery } from '@/api/pvp';
+import { pvpCharacterQuery, type PvpCharacter } from '@/api/pvp';
 import type { CharacterSuggestion, GuildSuggestion } from '@/api/search';
 import { SearchBar } from '@/components/layout/header/SearchBar/SearchBar';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
@@ -30,8 +30,9 @@ import {
   type CompareRef,
   type CompareSets,
 } from '@/lib/compare/compare';
-import { withGemIds } from '@/lib/character/gear';
-import { itemTooltipOptions } from '@/lib/wowhead/wowheadItem';
+import { withGemIds, type GearBySlot } from '@/lib/character/gear';
+import { blizzardGear } from '@/lib/pvp/pvpCharacter';
+import { useEmbellishments } from '@/lib/wowhead/wowheadItem';
 import styles from './ComparePage.module.css';
 
 type Side = 'a' | 'b';
@@ -251,8 +252,8 @@ function PvpColumns({ a, b, tab }: { a: CompareRef | null; b: CompareRef | null;
     ...pvpCharacterQuery(b?.region ?? '', b?.realm ?? '', b?.name ?? '', locale.code),
     enabled: !!b,
   });
-  const leftData = useMemo(() => (left.data ? compareSets(left.data) : null), [left.data]);
-  const rightData = useMemo(() => (right.data ? compareSets(right.data) : null), [right.data]);
+  const leftData = useSets(left.data, pvpGear, compareSets);
+  const rightData = useSets(right.data, pvpGear, compareSets);
   const [leftSets, rightSets] = useMarkedSets(leftData, rightData);
   return (
     <Columns
@@ -282,7 +283,10 @@ function PveColumns({ a, b, tab }: { a: CompareRef | null; b: CompareRef | null;
     ...pveCharacterQuery(b?.region ?? '', b?.realm ?? '', b?.name ?? ''),
     enabled: !!b,
   });
-  const [leftSets, rightSets] = useMarkedSets(usePveSets(left.data), usePveSets(right.data));
+  const [leftSets, rightSets] = useMarkedSets(
+    useSets(left.data, pveGear, pveCompareSets),
+    useSets(right.data, pveGear, pveCompareSets),
+  );
   return (
     <Columns
       mode="pve"
@@ -336,22 +340,21 @@ function GuildColumns({
 }
 
 /**
- * A PvE character's sets. Its embellishments are in Wowhead's tooltips of its pieces: the
- * same queries as its gear widget's (GearDetailed), so they are read once.
+ * A character's sets, with its embellishments (`useEmbellishments`, as its gear widget). `build` and `gear` are
+ * the game mode's own, outside the component.
  */
-function usePveSets(data: PveCharacter | undefined): CompareSets | null {
-  const { locale } = useI18n();
-  const items = useMemo(() => withGemIds(data?.gear?.items ?? {}), [data]);
-  const slots = Object.keys(items).filter((s) => items[s]);
-  const tooltips = useQueries({
-    queries: slots.map((s) => itemTooltipOptions(items[s]!, locale.slug)),
-  });
-  const spells = tooltips
-    .flatMap((q) => (q.data?.embellishment ? [q.data.embellishment] : []))
-    .join(',');
+function useSets<T>(
+  data: T | undefined,
+  gear: (data: T) => GearBySlot,
+  build: (data: T, embellishments: ReadonlySet<number>) => CompareSets,
+): CompareSets | null {
+  const items = useMemo(() => (data ? gear(data) : {}), [data, gear]);
+  const spells = [...useEmbellishments(items).values()].map((e) => e.spellId).join(',');
   return useMemo(
-    () =>
-      data ? pveCompareSets(data, new Set(spells ? spells.split(',').map(Number) : [])) : null,
-    [data, spells],
+    () => (data ? build(data, new Set(spells ? spells.split(',').map(Number) : [])) : null),
+    [data, build, spells],
   );
 }
+
+const pvpGear = (data: PvpCharacter) => blizzardGear(data.equipment?.items);
+const pveGear = (data: PveCharacter) => withGemIds(data.gear?.items ?? {});

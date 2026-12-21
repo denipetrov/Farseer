@@ -1,13 +1,12 @@
 import { gameIconUrl, type MplusRunItem } from '@/api/pve';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { useI18n } from '@/i18n/useI18n';
-import { gameText } from '@/lib/character/gear';
+import { GEAR_QUALITY, gameText } from '@/lib/character/gear';
+import { useGameItem } from '@/lib/wowhead/gameItem';
 import { useItemTooltip } from '@/lib/wowhead/wowheadItem';
 import { withWornSet } from '@/lib/wowhead/wowheadTooltipHtml';
 import tipStyles from '@/components/icons/WowheadTooltip.module.css';
 import styles from './ItemIcon.module.css';
-
-const QUALITY = ['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary', 'artifact', 'heirloom'];
 
 /**
  * A piece of gear (Raider.io's item, drawn as given): its icon framed in its quality's
@@ -22,11 +21,10 @@ export function ItemIcon({
   /** The names of the set pieces the player wears: the card's set line counts them */
   worn?: readonly string[];
 }) {
-  const { locale } = useI18n();
-  // Blizzard's gear names no icon: Wowhead's (the same tooltip the card shows)
-  const fallback = useItemTooltip(item.icon ? null : item, locale.slug).data?.icon;
+  // Blizzard's gear names no icon
+  const fallback = useGameItem(item.icon ? null : item.item_id).icon;
   const src = gameIconUrl(item.icon) ?? fallback;
-  const quality = QUALITY[item.item_quality ?? 1];
+  const quality = GEAR_QUALITY[item.item_quality ?? 1];
   return (
     <HoverIcon
       label={item.name}
@@ -45,7 +43,7 @@ export function ItemIcon({
  */
 export function ItemCard({
   item,
-  quality = QUALITY[item.item_quality ?? 1],
+  quality = GEAR_QUALITY[item.item_quality ?? 1],
   worn = [],
 }: {
   item: MplusRunItem;

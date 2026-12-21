@@ -6,10 +6,10 @@ import { SectionTitle } from '@/components/ui/SectionTitle/SectionTitle';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { useI18n } from '@/i18n/useI18n';
 import type { RaidTier } from '@/lib/pve/raids/raids';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { raidDifficultyRows } from '@/lib/pve/character/pveCharacter';
 import card from '@/components/pve/raidCard.module.css';
 import styles from './RaidProgression.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /**
  * Raid Progression (the user's reference, Raider.io's; 2026-12-04): a dropdown of the raid
@@ -73,7 +73,8 @@ export function RaidProgression({
 
 /** A raid: its name and curve over the column names, then a row per difficulty killed on */
 function RaidBlock({ raid, part, first }: { raid: Raid; part: PveRaidPart; first: boolean }) {
-  const { t, names, locale } = useI18n();
+  const dates = useDates();
+  const { t, names } = useI18n();
   const rows = raidDifficultyRows(
     raid.encounters,
     part.raidProgression?.[raid.slug],
@@ -82,7 +83,7 @@ function RaidBlock({ raid, part, first }: { raid: Raid; part: PveRaidPart; first
   const curve = part.raidAchievementCurve?.find((c) => c.raid === raid.slug);
   const icon = raidIconUrl(raid);
   const date = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale.htmlLang, {
+    dates.format(iso, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -173,7 +174,7 @@ function RaidBlock({ raid, part, first }: { raid: Raid; part: PveRaidPart; first
 
 /** "6 weeks ago", the date and time on hover; a dash without one */
 function When({ at }: { at: string | null }) {
-  const { locale } = useI18n();
+  const dates = useDates();
   if (!at)
     return (
       <span className={card.cell} data-col="latest">
@@ -181,12 +182,8 @@ function When({ at }: { at: string | null }) {
       </span>
     );
   return (
-    <span
-      className={card.cell}
-      data-col="latest"
-      title={new Date(at).toLocaleString(locale.htmlLang)}
-    >
-      {relativeTime(at, locale.htmlLang)}
+    <span className={card.cell} data-col="latest" title={dates.dateTime(at)}>
+      {dates.ago(at)}
     </span>
   );
 }

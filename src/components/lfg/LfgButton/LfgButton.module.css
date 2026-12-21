@@ -1,48 +1,27 @@
-/* An LFG action: the login button's look; the tone sets the border */
+/* An LFG action: the shared button; the tone sets its light (hover and selected) */
 .button {
-  --lfg-border: var(--color-accent);
+  composes: button from '../../../styles/button.module.css';
 
-  display: inline-flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
   min-height: 36px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--lfg-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-sunken);
-  color: var(--color-text-highlight);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
-}
-
-.button:hover {
-  background: var(--color-surface-hover);
 }
 
 .button:disabled {
-  cursor: not-allowed;
   opacity: 0.6;
 }
 
 .plain {
-  --lfg-border: var(--color-border-muted);
+  --button-light: var(--color-trim);
 }
 
 .danger {
-  --lfg-border: var(--color-danger);
+  --button-light: var(--color-danger);
 }
 
 /* Approve: the check in green */
 .success {
-  --lfg-border: var(--color-success);
+  --button-light: var(--color-success);
 
   color: var(--color-success);
 }

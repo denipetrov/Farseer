@@ -12,7 +12,7 @@
  *
  * Each spec's role comes from the spec table (Soulseeker's over spirit-link's; `specs.ts`).
  *
- * Icons have one look: icons/roles/<file>.png
+ * Icons have one look: icons/roles/<file>.webp
  *   tank, healer, dps (no sub-role known), dps-melee, dps-ranged
  */
 import { iconUrl } from '@/lib/assets/assets';
@@ -29,10 +29,8 @@ import {
 
 export { SpecRole, SpecSubRole };
 
-/** `tank`, `healer`, `dps`, in the order filters show them. */
-export const ROLES: readonly SpecRole[] = [SpecRole.Tank, SpecRole.Healer, SpecRole.Dps];
 /** `melee`, `ranged`. */
-export const SUB_ROLES: readonly SpecSubRole[] = [SpecSubRole.Melee, SpecSubRole.Ranged];
+const SUB_ROLES: readonly SpecSubRole[] = [SpecSubRole.Melee, SpecSubRole.Ranged];
 
 /** A role, narrowed to a sub-role when it is known. */
 export interface RoleKind {

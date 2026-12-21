@@ -1,5 +1,5 @@
 /*
- * The guild's picture: the faction's emblem, whole, centred in the character render's box
+ * The guild's picture: its logo, else the faction's emblem, whole, centred in the character render's box
  * (square, as tall as the header's lines), framed in the faction's trim
  */
 .crest {
@@ -71,10 +71,6 @@
 .master {
   font-weight: 600;
   text-decoration: none;
-}
-
-.master:hover {
-  text-decoration: underline;
 }
 
 /*

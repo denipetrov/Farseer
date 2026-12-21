@@ -7,7 +7,7 @@ import { allSpecs, type Spec } from './specs';
  * 2026-11-26), in every language, so the order never moves when the language changes.
  * Shared by the PvE and PvP menus.
  */
-export const byEnglishName = (a: { name: string }, b: { name: string }) =>
+const byEnglishName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, 'en');
 
 /** Every class, A–Z: a function, so a class added at start (`gameData.ts`) is listed */

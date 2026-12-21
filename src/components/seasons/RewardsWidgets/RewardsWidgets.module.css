@@ -16,7 +16,6 @@
 
 .all:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }
 
 /* The table over the cards, or the tiles alone */

@@ -1,5 +1,5 @@
 /**
- * Rated PvP rank icons (icons/pvp/ranked/rankedpvp_0N.png), from two sources:
+ * Rated PvP rank icons (icons/pvp/ranked/rankedpvp_0N.webp), from two sources:
  *
  * 1. A past season's title, from the PvP character's `pvpHistory` (Soulseeker's
  *    PvpHistoryEntry): `tier` names the title the season was finished with.
@@ -12,6 +12,7 @@
  * game data: `setPvpTiers`); `PVP_RANKS`' minRatings stand in until it answers.
  * Icons have one look (no modern/classic).
  */
+import { config } from '@/config';
 import { iconUrl } from '@/lib/assets/assets';
 
 export type PvpRankId =
@@ -25,10 +26,11 @@ export type PvpRankId =
   | 'rank-one';
 
 export interface PvpRank {
-  id: PvpRankId;
+  /** `other`: a tier Blizzard added that we have no art or colour for (no rule: neutral text) */
+  id: PvpRankId | 'other';
   /** English label */
   name: string;
-  /** Icon file: rankedpvp_0<icon>.png */
+  /** Icon file: rankedpvp_0<icon>.webp */
   icon: number;
   /** Lowest current rating in this band; null for ranks a rating alone can't give */
   minRating: number | null;
@@ -61,13 +63,18 @@ export interface PvpTierBand {
 }
 
 /** Each band's entry rating, highest first; one list per ladder family */
-type Entries = readonly { id: PvpRankId; from: number }[];
+type Entries = readonly {
+  rank: PvpRank;
+  from: number;
+  /** Elite or above: where Rank 1 and the season's titles start */
+  elite: boolean;
+}[];
 
-const RATED: ReadonlySet<PvpRankId> = new Set(
+const RATED: ReadonlySet<string> = new Set(
   PVP_RANKS.filter((r) => r.minRating != null).map((r) => r.id),
 );
 const SEED: Entries = PVP_RANKS.filter((r) => r.minRating != null)
-  .map((r) => ({ id: r.id, from: r.minRating! }))
+  .map((r) => ({ rank: r, from: r.minRating!, elite: r.id === 'elite' }))
   .reverse();
 let entries = new Map<string, Entries>();
 
@@ -75,20 +82,32 @@ let entries = new Map<string, Entries>();
  * Takes Blizzard's bands (`/pvp/tiers` `brackets`, each lowest first). Neighbouring bands
  * overlap by 25 (Combatant I 975–1200 after Unranked 0–1000): a rank starts where the tier
  * below it ends, as the game names a rating; I and II fold into one rank by the name's first
- * word. A family whose names don't all read as ranks keeps the built-in bands.
+ * word. A tier we don't know keeps its own name, with the art of the rank below it (audit H5,
+ * 2026-12-19); a family with no name we know keeps the built-in bands.
  */
 export function setPvpTiers(brackets: Readonly<Record<string, readonly PvpTierBand[]>>): void {
   const next = new Map<string, Entries>();
   for (const [bracket, tiers] of Object.entries(brackets)) {
-    const list: { id: PvpRankId; from: number }[] = [];
-    let ok = tiers.length > 0;
+    const list: { rank: PvpRank; from: number; elite: boolean }[] = [];
     tiers.forEach((tier, i) => {
       const id = (tier.name.split(' ')[0] ?? '').toLowerCase() as PvpRankId;
-      if (!RATED.has(id)) ok = false;
-      if (list.at(-1)?.id === id) return;
-      list.push({ id, from: i === 0 ? 0 : (tiers[i - 1]?.maxRating ?? tier.minRating) });
+      const below = list.at(-1);
+      const band: PvpRank = RATED.has(id)
+        ? rank(id)
+        : {
+            id: 'other',
+            name: tier.name.replace(/ [IVX]+$/, ''),
+            icon: below?.rank.icon ?? rank('unranked').icon,
+            minRating: null,
+          };
+      if (below?.rank.name === band.name) return;
+      list.push({
+        rank: band,
+        from: i === 0 ? 0 : (tiers[i - 1]?.maxRating ?? tier.minRating),
+        elite: id === 'elite' || !!below?.elite,
+      });
     });
-    if (ok) next.set(bracket, list.reverse());
+    if (list.some((x) => x.rank.id !== 'other')) next.set(bracket, list.reverse());
   }
   entries = next;
 }
@@ -97,10 +116,10 @@ export function setPvpTiers(brackets: Readonly<Record<string, readonly PvpTierBa
  * The band a rating falls in on a ladder family (3v3's when none is given). A spec ladder
  * (`shuffle-monk-mistweaver`) counts as its family.
  */
-function bandOf(rating: number, bracket: string | undefined): PvpRank {
+function bandOf(rating: number, bracket: string | undefined): Entries[number] {
   const family = bracket?.split('-')[0] ?? '3v3';
   const list = entries.get(family) ?? entries.get('3v3') ?? SEED;
-  return rank((list.find((x) => rating >= x.from) ?? list.at(-1)!).id);
+  return list.find((x) => rating >= x.from) ?? list.at(-1)!;
 }
 
 /**
@@ -180,8 +199,8 @@ export function rankForRating({
   bracket,
 }: RatingRankInput): PvpRank {
   const r = typeof rating === 'number' && Number.isFinite(rating) ? rating : 0;
-  const band = bandOf(r, bracket ?? undefined);
-  if (band.id !== 'elite') return band;
+  const { rank: band, elite } = bandOf(r, bracket ?? undefined);
+  if (!elite) return band;
 
   if (rankOneCutoff != null && r >= rankOneCutoff) return rank('rank-one');
   const season = seasonId != null ? bestRankInSeason(history, seasonId) : null;
@@ -193,9 +212,9 @@ export function rankForRating({
  * When a leaderboard row with an Elite rating counts as this season's Gladiator-type title
  * (Gladiator, Legend, Strategist): this many wins this season, or a rating at least this
  * high. Rows carry no title history, so this stands in for it: the user's rule (2026-11-26).
+ * Ratings inflate through the seasons, so both are settings (`config.ts`).
  */
-export const GLADIATOR_ROW_WINS = 150;
-export const GLADIATOR_ROW_RATING = 2650;
+const { wins: GLADIATOR_ROW_WINS, rating: GLADIATOR_ROW_RATING } = config.gladiatorRow;
 
 /**
  * The rank of a leaderboard row (Soulseeker's LeaderboardEntry), from an Elite rating (2300+)
@@ -216,8 +235,8 @@ export function rankOfLadderRow(
   },
   bracket?: string | null,
 ): PvpRank {
-  const band = rankForRating({ rating: row.rating, bracket });
-  if (band.id !== 'elite') return band;
+  const { rank: band, elite } = bandOf(row.rating, bracket ?? undefined);
+  if (!elite) return band;
   if (row.inTitleRange) return rank('rank-one');
   if ((row.won ?? 0) >= GLADIATOR_ROW_WINS || row.rating >= GLADIATOR_ROW_RATING) {
     return rank('gladiator');

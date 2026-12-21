@@ -1,4 +1,5 @@
 import { gameIconUrl } from '@/api/pve';
+import { GamePicture } from '@/components/icons/GamePicture/GamePicture';
 import { HoverIcon } from '@/components/ui/HoverIcon/HoverIcon';
 import { useI18n } from '@/i18n/useI18n';
 import type { Talent } from '@/lib/pve/mplusRun';
@@ -19,7 +20,7 @@ export function TalentIcon({ talent }: { talent: Talent }) {
       className={styles.talent}
       card={() => <SpellCard spellId={talent.spellId} name={talent.name} />}
     >
-      {src && <img src={src} alt="" loading="lazy" draggable={false} />}
+      {src && <GamePicture src={src} />}
       {ranks && <span className={styles.ranks}>{ranks}</span>}
     </HoverIcon>
   );

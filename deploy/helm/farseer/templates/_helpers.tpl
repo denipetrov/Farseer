@@ -14,8 +14,3 @@ helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
 app.kubernetes.io/name: farseer
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
-
-{{/* The browser-side runtime config, served at /config.js. */}}
-{{- define "farseer.configJs" -}}
-window.__FARSEER_CONFIG__ = {{ .Values.runtimeConfig | toJson }};
-{{- end -}}

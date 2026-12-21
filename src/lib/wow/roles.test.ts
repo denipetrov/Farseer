@@ -104,13 +104,13 @@ describe('role icons', () => {
   });
 
   it('resolves API values and specs to icons', () => {
-    expect(roleIconUrl('HEALING')).toMatch(/roles\/healer\.png/);
-    expect(roleIconUrl('dps', 'ranged')).toMatch(/roles\/dps-ranged\.png/);
-    expect(roleIconUrl(null, 'melee')).toMatch(/roles\/dps-melee\.png/);
+    expect(roleIconUrl('HEALING')).toMatch(/roles\/healer\.webp/);
+    expect(roleIconUrl('dps', 'ranged')).toMatch(/roles\/dps-ranged\.webp/);
+    expect(roleIconUrl(null, 'melee')).toMatch(/roles\/dps-melee\.webp/);
     expect(roleIconUrl('support')).toBeUndefined();
-    expect(specRoleIconUrl(255)).toMatch(/roles\/dps-melee\.png/); // Survival
-    expect(specRoleIconUrl(1473)).toMatch(/roles\/dps-ranged\.png/); // Augmentation
-    expect(specRoleIconUrl('blood', 'deathknight')).toMatch(/roles\/tank\.png/);
+    expect(specRoleIconUrl(255)).toMatch(/roles\/dps-melee\.webp/); // Survival
+    expect(specRoleIconUrl(1473)).toMatch(/roles\/dps-ranged\.webp/); // Augmentation
+    expect(specRoleIconUrl('blood', 'deathknight')).toMatch(/roles\/tank\.webp/);
   });
 });
 

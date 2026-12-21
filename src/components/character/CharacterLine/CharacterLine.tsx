@@ -1,3 +1,5 @@
+import { cx } from '@/lib/ui/cx';
+import { profileGone, type ProfileStatus } from '@/lib/pvp/profileStatus';
 import type { ReactNode } from 'react';
 import { classColorKey, classIconUrl, type ClassInput } from '@/lib/wow/classes';
 import { factionIconUrl, type FactionInput } from '@/lib/wow/factions';
@@ -7,6 +9,7 @@ import { regionLabel } from '@/i18n/labels';
 import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { realmLabel } from '@/lib/wow/regions';
+import { shownName } from '@/lib/character/characterNames';
 import { specIconUrl, type SpecInput } from '@/lib/wow/specs';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import type { IconSize } from '@/styles/iconSizes';
@@ -53,6 +56,8 @@ export interface CharacterLineProps {
   /** After the name (and guild) on the first line: the LFG leader's rating */
   afterName?: ReactNode;
   size?: IconSize;
+  /** Blizzard has no profile for it (PvP): the name greyed out, never a link */
+  profileStatus?: ProfileStatus | null;
 }
 
 /**
@@ -65,7 +70,7 @@ export interface CharacterLineProps {
  *
  * Every slot is always filled: an icon the data doesn't give (an unenriched PvP character
  * has no race, class or spec), or a value with no file, shows
- * `info/unknown.png`. So rows keep one shape and names line up in lists. The faction sits
+ * `info/unknown.webp`. So rows keep one shape and names line up in lists. The faction sits
  * at the far right of the row (`showFaction={false}` leaves it out). The name is in the class
  * colour.
  */
@@ -85,6 +90,7 @@ export function CharacterLine({
   afterName,
   link,
   size = 'sm',
+  profileStatus,
 }: CharacterLineProps) {
   const { assetStyle: style } = usePreferences().preferences;
   const { t } = useI18n();
@@ -116,11 +122,15 @@ export function CharacterLine({
       </span>
       <span className={styles.text}>
         <span className={styles.first}>
-          {link ? (
+          {profileGone(profileStatus) ? (
+            <span className={cx(styles.name, styles.gone)} title={t(`profile.${profileStatus}`)}>
+              {shownName(name)}
+            </span>
+          ) : link ? (
             <NameLink link={link} region={region} name={name} cls={cls} />
           ) : (
             <span className={styles.name} data-class-color={classColorKey(cls)}>
-              {name}
+              {shownName(name)}
             </span>
           )}
           {guild && <span className={styles.guild}>&lt;{guild}&gt;</span>}

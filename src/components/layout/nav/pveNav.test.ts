@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Raid } from '@/api/pve';
 import { iconUrl } from '@/lib/assets/assets';
-import { isNavGroup, isNavNote, navLinks, type NavGroup, type NavItem } from './navTypes';
-import { EXPANSION_ART, PVE_ART, PVE_ICONS, pveNav } from './pveNav';
+import {
+  isNavGroup,
+  isNavNote,
+  isNavUpcoming,
+  navLinks,
+  type NavGroup,
+  type NavItem,
+} from './navTypes';
+import { EXPANSION_ART } from '@/lib/wow/expansionArt';
+import { PVE_ART, PVE_ICONS, pveNav } from './pveNav';
 
 const raid = (slug: string, expansionId: number, bosses: string[]): Raid => ({
   slug,
@@ -32,6 +40,7 @@ const build = (raids: Parameters<typeof pveNav>[0]['raids']) =>
     names: undefined,
     expansionName: (id) => `expansion ${id}`,
     raids,
+    now: new Date('2026-12-19T00:00:00Z'),
   });
 
 const group = (items: NavItem[], id: string) =>
@@ -117,6 +126,25 @@ describe('PvE menu', () => {
     });
     // A raid without an icon, and none of our own for it, shows the unknown icon
     expect((legion.children[0] as NavGroup).icon).toEqual({ kind: 'image', src: null });
+  });
+
+  it('disables a raid until it opens in its first region', () => {
+    const starts = (us: string, eu: string) => ({ us, eu });
+    const list = [
+      {
+        ...raid('worldcore', 11, ['a']),
+        starts: starts('2027-02-23T15:00:00.000Z', '2027-02-24T04:00:00.000Z'),
+      },
+      {
+        ...raid('opening', 11, ['a']),
+        starts: starts('2026-12-18T15:00:00.000Z', '2026-12-19T04:00:00.000Z'),
+      },
+    ];
+    const raids = group(build({ status: 'success', data: list }), 'raids');
+    const [soon, opening] = (raids.children[0] as NavGroup).children;
+    expect(soon && isNavUpcoming(soon) && soon.opens).toBe('2027-02-23T15:00:00.000Z');
+    expect(navLinks([soon!])).toEqual([]);
+    expect(opening && isNavGroup(opening)).toBe(true);
   });
 
   it('says when the raids are loading or failed', () => {

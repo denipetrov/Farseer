@@ -12,7 +12,7 @@ import type { LocaleCode } from '@/i18n/locales';
 import { api } from '.';
 
 /** Why a stream is in the answer */
-export type TwitchStreamSource =
+type TwitchStreamSource =
   /** Asked for in `featured` and live */
   | 'featured'
   /** In the site's language */
@@ -58,6 +58,9 @@ export const twitchStreamsQuery = (locale: LocaleCode, favorites: readonly strin
   const featured = [...favorites].sort().join(',');
   return queryOptions({
     queryKey: ['twitch', 'streams', locale, featured],
+    // Live streams change by the minute and the player needs the browser's address: the
+    // browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: ({ signal }) =>
       api.get<TwitchStreamsResponse>(
         '/twitch/streams',

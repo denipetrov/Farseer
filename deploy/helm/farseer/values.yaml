@@ -11,11 +11,14 @@ image:
 imagePullSecrets:
   - name: ghcr
 
-# Rendered into /config.js, which the app loads before it starts. Changing a
+# The server's public settings, passed as environment variables (FARSEER_*, see
+# src/server/env.ts). The server hands them to the browser inside each page. Changing a
 # value here rolls the pods; no image rebuild is needed.
-runtimeConfig:
-  # Soulseeker's public host. Its CORS_ORIGINS must list every hostname in
-  # `httpRoute.hostnames`, or each token request is refused with 403.
+config:
+  # The site's public address: canonical and hreflang links, and link previews, point here.
+  siteUrl: https://rankwarden.gg
+  # Soulseeker's public host, which browsers call. Its CORS_ORIGINS must list every
+  # hostname in `httpRoute.hostnames`, or each token request is refused with 403.
   soulseekerApiUrl: https://api.rankwarden.gg
   # The gear renders (Cloudflare R2 bucket rankwarden-gear). Its CORS policy must list
   # every site hostname. r2.dev is rate-limited: use a custom domain before launch.
@@ -31,23 +34,48 @@ runtimeConfig:
   adSlots:
     homeLeft: ''
     homeRight: ''
+  # A ladder row with an Elite rating shows the Gladiator icon from this many wins this
+  # season, or from this rating (rows carry no title). Raise the rating as ratings inflate.
+  gladiatorRow:
+    wins: 150
+    rating: 2650
+
+# How the server renders pages (SSR): it reads Soulseeker itself, in the cluster.
+renderer:
+  # Soulseeker's service, reached directly (not through the gateway). Its NetworkPolicy
+  # admits the `farseer` namespace on 3001, and ours lets the pods out to it
+  # (networkPolicy.egress).
+  soulseekerInternalUrl: http://soulseeker.soulseeker.svc.cluster.local:3001
+  # The renderer's own OAuth client (Soulseeker's `farseer-renderer`): a Secret with
+  # RENDERER_CLIENT_ID and RENDERER_CLIENT_SECRET, copied from Soulseeker's by
+  # deploy/scripts/create-secrets.sh. Without it the server cannot read the API and
+  # every page renders empty.
+  secretName: farseer-renderer
+  # Set by deploy.sh from the Secret's contents, so a new secret rolls the pods. Never
+  # holds the secret itself.
+  secretChecksum: ''
 
 # Used only with autoscaling off; with it on, the HPA owns the count.
 replicas: 2
 
-# Static files cost little CPU, so two replicas carry a lot. The HPA covers spikes.
+# Rendering pages costs CPU: the HPA adds pods under load.
 autoscaling:
   enabled: true
   minReplicas: 2
   maxReplicas: 4
   targetCPUUtilizationPercentage: 70
 
+# Measured locally (2026-12-18): about 200 MB after rendering every page type once.
 resources:
   requests:
-    cpu: 20m
-    memory: 32Mi
+    cpu: 100m
+    memory: 256Mi
   limits:
-    memory: 64Mi
+    memory: 512Mi
+
+# Node's heap limit (MB), below the memory limit so the heap collects before the pod is
+# killed (the rest: code, buffers, streams).
+nodeHeapMb: 384
 
 # Public entry through the Gateway API. The Gateway itself belongs to the cluster.
 httpRoute:
@@ -59,11 +87,33 @@ httpRoute:
       namespace: gateway
       sectionName: https
 
-# Only the gateway's data plane may connect.
+# Only the gateway's data plane may connect. Out: DNS, Soulseeker's service, and
+# public HTTPS (the browser loads the rest itself).
 networkPolicy:
   enabled: true
   allowedNamespaces:
     - gateway
+  egress:
+    soulseeker:
+      namespace: soulseeker
+      port: 3001
+    # The cluster DNS (CoreDNS in kube-system on DigitalOcean)
+    dns:
+      namespace: kube-system
+      podLabels:
+        k8s-app: kube-dns
+    # Raidbots' game data (src/server/raidbots.ts), the only public host the server calls. A
+    # NetworkPolicy names addresses, not hosts, so this opens port 443 to the internet, but
+    # not to private ranges (the cluster, the VPC, the cloud's metadata address). Off: talent
+    # trees and PvP enchant names stop loading.
+    internet:
+      enabled: true
+      except:
+        - 10.0.0.0/8
+        - 100.64.0.0/10
+        - 169.254.0.0/16
+        - 172.16.0.0/12
+        - 192.168.0.0/16
 
 # Applied whenever at least two replicas run.
 podDisruptionBudget:

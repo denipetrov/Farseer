@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { isCutoffRegion, isTitleBracket, type CutoffRegion, type TitleBracket } from '@/api/pvp';
 import { CutoffsPage } from '@/components/pvp/CutoffsPage/CutoffsPage';
 import { usePreferences } from '@/preferences/PreferencesProvider';
+import { pageHead } from '@/lib/site/seo';
 
 /** `?bracket=` (Solo Shuffle when absent) and `?region=` (no World: cutoffs are per region) */
 interface CutoffsSearch {
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/$game/$locale/pvp/stats/cutoffs')({
         : undefined,
     region: isCutoffRegion(search.region) ? search.region : undefined,
   }),
+  head: (ctx) => pageHead(ctx, 'pvpCutoffs'),
   component: function Page() {
     const search = Route.useSearch();
     const bracket = search.bracket ?? 'shuffle';

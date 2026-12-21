@@ -6,7 +6,7 @@
  */
 
 /** Soulseeker's `MAX_FEATURED` */
-export const MAX_FAVORITES = 10;
+export const MAX_TWITCH_FAVORITES = 10;
 
 /** A Twitch login, as Soulseeker checks it */
 const LOGIN = /^[a-z0-9_]{1,25}$/;
@@ -18,13 +18,13 @@ export function favoriteLogins(v: unknown): string[] {
     .filter((l): l is string => typeof l === 'string')
     .map((l) => l.trim().toLowerCase())
     .filter((l) => LOGIN.test(l));
-  return [...new Set(logins)].slice(0, MAX_FAVORITES);
+  return [...new Set(logins)].slice(0, MAX_TWITCH_FAVORITES);
 }
 
 /** Starred or unstarred; a new one when ten are already starred changes nothing */
 export function toggleFavorite(favorites: readonly string[], login: string): string[] {
   const l = login.toLowerCase();
   if (favorites.includes(l)) return favorites.filter((f) => f !== l);
-  if (favorites.length >= MAX_FAVORITES || !LOGIN.test(l)) return [...favorites];
+  if (favorites.length >= MAX_TWITCH_FAVORITES || !LOGIN.test(l)) return [...favorites];
   return [...favorites, l];
 }

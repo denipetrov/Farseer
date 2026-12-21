@@ -11,6 +11,7 @@
 #   FARSEER_HELM_ARGS   extra arguments for the release, e.g. for a local cluster:
 #     FARSEER_HELM_ARGS="--set image.repository=farseer --set imagePullSecrets=null \
 #                        --set httpRoute.enabled=false" deploy/scripts/deploy.sh local
+#   (the cluster needs Soulseeker too, or the renderer.* values pointed elsewhere)
 
 set -euo pipefail
 
@@ -43,11 +44,19 @@ if ! kubectl get namespace "$NAMESPACE" >/dev/null 2>&1; then
   exit 1
 fi
 
+if ! kubectl get secret farseer-renderer --namespace "$NAMESPACE" >/dev/null 2>&1; then
+  echo "error: secret farseer-renderer is missing in ${NAMESPACE}; run deploy/scripts/create-secrets.sh first" >&2
+  exit 1
+fi
+# A checksum of the renderer's Secret (never the secret): a new one rolls the pods
+RENDERER_CHECKSUM="$(kubectl get secret farseer-renderer --namespace "$NAMESPACE" -o jsonpath='{.data}' | sha256sum | cut -c1-16)"
+
 echo "==> Farseer"
 # shellcheck disable=SC2086
 helm upgrade --install farseer "$ROOT/helm/farseer" \
   --namespace "$NAMESPACE" \
   --set-string "image.tag=${IMAGE_TAG}" \
+  --set-string "renderer.secretChecksum=${RENDERER_CHECKSUM}" \
   --wait --timeout 5m "$ROLLBACK_FLAG" \
   ${FARSEER_HELM_ARGS:-}
 

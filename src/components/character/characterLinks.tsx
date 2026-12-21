@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useContext, useMemo, type MouseEvent, type ReactNode } from 'react';
 import { useSite } from '@/lib/site/site';
+import { RollText } from '@/components/ui/RollText/RollText';
+import { shownName } from '@/lib/character/characterNames';
 import { OverlayContext, type CharacterRef, type OverlayMode } from './characterOverlayContext';
 
 /**
@@ -20,6 +22,18 @@ function useOverlayClick(who: CharacterRef, mode: OverlayMode) {
     e.preventDefault();
     open(who, mode);
   };
+}
+
+/**
+ * A name given as text rolls on hover (RollText, the site's link style), without a
+ * "-<id>" suffix (`shownName`); anything else as given
+ */
+function rolled(children: ReactNode): ReactNode {
+  return typeof children === 'string' || typeof children === 'number' ? (
+    <RollText>{shownName(String(children))}</RollText>
+  ) : (
+    children
+  );
 }
 
 type LinkProps = CharacterRef & {
@@ -45,7 +59,7 @@ export function PvpCharacterLink({ region, realm, name, children, ...rest }: Lin
       onClick={onClick}
       {...rest}
     >
-      {children}
+      {rolled(children)}
     </Link>
   );
 }
@@ -62,7 +76,7 @@ export function PveCharacterLink({ region, realm, name, children, ...rest }: Lin
       onClick={onClick}
       {...rest}
     >
-      {children}
+      {rolled(children)}
     </Link>
   );
 }
@@ -82,7 +96,7 @@ export function GuildLink({ region, realm, name, children, ...rest }: LinkProps)
       onClick={onClick}
       {...rest}
     >
-      {children}
+      {rolled(children)}
     </Link>
   );
 }

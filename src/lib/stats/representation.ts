@@ -1,12 +1,11 @@
 import {
   PVP_BOARDS,
   isPvpBracket,
-  isRepresentationRating,
   type PvpBoard,
   type PvpBracket,
-  type RepresentationRating,
   type RepresentedSpec,
 } from '@/api/pvp';
+import { isRepresentationRating } from '@/lib/site/siteValues';
 import { resolveSpec, type Spec } from '@/lib/wow/specs';
 import { TIER_ROLES, specInRole, type TierRole } from './tierRoles';
 
@@ -54,7 +53,7 @@ export function dayStatus(
 export interface RepresentationSearch {
   bracket?: PvpBracket;
   region?: PvpBoard;
-  rating?: RepresentationRating;
+  rating?: number;
   role?: Exclude<TierRole, 'all'>;
   /** Days before the newest snapshot (absent: today) */
   day?: Exclude<RepresentationDay, 0>;
@@ -65,9 +64,7 @@ export const validateRepresentationSearch = (
 ): RepresentationSearch => ({
   bracket: isPvpBracket(search.bracket) ? search.bracket : undefined,
   region: PVP_BOARDS.includes(search.region as PvpBoard) ? (search.region as PvpBoard) : undefined,
-  rating: isRepresentationRating(Number(search.rating))
-    ? (Number(search.rating) as RepresentationRating)
-    : undefined,
+  rating: isRepresentationRating(Number(search.rating)) ? Number(search.rating) : undefined,
   role:
     search.role !== 'all' && (TIER_ROLES as readonly unknown[]).includes(search.role)
       ? (search.role as Exclude<TierRole, 'all'>)
@@ -82,6 +79,12 @@ export const validateRepresentationSearch = (
 /** The columns, in the user's example's order; Tanks sit under Healers */
 export const REPRESENTATION_COLUMNS = ['melee', 'ranged', 'healer', 'tank'] as const;
 export type RepresentationColumn = (typeof REPRESENTATION_COLUMNS)[number];
+/** The columns' stacks: Tanks sit under Healers */
+export const COLUMN_STACKS: readonly (readonly RepresentationColumn[])[] = [
+  ['melee'],
+  ['ranged'],
+  ['healer', 'tank'],
+];
 
 export const columnOf = (sp: Spec): RepresentationColumn =>
   sp.role === 'dps'

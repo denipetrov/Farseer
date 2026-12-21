@@ -59,14 +59,13 @@
   color: var(--color-alliance-text);
 }
 
-/* The name as a link to the character (CharacterLine `link`) */
-.nameLink {
-  text-decoration: none;
+/* The name as a link to the character (CharacterLine `link`): it rolls on hover (RollText) */
+.gone {
+  color: var(--color-text-subtle);
 }
 
-.nameLink:hover,
-.nameLink:focus-visible {
-  text-decoration: underline;
+.nameLink {
+  text-decoration: none;
 }
 
 .guild {

@@ -91,7 +91,6 @@ main.page {
 
 .bossLink:hover > span {
   color: var(--color-accent-strong);
-  text-decoration: underline;
 }
 
 .bossLink:focus-visible {

@@ -1,5 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useState, type CSSProperties } from 'react';
+import { preload } from 'react-dom';
 import { ApiError } from '@/api/errors';
 import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { fetchPvpCharacter, pvpCharacterQuery, type PvpCharacter } from '@/api/pvp';
@@ -14,7 +16,6 @@ import { RaceIcon } from '@/components/icons/RaceIcon/RaceIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { useI18n } from '@/i18n/useI18n';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { useCooldown } from '@/lib/ui/useCooldown';
 import { armoryUrl } from '@/lib/character/armory';
 import { characterBackgroundUrl } from '@/lib/character/characterBackgrounds';
@@ -33,6 +34,7 @@ import { PvpAlts } from '@/components/pvp/character/PvpAlts/PvpAlts';
 import { PvpTalents } from '@/components/pvp/character/PvpTalents/PvpTalents';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import styles from '@/components/pages/profileView.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /** How long Refresh waits after a refresh (the user, 2026-12-01: 3 seconds, no spamming) */
 const REFRESH_COOLDOWN_MS = 3_000;
@@ -159,6 +161,7 @@ function Header({
   heading: 'h1' | 'h2';
   region: string;
 }) {
+  const dates = useDates();
   const { t, locale } = useI18n();
   const queryClient = useQueryClient();
   const c = data.character;
@@ -181,6 +184,9 @@ function Header({
   const armory = armoryUrl(region, c.realm.slug, c.name, locale.slug);
   const render = data.media?.mainRaw ?? data.media?.avatar ?? null;
   const scene = characterBackgroundUrl(c.class.id);
+  // The scene is the page's largest paint (its LCP) but a CSS background, found late:
+  // announced in the head instead, ahead of the other images
+  if (scene) preload(scene, { as: 'image', fetchPriority: 'high' });
   const hero = data.specializations?.activeHeroTalentTree;
   const [renderFailed, setRenderFailed] = useState(false);
 
@@ -253,11 +259,8 @@ function Header({
           {/* The page's link, after the Armory (the user, 2026-12-04) */}
           <CopyLinkButton mode="pvp" region={region} realm={c.realm.slug} name={c.name} />
         </div>
-        <span
-          className={styles.updated}
-          title={new Date(data.fetchedAt).toLocaleString(locale.htmlLang)}
-        >
-          {t('pvpChar.updated', { when: relativeTime(data.fetchedAt, locale.htmlLang) })}
+        <span className={styles.updated} title={dates.dateTime(data.fetchedAt)}>
+          {t('pvpChar.updated', { when: dates.ago(data.fetchedAt) })}
         </span>
       </div>
       {data.honor && (data.honor.level != null || data.honor.honorableKills != null) && (

@@ -142,7 +142,7 @@ export function raidProgress(
 }
 
 /** A boss in a difficulty's list: its kills there (0 and null: not killed) */
-export interface RaidBossRow {
+interface RaidBossRow {
   encounter: RaidEncounter;
   kills: number;
   lastKillAt: string | null;

@@ -55,18 +55,25 @@ p {
   margin: 0;
 }
 
-a {
-  color: var(--color-accent-strong);
-  text-decoration: none;
+/*
+ * Element defaults in a layer: any unlayered rule beats them, whatever its weight or order,
+ * so the shared button (button.module.css, whose rules weigh nothing) still wins over them.
+ * The link hover stays outside: it lights text links whose class sets their colour.
+ */
+@layer base {
+  a {
+    color: var(--color-accent-strong);
+    text-decoration: none;
+  }
+
+  button {
+    color: inherit;
+    font: inherit;
+  }
 }
 
 a:hover {
   color: var(--color-text-highlight);
-}
-
-button {
-  color: inherit;
-  font: inherit;
 }
 
 :focus-visible {

@@ -1,17 +1,20 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { raidsQuery, type Raid, type RaidEncounter } from '@/api/pve';
 import { IconFilter } from '@/components/widgets/IconFilter/IconFilter';
 import { raidTree } from '@/components/widgets/IconFilter/filterTrees';
 import { useI18n } from '@/i18n/useI18n';
-import type { RaidSearch } from '@/lib/pve/raids/raids';
+import { raidOpens, type RaidSearch } from '@/lib/pve/raids/raids';
+import { useDates } from '@/lib/ui/useDates';
 import { useSite } from '@/lib/site/site';
 
 /**
  * The raid pages' expansion → raid filter (the user, 2026-11-29), and on a boss's page a
  * third row, its bosses (`boss`). Clicking an expansion (or, on a boss's page, a raid) only
  * opens its row; picking the last level opens that page in the same region and difficulty.
+ * Oldest first, expansions and raids (the user, 2026-12-21). A raid not open yet is disabled,
+ * as in the left menu, and says when it opens on hover.
  */
 export function RaidPicker({
   raid,
@@ -27,14 +30,29 @@ export function RaidPicker({
   page?: 'hall-of-fame' | 'rankings';
 }) {
   const { t, names, expansionName } = useI18n();
+  const dates = useDates();
   const site = useSite();
   const navigate = useNavigate();
   const catalogue = useQuery(raidsQuery()).data?.raids;
   const withBosses = !!boss;
-  const tree = useMemo(
-    () => raidTree(catalogue ?? [], names, expansionName, withBosses),
-    [catalogue, names, expansionName, withBosses],
-  );
+  const tree = useMemo(() => {
+    const now = new Date(dates.now);
+    const raids = [...(catalogue ?? [])].reverse();
+    return raidTree(raids, names, expansionName, withBosses).map((expansion) => ({
+      ...expansion,
+      children: expansion.children?.map((choice) => {
+        const raid = raids.find((r) => r.slug === choice.id);
+        const opens = raid && raidOpens(raid, now);
+        if (!opens) return choice;
+        const date = dates.format(opens, { day: 'numeric', month: 'long', year: 'numeric' });
+        return {
+          ...choice,
+          disabled: true,
+          hint: `${choice.label}: ${t('nav.notLive', { date })}`,
+        };
+      }),
+    }));
+  }, [catalogue, names, expansionName, withBosses, dates, t]);
   const current = [String(raid.expansionId), raid.slug, ...(boss ? [boss.slug] : [])];
   // The rows opened by clicks on this page; back to the page's own when it changes
   const [opened, setOpened] = useState<{ page: string; path: string[] }>();

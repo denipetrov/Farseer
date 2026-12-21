@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
-import type { MplusSeason, PveBoard } from '@/api/pve';
+import { mplusSeasonQuery, type MplusSeason, type PveBoard } from '@/api/pve';
+import { useQuery } from '@/api/useQuery';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { mplusSeasonName, tierCutoffs } from '@/lib/pve/mythic-plus/mplusBoard';
 import styles from './MplusSeasonInfo.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 const SHIELDS = {
   p999: iconUrl('pve/ranks/zeropointonepercent'),
@@ -29,9 +31,9 @@ export function MplusSeasonInfo({
   picker?: ReactNode;
   scores?: boolean;
 }) {
-  const { t, locale } = useI18n();
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' }).format(new Date(iso));
+  const dates = useDates();
+  const { t, locale, expansionName } = useI18n();
+  const date = (iso: string) => dates.format(iso, { dateStyle: 'medium' });
   const regions =
     region === 'world' ? (Object.keys(season.starts) as (keyof typeof season.starts)[]) : [region];
   const starts = regions
@@ -47,7 +49,9 @@ export function MplusSeasonInfo({
         .filter((e): e is string => !!e)
         .sort()
         .at(-1) ?? null);
-  const cutoffs = !scores || region === 'world' ? null : tierCutoffs(season, region);
+  const wanted = scores && region !== 'world';
+  const details = useQuery(mplusSeasonQuery(wanted ? season.slug : undefined)).data;
+  const cutoffs = wanted ? tierCutoffs(details, region) : null;
   const score = (n: number) =>
     `${n.toLocaleString(locale.htmlLang, { maximumFractionDigits: 1 })}+`;
 
@@ -55,7 +59,7 @@ export function MplusSeasonInfo({
     <dl className={styles.facts}>
       <div>
         <dt>{t('season.label')}</dt>
-        <dd>{picker ?? mplusSeasonName(season)}</dd>
+        <dd>{picker ?? mplusSeasonName(season, expansionName)}</dd>
       </div>
       {starts[0] && (
         <div>
@@ -81,7 +85,13 @@ export function MplusSeasonInfo({
             <dt>{t(tier === 'p999' ? 'mplus.factTop01' : 'mplus.factTop1')}</dt>
             <dd>
               {SHIELDS[tier] && (
-                <img className={styles.shield} src={SHIELDS[tier]} alt="" draggable={false} />
+                <img
+                  loading="lazy"
+                  className={styles.shield}
+                  src={SHIELDS[tier]}
+                  alt=""
+                  draggable={false}
+                />
               )}
               <span data-tier={tier}>{score(cutoffs[tier]!)}</span>
             </dd>

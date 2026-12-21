@@ -1,7 +1,9 @@
 /**
- * Tiny typed wrapper around localStorage with cross-tab sync.
- * All preferences live under a single key so they can be versioned/migrated together.
+ * The visitor's preferences, saved in localStorage under one key (so they can be versioned
+ * and migrated together). The ones that change how a page is drawn are copied to a cookie
+ * too, for the server (`cookie.ts`).
  */
+import { PVE_BOARDS, type PveBoard } from '@/lib/wow/regions';
 import type { Faction } from '@/styles/palette';
 import { DEFAULT_ASSET_STYLE, isAssetStyle, type AssetStyle } from '@/lib/assets/assets';
 import { DEFAULT_GAME_MODE, isGameMode, type GameMode } from '@/lib/site/gameMode';
@@ -42,7 +44,7 @@ export interface Preferences {
    * The region last picked on each of the PvE home's Mythic+ role widgets
    * (`{ healer: 'eu' }`); a role not listed opens on World
    */
-  mplusBoardRegions: Partial<Record<MplusWidgetRole, MplusRegion>>;
+  mplusBoardRegions: Partial<Record<MplusWidgetRole, PveBoard>>;
   /**
    * Twitch streamers starred on the home's Twitch widget, by login, at most ten
    * (`lib/twitch/favorites.ts`); the live ones are shown first
@@ -58,11 +60,8 @@ export interface Preferences {
 }
 
 /** The PvE home's Mythic+ widgets, one per role (the user, 2026-11-28) */
-export const MPLUS_WIDGET_ROLES = ['melee', 'ranged', 'healer', 'tank'] as const;
+const MPLUS_WIDGET_ROLES = ['melee', 'ranged', 'healer', 'tank'] as const;
 export type MplusWidgetRole = (typeof MPLUS_WIDGET_ROLES)[number];
-/** Raider.io's regions and World (Soulseeker's PvE boards) */
-const MPLUS_REGIONS = ['world', 'us', 'eu', 'kr', 'tw', 'cn'] as const;
-export type MplusRegion = (typeof MPLUS_REGIONS)[number];
 
 /** A character or guild page's address: region, realm slug and name as in its URL. */
 export interface CharacterRef {
@@ -92,7 +91,7 @@ const isFaction = (v: unknown): v is Faction => v === 'horde' || v === 'alliance
 const isShortText = (v: unknown): v is string =>
   typeof v === 'string' && v.length > 0 && v.length <= 64;
 
-export const isCharacterRef = (v: unknown): v is CharacterRef => {
+const isCharacterRef = (v: unknown): v is CharacterRef => {
   const r = v as Partial<CharacterRef> | null;
   return (
     typeof r === 'object' &&
@@ -116,49 +115,59 @@ function boardRegions(v: unknown): Partial<Record<PvpBracket, PvpBoard>> {
 }
 
 /** Only the four roles with known regions are kept */
-function mplusRegions(v: unknown): Partial<Record<MplusWidgetRole, MplusRegion>> {
+function mplusRegions(v: unknown): Partial<Record<MplusWidgetRole, PveBoard>> {
   if (typeof v !== 'object' || v === null) return {};
   return Object.fromEntries(
     Object.entries(v).filter(
       ([role, region]) =>
         (MPLUS_WIDGET_ROLES as readonly string[]).includes(role) &&
-        (MPLUS_REGIONS as readonly unknown[]).includes(region),
+        (PVE_BOARDS as readonly unknown[]).includes(region),
     ),
   );
 }
 
-/** Each field is validated on its own: one bad value never resets the others. */
+/**
+ * Stored preferences, checked: each field is validated on its own, so one bad value never
+ * resets the others. Missing or unknown fields take their defaults.
+ */
+export function sanitizePreferences(parsed: Record<string, unknown>): Preferences {
+  return {
+    faction: isFaction(parsed.faction) ? parsed.faction : defaultPreferences.faction,
+    assetStyle: isAssetStyle(parsed.assetStyle) ? parsed.assetStyle : defaultPreferences.assetStyle,
+    gameMode: isGameMode(parsed.gameMode) ? parsed.gameMode : defaultPreferences.gameMode,
+    locale: isLocaleSlug(parsed.locale) ? parsed.locale : defaultPreferences.locale,
+    lastPvpCharacter: pageRef(parsed.lastPvpCharacter),
+    lastPveCharacter: pageRef(parsed.lastPveCharacter),
+    lastPveGuild: pageRef(parsed.lastPveGuild),
+    pvpBoardRegions: boardRegions(parsed.pvpBoardRegions),
+    mplusBoardRegions: mplusRegions(parsed.mplusBoardRegions),
+    twitchFavorites: favoriteLogins(parsed.twitchFavorites),
+    pvpFavorites: favoriteCharacters(parsed.pvpFavorites),
+    pveFavorites: favoriteCharacters(parsed.pveFavorites),
+    guildFavorites: favoriteGuilds(parsed.guildFavorites),
+  };
+}
+
+/** The browser's saved preferences (localStorage); the defaults where there is none */
 export function readPreferences(): Preferences {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultPreferences;
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    return {
-      faction: isFaction(parsed.faction) ? parsed.faction : defaultPreferences.faction,
-      assetStyle: isAssetStyle(parsed.assetStyle)
-        ? parsed.assetStyle
-        : defaultPreferences.assetStyle,
-      gameMode: isGameMode(parsed.gameMode) ? parsed.gameMode : defaultPreferences.gameMode,
-      locale: isLocaleSlug(parsed.locale) ? parsed.locale : defaultPreferences.locale,
-      lastPvpCharacter: pageRef(parsed.lastPvpCharacter),
-      lastPveCharacter: pageRef(parsed.lastPveCharacter),
-      lastPveGuild: pageRef(parsed.lastPveGuild),
-      pvpBoardRegions: boardRegions(parsed.pvpBoardRegions),
-      mplusBoardRegions: mplusRegions(parsed.mplusBoardRegions),
-      twitchFavorites: favoriteLogins(parsed.twitchFavorites),
-      pvpFavorites: favoriteCharacters(parsed.pvpFavorites),
-      pveFavorites: favoriteCharacters(parsed.pveFavorites),
-      guildFavorites: favoriteGuilds(parsed.guildFavorites),
-    };
+    const parsed: unknown = JSON.parse(raw);
+    return typeof parsed === 'object' && parsed !== null
+      ? sanitizePreferences(parsed as Record<string, unknown>)
+      : defaultPreferences;
   } catch {
     return defaultPreferences;
   }
 }
 
-export function writePreferences(prefs: Preferences) {
+/** Save them; false when the browser refuses (storage full or disabled) */
+export function writePreferences(prefs: Preferences): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    return true;
   } catch {
-    // storage full / disabled — preferences just won't persist
+    return false;
   }
 }

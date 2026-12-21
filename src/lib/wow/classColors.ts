@@ -3,7 +3,8 @@
  * Soulseeker's `/classes-and-specs` `color`. The built-in ones stay in tokens.css and
  * gameColors.css; for the rest one generated style sheet adds the same two rules each class
  * has there (`--color-class-<key>` and `[data-class-color='<key>']`), so components still set
- * no colours inline.
+ * no colours inline. The server writes the sheet into the page's head (`__root.tsx`), so the
+ * first paint has them; the browser keeps it in step when the lists change.
  */
 import { palette } from '@/styles/palette';
 import { allClasses, classColorKey } from './classes';
@@ -11,7 +12,7 @@ import { allClasses, classColorKey } from './classes';
 const kebab = (k: string) => k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 const BUILT_IN = new Set(Object.keys(palette.class).map(kebab));
 const HEX = /^#[0-9a-f]{3,8}$/i;
-const SHEET_ID = 'live-class-colors';
+export const SHEET_ID = 'live-class-colors';
 
 /** The rules for every class with a colour from Soulseeker and none built in */
 export function liveClassColorCss(): string {

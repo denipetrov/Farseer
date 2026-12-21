@@ -19,9 +19,10 @@
  * its art ships it shows Blizzard's icon). The slug is Soulseeker's: the name, letters only (`Beast Mastery` →
  * `beastmastery`).
  *
- * Icons have one look: icons/specs/<class-folder>/<spec slug>.png, where the class
+ * Icons have one look: icons/specs/<class-folder>/<spec slug>.webp, where the class
  * folder is the class name in kebab case (`death-knight`).
  */
+import { foldName } from '@/lib/wow/foldName';
 import { SPECIALIZATIONS, SpecRole, SpecSubRole } from '@denipetrov/spirit-link/constants';
 import { iconUrl } from '@/lib/assets/assets';
 import {
@@ -50,16 +51,13 @@ export interface Spec {
   iconUrl?: string | null;
 }
 
-/** Letters only, lowercase: "Beast Mastery" → "beastmastery" */
-const fold = (v: string) => v.toLowerCase().replace(/[^a-z]/g, '');
-
 /** spirit-link's specs: the seed, and the floor under Soulseeker's list */
 const SEED: readonly Spec[] = SPECIALIZATIONS.flatMap((sp) => {
   const cls = resolveClass(sp.classId);
   return cls
     ? [
         {
-          slug: fold(sp.name),
+          slug: foldName(sp.name),
           name: sp.name,
           id: sp.id,
           classSlug: cls.slug,
@@ -125,7 +123,7 @@ export function resolveSpec(input: SpecInput, cls?: ClassInput): Spec | null {
     if (ladder) return byClassAndName.get(`${ladder[1]}/${ladder[2]}`) ?? null;
 
     const c = resolveClass(cls);
-    return c ? (byClassAndName.get(`${c.slug}/${fold(input)}`) ?? null) : null;
+    return c ? (byClassAndName.get(`${c.slug}/${foldName(input)}`) ?? null) : null;
   }
 
   return (

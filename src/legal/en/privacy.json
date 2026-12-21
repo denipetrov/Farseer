@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-19",
   "intro": [
     {
       "p": "Rankwarden (rankwarden.gg) is a free fan site that shows World of Warcraft rankings, characters and guilds. It is run by Deni Emilov Petrov, a private individual based in Bulgaria (\"we\", \"us\"). This policy explains what information the website and the service behind it handle, why, how long it is kept, and what you can do about it."
@@ -37,7 +37,7 @@
           "p": "**Looking for Group.** When you post a listing or ask to join one, we store what you enter (the character, message or note, wanted roles and specs, times, language and Discord invite link) with your BattleTag and a card of your character read from Blizzard and Raider.io (spec, item level, guild, ratings, Mythic+ score and raid progress). A listing, with its poster's BattleTag, is public. A request and its note are shown only to the listing's poster, and the members of a group see one another's BattleTags."
         },
         {
-          "p": "**Data stored in your browser.** Rankwarden keeps your settings, your favorites (starred characters, guilds and Twitch streamers), a cache of Wowhead tooltips and your access token in your browser's storage. This stays on your device; see the section on cookies and local storage. To show your favorites, your browser sends their names to our API, which looks them up and does not keep the list."
+          "p": "**Data stored in your browser.** Rankwarden keeps your settings, your favorites (starred characters, guilds and Twitch streamers), a cache of Wowhead tooltips and your access token in your browser's storage. This stays on your device, except that your display settings also go to our server in a cookie with each page request; see the section on cookies and local storage. To show your favorites, your browser sends their names to our API, which looks them up and does not keep the list."
         },
         {
           "p": "**Analytics and advertising data.** Rankwarden uses Google Analytics to count visits and see which pages are used, and Google AdSense to show ads. When they load, Google receives your IP address, browser and device details, the pages you view and how you interact with them, and, where you agree or consent is not required, sets and reads cookies or similar identifiers on your device. Google Analytics does not store IP addresses. With your consent, ads may be personalised to your interests; without it, Google shows non-personalised ads based only on the page and your approximate location."
@@ -74,21 +74,22 @@
     {
       "id": "storage",
       "heading": "Do we use cookies?",
-      "summary": "Rankwarden itself keeps your settings in your browser's storage and sets cookies only to carry you through a Battle.net login. Google uses cookies for analytics and ads, in the EEA, the UK and Switzerland only if you agree, and the Twitch player sets its own.",
+      "summary": "Rankwarden itself keeps your settings in your browser's storage, with a copy of the display settings in one cookie, and sets other cookies only to carry you through a Battle.net login. Google uses cookies for analytics and ads, in the EEA, the UK and Switzerland only if you agree, and the Twitch player sets its own.",
       "blocks": [
         {
-          "p": "Rankwarden itself sets no cookies on its pages. It keeps these entries in your browser's storage:"
+          "p": "Rankwarden keeps these entries in your browser's storage, and one cookie:"
         },
         {
           "list": [
             "farseer:preferences — your chosen faction, icon style, game mode and language; the region picked on each leaderboard widget; the last PvP character, PvE character and guild pages you opened, so the menu can take you back to them; and your favorites: starred PvP characters, PvE characters and guilds (up to fifty each) and Twitch streamers (up to ten).",
+            "rw_prefs (cookie) — a copy of the settings that change how pages look: your faction, icon style, game mode and language, the region picked on each leaderboard widget and the last character and guild pages you opened. Your browser sends it with each page request so our server can draw the page with your settings. It holds none of your favorites, goes only to rankwarden.gg, and expires a year after you last change a setting.",
             "farseer:auth — an access token for our API. Without a login it is anonymous: it identifies a browser session, not a person, is valid for about 10 minutes and is renewed for at most 12 hours. After a Battle.net login it belongs to your account and is renewed while you keep visiting, for at most 30 days, or until you log out.",
             "farseer:wowhead-spells — spell names, icons and tooltip texts from Wowhead, kept for 7 days so talents show at once. It holds no personal data.",
             "farseer:login (session storage) — only during a Battle.net login: the login's security codes and the page to return to. It is removed when the login ends or the tab is closed."
           ]
         },
         {
-          "p": "Both stay on your device, and you can remove them by clearing this site's data in your browser. The site then simply starts again with its default settings."
+          "p": "They stay on your device, except that the cookie also goes to our server, which reads it to draw the page and does not keep it. You can remove them by clearing this site's data in your browser. The site then simply starts again with its default settings."
         },
         {
           "p": "**Login cookies.** During a Battle.net login, our API (api.rankwarden.gg) sets short-lived cookies that carry you through the login steps, and Battle.net sets its own on its pages. They are strictly necessary for the login you asked for."
@@ -115,8 +116,8 @@
             "**Google**: Google Ireland Limited (for visitors in the EEA, the UK and Switzerland) and Google LLC provide Google Analytics and Google AdSense. For analytics Google processes data on our behalf; for advertising, Google and the ad partners listed in the consent banner act as independent controllers under their own policies, such as [Google's Privacy Policy](https://policies.google.com/privacy).",
             "**Blizzard Entertainment**: when you log in, Battle.net handles the login under Blizzard's own privacy policy, and we read your character list with your permission. We send Blizzard nothing about how you use Rankwarden.",
             "**Other players**: Looking for Group listings, with the poster's BattleTag, character card, message and Discord link, are public. Your requests go to the listing's poster, and the members of a group see one another's BattleTags.",
-            "**Services whose content your browser loads directly**: pages show pictures and data that your browser fetches straight from these services, which therefore receive your IP address and browser details under their own privacy policies: Raider.io (guild logos and Mythic+ images), Blizzard (game icons and character renders), Wowhead (tooltips and icons), Raidbots (enchantment data), Twitch (stream pictures and the embedded player), Cloudflare (gear renders), and the hosts of pictures in the Blizzard forum posts shown under News.",
-            "**Blizzard Entertainment and Raider.io as data sources**: we request public game data from them. We do not send them information about our visitors.",
+            "**Services whose content your browser loads directly**: pages show pictures and data that your browser fetches straight from these services, which therefore receive your IP address and browser details under their own privacy policies: Raider.io (guild logos and Mythic+ images), Blizzard (game icons and character renders), Wowhead (tooltips and icons), Twitch (stream pictures and the embedded player), Cloudflare (gear renders), and the hosts of pictures in the Blizzard forum posts shown under News.",
+            "**Blizzard Entertainment, Raider.io and Raidbots as data sources**: we request public game data from them. We do not send them information about our visitors.",
             "**Authorities**: we disclose information only when the law requires it, for example in answer to a valid court order."
           ]
         },
@@ -131,7 +132,7 @@
       "summary": "Our servers are in the EU; where a provider based outside it may access data, the transfer is protected by EU-approved safeguards.",
       "blocks": [
         {
-          "p": "Our servers are in Frankfurt, Germany. DigitalOcean is a company based in the United States, so it may access data from outside the European Economic Area, for example for support. Such transfers rely on the EU Standard Contractual Clauses or the EU–US Data Privacy Framework. When your browser loads guild logos from Raider.io, that request goes directly to Raider.io, which is based in the United States. Google may process analytics and advertising data in the United States and other countries; Google LLC is certified under the EU–US Data Privacy Framework and also relies on the EU Standard Contractual Clauses. The same applies to the other services whose content your browser loads directly (Blizzard, Wowhead, Raidbots, Twitch and Cloudflare), most of which are based in the United States."
+          "p": "Our servers are in Frankfurt, Germany. DigitalOcean is a company based in the United States, so it may access data from outside the European Economic Area, for example for support. Such transfers rely on the EU Standard Contractual Clauses or the EU–US Data Privacy Framework. When your browser loads guild logos from Raider.io, that request goes directly to Raider.io, which is based in the United States. Google may process analytics and advertising data in the United States and other countries; Google LLC is certified under the EU–US Data Privacy Framework and also relies on the EU Standard Contractual Clauses. The same applies to the other services whose content your browser loads directly (Blizzard, Wowhead, Twitch and Cloudflare), most of which are based in the United States."
         }
       ]
     },

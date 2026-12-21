@@ -1,8 +1,9 @@
 import { GuildLink } from '@/components/character/characterLinks';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
-import { useId, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   bossName,
   raidBossesQuery,
@@ -35,6 +36,9 @@ import { useSite } from '@/lib/site/site';
 import { resolveFaction } from '@/lib/wow/factions';
 import { realmLabel } from '@/lib/wow/regions';
 import styles from './RaidHallWidget.module.css';
+import { useDates } from '@/lib/ui/useDates';
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * The "RWF Tracker" (race to world first), the Hall of Fame as a widget on the PvE home (the user, 2026-11-29): the current raid
@@ -61,7 +65,6 @@ export function RaidHallWidget({
   const site = useSite();
   const catalogue = useQuery(raidsQuery());
   const raid = given ?? (catalogue.data ? currentRaid(catalogue.data.raids) : undefined);
-  const selectId = useId();
   // The difficulty chosen in the dropdown; none: Soulseeker's pick, the hardest with kills
   const [chosen, setPicked] = useState<RaidDifficulty>();
   const picked = given ? pageDifficulty : chosen;
@@ -91,27 +94,17 @@ export function RaidHallWidget({
         </WidgetTitle>
         {raid && (
           <span className={styles.progress}>
-            {difficultyArt && <img src={difficultyArt} alt="" draggable={false} />}
+            {difficultyArt && <img loading="lazy" src={difficultyArt} alt="" draggable={false} />}
             {given ? (
               difficulty && <span>{t(`difficulty.${difficulty}`)}</span>
             ) : (
-              <>
-                <label htmlFor={selectId} className="sr-only">
-                  {t('difficulty.label')}
-                </label>
-                <select
-                  id={selectId}
-                  className={styles.select}
-                  value={difficulty ?? 'mythic'}
-                  onChange={(e) => setPicked(e.target.value as RaidDifficulty)}
-                >
-                  {RAID_DIFFICULTIES.map((d) => (
-                    <option key={d} value={d}>
-                      {t(`difficulty.${d}`)}
-                    </option>
-                  ))}
-                </select>
-              </>
+              <Dropdown
+                className={styles.select}
+                label={t('difficulty.label')}
+                value={difficulty ?? 'mythic'}
+                options={RAID_DIFFICULTIES.map((d) => ({ value: d, label: t(`difficulty.${d}`) }))}
+                onChange={setPicked}
+              />
             )}
             <span>
               {[
@@ -149,7 +142,9 @@ export function RaidHallWidget({
                       search={{ region: regionSearch, difficulty: picked }}
                     >
                       {icon ? <GameIcon src={icon} label="" size="md" /> : <UnknownIcon label="" />}
-                      <span>{bossName(names, raid, boss)}</span>
+                      <span>
+                        <RollText>{bossName(names, raid, boss)}</RollText>
+                      </span>
                     </Link>
                   </h3>
                   <ol className={styles.kills}>
@@ -171,7 +166,7 @@ export function RaidHallWidget({
               params={{ ...site, raid: raid.slug }}
               search={{ region: regionSearch, difficulty: picked }}
             >
-              {t('hof.viewFull')}
+              <RollText>{t('hof.viewFull')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           </span>
@@ -204,7 +199,7 @@ function Progress({ killed, total }: { killed: number; total: number }) {
   );
 }
 
-/** A guild's logo (Raider.io's), `unknown.png` without one; an empty slot without a guild */
+/** A guild's logo, `unknown.webp` without one; an empty slot without a guild */
 function GuildLogo({ guild }: { guild: PveGuildRef | undefined }) {
   const { t } = useI18n();
   const [failed, setFailed] = useState<string | null>(null);
@@ -228,7 +223,8 @@ function GuildLogo({ guild }: { guild: PveGuildRef | undefined }) {
 
 /** A place: its badge and the guild's name (realm, region and date on hover), or TBA */
 function Kill({ place, kill }: { place: number; kill: RaidBossKill | null }) {
-  const { t, locale } = useI18n();
+  const dates = useDates();
+  const { t } = useI18n();
   const badge = iconUrl(`places/place-${place}`);
   const guild = kill?.guild;
   const name = guild ? (guild.name ?? t('hof.unknownGuild')) : t('hof.tba');
@@ -240,9 +236,7 @@ function Kill({ place, kill }: { place: number; kill: RaidBossKill | null }) {
           name,
           guild.realm && realmLabel(guild.realm),
           guild.region && regionLabel(t, guild.region),
-          new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium' }).format(
-            new Date(kill.firstDefeated!),
-          ),
+          dates.format(kill.firstDefeated!, { dateStyle: 'medium' }),
         ]
           .filter(Boolean)
           .join(' · ')
@@ -250,7 +244,9 @@ function Kill({ place, kill }: { place: number; kill: RaidBossKill | null }) {
 
   return (
     <li className={styles.kill}>
-      {badge && <img src={badge} alt={t('hof.place', { place })} draggable={false} />}
+      {badge && (
+        <img loading="lazy" src={badge} alt={t('hof.place', { place })} draggable={false} />
+      )}
       {guild?.name && guild.realmSlug && guild.region && (
         <FavoriteButton
           target={{

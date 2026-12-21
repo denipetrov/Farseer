@@ -78,7 +78,7 @@ Farseer runs in the `farseer` namespace of the same cluster as Rankwarden and So
 - 2–4 replicas under an autoscaler;
 - a PodDisruptionBudget;
 - an HTTPRoute for `rankwarden.gg` on the cluster Gateway;
-- a NetworkPolicy that admits only the gateway namespace and allows no egress.
+- a NetworkPolicy that admits only the gateway namespace, and lets the pods out to the cluster DNS, Soulseeker and port 443 on the internet (Raidbots' data).
 
 Before the first deploy:
 

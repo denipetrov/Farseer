@@ -1,3 +1,4 @@
+import { PVP_REGIONS } from '@/lib/wow/regions';
 import type { PveBoard, PveRegion, Raid, RaidBossKill, RaidEncounter } from '@/api/pve';
 
 /**
@@ -6,8 +7,8 @@ import type { PveBoard, PveRegion, Raid, RaidBossKill, RaidEncounter } from '@/a
  */
 
 /** The raid boards' regions, World first: they have no China */
-export const RAID_REGIONS = ['world', 'us', 'eu', 'kr', 'tw'] as const;
-export type RaidRegion = 'world' | Exclude<PveRegion, 'cn'>;
+export const RAID_REGIONS = ['world', ...PVP_REGIONS] as const;
+export type RaidRegion = (typeof RAID_REGIONS)[number];
 
 export const RAID_DIFFICULTIES = ['mythic', 'heroic', 'normal'] as const;
 export type RaidDifficulty = (typeof RAID_DIFFICULTIES)[number];
@@ -51,6 +52,12 @@ export const currentRaid = (raids: readonly Raid[]): Raid | undefined =>
 /** When a raid first opened anywhere (its earliest regional start) */
 const openedAt = (raid: Raid) =>
   Math.min(...Object.values(raid.starts).map((s) => Date.parse(s)), Infinity);
+
+/** When a raid that has not opened anywhere yet first will (ISO 8601); null once it has */
+export function raidOpens(raid: Raid, now: Date): string | null {
+  const at = openedAt(raid);
+  return Number.isFinite(at) && at > now.getTime() ? new Date(at).toISOString() : null;
+}
 
 /**
  * The raids that have opened, newest first (by their earliest regional start; ties keep the

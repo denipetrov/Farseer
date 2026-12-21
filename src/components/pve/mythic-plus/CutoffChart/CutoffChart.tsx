@@ -9,16 +9,13 @@ import {
 import { HoverCard } from '@/components/ui/HoverCard/HoverCard';
 import { useI18n } from '@/i18n/useI18n';
 import { spreadLabels } from '@/lib/stats/fotm';
-import {
-  CUTOFF_PERCENTILES,
-  scoreAxis,
-  type CutoffDay,
-  type CutoffPercentile,
-} from '@/lib/pve/mythic-plus/mplusCutoffs';
+import { scoreAxis, type CutoffDay } from '@/lib/pve/mythic-plus/mplusCutoffs';
 import styles from './CutoffChart.module.css';
 
 const HEIGHT = 360;
 const PAD = { top: 12, right: 72, bottom: 28, left: 52 };
+/** The line colours there are (data-step); a further percentile wears the last */
+const STEPS = 6;
 /** Between two end labels */
 const LABEL_GAP = 15;
 
@@ -29,14 +26,17 @@ const LABEL_GAP = 15;
  */
 export function CutoffChart({
   history,
+  percentiles,
   shown,
   label,
 }: {
   history: readonly CutoffDay[];
-  /** The percentiles drawn, in any order */
-  shown: readonly CutoffPercentile[];
+  /** Every percentile there is, best first */
+  percentiles: readonly number[];
+  /** The ones drawn, in any order */
+  shown: readonly number[];
   /** A percentile's name: "Top 0.1%" */
-  label: (percentile: CutoffPercentile) => string;
+  label: (percentile: number) => string;
 }) {
   const { t, locale } = useI18n();
   const box = useRef<HTMLDivElement>(null);
@@ -53,7 +53,8 @@ export function CutoffChart({
     return () => observer.disconnect();
   }, []);
 
-  const lines = CUTOFF_PERCENTILES.filter((p) => shown.includes(p));
+  const lines = percentiles.filter((p) => shown.includes(p));
+  const step = (p: number) => Math.min(percentiles.indexOf(p), STEPS - 1);
   const scores = history.flatMap((d) => lines.flatMap((p) => d.scores[p] ?? []));
   const { from, to, ticks } = scoreAxis(
     scores.length ? Math.min(...scores) : 0,
@@ -138,7 +139,7 @@ export function CutoffChart({
             />
           )}
           {lines.map((p, i) => (
-            <g key={p} className={styles.series} data-step={CUTOFF_PERCENTILES.indexOf(p)}>
+            <g key={p} className={styles.series} data-step={step(p)}>
               <path
                 d={history
                   .filter((d) => d.scores[p] != null)
@@ -167,7 +168,7 @@ export function CutoffChart({
       {/* Which colour is which cutoff */}
       <ul className={styles.legend}>
         {lines.map((p) => (
-          <li key={p} data-step={CUTOFF_PERCENTILES.indexOf(p)}>
+          <li key={p} data-step={step(p)}>
             <span className={styles.cardKey} />
             {label(p)}
           </li>
@@ -185,7 +186,7 @@ export function CutoffChart({
             <span className={styles.cardDate}>{date(at.date, 'long')}</span>
             <ul className={styles.cardList}>
               {lines.map((p) => (
-                <li key={p} data-step={CUTOFF_PERCENTILES.indexOf(p)}>
+                <li key={p} data-step={step(p)}>
                   <span className={styles.cardKey} />
                   <span>{label(p)}</span>
                   <strong>{at.scores[p] != null ? num(at.scores[p]) : '–'}</strong>

@@ -14,9 +14,10 @@
  * Blizzard's, read before the first page renders; `gameData.ts`): a tree Blizzard adds or
  * moves needs no deploy (its icon does). Until they arrive no tree is known.
  *
- * Icons have one look: icons/hero-talents/<class-folder>/<tree-file>.png, where
+ * Icons have one look: icons/hero-talents/<class-folder>/<tree-file>.webp, where
  * the file is the name in kebab case without apostrophes ("san-layn" → "sanlayn").
  */
+import { foldName } from '@/lib/wow/foldName';
 import { iconUrl } from '@/lib/assets/assets';
 import { resolveClass, type ClassSlug, type WowClass } from '@/lib/wow/classes';
 import { classFolder } from '@/lib/wow/specs';
@@ -27,9 +28,6 @@ export interface HeroTree {
   name: string;
   classSlug: ClassSlug;
 }
-
-/** Letters only, lowercase: "San'layn" → "sanlayn" */
-const fold = (v: string) => v.toLowerCase().replace(/[^a-z]/g, '');
 
 let trees: readonly HeroTree[] = [];
 const byId = new Map<number, HeroTree>();
@@ -56,7 +54,7 @@ export function setHeroTreeTable(
   for (const sp of specs) {
     for (const h of sp.heroTalents) {
       if (PLACEHOLDER.test(h.name)) continue;
-      const key = `${sp.classSlug}/${fold(h.name)}`;
+      const key = `${sp.classSlug}/${foldName(h.name)}`;
       aliases.set(h.id, key);
       const had = canonical.get(key);
       if (!had || h.id < had.id)
@@ -74,7 +72,7 @@ export function setHeroTreeTable(
   trees = [...canonical.values()].sort((a, b) => a.id - b.id);
   byId.clear();
   byName.clear();
-  for (const h of trees) byName.set(fold(h.name), h);
+  for (const h of trees) byName.set(foldName(h.name), h);
   for (const [id, key] of aliases) byId.set(id, canonical.get(key)!);
 }
 
@@ -102,16 +100,16 @@ export type HeroTreeInput =
 export function resolveHeroTree(input: HeroTreeInput): HeroTree | null {
   if (input == null) return null;
   if (typeof input === 'number') return byId.get(input) ?? null;
-  if (typeof input === 'string') return byName.get(fold(input)) ?? null;
+  if (typeof input === 'string') return byName.get(foldName(input)) ?? null;
   return (
     (input.id != null ? byId.get(input.id) : undefined) ??
-    (input.name ? byName.get(fold(input.name)) : undefined) ??
+    (input.name ? byName.get(foldName(input.name)) : undefined) ??
     null
   );
 }
 
 /** The class a tree belongs to. */
-export const classOfHeroTree = (h: HeroTree): WowClass => resolveClass(h.classSlug)!;
+const classOfHeroTree = (h: HeroTree): WowClass => resolveClass(h.classSlug)!;
 
 /** Icon file name: "Elune's Chosen" → "elunes-chosen", "Fel-Scarred" → "fel-scarred" */
 export const heroTreeFile = (h: HeroTree) =>

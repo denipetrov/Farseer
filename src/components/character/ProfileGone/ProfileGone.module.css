@@ -1,0 +1,10 @@
+/* Greyed out: the text only (the character's art beside it is never filtered) */
+.gone {
+  color: var(--color-text-subtle);
+  text-align: left;
+}
+
+.gone:hover,
+.gone:focus-visible {
+  color: var(--color-text-muted);
+}

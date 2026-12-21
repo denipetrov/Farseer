@@ -9,6 +9,7 @@ import { FactionIcon } from '@/components/icons/FactionIcon/FactionIcon';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import styles from '@/components/character/lineParts.module.css';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 export interface GuildLineProps {
   name: string;
@@ -16,11 +17,11 @@ export interface GuildLineProps {
   realm: string;
   /** API region code: `us`, `eu`, `kr`, `tw`, `cn` */
   region: string;
-  /** The guild's logo URL from the data (Raider.io's CDN) */
+  /** The guild's logo URL from the data (Soulseeker's small copy; a new logo's original at first) */
   logo?: string | null;
   /**
    * The guild's faction, from sources that carry one (search suggestions, PvE raid and
-   * boss boards). `null` shows `unknown.png`; leave it out (`undefined`) when the source
+   * boss boards). `null` shows `unknown.webp`; leave it out (`undefined`) when the source
    * has no faction field, and the faction slot is not shown.
    */
   faction?: FactionInput;
@@ -36,7 +37,7 @@ export interface GuildLineProps {
  *           Realm · Region
  *
  * The logo is the URL the data gives; with none, or one that fails to load, it is
- * `info/unknown.png`. The faction slot is shown only when the source carries a faction.
+ * `info/unknown.webp`. The faction slot is shown only when the source carries a faction.
  */
 export function GuildLine({
   name,
@@ -73,7 +74,7 @@ export function GuildLine({
             // data-guild-faction, never data-faction: that one themes the page from the root
             data-guild-faction={factionColored ? resolveFaction(faction)?.slug : undefined}
           >
-            {name}
+            <RollText>{name}</RollText>
           </span>
         </span>
         <span className={styles.second}>

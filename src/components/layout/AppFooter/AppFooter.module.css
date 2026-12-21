@@ -1,9 +1,35 @@
+/*
+ * Glass (the user, 2026-12-18, as the header, mirrored): a black face with a faint light
+ * under the accent line, a light rim just below that line, and a shadow up onto the page.
+ * No blur: nothing scrolls behind the footer.
+ */
 .footer {
-  --footer-bg: var(--color-surface);
+  position: relative;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.012) 120px),
+    var(--color-bg-sunken);
+  box-shadow:
+    inset 0 2px 0 var(--color-accent),
+    0 -10px 40px rgb(0 0 0 / 0.6);
+}
 
-  border-top: 1px solid var(--color-trim-muted);
-  background: var(--footer-bg);
-  box-shadow: inset 0 2px 0 var(--color-accent);
+/* The rim: a line of light just below the accent line, brightest towards the sides */
+.footer::after {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.05),
+    rgb(255 255 255 / 0.4) 18%,
+    rgb(255 255 255 / 0.08) 50%,
+    rgb(255 255 255 / 0.25) 85%,
+    rgb(255 255 255 / 0.05)
+  );
+  content: '';
+  pointer-events: none;
 }
 
 .inner {

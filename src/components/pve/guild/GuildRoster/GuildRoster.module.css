@@ -67,10 +67,6 @@
   text-decoration: none;
 }
 
-.name:hover {
-  text-decoration: underline;
-}
-
 .realm,
 .muted {
   color: var(--color-text-muted);

@@ -25,7 +25,7 @@ export function base64url(bytes: Uint8Array): string {
 }
 
 /** 32 random bytes, base64url: 43 characters, as PKCE's verifier wants */
-export function randomToken(): string {
+function randomToken(): string {
   return base64url(crypto.getRandomValues(new Uint8Array(32)));
 }
 
@@ -41,7 +41,7 @@ export function safeReturnTo(path: string | null | undefined): string {
     : '/';
 }
 
-export interface AuthorizeUrlInput {
+interface AuthorizeUrlInput {
   apiBaseUrl: string;
   clientId: string;
   redirectUri: string;
@@ -49,7 +49,7 @@ export interface AuthorizeUrlInput {
   challenge: string;
 }
 
-export function authorizeUrl({
+function authorizeUrl({
   apiBaseUrl,
   clientId,
   redirectUri,

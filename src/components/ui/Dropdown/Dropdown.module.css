@@ -1,0 +1,112 @@
+/* The site's dropdown (Dropdown.tsx): the shared button, and a list of shared buttons as the language menu's */
+.wrap {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.wrap[data-block] {
+  display: flex;
+  width: 100%;
+}
+
+.button {
+  composes: button from '../../../styles/button.module.css';
+}
+
+/* In :where(), weightless: the className a consumer passes always wins (its size, padding) */
+:where(.button) {
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 38px;
+  padding: var(--space-1) var(--space-4);
+  color: var(--color-text-highlight);
+}
+
+:where(.wrap[data-block] .button) {
+  width: 100%;
+  font-weight: 500;
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A small chevron drawn with borders, pointing down (up when open) */
+.chevron {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid var(--color-text-subtle);
+  border-bottom: 2px solid var(--color-text-subtle);
+  transform: rotate(45deg);
+  transition: transform var(--transition-fast);
+}
+
+.button[aria-expanded='true'] .chevron {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+/*
+ * The list: in the top layer (a popover), at the place Dropdown.tsx measures under the button
+ * (--dropdown-top, --dropdown-left), at least as wide as the button
+ */
+.list {
+  position: fixed;
+  inset: auto;
+  top: var(--dropdown-top, 0);
+  left: var(--dropdown-left, 0);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: max(var(--dropdown-width, 0px), 8rem);
+  max-height: min(22rem, 60vh);
+  margin: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+  list-style: none;
+  scrollbar-color: var(--color-border) transparent;
+  scrollbar-width: thin;
+}
+
+.option {
+  composes: button from '../../../styles/button.module.css';
+
+  flex: none;
+  justify-content: flex-start;
+  min-height: 36px;
+  padding: var(--space-1) var(--space-4);
+  font-weight: 500;
+}
+
+/* The keyboard's option: lit as on hover */
+.option[data-active] {
+  --button-face-top: var(--color-button-hover-top);
+  --button-face-bottom: var(--color-button-hover-bottom);
+
+  color: var(--color-text-highlight);
+}
+
+.option[data-active]::before {
+  opacity: 1;
+}
+
+/* A group's name (an expansion over its raid tiers) */
+.group {
+  padding: var(--space-2) var(--space-2) 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

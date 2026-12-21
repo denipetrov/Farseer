@@ -1,13 +1,15 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useState, type ReactNode } from 'react';
 import { twitchStreamsQuery, type TwitchStream } from '@/api/twitch';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { useI18n } from '@/i18n/useI18n';
-import { MAX_FAVORITES, toggleFavorite } from '@/lib/twitch/favorites';
+import { MAX_TWITCH_FAVORITES, toggleFavorite } from '@/lib/twitch/favorites';
 import { playerUrl, TWITCH_WOW_DIRECTORY } from '@/lib/twitch/twitch';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 import styles from './TwitchWidget.module.css';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * Live on Twitch (the user, 2026-12-07; their reference: a "Featured Streams" widget): the
@@ -41,7 +43,7 @@ export function TwitchWidget() {
     <FavoriteStar
       name={s.displayName}
       on={favorites.includes(s.login)}
-      full={favorites.length >= MAX_FAVORITES}
+      full={favorites.length >= MAX_TWITCH_FAVORITES}
       onToggle={() => toggle(s.login)}
     />
   );
@@ -63,7 +65,7 @@ export function TwitchWidget() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          {t('twitch.viewAll')}
+          <RollText>{t('twitch.viewAll')}</RollText>
           <NavGlyph icon="nav/external" />
         </a>
       </WidgetHeader>
@@ -129,7 +131,7 @@ export function TwitchWidget() {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          {login}
+                          <RollText>{login}</RollText>
                         </a>
                         {star({ login, displayName: login })}
                       </li>
@@ -159,7 +161,7 @@ function Caption({
   return (
     <div className={styles.caption}>
       {stream.profileImageUrl && (
-        <img className={styles.avatar} src={stream.profileImageUrl} alt="" />
+        <img loading="lazy" className={styles.avatar} src={stream.profileImageUrl} alt="" />
       )}
       <div className={styles.captionText}>
         <span className={styles.nameLine}>
@@ -170,7 +172,7 @@ function Caption({
             rel="noopener noreferrer"
             title={t('twitch.openChannel')}
           >
-            {stream.displayName}
+            <RollText>{stream.displayName}</RollText>
             <NavGlyph icon="nav/external" />
           </a>
           {star}
@@ -243,7 +245,7 @@ function FavoriteStar({
   const { t } = useI18n();
   const blocked = !on && full;
   const label = blocked
-    ? t('twitch.favoritesFull', { max: MAX_FAVORITES })
+    ? t('twitch.favoritesFull', { max: MAX_TWITCH_FAVORITES })
     : t(on ? 'twitch.unfavorite' : 'twitch.favorite', { name });
   return (
     <button

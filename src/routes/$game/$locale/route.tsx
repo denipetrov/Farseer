@@ -1,9 +1,11 @@
+import { loadQuery } from '@/api/useQuery';
 import { createFileRoute, Outlet } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { expansionsQuery } from '@/api/gameData';
 import { gameNamesQuery } from '@/api/gameNames';
 import { DEFAULT_LOCALE, localeBySlug, resolveLocaleSlug } from '@/i18n/locales';
 import { loadMessages } from '@/i18n/messages';
+import { scriptFontLinks } from '@/lib/site/scriptFonts';
 import { loadGameData } from '@/lib/wow/gameData';
 import { usePreferences } from '@/preferences/PreferencesProvider';
 
@@ -17,7 +19,7 @@ import { usePreferences } from '@/preferences/PreferencesProvider';
  * - The game's lists (classes, specs, hero talent trees, races: Soulseeker's, Blizzard's) are
  *   read once a visit before anything else, here in `beforeLoad`, ahead of the class and spec
  *   addresses' checks (`loadGameData`); the expansions' names come with the language's text.
- * - The URL's language is remembered and set as `<html lang>`.
+ * - The URL's language is remembered (`<html lang>` follows it: `__root.tsx`).
  */
 export const Route = createFileRoute('/$game/$locale')({
   beforeLoad: async ({ params, context }) => {
@@ -27,13 +29,18 @@ export const Route = createFileRoute('/$game/$locale')({
     return { locale: localeBySlug(slug) };
   },
   loader: async ({ context }) => {
-    void context.queryClient.prefetchQuery(gameNamesQuery(context.locale.code));
+    void loadQuery(context.queryClient, gameNamesQuery(context.locale.code)).catch(() => null);
     await Promise.all([
       loadMessages(context.locale.slug),
       // Names the menus' and filters' expansions: without them, their logos alone
-      context.queryClient.ensureQueryData(expansionsQuery(context.locale.code)).catch(() => null),
+      loadQuery(context.queryClient, expansionsQuery(context.locale.code), {
+        ensure: true,
+      }).catch(() => null),
     ]);
   },
+  head: ({ params }) => ({
+    links: scriptFontLinks(resolveLocaleSlug(params.locale) ?? DEFAULT_LOCALE.slug),
+  }),
   component: LocaleLayout,
 });
 
@@ -41,8 +48,8 @@ function LocaleLayout() {
   const { locale } = Route.useRouteContext();
   const { preferences, setPreference } = usePreferences();
 
+  // `<html lang>` follows the URL in the document itself (`__root.tsx`)
   useEffect(() => {
-    document.documentElement.lang = locale.htmlLang;
     if (preferences.locale !== locale.slug) setPreference('locale', locale.slug);
   }, [locale, preferences.locale, setPreference]);
 

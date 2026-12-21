@@ -1,10 +1,9 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { myCharactersQuery, useAccount, type MyCharacter } from '@/api/account';
 import {
   LFG_DIFFICULTIES,
-  LFG_LIMITS,
   LFG_ROLES,
   LISTING_BRACKETS,
   LISTING_LANGUAGES,
@@ -34,6 +33,7 @@ import {
 import { liveSeason } from '@/lib/pve/mythic-plus/mplusBoard';
 import { currentExpansionRaids } from '@/lib/pve/raids/raids';
 import { useSite } from '@/lib/site/site';
+import { siteValues } from '@/lib/site/siteValues';
 import { classesAz, specsAz } from '@/lib/wow/gameOrder';
 import { realmLabel } from '@/lib/wow/regions';
 import { CharacterLine } from '@/components/character/CharacterLine/CharacterLine';
@@ -58,6 +58,8 @@ import { TimeInput } from '@/components/lfg/TimeInput/TimeInput';
 import { CharacterPicker } from '@/components/lfg/CharacterPicker/CharacterPicker';
 import { lfgErrorKey, typeKey } from '@/lib/lfg/lfgText';
 import styles from './ListingFormPage.module.css';
+import { useNow } from '@/lib/ui/clock';
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
 
 /**
  * Post a listing (the user, 2026-12-17): as one of the account's characters (its region is the
@@ -173,6 +175,7 @@ function ListingForm({
   /** Editing this listing: filled from it, its fixed parts locked, saved with PUT */
   editing?: ListingView;
 }) {
+  const now = useNow();
   const { t } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
@@ -229,24 +232,21 @@ function ListingForm({
         return (
           <>
             <LfgField label={t('lfg.bracket')} hint={editing ? t('lfg.form.locked') : undefined}>
-              <select
+              <Dropdown
+                block
+                label={t('lfg.bracket')}
                 value={draft.bracket}
                 disabled={!!editing}
-                onChange={(e) => set({ bracket: e.target.value as ListingDraft['bracket'] })}
-              >
-                {LISTING_BRACKETS.map((b) => (
-                  <option key={b} value={b}>
-                    {t(`bracket.${b}`)}
-                  </option>
-                ))}
-              </select>
+                options={LISTING_BRACKETS.map((b) => ({ value: b, label: t(`bracket.${b}`) }))}
+                onChange={(bracket) => set({ bracket })}
+              />
             </LfgField>
             <LfgField label={t('lfg.form.minRating')} error={problem('minRating')}>
               <input
                 type="number"
                 inputMode="numeric"
-                min={LFG_LIMITS.rating.min}
-                max={LFG_LIMITS.rating.max}
+                min={siteValues().lfg.rating.min}
+                max={siteValues().lfg.rating.max}
                 step={25}
                 value={draft.minRating}
                 placeholder={t('lfg.form.optional')}
@@ -256,7 +256,7 @@ function ListingForm({
           </>
         );
       case 'mplus': {
-        const season = liveSeason(seasons.data?.seasons, region);
+        const season = liveSeason(seasons.data?.seasons, region, new Date(now));
         return (
           <>
             <LfgField
@@ -276,8 +276,8 @@ function ListingForm({
               <input
                 type="number"
                 inputMode="numeric"
-                min={LFG_LIMITS.keyLevel.min}
-                max={LFG_LIMITS.keyLevel.max}
+                min={siteValues().lfg.keyLevel.min}
+                max={siteValues().lfg.keyLevel.max}
                 value={draft.minKeyLevel}
                 placeholder={t('lfg.form.optional')}
                 onChange={(e) => set({ minKeyLevel: e.target.value })}
@@ -322,11 +322,11 @@ function ListingForm({
               <input
                 type="number"
                 inputMode="numeric"
-                min={LFG_LIMITS.raidSize.min}
+                min={siteValues().lfg.raidSize.min}
                 max={
                   draft.difficulty === 'mythic'
-                    ? LFG_LIMITS.raidSize.mythicMax
-                    : LFG_LIMITS.raidSize.max
+                    ? siteValues().lfg.raidSize.mythicMax
+                    : siteValues().lfg.raidSize.max
                 }
                 value={draft.groupSize}
                 onChange={(e) => set({ groupSize: e.target.value })}
@@ -384,13 +384,13 @@ function ListingForm({
           <TimeInput value={draft.hoursEnd} onChange={(hoursEnd) => set({ hoursEnd })} />
         </LfgField>
         <LfgField label={t('lfg.form.timeZone')}>
-          <select value={draft.timeZone} onChange={(e) => set({ timeZone: e.target.value })}>
-            {zones.map((z) => (
-              <option key={z.id} value={z.id}>
-                {z.label}
-              </option>
-            ))}
-          </select>
+          <Dropdown
+            block
+            label={t('lfg.form.timeZone')}
+            value={draft.timeZone}
+            options={zones.map((z) => ({ value: z.id, label: z.label }))}
+            onChange={(timeZone) => set({ timeZone })}
+          />
         </LfgField>
         <LfgField label={t('lfg.form.endsOn')} error={problem('endsOn')}>
           <DateInput
@@ -440,7 +440,7 @@ function ListingForm({
             {problem('slots')}
           </p>
         )}
-        {draft.slots.length < LFG_LIMITS.maxSlots && (
+        {draft.slots.length < siteValues().lfg.maxSlots && (
           <LfgButton
             tone="plain"
             onClick={() => {
@@ -463,7 +463,13 @@ function ListingForm({
             {t('lfg.form.addSlot')}
           </LfgButton>
         )}
-        <Muted className={styles.hintLine}>{t('lfg.form.slotsHint')}</Muted>
+        <Muted className={styles.hintLine}>
+          {t('lfg.form.slotsHint', {
+            times: siteValues().lfg.maxSlots,
+            hours: siteValues().lfg.maxSlotHours,
+            days: siteValues().lfg.maxListingDays,
+          })}
+        </Muted>
       </div>
     );
 
@@ -514,27 +520,32 @@ function ListingForm({
           )}
         </LfgField>
         <LfgField label={t('lfg.form.language')}>
-          <select
+          <Dropdown
+            block
+            label={t('lfg.form.language')}
             value={draft.language}
-            onChange={(e) => set({ language: e.target.value as ListingDraft['language'] })}
-          >
-            <option value="">{t('lfg.anyLanguage')}</option>
-            {LISTING_LANGUAGES.map((l) => (
-              <option key={l} value={l}>
-                {t(`lfg.language.${l}` as MessageKey)}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '' as ListingDraft['language'], label: t('lfg.anyLanguage') },
+              ...LISTING_LANGUAGES.map((l) => ({
+                value: l as ListingDraft['language'],
+                label: t(`lfg.language.${l}` as MessageKey),
+              })),
+            ]}
+            onChange={(language) => set({ language })}
+          />
         </LfgField>
         <LfgField label={t('lfg.form.faction')}>
-          <select
+          <Dropdown
+            block
+            label={t('lfg.form.faction')}
             value={draft.faction}
-            onChange={(e) => set({ faction: e.target.value as ListingDraft['faction'] })}
-          >
-            <option value="">{t('lfg.anyFaction')}</option>
-            <option value="alliance">{t('faction.alliance')}</option>
-            <option value="horde">{t('faction.horde')}</option>
-          </select>
+            options={[
+              { value: '' as ListingDraft['faction'], label: t('lfg.anyFaction') },
+              { value: 'alliance' as ListingDraft['faction'], label: t('faction.alliance') },
+              { value: 'horde' as ListingDraft['faction'], label: t('faction.horde') },
+            ]}
+            onChange={(faction) => set({ faction })}
+          />
         </LfgField>
       </Section>
 
@@ -554,13 +565,15 @@ function ListingForm({
       <Section title={t('lfg.form.about')}>
         <LfgField
           label={t('lfg.form.message')}
-          hint={t('lfg.form.charsLeft', { count: LFG_LIMITS.messageMax - draft.message.length })}
+          hint={t('lfg.form.charsLeft', {
+            count: siteValues().lfg.messageMax - draft.message.length,
+          })}
           error={problem('message')}
           className={styles.wide}
         >
           <textarea
             rows={5}
-            maxLength={LFG_LIMITS.messageMax}
+            maxLength={siteValues().lfg.messageMax}
             value={draft.message}
             onChange={(e) => set({ message: e.target.value })}
           />
@@ -647,9 +660,13 @@ function RaidChoice({
   locked?: boolean;
   onChange: (raid: string) => void;
 }) {
+  const now = useNow();
   const { t, names, expansionName } = useI18n();
   const catalogue = useQuery(raidsQuery()).data?.raids;
-  const current = useMemo(() => currentExpansionRaids(catalogue ?? []), [catalogue]);
+  const current = useMemo(
+    () => currentExpansionRaids(catalogue ?? [], new Date(now)),
+    [catalogue, now],
+  );
   const tree = useMemo(() => {
     const all = raidTree(current, names, expansionName);
     return locked

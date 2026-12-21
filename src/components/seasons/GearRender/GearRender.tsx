@@ -121,6 +121,7 @@ export function ModelDialog({
             </span>
           )}
           <button type="button" className={styles.close} onClick={onClose}>
+            <span className={styles.cross} aria-hidden />
             <span className="sr-only">{t('rewards.close')}</span>
           </button>
         </div>
@@ -143,7 +144,9 @@ export function ModelDialog({
                 aria-label={t('rewards.previousModel')}
                 title={t('rewards.previousModel')}
                 onClick={() => nav.onStep(-1)}
-              />
+              >
+                <span className={styles.arrow} aria-hidden />
+              </button>
               <button
                 type="button"
                 className={styles.step}
@@ -151,7 +154,9 @@ export function ModelDialog({
                 aria-label={t('rewards.nextModel')}
                 title={t('rewards.nextModel')}
                 onClick={() => nav.onStep(1)}
-              />
+              >
+                <span className={styles.arrow} aria-hidden />
+              </button>
             </>
           )}
         </div>

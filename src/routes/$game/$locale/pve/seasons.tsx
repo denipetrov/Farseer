@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { MplusRewardsPage } from '@/components/seasons/MplusRewardsPage/MplusRewardsPage';
 import { validateMplusRewardsSearch } from '@/lib/seasons/seasonRewards';
+import { pageHead } from '@/lib/site/seo';
 
 /**
  * Seasons & Rewards: a Mythic+ season's and a raid's dates, titles and rewards (`?season`,
@@ -8,6 +9,7 @@ import { validateMplusRewardsSearch } from '@/lib/seasons/seasonRewards';
  */
 export const Route = createFileRoute('/$game/$locale/pve/seasons')({
   validateSearch: validateMplusRewardsSearch,
+  head: (ctx) => pageHead(ctx, 'pveSeasons'),
   component: function Page() {
     const navigate = Route.useNavigate();
     return (

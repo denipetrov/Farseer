@@ -1,3 +1,4 @@
+import { GAME_DATA } from '@/test/gameData';
 import type { MplusSeason } from '@/api/pve';
 import { describe, expect, it } from 'vitest';
 import type { MplusDungeon, MplusDungeonRun } from '@/api/pve';
@@ -122,19 +123,29 @@ describe('tierCutoffs and scoreTier', () => {
 });
 
 describe('mplusSeasonName', () => {
+  const live = (extra: Record<number, string> = {}) => {
+    const names: Record<number, string> = {
+      ...Object.fromEntries(GAME_DATA.expansions.expansions.map((e) => [e.id, e.name])),
+      ...extra,
+    };
+    return (id: number) => names[id] ?? `#${id}`;
+  };
+
   it("writes the expansion's name in full", () => {
-    expect(mplusSeasonName({ name: 'MN Season 2', expansionId: 11 })).toBe('Midnight Season 2');
-    expect(mplusSeasonName({ name: 'TWW Season 3 • With Pre Patch', expansionId: 10 })).toBe(
+    const named = (name: string, expansionId: number) =>
+      mplusSeasonName({ name, expansionId }, live());
+    expect(named('MN Season 2', 11)).toBe('Midnight Season 2');
+    expect(named('TWW Season 3 • With Pre Patch', 10)).toBe(
       'The War Within Season 3 • With Pre Patch',
     );
-    expect(mplusSeasonName({ name: 'BFA Season 1', expansionId: 7 })).toBe(
-      'Battle for Azeroth Season 1',
-    );
-    expect(mplusSeasonName({ name: 'Season 7.3', expansionId: 6 })).toBe('Legion Season 7.3');
+    expect(named('BFA Season 1', 7)).toBe('Battle for Azeroth Season 1');
+    expect(named('Season 7.3', 6)).toBe('Legion Season 7.3');
   });
 
-  it('keeps the name as sent for an expansion it does not know', () => {
-    expect(mplusSeasonName({ name: 'XX Season 1', expansionId: 12 })).toBe('XX Season 1');
+  it('knows an expansion as soon as the live list has it, else keeps the name as sent', () => {
+    const season = { name: 'TLT Season 1', expansionId: 12 };
+    expect(mplusSeasonName(season, live({ 12: 'The Last Titan' }))).toBe('The Last Titan Season 1');
+    expect(mplusSeasonName(season, live())).toBe('TLT Season 1');
   });
 });
 

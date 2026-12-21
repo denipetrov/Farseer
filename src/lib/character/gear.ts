@@ -78,8 +78,7 @@ export function gemCounts(items: GearBySlot): GemCount[] {
 }
 
 /** The secondary stats, in the game's order */
-export const STAT_KEYS = ['crit', 'haste', 'mastery', 'versatility'] as const;
-export type StatKey = (typeof STAT_KEYS)[number];
+type StatKey = 'crit' | 'haste' | 'mastery' | 'versatility';
 
 export interface GearStat {
   key: StatKey;
@@ -96,8 +95,8 @@ interface RatedStat {
 }
 
 /** The tertiary stats, shown smaller under the secondary ones (the user, 2026-12-01) */
-export const MINOR_STAT_KEYS = ['speed', 'lifesteal', 'avoidance'] as const;
-export type MinorStatKey = (typeof MINOR_STAT_KEYS)[number];
+const MINOR_STAT_KEYS = ['speed', 'lifesteal', 'avoidance'] as const;
+type MinorStatKey = (typeof MINOR_STAT_KEYS)[number];
 
 export interface MinorStat {
   key: MinorStatKey;
@@ -200,3 +199,15 @@ export const enchantShortName = (name: string): string => {
   const at = name.indexOf(' - ');
   return at > 0 ? name.slice(at + 3) : name;
 };
+
+/** An item's quality by Blizzard's number (`item_quality`), as `data-quality` colours it */
+export const GEAR_QUALITY: readonly string[] = [
+  'poor',
+  'common',
+  'uncommon',
+  'rare',
+  'epic',
+  'legendary',
+  'artifact',
+  'heirloom',
+];

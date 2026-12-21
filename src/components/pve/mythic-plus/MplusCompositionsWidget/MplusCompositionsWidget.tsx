@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
 import { mplusCompositionsQuery, mplusSeasonsQuery, type PveBoard } from '@/api/pve';
 import {
@@ -20,6 +21,8 @@ import { roleKindOfSlug } from '@/lib/wow/roles';
 import { resolveSpec } from '@/lib/wow/specs';
 import { CompositionList } from '@/components/pve/mythic-plus/CompositionList/CompositionList';
 import styles from '@/components/pve/mythic-plus/PveRepresentationWidget/PveRepresentationWidget.module.css';
+import { useNow } from '@/lib/ui/clock';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /** The parties a widget shows */
 const ROWS = 5;
@@ -54,10 +57,13 @@ export function MplusCompositionsWidget({
   /** A finished season's slug; absent: the live season */
   archive?: string;
 }) {
-  const { t, name, locale } = useI18n();
+  const now = useNow();
+  const { t, name, locale, expansionName } = useI18n();
   const site = useSite();
   const seasons = useQuery(mplusSeasonsQuery()).data?.seasons;
-  const season = archive ? seasons?.find((s) => s.slug === archive) : liveSeason(seasons, region);
+  const season = archive
+    ? seasons?.find((s) => s.slug === archive)
+    : liveSeason(seasons, region, new Date(now));
   const dungeonInfo = dungeon ? season?.dungeons.find((d) => d.slug === dungeon) : undefined;
   const { data, isError, isPlaceholderData } = useQuery({
     ...mplusCompositionsQuery({ region, season: archive, dungeon }),
@@ -89,7 +95,7 @@ export function MplusCompositionsWidget({
         <span className={styles.meta}>
           {[
             regionLabel(t, region),
-            season && mplusSeasonName(season),
+            season && mplusSeasonName(season, expansionName),
             dungeon && (dungeonInfo?.name ?? dungeon),
             c && name('classes', c.id, c.name),
             sp && name('specs', sp.id, sp.name),
@@ -126,7 +132,7 @@ export function MplusCompositionsWidget({
                   search: fullSearch,
                 })}
           >
-            {t('comp.viewFull')}
+            <RollText>{t('comp.viewFull')}</RollText>
             <span aria-hidden>→</span>
           </Link>
         </span>

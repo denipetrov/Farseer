@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ComparePage } from '@/components/compare/ComparePage/ComparePage';
 import { formatCompareRef, parseCompareRef } from '@/lib/compare/compare';
+import { pageHead } from '@/lib/site/seo';
 
 /** `?a=` and `?b=`: the two characters, `region/realm/name` each */
 interface CompareSearch {
@@ -19,6 +20,7 @@ export const Route = createFileRoute('/$game/$locale/pvp/compare')({
     const b = parseCompareRef(search.b);
     return { a: a ? formatCompareRef(a) : undefined, b: b ? formatCompareRef(b) : undefined };
   },
+  head: (ctx) => pageHead(ctx, 'compare', { noindex: true }),
   component: function Page() {
     const { a, b } = Route.useSearch();
     return <ComparePage mode="pvp" a={parseCompareRef(a)} b={parseCompareRef(b)} />;

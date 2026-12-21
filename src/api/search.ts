@@ -8,6 +8,7 @@
  * Matching ignores case and accents (`biba` finds `Bìbà`). Types mirror
  * Soulseeker's `src/search/search.types.ts`.
  */
+import type { ProfileStatus } from '@/lib/pvp/profileStatus';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { GameMode } from '@/lib/site/gameMode';
 import { api } from '.';
@@ -31,6 +32,8 @@ export interface CharacterSuggestion {
   /** Lowercase: `alliance` or `horde` */
   faction: string | null;
   gender: GenderInput | null;
+  /** PvP only (null on Mythic+): not `ok`, it is greyed out and cannot be opened */
+  profileStatus?: ProfileStatus | null;
 }
 
 export interface GuildSuggestion {
@@ -40,7 +43,7 @@ export interface GuildSuggestion {
   realmName: string;
   /** Lowercase: `alliance` or `horde`, as on characters; null when not stored */
   faction: string | null;
-  /** Raider.io's logo image URL, as Rankwarden stores it; null when the guild has none */
+  /** A small copy of the logo, served by Soulseeker; null when the guild has none */
   logo: string | null;
 }
 
@@ -54,8 +57,8 @@ export interface SuggestionsResponse {
 }
 
 /** Soulseeker's limits on `q` (`suggestions-query.dto.ts`). */
-export const MIN_QUERY_LENGTH = 2;
-export const MAX_QUERY_LENGTH = 32;
+const MIN_QUERY_LENGTH = 2;
+const MAX_QUERY_LENGTH = 32;
 /** Everything a stored name can contain: letters of any script, digits, space, `!`, `*`, `-`. */
 const NAME_CHARACTERS = /^[\p{L}\p{N} !*-]+$/u;
 
@@ -74,6 +77,8 @@ export function searchQueryOf(input: string): string | null {
 export const searchSuggestionsQuery = (type: GameMode, q: string) =>
   queryOptions({
     queryKey: ['search', 'suggestions', type, q.toLowerCase()],
+    // Typed by the visitor: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: ({ signal }) =>
       api.get<SuggestionsResponse>('/search/suggestions', { type, q }, signal),
     staleTime: 60_000,

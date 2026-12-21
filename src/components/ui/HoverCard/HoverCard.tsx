@@ -16,10 +16,13 @@ const GAP = 8;
 export function HoverCard({
   anchor,
   id,
+  side = 'above',
   children,
 }: {
   anchor: RefObject<HTMLElement | null>;
   id: string;
+  /** `right`: beside the element, level with its middle (the left menu's icons) */
+  side?: 'above' | 'right';
   children: ReactNode;
 }) {
   const card = useRef<HTMLDivElement>(null);
@@ -31,6 +34,12 @@ export function HoverCard({
       const a = anchor.current?.getBoundingClientRect();
       if (!a) return;
       const c = el.getBoundingClientRect();
+      if (side === 'right') {
+        el.style.setProperty('--card-x', `${Math.round(a.right + GAP)}px`);
+        el.style.setProperty('--card-y', `${Math.round(a.top + a.height / 2 - c.height / 2)}px`);
+        el.dataset.placed = '';
+        return;
+      }
       const x = Math.min(
         Math.max(a.left + a.width / 2 - c.width / 2, GAP),
         window.innerWidth - c.width - GAP,

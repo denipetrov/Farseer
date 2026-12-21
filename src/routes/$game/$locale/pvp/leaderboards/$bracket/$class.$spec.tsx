@@ -3,6 +3,7 @@ import { isPvpBracket } from '@/api/pvp';
 import { PvpLeaderboardPage } from '@/components/pvp/PvpLeaderboardPage/PvpLeaderboardPage';
 import { validateLeaderboardSearch } from '@/lib/pvp/leaderboardSearch';
 import { isSpecParams } from '@/lib/site/classParams';
+import { pvpLadderSpecHead } from '@/lib/site/routeHeads';
 
 /**
  * One class or spec of a PvP ladder: `…/pvp/leaderboards/shuffle/mage/fire`, or
@@ -13,6 +14,7 @@ export const Route = createFileRoute('/$game/$locale/pvp/leaderboards/$bracket/$
     if (!isPvpBracket(params.bracket) || !isSpecParams(params)) throw notFound();
   },
   validateSearch: validateLeaderboardSearch,
+  head: (ctx) => pvpLadderSpecHead(ctx),
   component: function SpecLadderPage() {
     const { bracket, class: cls, spec } = Route.useParams();
     const search = Route.useSearch();

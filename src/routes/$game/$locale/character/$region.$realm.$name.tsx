@@ -7,6 +7,7 @@ export const Route = createFileRoute('/$game/$locale/character/$region/$realm/$n
       to: '/$game/$locale/pve/character/$region/$realm/$name',
       params,
       replace: true,
+      statusCode: 308,
     });
   },
 });

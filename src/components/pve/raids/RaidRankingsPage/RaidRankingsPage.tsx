@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Fragment, useRef, useState } from 'react';
 import {
   bossName,
@@ -35,6 +36,7 @@ import {
 } from '@/components/widgets/CompareToggle/comparePicks';
 import { CompareHeading } from '@/components/widgets/CompareToggle/CompareToggle';
 import styles from './RaidRankingsPage.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /** Guilds a page (Soulseeker answers the board's first 100) */
 const PAGE_SIZE = 50;
@@ -270,16 +272,17 @@ function RankingRow({
  * only pulled, a dash when not reached; its name and state for screen readers
  */
 function BossTile({ state, raid, index }: { state: BossState; raid: Raid; index: number }) {
+  const dates = useDates();
   const { t, names, locale } = useI18n();
   const boss = raid.encounters[index]!;
   const name = bossName(names, raid, boss);
   if (state.state === 'killed') {
     const label = t('raid.bossKilled', {
       boss: name,
-      date: new Intl.DateTimeFormat(locale.htmlLang, {
+      date: dates.format(state.at, {
         dateStyle: 'medium',
         timeStyle: 'short',
-      }).format(new Date(state.at)),
+      }),
     });
     const art = boss.iconUrl;
     return (

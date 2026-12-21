@@ -9,7 +9,8 @@ import type { PveCharacter } from '@/api/pve';
 import { pveSpecId } from '@/lib/pve/character/pveCharacter';
 import type { PvpCharacter } from '@/api/pvp';
 import { GEAR_SLOT_ORDER, type SlotEnchant } from '@/lib/character/gear';
-import { blizzardPicks, bracketKind, type BracketKind } from '@/lib/pvp/pvpCharacter';
+import type { PvpBracket } from '@/lib/pvp/pvpBoards';
+import { blizzardPicks, bracketKind } from '@/lib/pvp/pvpCharacter';
 
 /**
  * What a PvE comparison compares (the user, 2026-12-04): two characters, or two guilds, never
@@ -50,7 +51,7 @@ export interface CompareSets {
   /** The spec to compare with when the other side shows a spec this one has no loadout for */
   activeSpecId: number | null;
   /** The brackets rated this season: a side shows each either played (rows aligned) */
-  bracketKinds: ReadonlySet<BracketKind>;
+  bracketKinds: ReadonlySet<PvpBracket>;
   /**
    * False when the two sides play different specs (set by ComparePage): the columns stay
    * side by side and aligned, but gear and talents are not marked (the user, 2026-12-04)
@@ -72,18 +73,18 @@ export const talentKey = (nodeId: number, spellId: number | null | undefined): s
  */
 export const nodeKey = (nodeId: number): string => `${nodeId}:*`;
 
-/** What a character has, for the other side to compare with */
-export function compareSets(data: PvpCharacter): CompareSets {
+/**
+ * What a PvP character has, for the other side to compare with. Its embellishments are passed
+ * in, as for PvE (`pveCompareSets`): Blizzard names them in the page's language only.
+ */
+export function compareSets(data: PvpCharacter, embellishments: ReadonlySet<number>): CompareSets {
   const items = new Set<number>();
   const enchants = new Set<number>();
   const gems = new Set<number>();
-  const embellishments = new Set<number>();
   for (const it of data.equipment?.items ?? []) {
     items.add(it.item.id);
     for (const e of it.enchantments ?? []) if (e.enchantment_id) enchants.add(e.enchantment_id);
     for (const s of it.sockets ?? []) if (s.item) gems.add(s.item.id);
-    if (/Embellished/.test(it.limit_category ?? ''))
-      for (const sp of it.spells ?? []) if (sp.spell) embellishments.add(sp.spell.id);
   }
   const talents = new Map<number, Set<string>>();
   const pvpTalents = new Map<number, Set<number>>();

@@ -1,8 +1,22 @@
+/** Blizzard's regions its APIs cover, in the site's order: PvP, the raid boards, the Group Finder */
+export const PVP_REGIONS = ['us', 'eu', 'kr', 'tw'] as const;
+export type PvpRegion = (typeof PVP_REGIONS)[number];
+export const isPvpRegion = (v: unknown): v is PvpRegion =>
+  (PVP_REGIONS as readonly unknown[]).includes(v);
+
+/** Raider.io's regions: Mythic+ covers China too */
+export const PVE_REGIONS = [...PVP_REGIONS, 'cn'] as const;
+export type PveRegion = (typeof PVE_REGIONS)[number];
+
+/** The Mythic+ boards' regions, `world` (every region together, the boards' default) first */
+export const PVE_BOARDS = ['world', ...PVE_REGIONS] as const;
+export type PveBoard = (typeof PVE_BOARDS)[number];
+
 /**
  * Blizzard's regions, as the API spells them (`us`, `eu`, `kr`, `tw`, `cn`), and the
  * names shown to people. `us` covers the Americas and Oceania.
  */
-export const REGION_NAMES: Readonly<Record<string, string>> = {
+const REGION_NAMES: Readonly<Record<string, string>> = {
   us: 'Americas',
   eu: 'Europe',
   kr: 'Korea',

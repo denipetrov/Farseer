@@ -7,6 +7,7 @@ import type { LoadedLegalDocument } from '@/legal/load';
 import type { LegalBlock } from '@/legal/types';
 import { useSite } from '@/lib/site/site';
 import styles from './LegalPage.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 interface LegalPageProps {
   title: 'legal.privacy' | 'legal.terms';
@@ -21,12 +22,11 @@ interface LegalPageProps {
  * language; English is the authoritative version.
  */
 export function LegalPage({ title, loaded }: LegalPageProps) {
+  const dates = useDates();
   const { t, locale } = useI18n();
   const { doc, slug: docSlug } = loaded;
   const docLang = localeBySlug(docSlug).htmlLang;
-  const date = new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'long' }).format(
-    new Date(`${doc.updated}T00:00:00`),
-  );
+  const date = dates.format(`${doc.updated}T00:00:00Z`, { dateStyle: 'long', timeZone: 'UTC' });
 
   return (
     <Page>

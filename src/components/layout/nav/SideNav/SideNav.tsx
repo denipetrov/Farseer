@@ -1,34 +1,42 @@
 import { Link, useLocation, useMatchRoute } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
-import { useId, useState } from 'react';
+import { useQuery } from '@/api/useQuery';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { raidsQuery } from '@/api/pve';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
+import { Hint } from '@/components/ui/Hint/Hint';
+import { HoverCard } from '@/components/ui/HoverCard/HoverCard';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { RoleIcon } from '@/components/icons/RoleIcon/RoleIcon';
 import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { UnknownIcon } from '@/components/icons/UnknownIcon/UnknownIcon';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
+import { useNow } from '@/lib/ui/clock';
+import { useDates } from '@/lib/ui/useDates';
 import { cx } from '@/lib/ui/cx';
 import { useSite } from '@/lib/site/site';
 import { useGameMode } from '@/preferences/useGameMode';
 import {
   isNavGroup,
   isNavNote,
+  isNavUpcoming,
   navLinks,
   type NavGroup,
   type NavIcon,
   type NavItem,
   type NavLabel,
   type NavLink,
+  type NavUpcoming,
 } from '@/components/layout/nav/navTypes';
 import { pveNav } from '@/components/layout/nav/pveNav';
 import { pvpNav } from '@/components/layout/nav/pvpNav';
+import { useRail } from '@/components/layout/nav/railContext';
 import styles from './SideNav.module.css';
 
 /**
- * The left menu of the current game mode: a sidebar on desktop (`AppLayout`), and the
+ * The left menu of the current game mode: a sidebar on desktop (`SideBar`: on
+ * smaller windows a rail of icons that opens over the page), and the
  * bottom of the mobile menu's drawer. Sections nest (PvE's Raids → expansion → raid →
  * Boss Rankings → boss); each level is indented a little further.
  */
@@ -36,6 +44,7 @@ export function SideNav() {
   const i18n = useI18n();
   const [mode] = useGameMode();
   const site = useSite();
+  const now = useNow();
   // The catalogue is fetched by the root layout on the PvE side; this reads the same cache
   const raids = useQuery({ ...raidsQuery(), enabled: mode === 'pve' });
 
@@ -47,6 +56,7 @@ export function SideNav() {
           names: i18n.names,
           expansionName: i18n.expansionName,
           raids: { status: raids.status, data: raids.data?.raids },
+          now: new Date(now),
         })
       : pvpNav(site, i18n.name);
 
@@ -67,19 +77,69 @@ function Items({ items, depth, id }: { items: NavItem[]; depth: number; id?: str
   return (
     <ul className={cx(styles.list, depth > 0 && styles.subList)} id={id}>
       {items.map((item) => (
-        <li key={item.id}>
+        <Row key={item.id} label={depth === 0 && !isNavNote(item) ? item.label : undefined}>
           {isNavGroup(item) ? (
             <Group group={item} depth={depth} wide={wide} />
           ) : isNavNote(item) ? (
             <p className={styles.note} data-depth={depthAttr(depth)}>
               <Label label={item.note} />
             </p>
+          ) : isNavUpcoming(item) ? (
+            <Upcoming item={item} depth={depth} wide={wide} />
           ) : (
             <Item item={item} depth={depth} wide={wide} />
           )}
-        </li>
+        </Row>
       ))}
     </ul>
+  );
+}
+
+/**
+ * A row's list item. In the rail a top row is only its icon: its name (`label`) shows beside
+ * it on mouse hover and keyboard focus.
+ */
+function Row({ label, children }: { label?: NavLabel; children: ReactNode }) {
+  const { collapsed } = useRail();
+  const id = useId();
+  const anchor = useRef<HTMLLIElement>(null);
+  const [shown, setShown] = useState(false);
+  if (!label) return <li>{children}</li>;
+  return (
+    <li
+      ref={anchor}
+      onPointerEnter={(e) => setShown(e.pointerType === 'mouse')}
+      onPointerLeave={() => setShown(false)}
+      onFocus={(e) => setShown(e.target.matches(':focus-visible'))}
+      onBlur={() => setShown(false)}
+    >
+      {children}
+      {collapsed && shown && (
+        <HoverCard anchor={anchor} id={id} side="right">
+          <Label label={label} />
+        </HoverCard>
+      )}
+    </li>
+  );
+}
+
+/** A raid not open yet: no link, and an "i" that says when it opens (the user, 2026-12-19) */
+function Upcoming({ item, depth, wide }: { item: NavUpcoming; depth: number; wide?: boolean }) {
+  const { t } = useI18n();
+  const dates = useDates();
+  const date = dates.format(item.opens, { day: 'numeric', month: 'long', year: 'numeric' });
+  return (
+    <div className={cx(styles.rowFrame, styles.upcoming)} data-depth={depthAttr(depth)}>
+      <a className={styles.row} role="link" aria-disabled="true">
+        {item.icon && <Icon icon={item.icon} depth={depth} wide={wide} />}
+        <span className={styles.label}>
+          <Label label={item.label} />
+        </span>
+      </a>
+      <Hint text={t('nav.notLive', { date })} className={styles.info}>
+        <span aria-hidden>i</span>
+      </Hint>
+    </div>
   );
 }
 
@@ -90,11 +150,11 @@ function Label({ label }: { label: NavLabel }) {
 
 function Item({ item, depth, wide }: { item: NavLink; depth: number; wide?: boolean }) {
   return (
-    // A plain Link keeps the router's types; the frame's class styles the <a> it renders
+    // A plain Link keeps the router's types; the frame carries the row's depth
     <div className={styles.rowFrame} data-depth={depthAttr(depth)}>
-      <Link {...item.link} activeOptions={{ exact: item.exact ?? false }}>
+      <Link {...item.link} className={styles.row} activeOptions={{ exact: item.exact ?? false }}>
         {item.icon && <Icon icon={item.icon} depth={depth} wide={wide} />}
-        <span>
+        <span className={styles.label}>
           <Label label={item.label} />
         </span>
       </Link>
@@ -113,6 +173,7 @@ function Item({ item, depth, wide }: { item: NavLink; depth: number; wide?: bool
 function Group({ group, depth, wide }: { group: NavGroup; depth: number; wide?: boolean }) {
   const { t } = useI18n();
   const matchRoute = useMatchRoute();
+  const { collapsed, expand } = useRail();
   const listId = useId();
   const childActive = navLinks(group.children).some(
     (c) => !!matchRoute({ ...c.link, fuzzy: true }),
@@ -138,7 +199,16 @@ function Group({ group, depth, wide }: { group: NavGroup; depth: number; wide?: 
     if (group.link && !inside) setOpen(false);
   }
 
-  const list = open ? (
+  // In the rail a section's icon opens the menu, on that section
+  const shown = open && !collapsed;
+  const toggle = () => {
+    if (collapsed) {
+      expand();
+      setOpen(true);
+    } else setOpen((o) => !o);
+  };
+
+  const list = shown ? (
     <Items items={group.children} depth={depth + 1} id={listId} />
   ) : (
     <ul className={cx(styles.list, styles.subList)} id={listId} hidden />
@@ -153,7 +223,7 @@ function Group({ group, depth, wide }: { group: NavGroup; depth: number; wide?: 
           data-depth={depthAttr(depth)}
           data-has-active={childActive || undefined}
         >
-          <Link {...group.link} activeOptions={{ exact: true }}>
+          <Link {...group.link} className={styles.row} activeOptions={{ exact: true }}>
             {group.icon && <Icon icon={group.icon} depth={depth} wide={wide} />}
             <span className={styles.label}>
               <Label label={group.label} />
@@ -181,11 +251,11 @@ function Group({ group, depth, wide }: { group: NavGroup; depth: number; wide?: 
       <button
         className={styles.groupButton}
         type="button"
-        aria-expanded={open}
+        aria-expanded={shown}
         aria-controls={listId}
         data-depth={depthAttr(depth)}
         data-has-active={childActive || undefined}
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggle}
       >
         {group.icon && <Icon icon={group.icon} depth={depth} wide={wide} />}
         <span className={styles.label}>
@@ -213,7 +283,9 @@ function Icon({ icon, depth, wide }: { icon: NavIcon; depth: number; wide?: bool
   // Game art, drawn as it is; hidden from screen readers, as the label follows
   if (icon.kind === 'art' && icon.wide) {
     const src = iconUrl(icon.path);
-    return src ? <img className={styles.wideArt} aria-hidden src={src} alt="" /> : null;
+    return src ? (
+      <img loading="lazy" className={styles.wideArt} aria-hidden src={src} alt="" />
+    ) : null;
   }
   return (
     <span className={cx(styles.artSlot, depth >= 2 && styles.deep)} aria-hidden>
@@ -234,7 +306,7 @@ function OwnArt({ path, round }: { path: string; round?: boolean }) {
   const src = iconUrl(path);
   if (!src) return <UnknownIcon label="" />;
   if (round) return <GameIcon src={src} label="" shape="round" />;
-  return <img className={styles.artImage} data-optical={path} src={src} alt="" />;
+  return <img loading="lazy" className={styles.artImage} data-optical={path} src={src} alt="" />;
 }
 
 /** Art from the data (a raid's icon on Raider.io): the unknown icon when absent or broken. */

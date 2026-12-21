@@ -8,14 +8,15 @@
  * `{ "<season>": { preview: "<season>.png", start, looks: [{ display, items: [{ id, name }] }] } }`;
  * each look is `<display>.glb` beside it, `start` the look the picture shows.
  */
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { config } from '@/config';
 import { assetUrl, gearRendersEnabled } from '@/lib/seasons/gearRenders';
 
 const file = (name: string) => assetUrl(`weapons/${name}`);
 
 /** One weapon look: its model, and the items wearing it (the first names it) */
-export interface WeaponLook {
+interface WeaponLook {
   model: string;
   items: { id: number; name: string }[];
 }
@@ -36,15 +37,19 @@ interface Stored {
 const weaponModelsQuery = () =>
   queryOptions({
     queryKey: ['weapon-models', config.gearAssetsUrl],
+    // 3D models: the browser's alone (api/useQuery.ts)
+    meta: { ssr: false },
     queryFn: async ({ signal }): Promise<Record<string, Stored>> => {
       // None (or no bucket set): the card shows the character-held renders, as before
       if (!gearRendersEnabled()) return {};
       const res = await fetch(file('index.json'), { signal });
-      if (!res.ok) return {};
+      if (res.status === 404) return {};
+      if (!res.ok) throw new Error(`weapon index: ${res.status}`);
       return (await res.json()) as Record<string, Stored>;
     },
-    staleTime: Infinity,
-    retry: false,
+    // As the gear renders' manifest: uploads add seasons
+    staleTime: 10 * 60_000,
+    gcTime: 60 * 60_000,
   });
 
 /** A season's weapons in 3D; null while unknown or without */

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { useMemo } from 'react';
 import { ApiError } from '@/api';
 import { newsPostQuery } from '@/api/news';
@@ -6,9 +6,9 @@ import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { LoadingDots } from '@/components/ui/LoadingDots/LoadingDots';
 import { useI18n } from '@/i18n/useI18n';
 import { forumHtml } from '@/lib/news/forumHtml';
-import { relativeTime } from '@/lib/ui/relativeTime';
 import { Posted } from '@/components/news/newsParts/newsParts';
 import styles from './NewsPost.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /**
  * One of Blizzard's posts in full (`/news/forum-post`), asked for once shown: the author (the
@@ -17,7 +17,8 @@ import styles from './NewsPost.module.css';
  * the forums.
  */
 export function NewsPost({ id }: { id: number }) {
-  const { t, locale } = useI18n();
+  const dates = useDates();
+  const { t } = useI18n();
   const post = useQuery(newsPostQuery(id));
   const html = useMemo(() => (post.data ? forumHtml(post.data.html) : null), [post.data]);
 
@@ -45,9 +46,9 @@ export function NewsPost({ id }: { id: number }) {
         <span className={styles.when}>
           <Posted iso={p.createdAt} />
           {edited && (
-            <span title={new Date(p.updatedAt!).toLocaleString(locale.htmlLang)}>
+            <span title={dates.dateTime(p.updatedAt!)}>
               {' · '}
-              {t('news.edited', { time: relativeTime(p.updatedAt!, locale.htmlLang) })}
+              {t('news.edited', { time: dates.ago(p.updatedAt!) })}
             </span>
           )}
         </span>

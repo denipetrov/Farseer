@@ -1,7 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link, type LinkProps } from '@tanstack/react-router';
-import { useState, type ReactNode } from 'react';
-import { mplusSeasonsQuery, raidName, raidsQuery } from '@/api/pve';
+import { useMemo, type ReactNode } from 'react';
+import { mplusSeasonQuery, raidName, raidsQuery } from '@/api/pve';
 import {
   mplusSeasonRewardsQuery,
   pvpSeasonRewardsQuery,
@@ -11,6 +11,7 @@ import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { useI18n } from '@/i18n/useI18n';
 import { classRender, gearRendersQuery } from '@/lib/seasons/gearRenders';
+import { seededRandom, useVisitSeed, VISIT_SALT } from '@/lib/site/visitSeed';
 import {
   mplusAchievementScore,
   orderPvpAchievements,
@@ -31,6 +32,7 @@ import {
   WeaponsTile,
 } from '../RewardParts/RewardParts';
 import styles from './RewardsWidgets.module.css';
+import { RollText } from '@/components/ui/RollText/RollText';
 
 /**
  * The home's rewards widgets (the user, 2026-12-11): the running PvP season's, Mythic+
@@ -64,7 +66,7 @@ function RewardsWidget({
           </span>
         </WidgetTitle>
         <Link className={styles.all} {...link} params={site}>
-          {t('rewards.widget.all')}
+          <RollText>{t('rewards.widget.all')}</RollText>
           <span aria-hidden>→</span>
         </Link>
       </WidgetHeader>
@@ -98,8 +100,9 @@ export function PvpRewardsWidget() {
         return render ? [{ gear, render }] : [];
       })
     : [];
-  // Rolled once a visit
-  const [roll] = useState(Math.random);
+  // Rolled once a visit, from the visit's seed (the server and the browser roll the same)
+  const seed = useVisitSeed();
+  const roll = useMemo(() => seededRandom(seed, VISIT_SALT.rewardSet)(), [seed]);
   const set = sets[Math.floor(roll * sets.length)];
   const weapons = useSeasonWeapons(season?.seasonId ?? 0);
   return (
@@ -123,10 +126,10 @@ export function MplusRewardsWidget() {
   const { t, locale } = useI18n();
   const rewards = useQuery(mplusSeasonRewardsQuery(undefined));
   const season = rewards.data?.season;
-  const list = useQuery(mplusSeasonsQuery()).data?.seasons.find((s) => s.slug === season?.slug);
+  const details = useQuery(mplusSeasonQuery(season?.slug)).data;
   const mounts = season ? seasonMounts(season.achievements) : [];
   const score = (name: string) => {
-    const n = mplusAchievementScore(list, name);
+    const n = mplusAchievementScore(details, name);
     return n != null ? Math.round(n).toLocaleString(locale.htmlLang) : '—';
   };
   return (

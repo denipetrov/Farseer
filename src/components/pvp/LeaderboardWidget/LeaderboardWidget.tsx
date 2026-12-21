@@ -1,14 +1,20 @@
-import { useQuery } from '@tanstack/react-query';
+import { ProfileGone } from '@/components/character/ProfileGone/ProfileGone';
+import { profileGone } from '@/lib/pvp/profileStatus';
+import { useNumber } from '@/lib/ui/useNumber';
+import { isPvpRegion } from '@/lib/wow/regions';
+import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
+import { useQuery } from '@/api/useQuery';
 import { Link } from '@tanstack/react-router';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import {
-  currentSeasonQuery,
+  currentPvpSeason,
   leaderboardQuery,
   PVP_BOARDS,
   type LeaderboardEntry,
   type PvpBoard,
   type PvpBracket,
   type LadderRole,
+  pvpSeasonsQuery,
 } from '@/api/pvp';
 import { ClassIcon } from '@/components/icons/ClassIcon/ClassIcon';
 import { FactionIcon } from '@/components/icons/FactionIcon/FactionIcon';
@@ -53,9 +59,9 @@ import { PvpCharacterLink } from '@/components/character/characterLinks';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton/FavoriteButton';
 import { accountKey, sharedAccounts, useLinkedRows } from '@/lib/ui/linkedRows';
 import styles from './LeaderboardWidget.module.css';
-
-/** PvP character pages exist for these regions only (Blizzard's PvP API has no China) */
-const CHARACTER_REGIONS = new Set(['us', 'eu', 'kr', 'tw']);
+import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
+import { RollText } from '@/components/ui/RollText/RollText';
+import { shownName } from '@/lib/character/characterNames';
 
 type Column =
   | 'place'
@@ -122,12 +128,6 @@ const HEADINGS: Record<Column, MessageKey> = {
   pvpTalents: 'widget.pvpTalents',
   talents: 'widget.talents',
   compare: 'widget.compare',
-};
-
-/** Brackets whose full name is too long for a small widget (the user, 2026-11-26) */
-const SHORT_NAMES: Partial<Record<PvpBracket, MessageKey>> = {
-  blitz: 'bracketShort.blitz',
-  rbg: 'bracketShort.rbg',
 };
 
 /** How many rows each size shows (a page, on the large size) */
@@ -200,14 +200,12 @@ export function LeaderboardWidget({
     setPreference('pvpBoardRegions', { ...preferences.pvpBoardRegions, [bracket]: next });
     onRegionChange?.(next);
   };
-  const selectId = useId();
   const frameRef = useRef<HTMLElement>(null);
   // Players marked for the comparison: the second mark opens it with both
   const marks = useComparePicks('pvp');
 
-  // Season ids are global: the World board's current season is every region's
-  const season = useQuery({ ...currentSeasonQuery('world'), enabled: archiveSeason == null });
-  const seasonId = archiveSeason ?? season.data?.seasonId;
+  const seasons = useQuery({ ...pvpSeasonsQuery(), enabled: archiveSeason == null });
+  const seasonId = archiveSeason ?? currentPvpSeason(seasons.data?.seasons)?.seasonId;
   const board = useQuery({
     ...leaderboardQuery({
       region,
@@ -219,6 +217,7 @@ export function LeaderboardWidget({
       // Never past the last page Soulseeker serves, whatever the URL asks for
       page: onPageChange ? Math.min(page, lastReachablePage(Infinity, ROWS[size])) : 1,
       pageSize: ROWS[size],
+      locale: locale.code,
     }),
     enabled: seasonId != null,
     // Keep the previous region's rows on screen while the next one loads
@@ -229,9 +228,10 @@ export function LeaderboardWidget({
   const columns = archived ? ARCHIVE_COLUMNS : COLUMNS[size];
   const title = t(`bracket.${bracket}`);
   // A small widget has no room for "Battleground Blitz": its short name ("BG Blitz", "RBG")
-  const shown = size === 'small' && bracket in SHORT_NAMES ? t(SHORT_NAMES[bracket]!) : title;
+  const shown = size === 'small' && bracket in BRACKET_SHORT ? t(BRACKET_SHORT[bracket]!) : title;
   const bracketArt = iconUrl(`pvp/brackets/${bracket}`);
-  const failed = season.isError || board.isError;
+  // The season list without a live season: no board to ask for
+  const failed = seasons.isError || (seasons.isSuccess && seasonId == null) || board.isError;
   const entries = board.data?.entries;
   // One player's characters light up together on hover (linkedRows.ts)
   const shared = sharedAccounts(entries ?? []);
@@ -270,21 +270,13 @@ export function LeaderboardWidget({
             {bracketArt && <GameIcon src={bracketArt} label="" shape="round" />}
             <span title={shown === title ? undefined : title}>{shown}</span>
           </WidgetTitle>
-          <label htmlFor={selectId} className="sr-only">
-            {t('widget.region')}
-          </label>
-          <select
+          <Dropdown
             className={styles.regionSelect}
-            id={selectId}
+            label={t('widget.region')}
             value={region}
-            onChange={(e) => setRegion(e.target.value as PvpBoard)}
-          >
-            {PVP_BOARDS.map((r) => (
-              <option key={r} value={r}>
-                {regionLabel(t, r)}
-              </option>
-            ))}
-          </select>
+            options={PVP_BOARDS.map((r) => ({ value: r, label: regionLabel(t, r) }))}
+            onChange={setRegion}
+          />
         </WidgetHeader>
       )}
 
@@ -380,7 +372,7 @@ export function LeaderboardWidget({
               params={{ ...site, bracket }}
               search={region === 'world' ? {} : { region }}
             >
-              {t('widget.viewFullLeaderboard')}
+              <RollText>{t('widget.viewFullLeaderboard')}</RollText>
               <span aria-hidden>→</span>
             </Link>
           </span>
@@ -402,7 +394,7 @@ function RankOnePlace({ place }: { place: number }) {
   if (!RANK_ONE_BADGE) return <>{digits}</>;
   return (
     <span className={styles.badge} data-digits={Math.min(digits.length, 5)}>
-      <img src={RANK_ONE_BADGE} alt="" draggable={false} />
+      <img loading="lazy" src={RANK_ONE_BADGE} alt="" draggable={false} />
       <span className={styles.badgeNumber}>{digits}</span>
     </span>
   );
@@ -478,7 +470,13 @@ function Cell({
  * can be marked.
  */
 function CompareCell({ entry }: { entry: LeaderboardEntry }) {
-  if (!entry.characterName || !entry.realmSlug || !CHARACTER_REGIONS.has(entry.region))
+  // PvP character pages exist for these regions only (Blizzard's PvP API has no China)
+  if (
+    !entry.characterName ||
+    !entry.realmSlug ||
+    !isPvpRegion(entry.region) ||
+    profileGone(entry.profileStatus)
+  )
     return <td className={styles.compare} />;
   return (
     <td className={styles.compare}>
@@ -517,8 +515,9 @@ function PlayerCell({
   const hero = entry.heroTalentId ?? entry.heroTalents;
   const name = entry.characterName ?? t('widget.unnamed');
   const classColor = classColorKey(cls);
-  const linkable =
-    live && entry.characterName && entry.realmSlug && CHARACTER_REGIONS.has(entry.region);
+  const linkable = live && entry.characterName && entry.realmSlug && isPvpRegion(entry.region);
+  // Blizzard has no profile for it: greyed out, no star and no link
+  const gone = live && profileGone(entry.profileStatus) ? entry.profileStatus : null;
   const realm = entry.realmName ?? (entry.realmSlug ? realmLabel(entry.realmSlug) : null);
 
   return (
@@ -552,7 +551,7 @@ function PlayerCell({
         )}
         {/* One line: the realm drops out of sight when it does not fit beside the name */}
         <span className={styles.who}>
-          {linkable && (
+          {linkable && !gone && (
             <FavoriteButton
               className={styles.star}
               target={{
@@ -566,7 +565,11 @@ function PlayerCell({
               name={entry.characterName!}
             />
           )}
-          {linkable ? (
+          {gone ? (
+            <ProfileGone status={gone} className={styles.name}>
+              {shownName(name)}
+            </ProfileGone>
+          ) : linkable ? (
             <span className={styles.nameLink}>
               <PvpCharacterLink
                 region={entry.region}
@@ -579,7 +582,7 @@ function PlayerCell({
             </span>
           ) : (
             <span className={styles.name} data-class-color={classColor}>
-              {name}
+              {shownName(name)}
             </span>
           )}
           {withRealm && realm && <span className={styles.realm}>{realm}</span>}
@@ -594,11 +597,11 @@ function PlayerCell({
  * unchanged or unknown (a first appearance); by how much on hover.
  */
 function Trend({ entry }: { entry: LeaderboardEntry }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const previous = entry.previousRating;
   const diff = previous == null ? 0 : entry.rating - previous;
   const direction = diff > 0 ? 'up' : diff < 0 ? 'down' : 'same';
-  const fmt = (n: number) => n.toLocaleString(locale.htmlLang);
+  const fmt = useNumber();
   const label =
     direction === 'same'
       ? t('widget.trendSame')

@@ -61,14 +61,17 @@ main.page {
 
 .slot {
   display: grid;
-  grid-template-columns: repeat(3, minmax(9rem, 13rem)) auto;
+  /* The date, then the two times as wide as their dropdowns, then the remove button */
+  grid-template-columns: minmax(9rem, 13rem) max-content max-content auto;
   gap: var(--space-3);
   align-items: end;
 }
 
+/* A phone: the fields wrap by their own widths (a time is three dropdowns, wider than half a phone) */
 @media (width <= 600px) {
   .slot {
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
   }
 }
 
@@ -98,32 +101,11 @@ main.page {
 
 /* A role, class or spec to want: dim until picked, as the icon filter */
 .toggle {
-  display: inline-flex;
-  align-items: center;
+  composes: button from '../../../styles/button.module.css';
+
   gap: var(--space-1);
   min-height: 36px;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  cursor: pointer;
-  opacity: 0.55;
-  transition:
-    opacity var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.toggle:hover {
-  opacity: 0.85;
-}
-
-.toggle[aria-pressed='true'] {
-  border-color: var(--color-trim);
-  background: var(--color-surface-hover);
-  color: var(--color-text-highlight);
-  opacity: 1;
+  padding: var(--space-1) var(--space-3);
 }
 
 .anySpec {

@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
+import { useQuery } from '@/api/useQuery';
+import { Link, useHydrated, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import {
   PVP_BOARDS,
@@ -7,14 +8,12 @@ import {
   specRepresentationHistoryQuery,
   type PvpBoard,
   type PvpBracket,
-  type RepresentationRating,
 } from '@/api/pvp';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
 import { Page, PageTitle } from '@/components/pages/Page/Page';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
-import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import { DEV_MOCKS_AVAILABLE, readMockFotm, writeMockFotm } from '@/lib/pvp/devMocks';
@@ -31,11 +30,7 @@ import type { TierRole } from '@/lib/stats/tierRoles';
 import { FotmChart, FotmIcon } from '@/components/pvp/FotmChart/FotmChart';
 import { RatingSelect, RoleTabs } from '@/components/widgets/StatsControls/StatsControls';
 import styles from './FotmPage.module.css';
-
-const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
-  blitz: 'bracketShort.blitz',
-  rbg: 'bracketShort.rbg',
-};
+import { useDates } from '@/lib/ui/useDates';
 
 /** Lines shown at first: the most played on the newest day (the user, 2026-11-27: 15) */
 const TOP = 15;
@@ -43,7 +38,7 @@ const TOP = 15;
 interface View {
   bracket: PvpBracket;
   region: PvpBoard;
-  rating: RepresentationRating;
+  rating: number;
   role: TierRole;
   mode: FotmMode;
 }
@@ -67,8 +62,11 @@ export function FotmPage({ search }: { search: FotmSearch }) {
     role: search.role ?? 'all',
     mode: search.view === 'hero' ? 'hero' : 'specs',
   };
-  // Localhost only: a mocked full month instead of the real history (off by default)
-  const [mock, setMock] = useState(readMockFotm);
+  // Localhost only: a mocked full month instead of the real history (off by default). Read
+  // after hydration: the server cannot see the browser's storage.
+  const hydrated = useHydrated();
+  const [chosen, setMock] = useState<boolean | null>(null);
+  const mock = chosen ?? (hydrated && readMockFotm());
   const pickMock = (on: boolean) => {
     writeMockFotm(on);
     setMock(on);
@@ -88,9 +86,11 @@ function FotmBoard({
   mock: boolean;
   onMock: (on: boolean) => void;
 }) {
+  const dates = useDates();
   const { t, name, locale } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
+  const hydrated = useHydrated();
   const { bracket, region, rating, role, mode } = view;
   const history = useQuery(specRepresentationHistoryQuery(region, bracket, rating, mock));
   const [picked, setPicked] = useState<readonly string[] | null>(null);
@@ -118,9 +118,7 @@ function FotmBoard({
 
   const art = iconUrl(`pvp/brackets/${bracket}`);
   const dayText = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-      new Date(`${iso}T00:00:00Z`),
-    );
+    dates.format(`${iso}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' });
   const pct = (n: number) =>
     n.toLocaleString(locale.htmlLang, { style: 'percent', maximumFractionDigits: 1 });
   const itemName = (s: FotmSeries) => fotmItemName(s.item, name, t, true);
@@ -161,8 +159,8 @@ function FotmBoard({
                 aria-current={b === bracket ? 'page' : undefined}
               >
                 {bArt && <GameIcon src={bArt} label="" shape="round" />}
-                <span title={SHORT[b] ? t(`bracket.${b}`) : undefined}>
-                  {t(SHORT[b] ?? `bracket.${b}`)}
+                <span title={BRACKET_SHORT[b] ? t(`bracket.${b}`) : undefined}>
+                  {t(BRACKET_SHORT[b] ?? `bracket.${b}`)}
                 </span>
               </Link>
             );
@@ -205,7 +203,7 @@ function FotmBoard({
           ))}
         </nav>
         {/* Dev builds on localhost only: never shown, nor built, in production. English only. */}
-        {DEV_MOCKS_AVAILABLE && (
+        {DEV_MOCKS_AVAILABLE && hydrated && (
           <label className={styles.devToggle}>
             <input type="checkbox" checked={mock} onChange={(e) => onMock(e.target.checked)} />
             Mocked data (localhost)

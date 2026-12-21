@@ -4,7 +4,7 @@ import type { IconSize } from '@/styles/iconSizes';
 import type { Faction } from '@/styles/palette';
 import styles from './IconToggle.module.css';
 
-export interface IconToggleOption<T extends string> {
+interface IconToggleOption<T extends string> {
   value: T;
   /** Accessible name and hover title */
   label: string;
@@ -29,9 +29,10 @@ interface IconToggleProps<T extends string> {
 /**
  * A row of icon buttons of which one is chosen, for the header's switches. The art is
  * never filtered, so it stays crisp and true to its file: the chosen option is marked by
- * a bar underneath, the others are only fainter (still in colour) until hovered. The user
- * rejected greyscale, glow, outlines and plates on the art (the dark Horde emblem
- * disappears or blurs under them).
+ * the shared button's art glow underneath (behind the art, never on it; the user,
+ * 2026-12-18), the others are only fainter (still in colour) until hovered. The user
+ * rejected greyscale, outlines and plates on the art (the dark Horde emblem disappears
+ * under them).
  *
  * A radio group: Tab reaches the chosen option, arrow keys move the choice. A disabled
  * option is faded (opacity only, never a filter) and the arrow keys pass over it.
@@ -79,7 +80,7 @@ export function IconToggle<T extends string>({
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
           >
-            {o.icon && <img src={o.icon} alt="" draggable={false} />}
+            {o.icon && <img loading="lazy" src={o.icon} alt="" draggable={false} />}
           </button>
         );
       })}

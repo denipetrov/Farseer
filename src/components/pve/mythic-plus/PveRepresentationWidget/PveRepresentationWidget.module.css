@@ -50,7 +50,6 @@
 
 .fullLink > a:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }
 
 /* The previous chart, faded, while the next region's or dungeon's loads */

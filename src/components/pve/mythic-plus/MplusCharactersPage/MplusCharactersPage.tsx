@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@/api/useQuery';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { mplusSeasonsQuery, type PveBoard } from '@/api/pve';
@@ -37,6 +37,7 @@ import { MplusLeaderboard } from '@/components/pve/mythic-plus/MplusLeaderboard/
 import { MplusSeasonInfo } from '@/components/pve/mythic-plus/MplusSeasonInfo/MplusSeasonInfo';
 import { PveRepresentationWidget } from '@/components/pve/mythic-plus/PveRepresentationWidget/PveRepresentationWidget';
 import styles from './MplusCharactersPage.module.css';
+import { useNow } from '@/lib/ui/clock';
 
 /**
  * Which Mythic+ board page this is (the user, 2026-11-28: one page in three menus):
@@ -76,7 +77,8 @@ export function MplusCharactersPage({
   search: MplusBoardSearch;
   onSearch: (next: MplusBoardSearch) => void;
 }) {
-  const { t, name } = useI18n();
+  const now = useNow();
+  const { t, name, expansionName } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
   const tree = useMemo(
@@ -123,7 +125,7 @@ export function MplusCharactersPage({
   const past = archive ? pastSeasons(seasons.data?.seasons) : [];
   const season = archive
     ? archiveSeason(past, search.season)
-    : liveSeason(seasons.data?.seasons, region);
+    : liveSeason(seasons.data?.seasons, region, new Date(now));
   const archived = archive ? season?.slug : undefined;
   // Carried by the archive pages' links; absent elsewhere
   const kept = archive ? search.season : undefined;
@@ -245,7 +247,7 @@ export function MplusCharactersPage({
                 <SeasonSelect
                   options={past.map((s) => ({
                     value: s.slug,
-                    label: mplusSeasonName(s),
+                    label: mplusSeasonName(s, expansionName),
                     disabled: !s.hasArchivedData,
                   }))}
                   value={archived}

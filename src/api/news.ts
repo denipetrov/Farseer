@@ -10,6 +10,7 @@
  */
 import { queryOptions } from '@tanstack/react-query';
 import { api, ApiError } from '.';
+import { GAME_DATA_STALE_MS } from './gameData';
 
 /** A forum category, as `categoryId` on the posts names it */
 export interface ForumCategory {
@@ -31,12 +32,12 @@ export interface ForumCategoriesResponse {
   categories: ForumCategory[];
 }
 
-/** Read once a visit, with the game data; Soulseeker caches the forum's answer */
+/** Read with the game data, and as often; Soulseeker caches the forum's answer */
 export const forumCategoriesQuery = () =>
   queryOptions({
     queryKey: ['news', 'categories'],
     queryFn: ({ signal }) => api.get<ForumCategoriesResponse>('/news/categories', {}, signal),
-    staleTime: Infinity,
+    staleTime: GAME_DATA_STALE_MS,
     gcTime: Infinity,
     retry: 1,
   });
@@ -87,7 +88,7 @@ export interface ForumPost extends ForumPostPreview {
 }
 
 /** Posts a page (the user, 2026-12-06: 50): the page's, and the widget's, which shares page 1 */
-export const NEWS_PAGE_SIZE = 50;
+const NEWS_PAGE_SIZE = 50;
 
 export const newsPostsQuery = ({
   page = 1,

@@ -1,5 +1,7 @@
 node_modules
 dist
+# The production build (Nitro): the server and the public files
+.output
 *.local
 .env
 .env.*
@@ -17,3 +19,6 @@ dist
 # Mount GLBs checked in 3D on the dev server before they go to R2 (stage-mounts.mjs, the
 # wow-export-gear skill); never committed
 public/temp/
+
+# Local scratch: recordings and references shared while working, never committed
+/Temp/

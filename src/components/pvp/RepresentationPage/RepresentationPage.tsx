@@ -1,13 +1,15 @@
-import { useQuery } from '@tanstack/react-query';
+import { useNumber } from '@/lib/ui/useNumber';
+import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
+import { useQuery } from '@/api/useQuery';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
   PVP_BOARDS,
   PVP_BRACKETS,
+  currentPvpSeason,
   pvpSeasonsQuery,
   specRepresentationQuery,
   type PvpBoard,
   type PvpBracket,
-  type RepresentationRating,
 } from '@/api/pvp';
 import { ApiError } from '@/api/errors';
 import { GameIcon } from '@/components/icons/GameIcon/GameIcon';
@@ -15,7 +17,6 @@ import { Page, PageTitle } from '@/components/pages/Page/Page';
 import { tabBar } from '@/components/ui/TabBar/tabBar';
 import { WidgetFrame, WidgetHeader, WidgetTitle } from '@/components/widgets/Widget/Widget';
 import { regionLabel } from '@/i18n/labels';
-import type { MessageKey } from '@/i18n/messages';
 import { useI18n } from '@/i18n/useI18n';
 import { iconUrl } from '@/lib/assets/assets';
 import {
@@ -34,20 +35,16 @@ import { RepresentationColumns } from '@/components/widgets/RepresentationColumn
 import { SpecBarChart } from '@/components/widgets/SpecBarChart/SpecBarChart';
 import { RatingSelect, RoleTabs } from '@/components/widgets/StatsControls/StatsControls';
 import styles from './RepresentationPage.module.css';
+import { useDates } from '@/lib/ui/useDates';
 
 /** The page's view, its defaults filled in (the URL leaves them out) */
 interface View {
   bracket: PvpBracket;
   region: PvpBoard;
-  rating: RepresentationRating;
+  rating: number;
   role: TierRole;
   day: RepresentationDay;
 }
-
-const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
-  blitz: 'bracketShort.blitz',
-  rbg: 'bracketShort.rbg',
-};
 
 /**
  * PvP Stats → Spec Representation (the user's design, 2026-11-27): who plays what at or
@@ -65,7 +62,8 @@ const SHORT: Partial<Record<PvpBracket, MessageKey>> = {
  * Everything is in the URL (`?bracket=3v3&region=us&rating=2100&role=healer&day=7`).
  */
 export function RepresentationPage({ search }: { search: RepresentationSearch }) {
-  const { t, locale } = useI18n();
+  const dates = useDates();
+  const { t } = useI18n();
   const site = useSite();
   const navigate = useNavigate();
   const bracket = search.bracket ?? 'shuffle';
@@ -76,7 +74,7 @@ export function RepresentationPage({ search }: { search: RepresentationSearch })
 
   const latest = useQuery(specRepresentationQuery(region, bracket, rating, 'latest'));
   // The live season's start in the region shown (World: the first region's): no day before
-  const season = useQuery(pvpSeasonsQuery()).data?.seasons.find((x) => x.current);
+  const season = currentPvpSeason(useQuery(pvpSeasonsQuery()).data?.seasons);
   const seasonStart = season ? seasonDates(season, region)?.startsAt : null;
   const date = latest.data && day ? daysBefore(latest.data.date, day) : null;
   const past = useQuery({
@@ -89,11 +87,9 @@ export function RepresentationPage({ search }: { search: RepresentationSearch })
   const data = snapshot.data;
   const missing = snapshot.error instanceof ApiError && snapshot.error.status === 404;
 
-  const num = (n: number) => n.toLocaleString(locale.htmlLang);
+  const num = useNumber();
   const dateText = (iso: string) =>
-    new Intl.DateTimeFormat(locale.htmlLang, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-      new Date(`${iso}T00:00:00Z`),
-    );
+    dates.format(`${iso}T00:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' });
   const art = iconUrl(`pvp/brackets/${bracket}`);
   const shown = data ? shownSpecs(data.specs, role) : [];
   const columns = representationColumns(shown, role);
@@ -136,8 +132,8 @@ export function RepresentationPage({ search }: { search: RepresentationSearch })
                 aria-current={b === bracket ? 'page' : undefined}
               >
                 {bArt && <GameIcon src={bArt} label="" shape="round" />}
-                <span title={SHORT[b] ? t(`bracket.${b}`) : undefined}>
-                  {t(SHORT[b] ?? `bracket.${b}`)}
+                <span title={BRACKET_SHORT[b] ? t(`bracket.${b}`) : undefined}>
+                  {t(BRACKET_SHORT[b] ?? `bracket.${b}`)}
                 </span>
               </Link>
             );

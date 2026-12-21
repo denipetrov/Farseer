@@ -1,3 +1,4 @@
+import { useNumber } from '@/lib/ui/useNumber';
 import { useId, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
 import { useI18n } from '@/i18n/useI18n';
@@ -40,8 +41,8 @@ export function Pagination({
   onChange,
   unit = 'players',
 }: PaginationProps) {
-  const { t, locale } = useI18n();
-  const fmt = (n: number) => n.toLocaleString(locale.htmlLang);
+  const { t } = useI18n();
+  const fmt = useNumber();
   const last = Math.max(1, totalPages);
   const inputId = useId();
   const [typed, setTyped] = useState('');

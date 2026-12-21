@@ -20,6 +20,8 @@
 
 /* An icon-only role tab: square, the icon centred (the bar's tab keeps its states) */
 .roleTab {
+  composes: art from '../../../styles/button.module.css';
+
   justify-content: center;
   padding: var(--space-1);
 }
@@ -257,38 +259,40 @@
 }
 
 /* One tier: the letter's block, then the specs; the row framed in the tier's colour */
+/*
+ * The tier's colour (the user's chart, 2026-12-21: the classic tier-list pastels, S red to D
+ * cyan; F, violet #7f7fff, is not used), all light, so the letter is dark on every one
+ */
 .tier {
-  --tier-color: var(--color-quality-poor);
-  --tier-ink: var(--color-bg);
+  --tier-color: #7fffff;
 
   display: flex;
   min-height: 80px;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--tier-color) 45%, transparent);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  /* A faint pane on the black glass */
+  background: rgb(255 255 255 / 0.02);
 }
 
 .tier[data-tier='S'] {
-  --tier-color: var(--color-quality-legendary);
+  --tier-color: #ff7f7f;
 }
 
 .tier[data-tier='A'] {
-  --tier-color: var(--color-quality-epic);
-  --tier-ink: var(--color-text-highlight);
+  --tier-color: #ffbf7f;
 }
 
 .tier[data-tier='B'] {
-  --tier-color: var(--color-quality-rare);
-  --tier-ink: var(--color-text-highlight);
+  --tier-color: #ffff7f;
 }
 
 .tier[data-tier='C'] {
-  --tier-color: var(--color-quality-uncommon);
+  --tier-color: #7fff7f;
 }
 
 .tier[data-tier='D'] {
-  --tier-color: var(--color-quality-poor);
+  --tier-color: #7fffff;
 }
 
 .letter {
@@ -298,7 +302,7 @@
   width: 80px;
   margin: 0;
   background: var(--tier-color);
-  color: var(--tier-ink);
+  color: var(--color-bg);
   font-size: 2.25rem;
   font-weight: 800;
   line-height: 1;
@@ -315,28 +319,24 @@
   list-style: none;
 }
 
-/* A spec: its icon and name in its class colour (data-class-color), a line of that colour at the left */
+/* A spec: the shared button, its icon and name in its class colour (data-class-color), lit in that colour */
 .spec {
-  display: inline-flex;
-  align-items: center;
+  composes: button from '../../../styles/button.module.css';
+
+  --button-light: currentColor;
+
   gap: var(--space-2);
   padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
-  border-left: 3px solid currentColor;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-sunken);
   color: var(--color-text);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background var(--transition-fast);
 }
 
-a.spec:hover {
-  background: var(--color-surface-hover);
+/* No page behind it (a spec without one): no light, no pointer */
+span.spec {
+  cursor: default;
 }
 
-a.spec:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
+span.spec::before {
+  display: none;
 }
 
 .specName {
@@ -393,15 +393,19 @@ a.spec:focus-visible {
 }
 
 /*
- * Icon-only, as on the home page: the class colour as a short line under the icon, no dark
- * chip behind it (the user, 2026-11-28); a link still lights up on hover
+ * Icon-only, as on the home page: the class colour as a short line under the icon, no face
+ * behind the art (the user, 2026-11-28); a link still lights up in its colour on hover
  */
 .frame[data-compact] .spec,
 .frame[data-mini] .spec {
   padding: 2px;
   border-bottom: 2px solid currentColor;
-  border-left: 0;
-  background: transparent;
+  border-radius: 0;
+}
+
+.frame[data-compact] .spec::after,
+.frame[data-mini] .spec::after {
+  display: none;
 }
 
 /*
@@ -453,5 +457,4 @@ a.spec:focus-visible {
 
 .fullLink > a:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }

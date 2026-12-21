@@ -21,7 +21,6 @@
 
 .all:hover {
   color: var(--color-accent-hover);
-  text-decoration: underline;
 }
 
 .count {
