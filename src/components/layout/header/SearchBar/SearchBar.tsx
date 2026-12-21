@@ -1,3 +1,4 @@
+import { profileGone } from '@/lib/pvp/profileStatus';
 import { useQuery } from '@/api/useQuery';
 import { useNavigate } from '@tanstack/react-router';
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
@@ -92,6 +93,8 @@ export function SearchBar({
     !!current && (current.characters.length > MAX_SHOWN || current.guilds.length > MAX_SHOWN);
 
   const choose = (item: Item) => {
+    // Blizzard has no profile for it: its page would not open (the option says why on hover)
+    if (item.kind === 'character' && profileGone(item.data.profileStatus)) return;
     setInput('');
     setOpen(false);
     setActive(-1);
@@ -178,6 +181,9 @@ export function SearchBar({
         id={optionId(i)}
         role="option"
         aria-selected={i === active}
+        aria-disabled={
+          (item.kind === 'character' && profileGone(item.data.profileStatus)) || undefined
+        }
         // Keep focus in the box, so the list isn't closed by blur before the click lands
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => choose(item)}
@@ -269,6 +275,7 @@ function CharacterRow({ c, mode }: { c: CharacterSuggestion; mode: GameMode }) {
       gender={c.gender}
       // PvE characters don't show a hero talent
       showHeroTalent={mode === 'pvp'}
+      profileStatus={c.profileStatus}
     />
   );
 }

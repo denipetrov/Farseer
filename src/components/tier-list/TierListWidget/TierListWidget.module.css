@@ -259,9 +259,12 @@
 }
 
 /* One tier: the letter's block, then the specs; the row framed in the tier's colour */
+/*
+ * The tier's colour (the user's chart, 2026-12-21: the classic tier-list pastels, S red to D
+ * cyan; F, violet #7f7fff, is not used), all light, so the letter is dark on every one
+ */
 .tier {
-  --tier-color: var(--color-quality-poor);
-  --tier-ink: var(--color-bg);
+  --tier-color: #7fffff;
 
   display: flex;
   min-height: 80px;
@@ -273,25 +276,23 @@
 }
 
 .tier[data-tier='S'] {
-  --tier-color: var(--color-quality-legendary);
+  --tier-color: #ff7f7f;
 }
 
 .tier[data-tier='A'] {
-  --tier-color: var(--color-quality-epic);
-  --tier-ink: var(--color-text-highlight);
+  --tier-color: #ffbf7f;
 }
 
 .tier[data-tier='B'] {
-  --tier-color: var(--color-quality-rare);
-  --tier-ink: var(--color-text-highlight);
+  --tier-color: #ffff7f;
 }
 
 .tier[data-tier='C'] {
-  --tier-color: var(--color-quality-uncommon);
+  --tier-color: #7fff7f;
 }
 
 .tier[data-tier='D'] {
-  --tier-color: var(--color-quality-poor);
+  --tier-color: #7fffff;
 }
 
 .letter {
@@ -301,7 +302,7 @@
   width: 80px;
   margin: 0;
   background: var(--tier-color);
-  color: var(--tier-ink);
+  color: var(--color-bg);
   font-size: 2.25rem;
   font-weight: 800;
   line-height: 1;

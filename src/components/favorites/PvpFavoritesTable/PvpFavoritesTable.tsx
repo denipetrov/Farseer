@@ -1,3 +1,6 @@
+import { ProfileGone } from '@/components/character/ProfileGone/ProfileGone';
+import { profileGone } from '@/lib/pvp/profileStatus';
+import { shownName } from '@/lib/character/characterNames';
 import { LADDER_COLUMNS, type PvpBracket } from '@/lib/pvp/pvpBoards';
 import type { PvpFavorite } from '@/api/favorites';
 import type { PvpAltBracket } from '@/api/pvp';
@@ -110,16 +113,23 @@ function Row({ character: c }: { character: PvpFavorite }) {
               }}
               name={c.characterName}
             />
-            <span className={styles.nameLink}>
-              <PvpCharacterLink
-                region={c.region}
-                realm={c.realmSlug}
-                name={c.characterName}
-                data-class-color={classColorKey(cls)}
-              >
-                {c.characterName}
-              </PvpCharacterLink>
-            </span>
+            {/* Blizzard has no profile for it: greyed out, no link; the star stays, to remove it */}
+            {profileGone(c.profileStatus) ? (
+              <ProfileGone status={c.profileStatus} className={styles.name}>
+                {shownName(c.characterName)}
+              </ProfileGone>
+            ) : (
+              <span className={styles.nameLink}>
+                <PvpCharacterLink
+                  region={c.region}
+                  realm={c.realmSlug}
+                  name={c.characterName}
+                  data-class-color={classColorKey(cls)}
+                >
+                  {c.characterName}
+                </PvpCharacterLink>
+              </span>
+            )}
             <span className={styles.realm}>
               {c.realmName ?? c.realmSlug} · {regionLabel(t, c.region)}
             </span>

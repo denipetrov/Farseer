@@ -1,3 +1,6 @@
+import { ProfileGone } from '@/components/character/ProfileGone/ProfileGone';
+import { profileGone } from '@/lib/pvp/profileStatus';
+import { shownName } from '@/lib/character/characterNames';
 import { useNumber } from '@/lib/ui/useNumber';
 import { LADDER_COLUMNS, type PvpBracket } from '@/lib/pvp/pvpBoards';
 import type { PvpAlt, PvpAltBracket } from '@/api/pvp';
@@ -83,27 +86,33 @@ export function PvpAlts({ alts }: { alts: readonly PvpAlt[] }) {
                       size="md"
                     />
                     <span className={styles.who}>
-                      <FavoriteName
-                        target={{
-                          kind: 'pvp',
-                          character: {
-                            region: a.region,
-                            realm: a.realmSlug,
-                            name: a.characterName,
-                          },
-                        }}
-                        name={a.characterName}
-                      >
-                        <PvpCharacterLink
-                          className={styles.name}
-                          data-class-color={classColorKey(a.classId ?? a.class)}
-                          region={a.region}
-                          realm={a.realmSlug}
+                      {profileGone(a.profileStatus) ? (
+                        <ProfileGone status={a.profileStatus} className={styles.name}>
+                          {shownName(a.characterName)}
+                        </ProfileGone>
+                      ) : (
+                        <FavoriteName
+                          target={{
+                            kind: 'pvp',
+                            character: {
+                              region: a.region,
+                              realm: a.realmSlug,
+                              name: a.characterName,
+                            },
+                          }}
                           name={a.characterName}
                         >
-                          {a.characterName}
-                        </PvpCharacterLink>
-                      </FavoriteName>
+                          <PvpCharacterLink
+                            className={styles.name}
+                            data-class-color={classColorKey(a.classId ?? a.class)}
+                            region={a.region}
+                            realm={a.realmSlug}
+                            name={a.characterName}
+                          >
+                            {a.characterName}
+                          </PvpCharacterLink>
+                        </FavoriteName>
+                      )}
                       <span className={styles.realm}>
                         {a.realmName ?? a.realmSlug} · {regionLabel(t, a.region)}
                       </span>

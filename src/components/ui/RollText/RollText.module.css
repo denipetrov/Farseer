@@ -9,6 +9,8 @@
 .roll {
   /* As the text it replaces: no box of its own */
   display: inline;
+  /* Split letters cannot kern: off in the plain text too, so splitting moves nothing */
+  font-kerning: none;
 }
 
 /* The plain text for screen readers once split: visually hidden, and not selectable, so a
@@ -27,6 +29,11 @@
   display: inline;
 }
 
+.word {
+  /* A word breaks between its words only, never inside (letters are boxes, which may break) */
+  white-space: nowrap;
+}
+
 .letter {
   display: inline-block;
   /* One line tall; a little room at the sides for wide or slanted glyphs */
@@ -37,104 +44,10 @@
   display: inline-block;
   text-shadow: 0 -1lh currentColor;
   transition: transform 170ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* 16ms a letter from the left, counted across words (--i); the 24th and later together */
+  transition-delay: calc(min(var(--i, 0), 23) * 16ms);
 }
 
 :is(a, button):is(:hover, :focus-visible) .letters[data-ready] .glyph {
   transform: translateY(1lh);
-}
-
-.letter:nth-child(2) > .glyph {
-  transition-delay: 16ms;
-}
-
-.letter:nth-child(3) > .glyph {
-  transition-delay: 32ms;
-}
-
-.letter:nth-child(4) > .glyph {
-  transition-delay: 48ms;
-}
-
-.letter:nth-child(5) > .glyph {
-  transition-delay: 64ms;
-}
-
-.letter:nth-child(6) > .glyph {
-  transition-delay: 80ms;
-}
-
-.letter:nth-child(7) > .glyph {
-  transition-delay: 96ms;
-}
-
-.letter:nth-child(8) > .glyph {
-  transition-delay: 112ms;
-}
-
-.letter:nth-child(9) > .glyph {
-  transition-delay: 128ms;
-}
-
-.letter:nth-child(10) > .glyph {
-  transition-delay: 144ms;
-}
-
-.letter:nth-child(11) > .glyph {
-  transition-delay: 160ms;
-}
-
-.letter:nth-child(12) > .glyph {
-  transition-delay: 176ms;
-}
-
-.letter:nth-child(13) > .glyph {
-  transition-delay: 192ms;
-}
-
-.letter:nth-child(14) > .glyph {
-  transition-delay: 208ms;
-}
-
-.letter:nth-child(15) > .glyph {
-  transition-delay: 224ms;
-}
-
-.letter:nth-child(16) > .glyph {
-  transition-delay: 240ms;
-}
-
-.letter:nth-child(17) > .glyph {
-  transition-delay: 256ms;
-}
-
-.letter:nth-child(18) > .glyph {
-  transition-delay: 272ms;
-}
-
-.letter:nth-child(19) > .glyph {
-  transition-delay: 288ms;
-}
-
-.letter:nth-child(20) > .glyph {
-  transition-delay: 304ms;
-}
-
-.letter:nth-child(21) > .glyph {
-  transition-delay: 320ms;
-}
-
-.letter:nth-child(22) > .glyph {
-  transition-delay: 336ms;
-}
-
-.letter:nth-child(23) > .glyph {
-  transition-delay: 352ms;
-}
-
-.letter:nth-child(24) > .glyph {
-  transition-delay: 368ms;
-}
-
-.letter:nth-child(n + 25) > .glyph {
-  transition-delay: 368ms;
 }

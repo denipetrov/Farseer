@@ -1,3 +1,5 @@
+import { ProfileGone } from '@/components/character/ProfileGone/ProfileGone';
+import { profileGone } from '@/lib/pvp/profileStatus';
 import { useNumber } from '@/lib/ui/useNumber';
 import { isPvpRegion } from '@/lib/wow/regions';
 import { BRACKET_SHORT } from '@/lib/pvp/pvpBoards';
@@ -59,6 +61,7 @@ import { accountKey, sharedAccounts, useLinkedRows } from '@/lib/ui/linkedRows';
 import styles from './LeaderboardWidget.module.css';
 import { Dropdown } from '@/components/ui/Dropdown/Dropdown';
 import { RollText } from '@/components/ui/RollText/RollText';
+import { shownName } from '@/lib/character/characterNames';
 
 type Column =
   | 'place'
@@ -468,7 +471,12 @@ function Cell({
  */
 function CompareCell({ entry }: { entry: LeaderboardEntry }) {
   // PvP character pages exist for these regions only (Blizzard's PvP API has no China)
-  if (!entry.characterName || !entry.realmSlug || !isPvpRegion(entry.region))
+  if (
+    !entry.characterName ||
+    !entry.realmSlug ||
+    !isPvpRegion(entry.region) ||
+    profileGone(entry.profileStatus)
+  )
     return <td className={styles.compare} />;
   return (
     <td className={styles.compare}>
@@ -508,6 +516,8 @@ function PlayerCell({
   const name = entry.characterName ?? t('widget.unnamed');
   const classColor = classColorKey(cls);
   const linkable = live && entry.characterName && entry.realmSlug && isPvpRegion(entry.region);
+  // Blizzard has no profile for it: greyed out, no star and no link
+  const gone = live && profileGone(entry.profileStatus) ? entry.profileStatus : null;
   const realm = entry.realmName ?? (entry.realmSlug ? realmLabel(entry.realmSlug) : null);
 
   return (
@@ -541,7 +551,7 @@ function PlayerCell({
         )}
         {/* One line: the realm drops out of sight when it does not fit beside the name */}
         <span className={styles.who}>
-          {linkable && (
+          {linkable && !gone && (
             <FavoriteButton
               className={styles.star}
               target={{
@@ -555,7 +565,11 @@ function PlayerCell({
               name={entry.characterName!}
             />
           )}
-          {linkable ? (
+          {gone ? (
+            <ProfileGone status={gone} className={styles.name}>
+              {shownName(name)}
+            </ProfileGone>
+          ) : linkable ? (
             <span className={styles.nameLink}>
               <PvpCharacterLink
                 region={entry.region}
@@ -568,7 +582,7 @@ function PlayerCell({
             </span>
           ) : (
             <span className={styles.name} data-class-color={classColor}>
-              {name}
+              {shownName(name)}
             </span>
           )}
           {withRealm && realm && <span className={styles.realm}>{realm}</span>}

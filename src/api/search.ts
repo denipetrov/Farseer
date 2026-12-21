@@ -8,6 +8,7 @@
  * Matching ignores case and accents (`biba` finds `Bìbà`). Types mirror
  * Soulseeker's `src/search/search.types.ts`.
  */
+import type { ProfileStatus } from '@/lib/pvp/profileStatus';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { GameMode } from '@/lib/site/gameMode';
 import { api } from '.';
@@ -31,6 +32,8 @@ export interface CharacterSuggestion {
   /** Lowercase: `alliance` or `horde` */
   faction: string | null;
   gender: GenderInput | null;
+  /** PvP only (null on Mythic+): not `ok`, it is greyed out and cannot be opened */
+  profileStatus?: ProfileStatus | null;
 }
 
 export interface GuildSuggestion {

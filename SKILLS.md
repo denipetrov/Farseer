@@ -421,8 +421,13 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
 - **The server sees no browser.** No `window`, `document`, `localStorage`, `navigator` at
   module scope or during render; read them in effects, event handlers or after
   `useHydrated()`. `import.meta.env.SSR` picks a server or browser implementation (dead
-  branch dropped from the bundle); not `createIsomorphicFn`, which needs Start's compiler
-  that Vitest does not run.
+  branch dropped from the bundle).
+- **`@tanstack/react-start/server` only through `createIsomorphicFn` / `createServerOnlyFn`**
+  in code the browser also loads (`visitor.ts`, `missingPage.ts`; 2026-12-21). Imported
+  there, even dynamically behind `import.meta.env.SSR`, Start's import protection warns
+  ("Import denied in client environment"); its compiler drops the server half from the browser
+  bundle. Vitest does not run that compiler: there the stub runs the server half (`.server()`)
+  on both sides, so keep such functions out of unit tests, or test what they call.
 - **The first browser render must equal the server's** (hydration). So:
   - nothing random in render: per-visit random draws come from the root loader's seed
     (`useVisitSeed` + `seededRandom`, `src/lib/site/visitSeed.ts`);
@@ -1057,6 +1062,9 @@ below).
   progress". Only 50 guilds a board (Soulseeker's cap, noted under it), no paging; no
   rosters or videos. Shared with the Hall of Fame (`raidParts.tsx`: `RaidTabs`, `Place`,
   `RaidGuild`, `Podium`; `RaidPicker`: expansion → raid (→ boss, `raidTree(…, withBosses)`)).
+  `RaidPicker` is oldest first, expansions and raids (the user, 2026-12-21; the catalogue is
+  newest first, so it is reversed), and a raid not open yet is disabled with its date on hover
+  (`raidOpens`, `FilterOption.hint`), as in the left menu.
 - **Gear and talents, compact** (the user, 2026-11-30; reusable, apart from the run widget):
   `src/components/character/gear/GearCompact/GearCompact.tsx` (a titled row of `ItemIcon`s) and
   `src/components/character/talents/TalentTreeCompact/TalentTreeCompact.tsx` (a titled row of one tree's `TalentIcon`s),
@@ -1256,6 +1264,18 @@ true`.
     - `killPlayerAsMember` maps a kill player: the role from `spec.role`, items and auras
       from `character`.
     - Item level shows at most one decimal.
+    - **Names with a "-<number>" suffix are shown without it everywhere** (`shownName`: the
+      character links, `CharacterLine`, the PvP boards' plain names; the user, 2026-12-21).
+      Links and favorites keep the full name.
+    - **PvP characters Blizzard has no profile for** (`profileStatus` `missing` or
+      `unparseable`, Soulseeker e62eaf6; the user, 2026-12-21): greyed out, never a link, so
+      their page (a 404) cannot open. `profileGone` (`lib/pvp/profileStatus.ts`) decides,
+      `ProfileGone` draws the name (a `Hint` saying why). The ladders and the alts drop the
+      star and the compare mark; the favorites keep the star, to remove it; the search's
+      option is `aria-disabled` and a click or Enter does nothing (`CharacterLine
+profileStatus`); My characters shows PvP as a disabled button. Art is never greyed.
+      Soulseeker caches search answers per prefix (`search:v3`), so an answer cached before
+      e62eaf6 has no `profileStatus` until it expires: such a character just looks normal.
     - **Renamed players:** Raider.io keeps a renamed or moved character in old groups as
       "Name-<character id>" (`renamedCharacter`, `src/lib/character/characterNames.ts`). It is
       shown as "Name", not linked, with a hover note.
@@ -1827,8 +1847,9 @@ archive` (dropdown in `MplusSeasonInfo`); every archive board has
     Melee, Ranged, Tanks: `tierRoles.ts`, tested) on the right, client-side. "How are
     rankings calculated?" is a `<details>`: a quiet line under the season (ⓘ, muted text, a
     chevron; the user's example of 2026-11-27), the explanation opening below it in a box.
-  - Each tier a row: the letter on the item-quality colour (legendary S, epic A, rare B,
-    uncommon C, poor D), then chips: the spec icon (40px) and name in the class colour
+  - Each tier a row: the letter, dark, on the tier's colour (the user's chart, 2026-12-21, the
+    classic tier-list pastels: S `#ff7f7f`, A `#ffbf7f`, B `#ffff7f`, C `#7fff7f`, D `#7fffff`;
+    F `#7f7fff` if a tier is ever added; `TierListWidget.module.css`), then chips: the spec icon (40px) and name in the class colour
     with a class-colour line, the score breakdown on hover, linking to that spec's board
     (PvP ladder on the bracket, M+ spec board). Empty tiers are left out.
   - **Placed:** `/pvp/tier-list?bracket=&region=` and `/pve/tier-list?region=` (standalone:
@@ -2411,6 +2432,11 @@ that follows the cursor), **selected** (a lit accent plate behind the face, glow
   `global.css` puts the `a {}` and `button {}` defaults in `@layer base` (else their colour beats the
   shared one). `a:hover` stays unlayered so text links still light up. A consumer that sets
   `color` keeps it on hover (ScrollTop, MobileMenu, LanguageSelect, LfgButton success).
+- **No `url()` in a file other files compose from** (`button.module.css`, `glass.module.css`):
+  Vite's CSS Modules hand the composed classes over without their source file, so a `url()` there
+  would not be rewritten. Vite warns about it ("A PostCSS plugin did not pass the `from` option")
+  for every composing file; `vite.config.ts` drops that one warning, as nothing is affected while
+  this holds. Put an image in the composing component's own file instead.
 - **Vite trap:** after changing `button.module.css`, the dev server keeps the composing files' old
   class names. `touch` the composing `.module.css` files; don't restart the user's server.
 - **Dropdowns: never a native `<select>`** (the user, 2026-12-18: every dropdown as the
@@ -2466,7 +2492,11 @@ slower; the user caught it. Compare against the reference's frames, not a guess.
   first hover animates too. No hover pointer or reduced motion: never split.
 - **How it draws:** each letter is an inline-block clipped to one line (`clip-path`, so the
   baseline is unchanged; `overflow` would move it); the glyph's copy is its own `text-shadow`
-  one `1lh` above; hover moves the glyph down `1lh`. To check timing, pause
+  one `1lh` above; hover moves the glyph down `1lh`. **Splitting must not change the layout**
+  (the user, 2026-12-21: tight names jumped to a second line on hover): each word is one
+  `white-space: nowrap` box (separate inline-blocks may break between letters), and kerning is
+  off in both forms (`.roll`), as separate letters cannot kern. The delay is the letter's place
+  in the whole text (`--i`, set per glyph), not `nth-child`, which would restart every word. To check timing, pause
   `document.getAnimations()` after the hover and step `currentTime` (screenshots are too slow). Spaces stay text, so labels still wrap.
 
 ### Assets and asset styles
@@ -3289,6 +3319,7 @@ Newest first.
 
 | Date       | Decision                                                                                                                                                           | Why                                                                                                                                                                                                            |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-21 | PvP characters whose Blizzard profile is missing or unreadable are greyed out and not linked                                                                       | Soulseeker e62eaf6 (`profileStatus`); their pages answer 404.                                                                                                                                                  |
 | 2026-12-19 | The left menu is a rail of icons from 821 to 1599px, opening over the page as glass; raids not open yet are disabled with their date                               | The user: more room for the page on smaller desktop screens; a raid's boards are empty before it opens.                                                                                                        |
 | 2026-12-19 | New art and honor badge thresholds stay manual (audit H9, H7)                                                                                                      | The user's choice for now, over loading new art from R2.                                                                                                                                                       |
 | 2026-12-19 | Names, icons, embellishments, reward ranks and limits come with Soulseeker's data; Wowhead only for hover cards                                                    | Soulseeker 5fbe8d5 (audit S1–S6). Wowhead requests on a page view: 3v3 ladder 39–70 → 0, characters 26–31 → 0–1; guild logos on the PvE home 815 KB → 14 KB.                                                   |

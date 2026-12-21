@@ -9,6 +9,8 @@
  * the loader answers at once (client navigation is unchanged: the page shows its own loading
  * and not-found states).
  */
+import { createServerOnlyFn } from '@tanstack/react-start';
+import { setResponseStatus } from '@tanstack/react-start/server';
 import type { FetchQueryOptions, QueryClient, QueryKey } from '@tanstack/react-query';
 import { ApiError } from '@/api/errors';
 import { loadQuery, SERVER_WAIT_MS } from '@/api/useQuery';
@@ -17,6 +19,9 @@ export interface MissingCheck {
   /** The API answered 404 for the page's thing */
   missing: boolean;
 }
+
+/** The server's answer becomes a 404; server only, so the browser never imports it */
+const answer404 = createServerOnlyFn(() => setResponseStatus(404));
 
 export async function lookupMissing<T, TKey extends QueryKey>(
   queryClient: QueryClient,
@@ -33,8 +38,7 @@ export async function lookupMissing<T, TKey extends QueryKey>(
     return { missing: false };
   } catch (error) {
     if (!(error instanceof ApiError && error.status === 404)) return { missing: false };
-    const { setResponseStatus } = await import('@tanstack/react-start/server');
-    setResponseStatus(404);
+    answer404();
     return { missing: true };
   } finally {
     clearTimeout(timer);

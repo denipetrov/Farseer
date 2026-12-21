@@ -671,6 +671,8 @@
   "alts.character": "Personnage",
   "alts.spec": "Spécialisation",
   "alts.lastActive": "Dernière activité",
+  "profile.missing": "Blizzard n'a plus de profil pour ce personnage : supprimé, renommé, transféré ou inactif depuis longtemps.",
+  "profile.unparseable": "Le profil Blizzard de ce personnage n'a pas pu être lu.",
   "alts.record": "{won} gagnées · {lost} perdues",
   "alts.bestScore": "Meilleur score",
   "alts.highestKey": "Clé la plus haute",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import styles from './RollText.module.css';
 
 /** A string's letters as the reader sees them (an accented letter or an emoji is one) */
@@ -10,6 +10,13 @@ function letters(text: string): string[] {
   return Array.from(text);
 }
 
+/** The text's words and the spaces between them, in order */
+const words = (text: string): string[] => text.split(/(\s+)/).filter(Boolean);
+
+/** How many letters come before word `w` (spaces not counted) */
+const before = (all: readonly string[], w: number): number =>
+  all.slice(0, w).reduce((n, word) => n + (/^\s+$/.test(word) ? 0 : letters(word).length), 0);
+
 /**
  * A link's text that rolls on hover (the user's reference, 2026-12-18): each letter slides up
  * out of sight as its copy slides in from below, one after another from the left, and back when
@@ -20,6 +27,9 @@ function letters(text: string): string[] {
  * plain text then kept for screen readers (not selectable: a copied name is the letters, once)
  * and the letters hidden from them. Split letters
  * start unrolled and are only armed a frame later, so the first hover animates too.
+ * Split, a word must not change its width or break inside (the user, 2026-12-21: names in a
+ * tight cell jumped to two lines on hover): each word is one unbreakable box, and kerning is
+ * off in both forms, as separate letters cannot kern.
  * Without a hover-capable pointer, or with reduced motion, it stays plain text.
  */
 export function RollText({ children }: { children: string }) {
@@ -66,13 +76,23 @@ export function RollText({ children }: { children: string }) {
     <span ref={ref} className={styles.roll}>
       <span className={styles.spoken}>{children}</span>
       <span className={styles.letters} data-ready={ready || undefined} aria-hidden>
-        {letters(children).map((l, i) =>
-          // A space stays text, so a long label still wraps between its words
-          /\s/.test(l) ? (
+        {words(children).map((word, w, all) =>
+          // A space stays text, so a long label still wraps between its words, and only there
+          /^\s+$/.test(word) ? (
             ' '
           ) : (
-            <span key={i} className={styles.letter}>
-              <span className={styles.glyph}>{l}</span>
+            <span key={w} className={styles.word}>
+              {letters(word).map((l, i) => (
+                <span key={i} className={styles.letter}>
+                  {/* Its place in the whole text, for its delay: the one value set from here */}
+                  <span
+                    className={styles.glyph}
+                    style={{ '--i': before(all, w) + i } as CSSProperties}
+                  >
+                    {l}
+                  </span>
+                </span>
+              ))}
             </span>
           ),
         )}

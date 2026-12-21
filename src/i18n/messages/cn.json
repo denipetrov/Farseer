@@ -671,6 +671,8 @@
   "alts.character": "角色",
   "alts.spec": "专精",
   "alts.lastActive": "最近活跃",
+  "profile.missing": "暴雪已不再提供该角色的资料：已删除、改名、转服或长期未登录。",
+  "profile.unparseable": "无法读取该角色的暴雪资料。",
   "alts.record": "胜 {won} · 负 {lost}",
   "alts.bestScore": "最高评分",
   "alts.highestKey": "最高钥石",

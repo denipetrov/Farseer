@@ -1,3 +1,5 @@
+import { createIsomorphicFn } from '@tanstack/react-start';
+import { getRequestHeader } from '@tanstack/react-start/server';
 import { readPreferences, defaultPreferences, type Preferences } from './storage';
 import { acceptedLanguages, preferencesFromCookieHeader } from './cookie';
 
@@ -12,11 +14,13 @@ export interface Visitor {
  * The visitor's preferences: on the server from the request (the preferences cookie,
  * `Accept-Language`), in the browser from localStorage and `navigator.languages`. For route
  * `beforeLoad`s and loaders; components use `usePreferences()`.
+ *
+ * An isomorphic function: the build keeps each side's half only, so the browser's bundle never
+ * imports the server's request helpers (Start's import protection warns when it does).
  */
-export async function visitor(): Promise<Visitor> {
-  if (import.meta.env.SSR) {
+const readVisitor = createIsomorphicFn()
+  .server((): Visitor => {
     try {
-      const { getRequestHeader } = await import('@tanstack/react-start/server');
       return {
         preferences: preferencesFromCookieHeader(getRequestHeader('cookie')),
         languages: acceptedLanguages(getRequestHeader('accept-language')),
@@ -25,9 +29,13 @@ export async function visitor(): Promise<Visitor> {
       // Outside a request (no headers to read)
       return { preferences: defaultPreferences, languages: [] };
     }
-  }
-  return {
+  })
+  .client((): Visitor => ({
     preferences: readPreferences(),
     languages: typeof navigator !== 'undefined' ? (navigator.languages ?? []) : [],
-  };
+  }));
+
+/** Async, as its callers have always awaited it */
+export async function visitor(): Promise<Visitor> {
+  return readVisitor();
 }

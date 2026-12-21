@@ -8,3 +8,9 @@ export function renamedCharacter(name: string): string | null {
   const m = /^(.+)-\d+$/.exec(name);
   return m ? m[1]! : null;
 }
+
+/**
+ * A character's name as shown: without such a suffix (the user, 2026-12-21: "Wildicute-88680855"
+ * on the ladders is "Wildicute"). Only what is shown: links and favorites keep the full name.
+ */
+export const shownName = (name: string): string => renamedCharacter(name) ?? name;

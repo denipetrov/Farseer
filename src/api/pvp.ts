@@ -2,6 +2,7 @@
  * Soulseeker's PvP boards. Only what the site uses so far; extend the types as pages read
  * more of each answer (Soulseeker's `src/pvp/**\/*.types.ts` are the source).
  */
+import type { ProfileStatus } from '@/lib/pvp/profileStatus';
 import type { LocaleCode } from '@/i18n/locales';
 import { PVP_REGIONS, type PvpRegion } from '@/lib/wow/regions';
 import type { GearEmbellishment } from './pve';
@@ -283,6 +284,8 @@ export interface LeaderboardEntry {
   characterId: number;
   /** Null when Blizzard gives no name: show "Unknown player", with no link */
   characterName: string | null;
+  /** Rankwarden's last read of its Blizzard profile (Soulseeker e62eaf6): not `ok`, it is greyed out and not linked */
+  profileStatus?: ProfileStatus | null;
   realmSlug: string | null;
   /** The spec ladder on Shuffle and Blitz (`shuffle-monk-mistweaver`), else the family */
   bracket: string;
@@ -566,6 +569,8 @@ export interface PvpAlt {
   race: string | null;
   raceId: number | null;
   lastLoginAt: string | null;
+  /** Rankwarden's last read of its Blizzard profile (Soulseeker e62eaf6): not `ok`, it is greyed out and not linked */
+  profileStatus?: ProfileStatus | null;
   /** Every ladder this season, by family, highest rating first within one */
   brackets: PvpAltBracket[];
 }

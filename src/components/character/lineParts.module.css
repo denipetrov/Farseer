@@ -60,6 +60,10 @@
 }
 
 /* The name as a link to the character (CharacterLine `link`): it rolls on hover (RollText) */
+.gone {
+  color: var(--color-text-subtle);
+}
+
 .nameLink {
   text-decoration: none;
 }

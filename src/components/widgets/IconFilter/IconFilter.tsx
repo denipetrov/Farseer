@@ -29,6 +29,8 @@ export interface FilterOption {
   text?: boolean;
   /** Nothing to show for it here (a class with no set that season): shown, not pickable */
   disabled?: boolean;
+  /** Its hover text, when more than its name is to be said (why it is disabled) */
+  hint?: string;
 }
 
 /**
@@ -87,7 +89,7 @@ export function IconFilter({
               aria-pressed={picked === c.id}
               disabled={c.disabled}
               aria-label={c.label}
-              title={c.label}
+              title={c.hint ?? c.label}
               data-wide={c.wide || undefined}
               data-caption={c.caption || undefined}
               data-text={c.text || undefined}

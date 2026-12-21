@@ -671,6 +671,8 @@
   "alts.character": "Персонаж",
   "alts.spec": "Специализация",
   "alts.lastActive": "Последняя активность",
+  "profile.missing": "У Blizzard больше нет профиля этого персонажа: удалён, переименован, перенесён или давно не заходил.",
+  "profile.unparseable": "Не удалось прочитать профиль этого персонажа у Blizzard.",
   "alts.record": "Побед: {won} · поражений: {lost}",
   "alts.bestScore": "Лучший рейтинг",
   "alts.highestKey": "Высший ключ",

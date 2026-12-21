@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv } from 'vite';
+import { createLogger, defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import { nitro } from 'nitro/vite';
@@ -17,6 +17,19 @@ const SECURITY_HEADERS = {
   'x-frame-options': 'DENY',
 };
 
+/**
+ * Vite's logger, less one warning: "A PostCSS plugin did not pass the `from` option". Vite's own
+ * CSS Modules raise it for every `composes: … from '<file>'` (the shared button and glass, 57
+ * files): the composed file's classes arrive without a source file. It only matters for a
+ * `url()` in a composed file, and those files have none; keep it so (SKILLS.md, Styling).
+ */
+const logger = createLogger();
+const warnOnce = logger.warnOnce.bind(logger);
+logger.warnOnce = (message, options) => {
+  if (message.includes('did not pass the `from` option to `postcss.parse`')) return;
+  warnOnce(message, options);
+};
+
 export default defineConfig(({ command, mode }) => {
   if (command === 'serve') {
     for (const [name, value] of Object.entries(loadEnv(mode, process.cwd(), SERVER_ENV_PREFIXES))) {
@@ -24,6 +37,7 @@ export default defineConfig(({ command, mode }) => {
     }
   }
   return {
+    customLogger: logger,
     plugins: [
       // Server rendering, the file routes and their code splitting. Must come before React's.
       tanstackStart(),

@@ -2,6 +2,7 @@
  * The Battle.net account (SKILLS.md, auth rule 8): who is logged in, their characters, and
  * the login and logout actions. All of it is off unless `config.loginEnabled`.
  */
+import type { ProfileStatus } from '@/lib/pvp/profileStatus';
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { useQuery } from '@/api/useQuery';
 import { useCallback, useSyncExternalStore } from 'react';
@@ -68,7 +69,12 @@ export interface MyCharacter {
   /** The character pages know it (on a current ladder or board, not hidden): link only then */
   accessible: boolean;
   /** Its current PvP season, ladders highest rating first; null when on none */
-  pvp: { seasonId: number; brackets: MyPvpBracket[] } | null;
+  pvp: {
+    seasonId: number;
+    brackets: MyPvpBracket[];
+    /** Not `ok`: its PvP page cannot open (Soulseeker e62eaf6) */
+    profileStatus?: ProfileStatus | null;
+  } | null;
   /** Its current Mythic+ season; null when not on the board */
   mplus: {
     season: string;

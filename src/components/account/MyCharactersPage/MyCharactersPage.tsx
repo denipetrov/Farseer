@@ -1,3 +1,4 @@
+import { profileGone } from '@/lib/pvp/profileStatus';
 import { useQuery } from '@/api/useQuery';
 import { myCharactersQuery, useAccount, type MyCharacter } from '@/api/account';
 import { useI18n } from '@/i18n/useI18n';
@@ -79,11 +80,21 @@ function CharacterCard({ character: c }: { character: MyCharacter }) {
       <MyCharacterCard character={c} className={styles.card}>
         {c.accessible ? (
           <span className={styles.links}>
-            {c.pvp && (
-              <PvpCharacterLink {...ref} className={styles.link}>
-                {t('account.pvp')}
-              </PvpCharacterLink>
-            )}
+            {c.pvp &&
+              (profileGone(c.pvp.profileStatus) ? (
+                // Blizzard has no profile for it: its PvP page cannot open
+                <span
+                  className={styles.link}
+                  aria-disabled="true"
+                  title={t(`profile.${c.pvp.profileStatus}`)}
+                >
+                  {t('account.pvp')}
+                </span>
+              ) : (
+                <PvpCharacterLink {...ref} className={styles.link}>
+                  {t('account.pvp')}
+                </PvpCharacterLink>
+              ))}
             {c.mplus && (
               <PveCharacterLink {...ref} className={styles.link}>
                 {t('account.pve')}

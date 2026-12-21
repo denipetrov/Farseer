@@ -122,6 +122,18 @@
   .table:not([data-size='large']) .row > td.faction {
     display: none;
   }
+
+  /*
+   * The rating ends the row then: the row's edge padding, as the faction had (the user,
+   * 2026-12-21: it sat against the frame), and its column that much wider
+   */
+  .table:not([data-size='large']) .col-rating {
+    width: calc(4.25rem + 10px);
+  }
+
+  .table:not([data-size='large']) .row > td.rating {
+    padding-right: var(--space-4);
+  }
 }
 
 .table[data-size='large'] {

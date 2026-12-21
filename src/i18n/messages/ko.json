@@ -671,6 +671,8 @@
   "alts.character": "캐릭터",
   "alts.spec": "전문화",
   "alts.lastActive": "최근 활동",
+  "profile.missing": "Blizzard에 이 캐릭터의 프로필이 더 이상 없습니다: 삭제, 이름 변경, 서버 이전 또는 오랫동안 접속하지 않음.",
+  "profile.unparseable": "이 캐릭터의 Blizzard 프로필을 읽을 수 없습니다.",
   "alts.record": "{won}승 · {lost}패",
   "alts.bestScore": "최고 점수",
   "alts.highestKey": "최고 단수",
