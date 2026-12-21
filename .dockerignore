@@ -1,0 +1,23 @@
+# Keep the build context to what the image is built from.
+.git
+.github
+.vscode
+.idea
+node_modules
+dist
+.output
+coverage
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+deploy/helm
+deploy/scripts
+*.md
+# Local-only files (.gitignore): staged mount GLBs would otherwise ship in a local image's
+# public folder
+public/temp
+Temp
+.tanstack
+.claude

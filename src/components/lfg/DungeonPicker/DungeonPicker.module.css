@@ -1,0 +1,45 @@
+/* Dungeon tiles: the icon over the short name (the leaderboard's column titles), as toggles */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-2);
+  padding-bottom: var(--space-1);
+}
+
+/* A dungeon: the shared button, card-cornered (its picture is square), the picture over its short name */
+.tile {
+  composes: button from '../../../styles/button.module.css';
+
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 58px;
+  padding: 4px 0 5px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-subtle);
+  transition: opacity var(--transition-fast);
+}
+
+.tile > img {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+}
+
+.short {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tile[data-dimmed] {
+  opacity: 0.4;
+}
+
+.tile[data-dimmed]:hover {
+  opacity: 0.8;
+}

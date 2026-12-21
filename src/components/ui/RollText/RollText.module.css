@@ -1,0 +1,53 @@
+/*
+ * RollText (the user's reference video, read frame by frame): each letter in its own line-high
+ * window (clip-path, so the baseline stays the text's); the glyph carries its copy one line
+ * ABOVE as a text-shadow. Hover or focus on the nearest link or button drops every glyph one
+ * line, so the letter falls out the bottom as its copy falls in from the top; leaving lifts it
+ * back (out the top, in from below). 170ms a letter, 16ms apart from the left (a 17-letter label
+ * in about 0.43s; the video's 110ms/12ms felt too quick on the site), the 24th and later together.
+ */
+.roll {
+  /* As the text it replaces: no box of its own */
+  display: inline;
+  /* Split letters cannot kern: off in the plain text too, so splitting moves nothing */
+  font-kerning: none;
+}
+
+/* The plain text for screen readers once split: visually hidden, and not selectable, so a
+ * selection copies the visible letters only (else a copied name came out twice) */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.letters {
+  display: inline;
+}
+
+.word {
+  /* A word breaks between its words only, never inside (letters are boxes, which may break) */
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  /* One line tall; a little room at the sides for wide or slanted glyphs */
+  clip-path: inset(0 -0.2em);
+}
+
+.glyph {
+  display: inline-block;
+  text-shadow: 0 -1lh currentColor;
+  transition: transform 170ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* 16ms a letter from the left, counted across words (--i); the 24th and later together */
+  transition-delay: calc(min(var(--i, 0), 23) * 16ms);
+}
+
+:is(a, button):is(:hover, :focus-visible) .letters[data-ready] .glyph {
+  transform: translateY(1lh);
+}

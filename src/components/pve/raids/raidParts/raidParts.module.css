@@ -1,0 +1,117 @@
+/* The raid pages' shared parts (raidParts.tsx) */
+
+/* A difficulty tab's art, as given */
+.difficulty {
+  width: 28px;
+  height: 28px;
+}
+
+/* A place's badge, as given */
+.place {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  user-select: none;
+}
+
+.place[data-size='sm'] {
+  width: 36px;
+  height: 36px;
+}
+
+.place[data-size='lg'] {
+  width: 96px;
+  height: 96px;
+}
+
+/* The favorite star, then the guild's link */
+.guildRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.guildLink {
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  transition: opacity var(--transition-fast);
+}
+
+.podium[data-stale] {
+  opacity: 0.55;
+}
+
+/* A place's card: its badge over the guild */
+.leader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  text-align: left;
+}
+
+/* Nobody there yet */
+.tba {
+  color: var(--color-text-subtle);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/*
+ * A raid board's row that opens (RowToggle: a boss's kill, a guild's raid progress): a
+ * triangle, pointing down when open, in the row's first column
+ */
+.colToggle {
+  width: 2.5rem;
+  padding-right: 0 !important;
+  text-align: center;
+}
+
+.toggle {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.toggle::before {
+  display: block;
+  width: 0;
+  height: 0;
+  margin: auto;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--color-text-muted);
+  content: '';
+  transition: transform var(--transition-fast);
+}
+
+.toggle[aria-expanded='true']::before {
+  transform: rotate(90deg);
+}
+
+.toggle:hover::before {
+  border-left-color: var(--color-text-highlight);
+}
+
+.toggle:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-accent);
+}

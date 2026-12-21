@@ -1,0 +1,52 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The Blizzard token ran out: the date of this list, and a login to refresh it */
+.stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-trim-muted);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The card fills its grid cell */
+.card {
+  height: 100%;
+}
+
+.links {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.untracked {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.link {
+  composes: button from '../../../styles/button.module.css';
+
+  min-height: 30px;
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--font-size-sm);
+}

@@ -1,0 +1,148 @@
+/*
+ * The cutoffs line chart. A percentile's colour is its step on one ordinal ramp
+ * (--color-ordinal-1…6, validated on the surface): the top 0.1% the lightest.
+ */
+.chart {
+  position: relative;
+  min-height: 360px;
+}
+
+.svg {
+  display: block;
+  cursor: crosshair;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+[data-step='0'] {
+  --step: var(--color-ordinal-1);
+}
+
+[data-step='1'] {
+  --step: var(--color-ordinal-2);
+}
+
+[data-step='2'] {
+  --step: var(--color-ordinal-3);
+}
+
+[data-step='3'] {
+  --step: var(--color-ordinal-4);
+}
+
+[data-step='4'] {
+  --step: var(--color-ordinal-5);
+}
+
+[data-step='5'] {
+  --step: var(--color-ordinal-6);
+}
+
+/* Recessive grid and axis */
+.tick line {
+  stroke: var(--color-border-muted);
+  stroke-width: 1;
+}
+
+.tick text,
+.day,
+.endText {
+  fill: var(--color-text-subtle);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.endText {
+  fill: var(--color-text);
+}
+
+.crosshair {
+  stroke: var(--color-text-subtle);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
+.series path {
+  fill: none;
+  stroke: var(--step);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.series circle {
+  fill: var(--step);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.key {
+  stroke: var(--step);
+  stroke-width: 3;
+}
+
+/* Under the chart: each line's colour beside its cutoff */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-6);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+.legend > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend > li > span {
+  width: 16px;
+}
+
+.anchor {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.cardDate {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-highlight);
+  font-weight: 700;
+}
+
+.cardList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardList > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cardList strong {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  color: var(--color-text-highlight);
+  font-variant-numeric: tabular-nums;
+}
+
+.cardKey {
+  width: 10px;
+  height: 3px;
+  background: var(--step);
+}

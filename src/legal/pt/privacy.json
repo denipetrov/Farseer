@@ -1,0 +1,237 @@
+{
+  "updated": "2026-12-19",
+  "intro": [
+    {
+      "p": "Esta é uma tradução. Em caso de divergência, prevalece a versão em inglês."
+    },
+    {
+      "p": "O Rankwarden (rankwarden.gg) é um site de fãs gratuito que mostra rankings, personagens e guildas de World of Warcraft. Ele é mantido por Deni Emilov Petrov, pessoa física residente na Bulgária (\"nós\"). Esta política explica quais informações o site e o serviço por trás dele tratam, por quê, por quanto tempo são guardadas e o que você pode fazer a respeito."
+    },
+    {
+      "p": "Resumindo: o Rankwarden mostra dados do jogo que a Blizzard e o Raider.io já tornam públicos, e você pode usá-lo sem conta. Se você decidir entrar com a Battle.net, guardamos sua BattleTag e sua lista de personagens para que você veja seus personagens e use o Procurar Grupo. Usamos o Google Analytics e o Google AdSense para entender como o site é usado e exibir os anúncios que o financiam; no EEE, no Reino Unido e na Suíça, eles só usam cookies se você concordar, e você pode mudar sua escolha a qualquer momento pelo link Configurações de cookies no rodapé de cada página."
+    }
+  ],
+  "sections": [
+    {
+      "id": "controller",
+      "heading": "Quem é responsável pelas suas informações?",
+      "summary": "Deni Emilov Petrov, que mantém o Rankwarden, é o controlador dos dados.",
+      "blocks": [
+        {
+          "p": "Para fins do Regulamento Geral sobre a Proteção de Dados da UE (RGPD), o controlador é Deni Emilov Petrov, Bulgária. Você pode nos contatar em [rankwardengg@gmail.com](mailto:rankwardengg@gmail.com) sobre qualquer ponto desta política."
+        }
+      ]
+    },
+    {
+      "id": "collect",
+      "heading": "Quais informações tratamos?",
+      "summary": "Dados públicos do jogo sobre personagens e guildas, dados técnicos básicos da sua visita, sua BattleTag e seus personagens se você entrar com a Battle.net, o que você publica no Procurar Grupo, configurações e favoritos guardados no seu próprio navegador, dados de análise e publicidade por meio do Google e o que você decidir nos enviar por e-mail.",
+      "blocks": [
+        {
+          "p": "**Dados públicos do jogo.** Para montar os rankings, lemos dados da API de World of Warcraft da Blizzard e do Raider.io. Eles descrevem personagens e guildas do jogo: nomes de personagens e guildas, reino e região, facção, raça, gênero, classe, especialização e talentos, equipamento, pontuações, rankings, corridas de mítica+, progresso em raides, títulos e conquistas, e logos de guilda. Tudo isso já é visível publicamente no jogo, no Arsenal oficial ou no Raider.io. O nome de um personagem não é um nome real, mas, como cada personagem pertence a um jogador, tratamos esses dados como dados pessoais."
+        },
+        {
+          "p": "**Dados técnicos da sua visita.** Quando seu navegador acessa nossos servidores, eles recebem seu endereço IP e os dados comuns da requisição, como o endereço solicitado, o horário e o agente de usuário do navegador. Usamos o endereço IP para limitar quantas requisições um visitante pode fazer por minuto, e nossos servidores podem registrar esses dados em logs de curta duração."
+        },
+        {
+          "p": "**Seu login com a Battle.net (opcional).** Se você entrar com a Battle.net, a Blizzard nos informa o id da sua conta Battle.net e sua BattleTag e nos dá um token que permite ler o perfil da sua conta de World of Warcraft: a lista dos seus personagens em cada região. Usamos isso para mostrar seus personagens e permitir que você publique e entre em grupos com eles. Nunca vemos sua senha nem seu e-mail da Battle.net. Seus personagens também são vinculados entre si por um código de conta anônimo, um código de mão única gerado a partir do seu id da Battle.net (nunca o próprio id), para que os personagens de um jogador possam aparecer juntos nos rankings e nas páginas de personagem."
+        },
+        {
+          "p": "**Procurar Grupo.** Quando você publica um anúncio ou pede para entrar em um, guardamos o que você informa (o personagem, a mensagem ou observação, as funções e especializações procuradas, os horários, o idioma e o link de convite do Discord) com sua BattleTag e um cartão do seu personagem lido da Blizzard e do Raider.io (especialização, nível de item, guilda, índices, pontuação de Mítica+ e progresso em raides). Um anúncio, com a BattleTag de quem o publicou, é público. Um pedido e sua observação só aparecem para quem publicou o anúncio, e os membros de um grupo veem as BattleTags uns dos outros."
+        },
+        {
+          "p": "**Dados guardados no seu navegador.** O Rankwarden guarda suas configurações, seus favoritos (personagens, guildas e streamers da Twitch marcados com estrela), um cache de tooltips do Wowhead e seu token de acesso no armazenamento do seu navegador. Isso fica no seu dispositivo, exceto suas configurações de exibição, que também vão para o nosso servidor em um cookie a cada solicitação de página; veja a seção sobre cookies e armazenamento local. Para mostrar seus favoritos, seu navegador envia os nomes deles à nossa API, que os consulta e não guarda a lista."
+        },
+        {
+          "p": "**Dados de análise e publicidade.** O Rankwarden usa o Google Analytics para contar visitas e ver quais páginas são usadas, e o Google AdSense para exibir anúncios. Quando eles carregam, o Google recebe seu endereço IP, dados do navegador e do dispositivo, as páginas que você vê e como interage com elas e, se você concordar ou onde o consentimento não for exigido, define e lê cookies ou identificadores semelhantes no seu dispositivo. O Google Analytics não armazena endereços IP. Com o seu consentimento, os anúncios podem ser personalizados conforme seus interesses; sem ele, o Google exibe anúncios não personalizados, baseados apenas na página e na sua localização aproximada."
+        },
+        {
+          "p": "**Mensagens que você nos envia.** Se você nos mandar um e-mail, recebemos seu endereço de e-mail e o conteúdo da mensagem."
+        },
+        {
+          "p": "**O que não coletamos:** nunca vemos sua senha nem seu e-mail da Battle.net, não pedimos seu nome real, não recebemos pagamentos e não rastreamos sua localização além do que um endereço IP indica."
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "heading": "Como usamos essas informações e com qual base legal?",
+      "summary": "Para mostrar rankings, operar seu login com a Battle.net e o Procurar Grupo, manter o site funcionando e seguro, lembrar suas configurações, responder a você, e medir o uso e exibir os anúncios que financiam o site. Nunca vendemos suas informações.",
+      "blocks": [
+        {
+          "list": [
+            "Mostrar rankings e páginas de personagens, guildas e estatísticas criadas a partir de dados públicos do jogo. Base legal: nosso legítimo interesse, e o da comunidade, em apresentar informações públicas do jogo de forma útil (artigo 6.º, n.º 1, alínea f), do RGPD).",
+            "Operar e proteger o serviço: limitação de requisições, prevenção de abusos e de coleta automatizada de dados, e correção de erros. Base legal: nosso legítimo interesse em um serviço seguro e disponível (artigo 6.º, n.º 1, alínea f)).",
+            "Lembrar suas configurações e favoritos e manter sua sessão funcionando. Esse armazenamento é estritamente necessário para os recursos que você usa, por isso não exige consentimento.",
+            "Seu login com a Battle.net, seus personagens e o Procurar Grupo: mostrar seus personagens e publicar, entrar em grupos e gerenciá-los. Base legal: prestar o serviço que você pede ao entrar (artigo 6(1)(b)). Vincular seus personagens por um código de conta anônimo, para que os personagens de um jogador apareçam juntos: nosso interesse legítimo em rankings precisos e úteis (artigo 6(1)(f)); você pode se opor como descrito em seus direitos.",
+            "Moderar o Procurar Grupo: remover anúncios com ódio, violência ou spam. Base legal: nosso interesse legítimo em uma comunidade segura (artigo 6(1)(f)).",
+            "Medir como o site é usado (Google Analytics) e exibir anúncios (Google AdSense), que financiam o Rankwarden. Base legal: no EEE, no Reino Unido e na Suíça, o seu consentimento (artigo 6(1)(a)), que você dá ou recusa no aviso de consentimento e pode mudar a qualquer momento em Configurações de cookies; nos demais lugares, nosso interesse legítimo em entender e financiar o site (artigo 6(1)(f)).",
+            "Responder às suas mensagens e atender a pedidos sobre seus direitos. Base legal: nosso legítimo interesse em responder a você e nossas obrigações legais quando você exerce seus direitos (artigo 6.º, n.º 1, alíneas c) e f))."
+          ]
+        },
+        {
+          "p": "Não vendemos nem alugamos informações e não tomamos decisões automatizadas sobre você. O Google só personaliza anúncios se você consentir."
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "heading": "Usamos cookies?",
+      "summary": "O Rankwarden guarda suas configurações no armazenamento do navegador, com uma cópia das configurações de exibição em um cookie, e só define outros cookies para conduzir você por um login com a Battle.net. O Google usa cookies para análise e anúncios, no EEE, no Reino Unido e na Suíça só se você concordar, e o player da Twitch define os seus.",
+      "blocks": [
+        {
+          "p": "O Rankwarden guarda estas entradas no armazenamento do seu navegador, e um cookie:"
+        },
+        {
+          "list": [
+            "farseer:preferences — sua facção, estilo de ícones, modo de jogo e idioma; a região escolhida em cada widget de ranking; as últimas páginas de personagem JxJ, personagem JxA e guilda que você abriu, para que o menu possa levar você de volta; e seus favoritos: personagens JxJ, personagens JxA e guildas marcados com estrela (até cinquenta de cada) e streamers da Twitch (até dez).",
+            "rw_prefs (cookie) — uma cópia das configurações que mudam a aparência das páginas: sua facção, estilo de ícones, modo de jogo e idioma, a região escolhida em cada widget de ranking e as últimas páginas de personagem e guilda que você abriu. Seu navegador o envia a cada solicitação de página para que nosso servidor monte a página com suas configurações. Ele não contém seus favoritos, vai apenas para rankwarden.gg e expira um ano depois da última vez que você mudar uma configuração.",
+            "farseer:auth — um token de acesso à nossa API. Sem login, é anônimo: identifica uma sessão do navegador, não uma pessoa, vale cerca de 10 minutos e é renovado por no máximo 12 horas. Depois de um login com a Battle.net, pertence à sua conta e é renovado enquanto você continuar visitando o site, por no máximo 30 dias, ou até você sair.",
+            "farseer:wowhead-spells — nomes, ícones e textos de tooltip de feitiços do Wowhead, guardados por 7 dias para que os talentos apareçam na hora. Não contém dados pessoais.",
+            "farseer:login (armazenamento de sessão) — apenas durante um login com a Battle.net: os códigos de segurança do login e a página para onde voltar. É removido quando o login termina ou a aba é fechada."
+          ]
+        },
+        {
+          "p": "Elas ficam no seu dispositivo, exceto o cookie, que também vai para o nosso servidor, que o lê para montar a página e não o guarda. Você pode removê-las limpando os dados deste site no navegador. O site então simplesmente recomeça com as configurações padrão."
+        },
+        {
+          "p": "**Cookies de login.** Durante um login com a Battle.net, nossa API (api.rankwarden.gg) define cookies de curta duração que conduzem você pelas etapas do login, e a Battle.net define os seus nas páginas dela. Eles são estritamente necessários para o login que você pediu."
+        },
+        {
+          "p": "**Cookies do Google.** O Google Analytics e o Google AdSense definem cookies e identificadores semelhantes (por exemplo _ga e _ga_* para análise, __gads, __gpi e __eoi para anúncios) para contar visitas, medir anúncios, limitar quantas vezes você vê o mesmo anúncio, prevenir fraudes e, se você concordar, personalizar anúncios. No EEE, no Reino Unido e na Suíça, um aviso de consentimento pergunta primeiro: até você concordar, o Google não define esses cookies, envia apenas sinais sem cookies e exibe anúncios não personalizados. Nos demais lugares, eles ficam ativados por padrão."
+        },
+        {
+          "p": "**Twitch.** O widget Ao vivo na Twitch reproduz transmissões no player incorporado da Twitch, que é carregado da Twitch e pode definir seus próprios cookies e coletar dados conforme o [Aviso de Privacidade da Twitch](https://www.twitch.tv/p/legal/privacy-notice/)."
+        },
+        {
+          "p": "**Suas escolhas.** Use o link Configurações de cookies no rodapé de cada página para mudar ou retirar seu consentimento a qualquer momento. Você também pode gerenciar a personalização de anúncios na [Minha Central de Anúncios do Google](https://myadcenter.google.com), bloquear cookies no navegador ou instalar o [complemento de desativação do Google Analytics](https://tools.google.com/dlpage/gaoptout). Veja também [como o Google usa as informações de sites que usam seus serviços](https://policies.google.com/technologies/partner-sites)."
+        }
+      ]
+    },
+    {
+      "id": "sharing",
+      "heading": "Com quem compartilhamos informações?",
+      "summary": "Nosso provedor de hospedagem, o Google para análise e anúncios, a Blizzard para o login com a Battle.net, outros jogadores para o que você publica no Procurar Grupo, e os serviços cujo conteúdo seu navegador carrega. Nunca com corretores de dados.",
+      "blocks": [
+        {
+          "list": [
+            "**Hospedagem**: nossos servidores e bancos de dados funcionam na DigitalOcean, LLC, em seu data center de Frankfurt (Alemanha). A DigitalOcean trata dados em nosso nome, de acordo com seus termos de tratamento de dados.",
+            "**Google**: a Google Ireland Limited (para visitantes do EEE, do Reino Unido e da Suíça) e a Google LLC fornecem o Google Analytics e o Google AdSense. Na análise, o Google trata dados em nosso nome; na publicidade, o Google e os parceiros de anúncios listados no aviso de consentimento atuam como controladores independentes, segundo as próprias políticas, como a [Política de Privacidade do Google](https://policies.google.com/privacy).",
+            "**Blizzard Entertainment**: quando você entra, a Battle.net cuida do login conforme a política de privacidade da própria Blizzard, e lemos sua lista de personagens com sua permissão. Não enviamos à Blizzard nada sobre como você usa o Rankwarden.",
+            "**Outros jogadores**: os anúncios do Procurar Grupo, com a BattleTag, o cartão do personagem, a mensagem e o link do Discord de quem os publicou, são públicos. Seus pedidos vão para quem publicou o anúncio, e os membros de um grupo veem as BattleTags uns dos outros.",
+            "**Serviços cujo conteúdo seu navegador carrega diretamente**: as páginas mostram imagens e dados que seu navegador busca diretamente desses serviços, que por isso recebem seu endereço IP e dados do navegador conforme as próprias políticas de privacidade: Raider.io (logotipos de guilda e imagens de Mítica+), Blizzard (ícones do jogo e renders de personagens), Wowhead (tooltips e ícones), Twitch (imagens das transmissões e o player incorporado), Cloudflare (renders de equipamento) e quem hospeda as imagens das publicações do fórum da Blizzard mostradas em Notícias.",
+            "**Blizzard Entertainment, Raider.io e Raidbots como fontes de dados**: solicitamos a eles dados públicos do jogo. Não enviamos a eles informações sobre nossos visitantes.",
+            "**Autoridades**: só divulgamos informações quando a lei exige, por exemplo em resposta a uma ordem judicial válida."
+          ]
+        },
+        {
+          "p": "Não vendemos informações pessoais. Além da publicidade do Google descrita acima, e apenas com o seu consentimento quando exigido, não as compartilhamos com terceiros para o marketing deles."
+        }
+      ]
+    },
+    {
+      "id": "transfers",
+      "heading": "As informações são transferidas para fora da UE?",
+      "summary": "Nossos servidores ficam na UE; quando um fornecedor sediado fora dela pode acessar os dados, a transferência é protegida por garantias aprovadas pela UE.",
+      "blocks": [
+        {
+          "p": "Nossos servidores ficam em Frankfurt, na Alemanha. A DigitalOcean é uma empresa sediada nos Estados Unidos, por isso pode acessar dados de fora do Espaço Econômico Europeu, por exemplo para suporte. Essas transferências se baseiam nas cláusulas contratuais-padrão da UE ou no Quadro de Privacidade de Dados UE-EUA. Quando seu navegador carrega logos de guilda do Raider.io, essa requisição vai diretamente ao Raider.io, sediado nos Estados Unidos. O Google pode tratar dados de análise e publicidade nos Estados Unidos e em outros países; a Google LLC é certificada no Quadro de Privacidade de Dados UE-EUA e também se baseia nas Cláusulas Contratuais-Padrão da UE. O mesmo vale para os outros serviços cujo conteúdo seu navegador carrega diretamente (Blizzard, Wowhead, Twitch e Cloudflare), a maioria com sede nos Estados Unidos."
+        }
+      ]
+    },
+    {
+      "id": "retention",
+      "heading": "Por quanto tempo guardamos as informações?",
+      "summary": "Dados técnicos, de minutos a algumas semanas; dados do jogo, enquanto forem úteis para os rankings; e-mails, até seu pedido ser concluído.",
+      "blocks": [
+        {
+          "list": [
+            "**Contadores de limitação de requisições (por endereço IP)**: cerca de um minuto.",
+            "**Tokens de acesso**: cerca de 10 minutos cada; a sessão que os renova, no máximo 12 horas sem login e no máximo 30 dias depois de um login com a Battle.net, ou até você sair.",
+            "**Logs dos servidores**: no máximo 30 dias.",
+            "**Seu registro de login com a Battle.net** (sua BattleTag, o token da Blizzard e sua lista de personagens): até você sair, e no máximo 30 dias depois do seu último login. O próprio token da Blizzard expira após 24 horas.",
+            "**Vínculos entre seus personagens** (o código de conta anônimo): substituídos sempre que sua lista de personagens é lida e mantidos com os dados dos rankings, ou até você pedir que os removamos.",
+            "**Anúncios e pedidos do Procurar Grupo**: até o anúncio terminar (no máximo 30 dias depois de definido o primeiro horário) ou ser excluído; depois são removidos automaticamente. Um anúncio removido pela moderação fica apenas nos registros do servidor, por no máximo 30 dias.",
+            "**Dados do Google Analytics**: 14 meses; depois o Google os exclui.",
+            "**Cookies do Google no seu dispositivo**: até 13 meses os de publicidade e até 2 anos os de análise, a menos que você os apague antes.",
+            "**Dados públicos do jogo**: enquanto forem necessários para os rankings atuais e históricos, ou até serem removidos a seu pedido.",
+            "**E-mails**: até seu pedido ser atendido e, em qualquer caso, por no máximo 12 meses, salvo se precisarmos guardá-los por mais tempo para cumprir uma obrigação legal.",
+            "**O armazenamento local do seu navegador**: até você apagá-lo."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "heading": "Como protegemos as informações?",
+      "summary": "Conexões criptografadas, acesso restrito e limites contra abusos, embora nenhum sistema seja totalmente seguro.",
+      "blocks": [
+        {
+          "p": "Todo o tráfego para o Rankwarden é criptografado com HTTPS, nossos bancos de dados não podem ser acessados pela internet, o acesso aos servidores é restrito e nossa API limita e monitora as requisições para evitar abusos. Nenhum método de armazenamento ou transmissão de dados é totalmente seguro, mas trabalhamos para proteger o que tratamos e guardar o mínimo possível."
+        }
+      ]
+    },
+    {
+      "id": "rights",
+      "heading": "Quais são os seus direitos?",
+      "summary": "Você pode perguntar quais dados temos sobre você, pedir que sejam corrigidos ou removidos e se opor à sua exibição. Mande um e-mail e responderemos em até um mês.",
+      "blocks": [
+        {
+          "p": "Pelo RGPD, você tem o direito de acessar os dados pessoais que temos sobre você, de corrigi-los, de apagá-los, de limitar ou se opor ao seu tratamento e, quando aplicável, de recebê-los em formato portável."
+        },
+        {
+          "p": "**Ocultar ou remover seus personagens.** Se não quiser que seu personagem ou sua guilda apareçam no Rankwarden, envie um e-mail para [rankwardengg@gmail.com](mailto:rankwardengg@gmail.com) com o nome, o reino e a região do personagem. Podemos pedir que você comprove que o personagem é seu, por exemplo fazendo no jogo uma pequena alteração temporária que vamos descrever. Após a confirmação, removemos o personagem do Rankwarden e tomamos medidas razoáveis para que ele não volte a aparecer. Isso não altera o que a Blizzard ou o Raider.io publicam; as próprias configurações de privacidade da Blizzard controlam o que seus serviços compartilham."
+        },
+        {
+          "p": "**Seu login e suas publicações.** Sair exclui seu registro de login com a Battle.net. Você pode excluir seus anúncios do Procurar Grupo e retirar seus pedidos a qualquer momento em Meus grupos. Para remover os vínculos entre seus personagens, envie-nos um e-mail."
+        },
+        {
+          "p": "Para exercer qualquer direito, mande um e-mail dizendo qual direito e quais dados seu pedido envolve. Respondemos em até um mês; em pedidos complexos, esse prazo pode ser prorrogado por até mais dois meses, e avisaremos você se for o caso. Exercer seus direitos é gratuito."
+        },
+        {
+          "p": "Se você achar que tratamos seus dados de forma ilícita, pode apresentar uma reclamação a uma autoridade de proteção de dados. Na Bulgária, é a Comissão de Proteção de Dados Pessoais ([cpdp.bg](https://www.cpdp.bg)); você também pode recorrer à autoridade do país da UE onde mora ou trabalha. Agradeceríamos se nos desse primeiro a chance de resolver sua questão."
+        }
+      ]
+    },
+    {
+      "id": "children",
+      "heading": "Tratamos informações de crianças?",
+      "summary": "O Rankwarden não se destina a menores de 13 anos, e não coletamos intencionalmente informações deles.",
+      "blocks": [
+        {
+          "p": "O Rankwarden se destina a pessoas a partir de 13 anos. Não coletamos intencionalmente informações pessoais de menores de 13 anos. Se você acreditar que uma criança menor de 13 anos nos enviou informações pessoais, entre em contato e vamos apagá-las."
+        }
+      ]
+    },
+    {
+      "id": "links",
+      "heading": "E quanto a outros sites?",
+      "summary": "Links para outros sites são regidos pelas políticas desses sites.",
+      "blocks": [
+        {
+          "p": "O Rankwarden contém links para outros serviços e mostra conteúdo deles, como Blizzard e Raider.io. O tratamento que eles dão às suas informações é regido pelas próprias políticas de privacidade, não por esta, e não somos responsáveis por elas."
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "heading": "Esta política vai mudar?",
+      "summary": "Sim, quando o site ou a lei mudarem; a data no topo sempre mostra a versão mais recente.",
+      "blocks": [
+        {
+          "p": "Vamos atualizar esta política quando o Rankwarden mudar, por exemplo se um dia adicionarmos contas, análise de tráfego ou publicidade, ou quando a lei exigir. A data de \"Última atualização\" mostra quando ela mudou pela última vez. Em caso de mudanças importantes, também publicaremos um aviso no site."
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "heading": "Como entrar em contato?",
+      "summary": "Por e-mail: rankwardengg@gmail.com.",
+      "blocks": [
+        {
+          "p": "Para dúvidas sobre esta política, pedidos sobre seus dados ou pedidos de remoção: [rankwardengg@gmail.com](mailto:rankwardengg@gmail.com). O Rankwarden é mantido por Deni Emilov Petrov, Bulgária."
+        }
+      ]
+    }
+  ]
+}

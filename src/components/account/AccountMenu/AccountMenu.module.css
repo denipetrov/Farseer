@@ -1,0 +1,162 @@
+/* The header's account: the icon, as the header's switches show theirs (IconToggle) */
+.wrap {
+  position: relative;
+  flex: none;
+}
+
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+}
+
+/* The user's art as drawn: no filter, nothing behind it */
+.icon {
+  display: block;
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+.icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Open: a bar underneath in the accent, as a chosen switch */
+.button[aria-expanded='true']::after {
+  content: '';
+  position: absolute;
+  right: 20%;
+  bottom: -2px;
+  left: 20%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+.tag {
+  display: inline-flex;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.number {
+  flex: none;
+  color: var(--color-text-subtle);
+  font-weight: 400;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: var(--space-1);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+}
+
+/* Logged out: Log in with Battle.net, the panel's width */
+.login {
+  width: 100%;
+}
+
+/* The full BattleTag, above the items */
+.panelTag {
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-trim-muted);
+  color: var(--color-text-highlight);
+  font-weight: 600;
+}
+
+/* A part of the panel (Favorites; My characters and Log out): a rule between parts */
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.section + .section,
+.login + .section {
+  padding-top: var(--space-1);
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-trim-muted);
+}
+
+/* The section's name, small over its items */
+.label {
+  padding: var(--space-1) var(--space-3) 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The PvP / PvE art before each Favorites page, as the header's switch shows it */
+.mode {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--color-surface-hover);
+  color: var(--color-text-highlight);
+}
+
+.item:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* The mobile drawer: the BattleTag, then the items, always shown */
+.inline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.inline .tag {
+  padding: 0 var(--space-3) var(--space-1);
+  color: var(--color-text-highlight);
+  font-weight: 600;
+}
+
+.inline .item {
+  padding-inline: var(--space-3);
+}

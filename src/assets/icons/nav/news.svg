@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <!-- News: a newspaper. The front page solid with a headline, a picture and lines of text
+       cut out, curling at its corner over the back page, drawn in a lighter shade. -->
+  <path fill-opacity=".45" d="M50 14h6a4 4 0 0 1 4 4v32a6 6 0 0 1-6 6H50Z"/>
+  <path fill-rule="evenodd" d="M8 8h38a4 4 0 0 1 4 4v38a6 6 0 0 0 6 6H12a8 8 0 0 1-8-8V12a4 4 0 0 1 4-4Z
+           M11 15h32v6H11Z
+           M11 26h14v13H11Z
+           M29 26h14v3H29Z
+           M29 32h14v3H29Z
+           M29 38h14v3H29Z
+           M11 44h32v3H11Z
+           M11 49h24v3H11Z"/>
+</svg>

@@ -1,0 +1,114 @@
+/* A character's runs as a row of dungeon tiles, and the dungeons' icons over them */
+/* The dungeons: a row of 40px tiles, the header's icons above them */
+.tiles {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.headTile {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 40px;
+  color: var(--color-text-subtle);
+}
+
+/* The dungeon's short name under its icon (AOF, BV, DON…), as the column's title */
+.headShort {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.headTile > img {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+}
+
+/*
+ * A tile: the dungeon's art filling it, the key level over it in white with a dark outline
+ * so it reads on any art (the art itself is drawn as given)
+ */
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  cursor: default;
+}
+
+/* No run: the dash says why (Hint) */
+button.tile {
+  cursor: help;
+}
+
+/* A run's tile is a link: framed on hover, to say so */
+a.tile:hover,
+a.tile:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* The run's card: its key, its pace (green under the timer, red over), its score */
+.runCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.runCard > strong {
+  color: var(--color-text-highlight);
+}
+
+.runPace {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.runPace[data-timed] {
+  color: var(--color-success);
+}
+
+.tile > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.level {
+  position: relative;
+  color: var(--color-text-highlight);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 3px #000,
+    0 0 6px rgb(0 0 0 / 0.9);
+}
+
+/* Over time: the level muted */
+.tile[data-state='depleted'] .level {
+  color: var(--color-text-muted);
+}
+
+/* No run in this dungeon */
+.tile[data-state='none'] {
+  color: var(--color-text-subtle);
+}

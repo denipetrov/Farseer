@@ -1,0 +1,140 @@
+/* The account's characters: a summary of tiles over a table, a row each */
+.alts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Characters, then games (rounds) per ladder: one row of equal tiles, wrapping when narrow */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  text-align: center;
+}
+
+.tile dd {
+  margin: 0;
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.tile dd.total {
+  color: var(--color-info);
+}
+
+.tile dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 52rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border-muted);
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table .left {
+  text-align: left;
+}
+
+.row:last-child > td {
+  border-bottom: 0;
+}
+
+/* The page's own character: framed in the trim, as the picked row of a list */
+.row[data-current] > td {
+  border-top: 1px solid var(--color-trim);
+  border-bottom: 1px solid var(--color-trim);
+  background: var(--color-surface-raised);
+}
+
+.row[data-current] > td:first-child {
+  border-left: 1px solid var(--color-trim);
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.row[data-current] > td:last-child {
+  border-right: 1px solid var(--color-trim);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* The race, then the name over its realm and region */
+.character {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.realm,
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.icons {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+/* A ladder's best rating (its colour from data-rank, gameColors.css), after the ladder's spec */
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.none {
+  color: var(--color-text-subtle);
+}

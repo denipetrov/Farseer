@@ -1,0 +1,101 @@
+/*
+ * The loading ring: 8 dots on a circle, each brightening and growing in turn (clockwise), in
+ * the accent colour. Centred in the room the content will take.
+ */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 24rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ring {
+  position: relative;
+  width: 3rem;
+  height: 3rem;
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0.25;
+  transform: rotate(var(--turn)) translateY(-1.25rem) scale(0.75);
+  animation: pulse 0.96s linear infinite;
+  animation-delay: var(--delay);
+}
+
+/* each dot's place on the circle and its turn: an eighth of the turn and of the cycle apart */
+.dot:nth-child(1) {
+  --turn: 0deg;
+  --delay: -0.84s;
+}
+
+.dot:nth-child(2) {
+  --turn: 45deg;
+  --delay: -0.72s;
+}
+
+.dot:nth-child(3) {
+  --turn: 90deg;
+  --delay: -0.6s;
+}
+
+.dot:nth-child(4) {
+  --turn: 135deg;
+  --delay: -0.48s;
+}
+
+.dot:nth-child(5) {
+  --turn: 180deg;
+  --delay: -0.36s;
+}
+
+.dot:nth-child(6) {
+  --turn: 225deg;
+  --delay: -0.24s;
+}
+
+.dot:nth-child(7) {
+  --turn: 270deg;
+  --delay: -0.12s;
+}
+
+.dot:nth-child(8) {
+  --turn: 315deg;
+  --delay: 0s;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateY(-1.25rem) scale(1.15);
+  }
+
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: rotate(var(--turn)) translateY(-1.25rem) scale(0.75);
+  }
+}
+
+/* without motion: the dots stay, evenly faded, and only the text says it loads */
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+.label {
+  letter-spacing: 0.02em;
+}

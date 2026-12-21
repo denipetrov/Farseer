@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor">
+  <!-- Looking for group: a slit-pupilled eye in a round frame, traced from the user's reference
+       (variant B, the user, 2026-12-17). The frame and the lid's outline are currentColor, so they
+       follow the menu's text colour; the green iris and the dark pupil keep their own colours. -->
+  <path fill-rule="evenodd" d="M16 1a15 15 0 1 1 0 30a15 15 0 1 1 0-30ZM16 2.7a13.3 13.3 0 1 0 0 26.6a13.3 13.3 0 1 0 0-26.6Z"/>
+  <path fill="none" stroke="currentColor" stroke-width="1.3" d="M6.9 15.6C6.9 9.6 11.2 5.2 16.9 5.2C22.7 5.2 27.4 9.6 27.4 15.2C27.4 18.4 26.2 20.6 24.0 22.2C20.8 24.6 15.4 25.4 11.2 24.6C8.4 23.4 6.9 20.0 6.9 15.6Z"/>
+  <path fill="#2f8a0e" d="M6.9 15.6C6.9 9.6 11.2 5.2 16.9 5.2C22.7 5.2 27.4 9.6 27.4 15.2C27.4 18.4 26.2 20.6 24.0 22.2C20.8 24.6 15.4 25.4 11.2 24.6C8.4 23.4 6.9 20.0 6.9 15.6Z"/>
+  <ellipse fill="#6cc81a" cx="17.4" cy="15.6" rx="7.6" ry="9" transform="rotate(-14 17.4 15.6)"/>
+  <ellipse fill="#b4ec2c" cx="17.2" cy="15.6" rx="3.8" ry="8.2" transform="rotate(-14 17.2 15.6)"/>
+  <path fill="#130c05" d="M15.8 8.6C14.2 12.8 14.8 19.4 18.4 22.6C19.5 18.4 19.0 12.2 15.8 8.6Z"/>
+</svg>

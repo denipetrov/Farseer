@@ -1,0 +1,482 @@
+/* The page: title, picker, then the sections, 2rem apart */
+main.page {
+  gap: var(--space-6);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.intro,
+.empty {
+  margin: 0;
+}
+
+/*
+ * The season picker the page's full width, as the sections below it (the user, 2026-12-10);
+ * the season's badge under it, at its own size
+ */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.controls > :not(.badge) {
+  align-self: stretch;
+}
+
+.message {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.skeleton {
+  height: 24rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  transition: opacity 0.15s;
+}
+
+/* The next season is loading: the one shown dims */
+.body[data-stale] {
+  opacity: 0.6;
+}
+
+/*
+ * A part of the page (PvE: Mythic+, then raids): its heading a size up from the sections',
+ * over a line in the trim, then its picker and sections as a page without parts has them
+ */
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.part + .part {
+  margin-top: var(--space-6);
+}
+
+.partTitle {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-trim-muted);
+  font-size: var(--font-size-lg);
+}
+
+/* Dates beside titles, stacking when narrow */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.titleCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A title in the Gladiator rank's colour, as on the ladders */
+.titleName {
+  color: var(--color-rank-gladiator);
+}
+
+/*
+ * Seasons & Rewards, both modes: sections under the season picker, the dates and titles
+ * tables, and the mount and set cards in a grid of equal columns (as the user's reference)
+ */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.scroll {
+  composes: glass from '../../../styles/glass.module.css';
+
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border-muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table thead th {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table tbody th {
+  color: var(--color-text-highlight);
+  font-weight: 600;
+}
+
+/* Numbers line up on the right */
+.table [data-num] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.live {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+/* Cards: as many 16rem columns as fit */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  composes: glass from '../../../styles/glass.module.css';
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+}
+
+/*
+ * The home widgets' compact cards (the user, 2026-12-11): smaller columns, a 4:3 frame for
+ * every picture (a mount's render, a set's, the weapons'), the name a size down
+ */
+.grid[data-compact] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3);
+}
+
+.card[data-compact] {
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.card[data-compact] > .art,
+.tileArt {
+  aspect-ratio: 4 / 3;
+}
+
+.card[data-compact] .name {
+  font-size: var(--font-size-sm);
+}
+
+/* PvP's three tiles: one row sharing the width, stacking when narrow */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A set's or the weapons' render filling its frame (GearRender fill) */
+.tileArt {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tileHead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The render as it comes, cropped to one frame: never filtered or backed */
+.art {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+}
+
+.art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A mount with a 3D model: its picture a button, as a gear render's (GearRender) */
+button.art {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  cursor: zoom-in;
+  transition: border-color var(--transition-fast);
+}
+
+button.art:hover,
+button.art:focus-visible {
+  border-color: var(--color-trim-muted);
+}
+
+button.art:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.badge3d {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+button.art:hover > .badge3d,
+button.art:focus-visible > .badge3d {
+  border-color: var(--color-trim);
+  color: var(--color-text-highlight);
+}
+
+.noArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Gear: a card per class (then the arsenals), as many 20rem columns as fit */
+.gearGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gearCard {
+  composes: glass from '../../../styles/glass.module.css';
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+}
+
+/* The class's icon and name, in its colour, over a rule */
+.gearHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+/* A card's weapon renders, each with its type under it */
+.renders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+}
+
+.render {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+/* The season's weapons: their picture and its name as tall as a class's set picture
+   (GearRender's .preview, 18rem), so the Weapons card lines up with the class cards */
+.render[data-fill] {
+  height: 18rem;
+}
+
+/* The weapons' glyph in a box the size of a class icon */
+.gearGlyph {
+  display: inline-grid;
+  place-items: center;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* A tier inside a card: its label, then its rows */
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tierTitle {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Elite in the Elite rank's colour, as on the ladders */
+.tierTitle[data-tier='elite'] {
+  color: var(--color-rank-elite);
+}
+
+.tierTitle[data-tier='gladiator'] {
+  color: var(--color-rank-gladiator);
+}
+
+.pieces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piece {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+/* The icon's place while Wowhead answers */
+.iconSlot {
+  flex: none;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+}
+
+.pieceName {
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.spans {
+  font-size: var(--font-size-xs);
+}
+
+/* A name with Wowhead's tooltip: dotted underline, the text's own colour */
+.hover {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-text-muted);
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+.hover:hover,
+.hover:focus-visible {
+  color: var(--color-accent-hover);
+  text-decoration-color: currentColor;
+}
+
+/* A reward item's link: the text's colour until hovered, as the names around it */
+.link {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--color-accent-hover);
+}
+
+/* What an achievement awards: Blizzard's words, then the item, one line each */
+.award {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge[data-tone='live'] {
+  color: var(--color-warning);
+}

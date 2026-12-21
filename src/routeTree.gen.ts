@@ -10,77 +10,850 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as LeaderboardsRouteImport } from './routes/leaderboards'
-import { Route as CharacterRegionRealmNameRouteImport } from './routes/character/$region.$realm.$name'
-import { Route as GuildRegionRealmNameRouteImport } from './routes/guild/$region.$realm.$name'
+import { Route as GameLocaleRouteRouteImport } from './routes/$game/$locale/route'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as GameLocaleIndexRouteImport } from './routes/$game/$locale/index'
+import { Route as GameLocalePrivacyRouteImport } from './routes/$game/$locale/privacy'
+import { Route as GameLocaleTermsRouteImport } from './routes/$game/$locale/terms'
+import { Route as GameLocaleAccountIndexRouteImport } from './routes/$game/$locale/account/index'
+import { Route as GameLocaleAccountGroupsRouteImport } from './routes/$game/$locale/account/groups'
+import { Route as GameLocalePveIndexRouteImport } from './routes/$game/$locale/pve/index'
+import { Route as GameLocalePveCompareRouteImport } from './routes/$game/$locale/pve/compare'
+import { Route as GameLocalePveFavoritesRouteImport } from './routes/$game/$locale/pve/favorites'
+import { Route as GameLocalePveNewsRouteImport } from './routes/$game/$locale/pve/news'
+import { Route as GameLocalePveSeasonsRouteImport } from './routes/$game/$locale/pve/seasons'
+import { Route as GameLocalePveTierListRouteImport } from './routes/$game/$locale/pve/tier-list'
+import { Route as GameLocalePvpIndexRouteImport } from './routes/$game/$locale/pvp/index'
+import { Route as GameLocalePvpArchivesRouteImport } from './routes/$game/$locale/pvp/archives'
+import { Route as GameLocalePvpCompareRouteImport } from './routes/$game/$locale/pvp/compare'
+import { Route as GameLocalePvpFavoritesRouteImport } from './routes/$game/$locale/pvp/favorites'
+import { Route as GameLocalePvpFotmRouteImport } from './routes/$game/$locale/pvp/fotm'
+import { Route as GameLocalePvpNewsRouteImport } from './routes/$game/$locale/pvp/news'
+import { Route as GameLocalePvpSeasonsRouteImport } from './routes/$game/$locale/pvp/seasons'
+import { Route as GameLocalePvpTierListRouteImport } from './routes/$game/$locale/pvp/tier-list'
+import { Route as GameLocalePveCharacterIndexRouteImport } from './routes/$game/$locale/pve/character/index'
+import { Route as GameLocalePveGuildIndexRouteImport } from './routes/$game/$locale/pve/guild/index'
+import { Route as GameLocalePveLfgIndexRouteImport } from './routes/$game/$locale/pve/lfg/index'
+import { Route as GameLocalePveLfgIdRouteImport } from './routes/$game/$locale/pve/lfg/$id'
+import { Route as GameLocalePveLfgNewRouteImport } from './routes/$game/$locale/pve/lfg/new'
+import { Route as GameLocalePveMythicPlusIndexRouteImport } from './routes/$game/$locale/pve/mythic-plus/index'
+import { Route as GameLocalePveMythicPlusCharactersRouteImport } from './routes/$game/$locale/pve/mythic-plus/characters'
+import { Route as GameLocalePveMythicPlusRunsRouteImport } from './routes/$game/$locale/pve/mythic-plus/runs'
+import { Route as GameLocalePveStatsIndexRouteImport } from './routes/$game/$locale/pve/stats/index'
+import { Route as GameLocalePvpCharacterIndexRouteImport } from './routes/$game/$locale/pvp/character/index'
+import { Route as GameLocalePvpLeaderboardsIndexRouteImport } from './routes/$game/$locale/pvp/leaderboards/index'
+import { Route as GameLocalePvpLfgIndexRouteImport } from './routes/$game/$locale/pvp/lfg/index'
+import { Route as GameLocalePvpLfgIdRouteImport } from './routes/$game/$locale/pvp/lfg/$id'
+import { Route as GameLocalePvpLfgNewRouteImport } from './routes/$game/$locale/pvp/lfg/new'
+import { Route as GameLocalePvpStatsIndexRouteImport } from './routes/$game/$locale/pvp/stats/index'
+import { Route as GameLocalePvpStatsCutoffsRouteImport } from './routes/$game/$locale/pvp/stats/cutoffs'
+import { Route as GameLocalePvpStatsHeroTalentsRouteImport } from './routes/$game/$locale/pvp/stats/hero-talents'
+import { Route as GameLocalePvpStatsRepresentationRouteImport } from './routes/$game/$locale/pvp/stats/representation'
+import { Route as GameLocaleCharacterRegionRealmNameRouteImport } from './routes/$game/$locale/character/$region.$realm.$name'
+import { Route as GameLocaleGuildRegionRealmNameRouteImport } from './routes/$game/$locale/guild/$region.$realm.$name'
+import { Route as GameLocalePveLfgIdEditRouteImport } from './routes/$game/$locale/pve/lfg/$id_.edit'
+import { Route as GameLocalePveMythicPlusArchivesIndexRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/index'
+import { Route as GameLocalePveMythicPlusArchivesCharactersRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/characters'
+import { Route as GameLocalePveMythicPlusArchivesRunsRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/runs'
+import { Route as GameLocalePveMythicPlusRunRunIdRouteImport } from './routes/$game/$locale/pve/mythic-plus/run/$runId'
+import { Route as GameLocalePveRaidsRaidHallOfFameRouteImport } from './routes/$game/$locale/pve/raids/$raid/hall-of-fame'
+import { Route as GameLocalePveStatsMythicPlusCompositionsRouteImport } from './routes/$game/$locale/pve/stats/mythic-plus/compositions'
+import { Route as GameLocalePveStatsMythicPlusCutoffsRouteImport } from './routes/$game/$locale/pve/stats/mythic-plus/cutoffs'
+import { Route as GameLocalePveStatsMythicPlusRepresentationRouteImport } from './routes/$game/$locale/pve/stats/mythic-plus/representation'
+import { Route as GameLocalePvpLeaderboardsBracketIndexRouteImport } from './routes/$game/$locale/pvp/leaderboards/$bracket/index'
+import { Route as GameLocalePvpLfgIdEditRouteImport } from './routes/$game/$locale/pvp/lfg/$id_.edit'
+import { Route as GameLocalePveCharacterRegionRealmNameRouteImport } from './routes/$game/$locale/pve/character/$region.$realm.$name'
+import { Route as GameLocalePveGuildRegionRealmNameRouteImport } from './routes/$game/$locale/pve/guild/$region.$realm.$name'
+import { Route as GameLocalePveMythicPlusArchivesStatsCompositionsRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/stats/compositions'
+import { Route as GameLocalePveMythicPlusArchivesStatsCutoffsRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/stats/cutoffs'
+import { Route as GameLocalePveMythicPlusArchivesStatsRepresentationRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/stats/representation'
+import { Route as GameLocalePveMythicPlusRolesClassRoleRouteImport } from './routes/$game/$locale/pve/mythic-plus/roles/$class.$role'
+import { Route as GameLocalePveMythicPlusSpecsClassSpecRouteImport } from './routes/$game/$locale/pve/mythic-plus/specs/$class.$spec'
+import { Route as GameLocalePveRaidsRaidBossesIndexRouteImport } from './routes/$game/$locale/pve/raids/$raid/bosses/index'
+import { Route as GameLocalePveRaidsRaidBossesBossRouteImport } from './routes/$game/$locale/pve/raids/$raid/bosses/$boss'
+import { Route as GameLocalePvpCharacterRegionRealmNameRouteImport } from './routes/$game/$locale/pvp/character/$region.$realm.$name'
+import { Route as GameLocalePvpLeaderboardsBracketClassSpecRouteImport } from './routes/$game/$locale/pvp/leaderboards/$bracket/$class.$spec'
+import { Route as GameLocalePveMythicPlusArchivesRolesClassRoleRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/roles/$class.$role'
+import { Route as GameLocalePveMythicPlusArchivesSpecsClassSpecRouteImport } from './routes/$game/$locale/pve/mythic-plus/archives/specs/$class.$spec'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LeaderboardsRoute = LeaderboardsRouteImport.update({
-  id: '/leaderboards',
-  path: '/leaderboards',
+const GameLocaleRouteRoute = GameLocaleRouteRouteImport.update({
+  id: '/$game/$locale',
+  path: '/$game/$locale',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CharacterRegionRealmNameRoute =
-  CharacterRegionRealmNameRouteImport.update({
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameLocaleIndexRoute = GameLocaleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePrivacyRoute = GameLocalePrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocaleTermsRoute = GameLocaleTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocaleAccountIndexRoute = GameLocaleAccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocaleAccountGroupsRoute = GameLocaleAccountGroupsRouteImport.update({
+  id: '/account/groups',
+  path: '/account/groups',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveIndexRoute = GameLocalePveIndexRouteImport.update({
+  id: '/pve/',
+  path: '/pve/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveCompareRoute = GameLocalePveCompareRouteImport.update({
+  id: '/pve/compare',
+  path: '/pve/compare',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveFavoritesRoute = GameLocalePveFavoritesRouteImport.update({
+  id: '/pve/favorites',
+  path: '/pve/favorites',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveNewsRoute = GameLocalePveNewsRouteImport.update({
+  id: '/pve/news',
+  path: '/pve/news',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveSeasonsRoute = GameLocalePveSeasonsRouteImport.update({
+  id: '/pve/seasons',
+  path: '/pve/seasons',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveTierListRoute = GameLocalePveTierListRouteImport.update({
+  id: '/pve/tier-list',
+  path: '/pve/tier-list',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpIndexRoute = GameLocalePvpIndexRouteImport.update({
+  id: '/pvp/',
+  path: '/pvp/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpArchivesRoute = GameLocalePvpArchivesRouteImport.update({
+  id: '/pvp/archives',
+  path: '/pvp/archives',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpCompareRoute = GameLocalePvpCompareRouteImport.update({
+  id: '/pvp/compare',
+  path: '/pvp/compare',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpFavoritesRoute = GameLocalePvpFavoritesRouteImport.update({
+  id: '/pvp/favorites',
+  path: '/pvp/favorites',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpFotmRoute = GameLocalePvpFotmRouteImport.update({
+  id: '/pvp/fotm',
+  path: '/pvp/fotm',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpNewsRoute = GameLocalePvpNewsRouteImport.update({
+  id: '/pvp/news',
+  path: '/pvp/news',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpSeasonsRoute = GameLocalePvpSeasonsRouteImport.update({
+  id: '/pvp/seasons',
+  path: '/pvp/seasons',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpTierListRoute = GameLocalePvpTierListRouteImport.update({
+  id: '/pvp/tier-list',
+  path: '/pvp/tier-list',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveCharacterIndexRoute =
+  GameLocalePveCharacterIndexRouteImport.update({
+    id: '/pve/character/',
+    path: '/pve/character/',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveGuildIndexRoute = GameLocalePveGuildIndexRouteImport.update({
+  id: '/pve/guild/',
+  path: '/pve/guild/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveLfgIndexRoute = GameLocalePveLfgIndexRouteImport.update({
+  id: '/pve/lfg/',
+  path: '/pve/lfg/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveLfgIdRoute = GameLocalePveLfgIdRouteImport.update({
+  id: '/pve/lfg/$id',
+  path: '/pve/lfg/$id',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveLfgNewRoute = GameLocalePveLfgNewRouteImport.update({
+  id: '/pve/lfg/new',
+  path: '/pve/lfg/new',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveMythicPlusIndexRoute =
+  GameLocalePveMythicPlusIndexRouteImport.update({
+    id: '/pve/mythic-plus/',
+    path: '/pve/mythic-plus/',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusCharactersRoute =
+  GameLocalePveMythicPlusCharactersRouteImport.update({
+    id: '/pve/mythic-plus/characters',
+    path: '/pve/mythic-plus/characters',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusRunsRoute =
+  GameLocalePveMythicPlusRunsRouteImport.update({
+    id: '/pve/mythic-plus/runs',
+    path: '/pve/mythic-plus/runs',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveStatsIndexRoute = GameLocalePveStatsIndexRouteImport.update({
+  id: '/pve/stats/',
+  path: '/pve/stats/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpCharacterIndexRoute =
+  GameLocalePvpCharacterIndexRouteImport.update({
+    id: '/pvp/character/',
+    path: '/pvp/character/',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePvpLeaderboardsIndexRoute =
+  GameLocalePvpLeaderboardsIndexRouteImport.update({
+    id: '/pvp/leaderboards/',
+    path: '/pvp/leaderboards/',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePvpLfgIndexRoute = GameLocalePvpLfgIndexRouteImport.update({
+  id: '/pvp/lfg/',
+  path: '/pvp/lfg/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpLfgIdRoute = GameLocalePvpLfgIdRouteImport.update({
+  id: '/pvp/lfg/$id',
+  path: '/pvp/lfg/$id',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpLfgNewRoute = GameLocalePvpLfgNewRouteImport.update({
+  id: '/pvp/lfg/new',
+  path: '/pvp/lfg/new',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpStatsIndexRoute = GameLocalePvpStatsIndexRouteImport.update({
+  id: '/pvp/stats/',
+  path: '/pvp/stats/',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePvpStatsCutoffsRoute =
+  GameLocalePvpStatsCutoffsRouteImport.update({
+    id: '/pvp/stats/cutoffs',
+    path: '/pvp/stats/cutoffs',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePvpStatsHeroTalentsRoute =
+  GameLocalePvpStatsHeroTalentsRouteImport.update({
+    id: '/pvp/stats/hero-talents',
+    path: '/pvp/stats/hero-talents',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePvpStatsRepresentationRoute =
+  GameLocalePvpStatsRepresentationRouteImport.update({
+    id: '/pvp/stats/representation',
+    path: '/pvp/stats/representation',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocaleCharacterRegionRealmNameRoute =
+  GameLocaleCharacterRegionRealmNameRouteImport.update({
     id: '/character/$region/$realm/$name',
     path: '/character/$region/$realm/$name',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => GameLocaleRouteRoute,
   } as any)
-const GuildRegionRealmNameRoute = GuildRegionRealmNameRouteImport.update({
-  id: '/guild/$region/$realm/$name',
-  path: '/guild/$region/$realm/$name',
-  getParentRoute: () => rootRouteImport,
+const GameLocaleGuildRegionRealmNameRoute =
+  GameLocaleGuildRegionRealmNameRouteImport.update({
+    id: '/guild/$region/$realm/$name',
+    path: '/guild/$region/$realm/$name',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveLfgIdEditRoute = GameLocalePveLfgIdEditRouteImport.update({
+  id: '/pve/lfg/$id_/edit',
+  path: '/pve/lfg/$id/edit',
+  getParentRoute: () => GameLocaleRouteRoute,
 } as any)
+const GameLocalePveMythicPlusArchivesIndexRoute =
+  GameLocalePveMythicPlusArchivesIndexRouteImport.update({
+    id: '/pve/mythic-plus/archives/',
+    path: '/pve/mythic-plus/archives/',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusArchivesCharactersRoute =
+  GameLocalePveMythicPlusArchivesCharactersRouteImport.update({
+    id: '/pve/mythic-plus/archives/characters',
+    path: '/pve/mythic-plus/archives/characters',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusArchivesRunsRoute =
+  GameLocalePveMythicPlusArchivesRunsRouteImport.update({
+    id: '/pve/mythic-plus/archives/runs',
+    path: '/pve/mythic-plus/archives/runs',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusRunRunIdRoute =
+  GameLocalePveMythicPlusRunRunIdRouteImport.update({
+    id: '/pve/mythic-plus/run/$runId',
+    path: '/pve/mythic-plus/run/$runId',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveRaidsRaidHallOfFameRoute =
+  GameLocalePveRaidsRaidHallOfFameRouteImport.update({
+    id: '/pve/raids/$raid/hall-of-fame',
+    path: '/pve/raids/$raid/hall-of-fame',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveStatsMythicPlusCompositionsRoute =
+  GameLocalePveStatsMythicPlusCompositionsRouteImport.update({
+    id: '/pve/stats/mythic-plus/compositions',
+    path: '/pve/stats/mythic-plus/compositions',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveStatsMythicPlusCutoffsRoute =
+  GameLocalePveStatsMythicPlusCutoffsRouteImport.update({
+    id: '/pve/stats/mythic-plus/cutoffs',
+    path: '/pve/stats/mythic-plus/cutoffs',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveStatsMythicPlusRepresentationRoute =
+  GameLocalePveStatsMythicPlusRepresentationRouteImport.update({
+    id: '/pve/stats/mythic-plus/representation',
+    path: '/pve/stats/mythic-plus/representation',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePvpLeaderboardsBracketIndexRoute =
+  GameLocalePvpLeaderboardsBracketIndexRouteImport.update({
+    id: '/pvp/leaderboards/$bracket/',
+    path: '/pvp/leaderboards/$bracket/',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePvpLfgIdEditRoute = GameLocalePvpLfgIdEditRouteImport.update({
+  id: '/pvp/lfg/$id_/edit',
+  path: '/pvp/lfg/$id/edit',
+  getParentRoute: () => GameLocaleRouteRoute,
+} as any)
+const GameLocalePveCharacterRegionRealmNameRoute =
+  GameLocalePveCharacterRegionRealmNameRouteImport.update({
+    id: '/pve/character/$region/$realm/$name',
+    path: '/pve/character/$region/$realm/$name',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveGuildRegionRealmNameRoute =
+  GameLocalePveGuildRegionRealmNameRouteImport.update({
+    id: '/pve/guild/$region/$realm/$name',
+    path: '/pve/guild/$region/$realm/$name',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusArchivesStatsCompositionsRoute =
+  GameLocalePveMythicPlusArchivesStatsCompositionsRouteImport.update({
+    id: '/pve/mythic-plus/archives/stats/compositions',
+    path: '/pve/mythic-plus/archives/stats/compositions',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusArchivesStatsCutoffsRoute =
+  GameLocalePveMythicPlusArchivesStatsCutoffsRouteImport.update({
+    id: '/pve/mythic-plus/archives/stats/cutoffs',
+    path: '/pve/mythic-plus/archives/stats/cutoffs',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusArchivesStatsRepresentationRoute =
+  GameLocalePveMythicPlusArchivesStatsRepresentationRouteImport.update({
+    id: '/pve/mythic-plus/archives/stats/representation',
+    path: '/pve/mythic-plus/archives/stats/representation',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusRolesClassRoleRoute =
+  GameLocalePveMythicPlusRolesClassRoleRouteImport.update({
+    id: '/pve/mythic-plus/roles/$class/$role',
+    path: '/pve/mythic-plus/roles/$class/$role',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusSpecsClassSpecRoute =
+  GameLocalePveMythicPlusSpecsClassSpecRouteImport.update({
+    id: '/pve/mythic-plus/specs/$class/$spec',
+    path: '/pve/mythic-plus/specs/$class/$spec',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveRaidsRaidBossesIndexRoute =
+  GameLocalePveRaidsRaidBossesIndexRouteImport.update({
+    id: '/pve/raids/$raid/bosses/',
+    path: '/pve/raids/$raid/bosses/',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveRaidsRaidBossesBossRoute =
+  GameLocalePveRaidsRaidBossesBossRouteImport.update({
+    id: '/pve/raids/$raid/bosses/$boss',
+    path: '/pve/raids/$raid/bosses/$boss',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePvpCharacterRegionRealmNameRoute =
+  GameLocalePvpCharacterRegionRealmNameRouteImport.update({
+    id: '/pvp/character/$region/$realm/$name',
+    path: '/pvp/character/$region/$realm/$name',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePvpLeaderboardsBracketClassSpecRoute =
+  GameLocalePvpLeaderboardsBracketClassSpecRouteImport.update({
+    id: '/pvp/leaderboards/$bracket/$class/$spec',
+    path: '/pvp/leaderboards/$bracket/$class/$spec',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusArchivesRolesClassRoleRoute =
+  GameLocalePveMythicPlusArchivesRolesClassRoleRouteImport.update({
+    id: '/pve/mythic-plus/archives/roles/$class/$role',
+    path: '/pve/mythic-plus/archives/roles/$class/$role',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
+const GameLocalePveMythicPlusArchivesSpecsClassSpecRoute =
+  GameLocalePveMythicPlusArchivesSpecsClassSpecRouteImport.update({
+    id: '/pve/mythic-plus/archives/specs/$class/$spec',
+    path: '/pve/mythic-plus/archives/specs/$class/$spec',
+    getParentRoute: () => GameLocaleRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/leaderboards': typeof LeaderboardsRoute
-  '/character/$region/$realm/$name': typeof CharacterRegionRealmNameRoute
-  '/guild/$region/$realm/$name': typeof GuildRegionRealmNameRoute
+  '/$game/$locale': typeof GameLocaleRouteRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
+  '/$game/$locale/privacy': typeof GameLocalePrivacyRoute
+  '/$game/$locale/terms': typeof GameLocaleTermsRoute
+  '/$game/$locale/': typeof GameLocaleIndexRoute
+  '/$game/$locale/account/groups': typeof GameLocaleAccountGroupsRoute
+  '/$game/$locale/pve/compare': typeof GameLocalePveCompareRoute
+  '/$game/$locale/pve/favorites': typeof GameLocalePveFavoritesRoute
+  '/$game/$locale/pve/news': typeof GameLocalePveNewsRoute
+  '/$game/$locale/pve/seasons': typeof GameLocalePveSeasonsRoute
+  '/$game/$locale/pve/tier-list': typeof GameLocalePveTierListRoute
+  '/$game/$locale/pvp/archives': typeof GameLocalePvpArchivesRoute
+  '/$game/$locale/pvp/compare': typeof GameLocalePvpCompareRoute
+  '/$game/$locale/pvp/favorites': typeof GameLocalePvpFavoritesRoute
+  '/$game/$locale/pvp/fotm': typeof GameLocalePvpFotmRoute
+  '/$game/$locale/pvp/news': typeof GameLocalePvpNewsRoute
+  '/$game/$locale/pvp/seasons': typeof GameLocalePvpSeasonsRoute
+  '/$game/$locale/pvp/tier-list': typeof GameLocalePvpTierListRoute
+  '/$game/$locale/account/': typeof GameLocaleAccountIndexRoute
+  '/$game/$locale/pve/': typeof GameLocalePveIndexRoute
+  '/$game/$locale/pvp/': typeof GameLocalePvpIndexRoute
+  '/$game/$locale/pve/lfg/$id': typeof GameLocalePveLfgIdRoute
+  '/$game/$locale/pve/lfg/new': typeof GameLocalePveLfgNewRoute
+  '/$game/$locale/pve/mythic-plus/characters': typeof GameLocalePveMythicPlusCharactersRoute
+  '/$game/$locale/pve/mythic-plus/runs': typeof GameLocalePveMythicPlusRunsRoute
+  '/$game/$locale/pvp/lfg/$id': typeof GameLocalePvpLfgIdRoute
+  '/$game/$locale/pvp/lfg/new': typeof GameLocalePvpLfgNewRoute
+  '/$game/$locale/pvp/stats/cutoffs': typeof GameLocalePvpStatsCutoffsRoute
+  '/$game/$locale/pvp/stats/hero-talents': typeof GameLocalePvpStatsHeroTalentsRoute
+  '/$game/$locale/pvp/stats/representation': typeof GameLocalePvpStatsRepresentationRoute
+  '/$game/$locale/pve/character/': typeof GameLocalePveCharacterIndexRoute
+  '/$game/$locale/pve/guild/': typeof GameLocalePveGuildIndexRoute
+  '/$game/$locale/pve/lfg/': typeof GameLocalePveLfgIndexRoute
+  '/$game/$locale/pve/mythic-plus/': typeof GameLocalePveMythicPlusIndexRoute
+  '/$game/$locale/pve/stats/': typeof GameLocalePveStatsIndexRoute
+  '/$game/$locale/pvp/character/': typeof GameLocalePvpCharacterIndexRoute
+  '/$game/$locale/pvp/leaderboards/': typeof GameLocalePvpLeaderboardsIndexRoute
+  '/$game/$locale/pvp/lfg/': typeof GameLocalePvpLfgIndexRoute
+  '/$game/$locale/pvp/stats/': typeof GameLocalePvpStatsIndexRoute
+  '/$game/$locale/character/$region/$realm/$name': typeof GameLocaleCharacterRegionRealmNameRoute
+  '/$game/$locale/guild/$region/$realm/$name': typeof GameLocaleGuildRegionRealmNameRoute
+  '/$game/$locale/pve/lfg/$id/edit': typeof GameLocalePveLfgIdEditRoute
+  '/$game/$locale/pve/mythic-plus/archives/characters': typeof GameLocalePveMythicPlusArchivesCharactersRoute
+  '/$game/$locale/pve/mythic-plus/archives/runs': typeof GameLocalePveMythicPlusArchivesRunsRoute
+  '/$game/$locale/pve/mythic-plus/run/$runId': typeof GameLocalePveMythicPlusRunRunIdRoute
+  '/$game/$locale/pve/raids/$raid/hall-of-fame': typeof GameLocalePveRaidsRaidHallOfFameRoute
+  '/$game/$locale/pve/stats/mythic-plus/compositions': typeof GameLocalePveStatsMythicPlusCompositionsRoute
+  '/$game/$locale/pve/stats/mythic-plus/cutoffs': typeof GameLocalePveStatsMythicPlusCutoffsRoute
+  '/$game/$locale/pve/stats/mythic-plus/representation': typeof GameLocalePveStatsMythicPlusRepresentationRoute
+  '/$game/$locale/pvp/lfg/$id/edit': typeof GameLocalePvpLfgIdEditRoute
+  '/$game/$locale/pve/mythic-plus/archives/': typeof GameLocalePveMythicPlusArchivesIndexRoute
+  '/$game/$locale/pvp/leaderboards/$bracket/': typeof GameLocalePvpLeaderboardsBracketIndexRoute
+  '/$game/$locale/pve/character/$region/$realm/$name': typeof GameLocalePveCharacterRegionRealmNameRoute
+  '/$game/$locale/pve/guild/$region/$realm/$name': typeof GameLocalePveGuildRegionRealmNameRoute
+  '/$game/$locale/pve/mythic-plus/archives/stats/compositions': typeof GameLocalePveMythicPlusArchivesStatsCompositionsRoute
+  '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs': typeof GameLocalePveMythicPlusArchivesStatsCutoffsRoute
+  '/$game/$locale/pve/mythic-plus/archives/stats/representation': typeof GameLocalePveMythicPlusArchivesStatsRepresentationRoute
+  '/$game/$locale/pve/mythic-plus/roles/$class/$role': typeof GameLocalePveMythicPlusRolesClassRoleRoute
+  '/$game/$locale/pve/mythic-plus/specs/$class/$spec': typeof GameLocalePveMythicPlusSpecsClassSpecRoute
+  '/$game/$locale/pve/raids/$raid/bosses/$boss': typeof GameLocalePveRaidsRaidBossesBossRoute
+  '/$game/$locale/pvp/character/$region/$realm/$name': typeof GameLocalePvpCharacterRegionRealmNameRoute
+  '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec': typeof GameLocalePvpLeaderboardsBracketClassSpecRoute
+  '/$game/$locale/pve/raids/$raid/bosses/': typeof GameLocalePveRaidsRaidBossesIndexRoute
+  '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role': typeof GameLocalePveMythicPlusArchivesRolesClassRoleRoute
+  '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec': typeof GameLocalePveMythicPlusArchivesSpecsClassSpecRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/leaderboards': typeof LeaderboardsRoute
-  '/character/$region/$realm/$name': typeof CharacterRegionRealmNameRoute
-  '/guild/$region/$realm/$name': typeof GuildRegionRealmNameRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/$game/$locale/privacy': typeof GameLocalePrivacyRoute
+  '/$game/$locale/terms': typeof GameLocaleTermsRoute
+  '/$game/$locale': typeof GameLocaleIndexRoute
+  '/$game/$locale/account/groups': typeof GameLocaleAccountGroupsRoute
+  '/$game/$locale/pve/compare': typeof GameLocalePveCompareRoute
+  '/$game/$locale/pve/favorites': typeof GameLocalePveFavoritesRoute
+  '/$game/$locale/pve/news': typeof GameLocalePveNewsRoute
+  '/$game/$locale/pve/seasons': typeof GameLocalePveSeasonsRoute
+  '/$game/$locale/pve/tier-list': typeof GameLocalePveTierListRoute
+  '/$game/$locale/pvp/archives': typeof GameLocalePvpArchivesRoute
+  '/$game/$locale/pvp/compare': typeof GameLocalePvpCompareRoute
+  '/$game/$locale/pvp/favorites': typeof GameLocalePvpFavoritesRoute
+  '/$game/$locale/pvp/fotm': typeof GameLocalePvpFotmRoute
+  '/$game/$locale/pvp/news': typeof GameLocalePvpNewsRoute
+  '/$game/$locale/pvp/seasons': typeof GameLocalePvpSeasonsRoute
+  '/$game/$locale/pvp/tier-list': typeof GameLocalePvpTierListRoute
+  '/$game/$locale/account': typeof GameLocaleAccountIndexRoute
+  '/$game/$locale/pve': typeof GameLocalePveIndexRoute
+  '/$game/$locale/pvp': typeof GameLocalePvpIndexRoute
+  '/$game/$locale/pve/lfg/$id': typeof GameLocalePveLfgIdRoute
+  '/$game/$locale/pve/lfg/new': typeof GameLocalePveLfgNewRoute
+  '/$game/$locale/pve/mythic-plus/characters': typeof GameLocalePveMythicPlusCharactersRoute
+  '/$game/$locale/pve/mythic-plus/runs': typeof GameLocalePveMythicPlusRunsRoute
+  '/$game/$locale/pvp/lfg/$id': typeof GameLocalePvpLfgIdRoute
+  '/$game/$locale/pvp/lfg/new': typeof GameLocalePvpLfgNewRoute
+  '/$game/$locale/pvp/stats/cutoffs': typeof GameLocalePvpStatsCutoffsRoute
+  '/$game/$locale/pvp/stats/hero-talents': typeof GameLocalePvpStatsHeroTalentsRoute
+  '/$game/$locale/pvp/stats/representation': typeof GameLocalePvpStatsRepresentationRoute
+  '/$game/$locale/pve/character': typeof GameLocalePveCharacterIndexRoute
+  '/$game/$locale/pve/guild': typeof GameLocalePveGuildIndexRoute
+  '/$game/$locale/pve/lfg': typeof GameLocalePveLfgIndexRoute
+  '/$game/$locale/pve/mythic-plus': typeof GameLocalePveMythicPlusIndexRoute
+  '/$game/$locale/pve/stats': typeof GameLocalePveStatsIndexRoute
+  '/$game/$locale/pvp/character': typeof GameLocalePvpCharacterIndexRoute
+  '/$game/$locale/pvp/leaderboards': typeof GameLocalePvpLeaderboardsIndexRoute
+  '/$game/$locale/pvp/lfg': typeof GameLocalePvpLfgIndexRoute
+  '/$game/$locale/pvp/stats': typeof GameLocalePvpStatsIndexRoute
+  '/$game/$locale/character/$region/$realm/$name': typeof GameLocaleCharacterRegionRealmNameRoute
+  '/$game/$locale/guild/$region/$realm/$name': typeof GameLocaleGuildRegionRealmNameRoute
+  '/$game/$locale/pve/lfg/$id/edit': typeof GameLocalePveLfgIdEditRoute
+  '/$game/$locale/pve/mythic-plus/archives/characters': typeof GameLocalePveMythicPlusArchivesCharactersRoute
+  '/$game/$locale/pve/mythic-plus/archives/runs': typeof GameLocalePveMythicPlusArchivesRunsRoute
+  '/$game/$locale/pve/mythic-plus/run/$runId': typeof GameLocalePveMythicPlusRunRunIdRoute
+  '/$game/$locale/pve/raids/$raid/hall-of-fame': typeof GameLocalePveRaidsRaidHallOfFameRoute
+  '/$game/$locale/pve/stats/mythic-plus/compositions': typeof GameLocalePveStatsMythicPlusCompositionsRoute
+  '/$game/$locale/pve/stats/mythic-plus/cutoffs': typeof GameLocalePveStatsMythicPlusCutoffsRoute
+  '/$game/$locale/pve/stats/mythic-plus/representation': typeof GameLocalePveStatsMythicPlusRepresentationRoute
+  '/$game/$locale/pvp/lfg/$id/edit': typeof GameLocalePvpLfgIdEditRoute
+  '/$game/$locale/pve/mythic-plus/archives': typeof GameLocalePveMythicPlusArchivesIndexRoute
+  '/$game/$locale/pvp/leaderboards/$bracket': typeof GameLocalePvpLeaderboardsBracketIndexRoute
+  '/$game/$locale/pve/character/$region/$realm/$name': typeof GameLocalePveCharacterRegionRealmNameRoute
+  '/$game/$locale/pve/guild/$region/$realm/$name': typeof GameLocalePveGuildRegionRealmNameRoute
+  '/$game/$locale/pve/mythic-plus/archives/stats/compositions': typeof GameLocalePveMythicPlusArchivesStatsCompositionsRoute
+  '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs': typeof GameLocalePveMythicPlusArchivesStatsCutoffsRoute
+  '/$game/$locale/pve/mythic-plus/archives/stats/representation': typeof GameLocalePveMythicPlusArchivesStatsRepresentationRoute
+  '/$game/$locale/pve/mythic-plus/roles/$class/$role': typeof GameLocalePveMythicPlusRolesClassRoleRoute
+  '/$game/$locale/pve/mythic-plus/specs/$class/$spec': typeof GameLocalePveMythicPlusSpecsClassSpecRoute
+  '/$game/$locale/pve/raids/$raid/bosses/$boss': typeof GameLocalePveRaidsRaidBossesBossRoute
+  '/$game/$locale/pvp/character/$region/$realm/$name': typeof GameLocalePvpCharacterRegionRealmNameRoute
+  '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec': typeof GameLocalePvpLeaderboardsBracketClassSpecRoute
+  '/$game/$locale/pve/raids/$raid/bosses': typeof GameLocalePveRaidsRaidBossesIndexRoute
+  '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role': typeof GameLocalePveMythicPlusArchivesRolesClassRoleRoute
+  '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec': typeof GameLocalePveMythicPlusArchivesSpecsClassSpecRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/leaderboards': typeof LeaderboardsRoute
-  '/character/$region/$realm/$name': typeof CharacterRegionRealmNameRoute
-  '/guild/$region/$realm/$name': typeof GuildRegionRealmNameRoute
+  '/$game/$locale': typeof GameLocaleRouteRouteWithChildren
+  '/auth/callback': typeof AuthCallbackRoute
+  '/$game/$locale/privacy': typeof GameLocalePrivacyRoute
+  '/$game/$locale/terms': typeof GameLocaleTermsRoute
+  '/$game/$locale/': typeof GameLocaleIndexRoute
+  '/$game/$locale/account/groups': typeof GameLocaleAccountGroupsRoute
+  '/$game/$locale/pve/compare': typeof GameLocalePveCompareRoute
+  '/$game/$locale/pve/favorites': typeof GameLocalePveFavoritesRoute
+  '/$game/$locale/pve/news': typeof GameLocalePveNewsRoute
+  '/$game/$locale/pve/seasons': typeof GameLocalePveSeasonsRoute
+  '/$game/$locale/pve/tier-list': typeof GameLocalePveTierListRoute
+  '/$game/$locale/pvp/archives': typeof GameLocalePvpArchivesRoute
+  '/$game/$locale/pvp/compare': typeof GameLocalePvpCompareRoute
+  '/$game/$locale/pvp/favorites': typeof GameLocalePvpFavoritesRoute
+  '/$game/$locale/pvp/fotm': typeof GameLocalePvpFotmRoute
+  '/$game/$locale/pvp/news': typeof GameLocalePvpNewsRoute
+  '/$game/$locale/pvp/seasons': typeof GameLocalePvpSeasonsRoute
+  '/$game/$locale/pvp/tier-list': typeof GameLocalePvpTierListRoute
+  '/$game/$locale/account/': typeof GameLocaleAccountIndexRoute
+  '/$game/$locale/pve/': typeof GameLocalePveIndexRoute
+  '/$game/$locale/pvp/': typeof GameLocalePvpIndexRoute
+  '/$game/$locale/pve/lfg/$id': typeof GameLocalePveLfgIdRoute
+  '/$game/$locale/pve/lfg/new': typeof GameLocalePveLfgNewRoute
+  '/$game/$locale/pve/mythic-plus/characters': typeof GameLocalePveMythicPlusCharactersRoute
+  '/$game/$locale/pve/mythic-plus/runs': typeof GameLocalePveMythicPlusRunsRoute
+  '/$game/$locale/pvp/lfg/$id': typeof GameLocalePvpLfgIdRoute
+  '/$game/$locale/pvp/lfg/new': typeof GameLocalePvpLfgNewRoute
+  '/$game/$locale/pvp/stats/cutoffs': typeof GameLocalePvpStatsCutoffsRoute
+  '/$game/$locale/pvp/stats/hero-talents': typeof GameLocalePvpStatsHeroTalentsRoute
+  '/$game/$locale/pvp/stats/representation': typeof GameLocalePvpStatsRepresentationRoute
+  '/$game/$locale/pve/character/': typeof GameLocalePveCharacterIndexRoute
+  '/$game/$locale/pve/guild/': typeof GameLocalePveGuildIndexRoute
+  '/$game/$locale/pve/lfg/': typeof GameLocalePveLfgIndexRoute
+  '/$game/$locale/pve/mythic-plus/': typeof GameLocalePveMythicPlusIndexRoute
+  '/$game/$locale/pve/stats/': typeof GameLocalePveStatsIndexRoute
+  '/$game/$locale/pvp/character/': typeof GameLocalePvpCharacterIndexRoute
+  '/$game/$locale/pvp/leaderboards/': typeof GameLocalePvpLeaderboardsIndexRoute
+  '/$game/$locale/pvp/lfg/': typeof GameLocalePvpLfgIndexRoute
+  '/$game/$locale/pvp/stats/': typeof GameLocalePvpStatsIndexRoute
+  '/$game/$locale/character/$region/$realm/$name': typeof GameLocaleCharacterRegionRealmNameRoute
+  '/$game/$locale/guild/$region/$realm/$name': typeof GameLocaleGuildRegionRealmNameRoute
+  '/$game/$locale/pve/lfg/$id_/edit': typeof GameLocalePveLfgIdEditRoute
+  '/$game/$locale/pve/mythic-plus/archives/characters': typeof GameLocalePveMythicPlusArchivesCharactersRoute
+  '/$game/$locale/pve/mythic-plus/archives/runs': typeof GameLocalePveMythicPlusArchivesRunsRoute
+  '/$game/$locale/pve/mythic-plus/run/$runId': typeof GameLocalePveMythicPlusRunRunIdRoute
+  '/$game/$locale/pve/raids/$raid/hall-of-fame': typeof GameLocalePveRaidsRaidHallOfFameRoute
+  '/$game/$locale/pve/stats/mythic-plus/compositions': typeof GameLocalePveStatsMythicPlusCompositionsRoute
+  '/$game/$locale/pve/stats/mythic-plus/cutoffs': typeof GameLocalePveStatsMythicPlusCutoffsRoute
+  '/$game/$locale/pve/stats/mythic-plus/representation': typeof GameLocalePveStatsMythicPlusRepresentationRoute
+  '/$game/$locale/pvp/lfg/$id_/edit': typeof GameLocalePvpLfgIdEditRoute
+  '/$game/$locale/pve/mythic-plus/archives/': typeof GameLocalePveMythicPlusArchivesIndexRoute
+  '/$game/$locale/pvp/leaderboards/$bracket/': typeof GameLocalePvpLeaderboardsBracketIndexRoute
+  '/$game/$locale/pve/character/$region/$realm/$name': typeof GameLocalePveCharacterRegionRealmNameRoute
+  '/$game/$locale/pve/guild/$region/$realm/$name': typeof GameLocalePveGuildRegionRealmNameRoute
+  '/$game/$locale/pve/mythic-plus/archives/stats/compositions': typeof GameLocalePveMythicPlusArchivesStatsCompositionsRoute
+  '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs': typeof GameLocalePveMythicPlusArchivesStatsCutoffsRoute
+  '/$game/$locale/pve/mythic-plus/archives/stats/representation': typeof GameLocalePveMythicPlusArchivesStatsRepresentationRoute
+  '/$game/$locale/pve/mythic-plus/roles/$class/$role': typeof GameLocalePveMythicPlusRolesClassRoleRoute
+  '/$game/$locale/pve/mythic-plus/specs/$class/$spec': typeof GameLocalePveMythicPlusSpecsClassSpecRoute
+  '/$game/$locale/pve/raids/$raid/bosses/$boss': typeof GameLocalePveRaidsRaidBossesBossRoute
+  '/$game/$locale/pvp/character/$region/$realm/$name': typeof GameLocalePvpCharacterRegionRealmNameRoute
+  '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec': typeof GameLocalePvpLeaderboardsBracketClassSpecRoute
+  '/$game/$locale/pve/raids/$raid/bosses/': typeof GameLocalePveRaidsRaidBossesIndexRoute
+  '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role': typeof GameLocalePveMythicPlusArchivesRolesClassRoleRoute
+  '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec': typeof GameLocalePveMythicPlusArchivesSpecsClassSpecRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/leaderboards'
-    | '/character/$region/$realm/$name'
-    | '/guild/$region/$realm/$name'
+    | '/$game/$locale'
+    | '/auth/callback'
+    | '/$game/$locale/privacy'
+    | '/$game/$locale/terms'
+    | '/$game/$locale/'
+    | '/$game/$locale/account/groups'
+    | '/$game/$locale/pve/compare'
+    | '/$game/$locale/pve/favorites'
+    | '/$game/$locale/pve/news'
+    | '/$game/$locale/pve/seasons'
+    | '/$game/$locale/pve/tier-list'
+    | '/$game/$locale/pvp/archives'
+    | '/$game/$locale/pvp/compare'
+    | '/$game/$locale/pvp/favorites'
+    | '/$game/$locale/pvp/fotm'
+    | '/$game/$locale/pvp/news'
+    | '/$game/$locale/pvp/seasons'
+    | '/$game/$locale/pvp/tier-list'
+    | '/$game/$locale/account/'
+    | '/$game/$locale/pve/'
+    | '/$game/$locale/pvp/'
+    | '/$game/$locale/pve/lfg/$id'
+    | '/$game/$locale/pve/lfg/new'
+    | '/$game/$locale/pve/mythic-plus/characters'
+    | '/$game/$locale/pve/mythic-plus/runs'
+    | '/$game/$locale/pvp/lfg/$id'
+    | '/$game/$locale/pvp/lfg/new'
+    | '/$game/$locale/pvp/stats/cutoffs'
+    | '/$game/$locale/pvp/stats/hero-talents'
+    | '/$game/$locale/pvp/stats/representation'
+    | '/$game/$locale/pve/character/'
+    | '/$game/$locale/pve/guild/'
+    | '/$game/$locale/pve/lfg/'
+    | '/$game/$locale/pve/mythic-plus/'
+    | '/$game/$locale/pve/stats/'
+    | '/$game/$locale/pvp/character/'
+    | '/$game/$locale/pvp/leaderboards/'
+    | '/$game/$locale/pvp/lfg/'
+    | '/$game/$locale/pvp/stats/'
+    | '/$game/$locale/character/$region/$realm/$name'
+    | '/$game/$locale/guild/$region/$realm/$name'
+    | '/$game/$locale/pve/lfg/$id/edit'
+    | '/$game/$locale/pve/mythic-plus/archives/characters'
+    | '/$game/$locale/pve/mythic-plus/archives/runs'
+    | '/$game/$locale/pve/mythic-plus/run/$runId'
+    | '/$game/$locale/pve/raids/$raid/hall-of-fame'
+    | '/$game/$locale/pve/stats/mythic-plus/compositions'
+    | '/$game/$locale/pve/stats/mythic-plus/cutoffs'
+    | '/$game/$locale/pve/stats/mythic-plus/representation'
+    | '/$game/$locale/pvp/lfg/$id/edit'
+    | '/$game/$locale/pve/mythic-plus/archives/'
+    | '/$game/$locale/pvp/leaderboards/$bracket/'
+    | '/$game/$locale/pve/character/$region/$realm/$name'
+    | '/$game/$locale/pve/guild/$region/$realm/$name'
+    | '/$game/$locale/pve/mythic-plus/archives/stats/compositions'
+    | '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs'
+    | '/$game/$locale/pve/mythic-plus/archives/stats/representation'
+    | '/$game/$locale/pve/mythic-plus/roles/$class/$role'
+    | '/$game/$locale/pve/mythic-plus/specs/$class/$spec'
+    | '/$game/$locale/pve/raids/$raid/bosses/$boss'
+    | '/$game/$locale/pvp/character/$region/$realm/$name'
+    | '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec'
+    | '/$game/$locale/pve/raids/$raid/bosses/'
+    | '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role'
+    | '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/leaderboards'
-    | '/character/$region/$realm/$name'
-    | '/guild/$region/$realm/$name'
+    | '/auth/callback'
+    | '/$game/$locale/privacy'
+    | '/$game/$locale/terms'
+    | '/$game/$locale'
+    | '/$game/$locale/account/groups'
+    | '/$game/$locale/pve/compare'
+    | '/$game/$locale/pve/favorites'
+    | '/$game/$locale/pve/news'
+    | '/$game/$locale/pve/seasons'
+    | '/$game/$locale/pve/tier-list'
+    | '/$game/$locale/pvp/archives'
+    | '/$game/$locale/pvp/compare'
+    | '/$game/$locale/pvp/favorites'
+    | '/$game/$locale/pvp/fotm'
+    | '/$game/$locale/pvp/news'
+    | '/$game/$locale/pvp/seasons'
+    | '/$game/$locale/pvp/tier-list'
+    | '/$game/$locale/account'
+    | '/$game/$locale/pve'
+    | '/$game/$locale/pvp'
+    | '/$game/$locale/pve/lfg/$id'
+    | '/$game/$locale/pve/lfg/new'
+    | '/$game/$locale/pve/mythic-plus/characters'
+    | '/$game/$locale/pve/mythic-plus/runs'
+    | '/$game/$locale/pvp/lfg/$id'
+    | '/$game/$locale/pvp/lfg/new'
+    | '/$game/$locale/pvp/stats/cutoffs'
+    | '/$game/$locale/pvp/stats/hero-talents'
+    | '/$game/$locale/pvp/stats/representation'
+    | '/$game/$locale/pve/character'
+    | '/$game/$locale/pve/guild'
+    | '/$game/$locale/pve/lfg'
+    | '/$game/$locale/pve/mythic-plus'
+    | '/$game/$locale/pve/stats'
+    | '/$game/$locale/pvp/character'
+    | '/$game/$locale/pvp/leaderboards'
+    | '/$game/$locale/pvp/lfg'
+    | '/$game/$locale/pvp/stats'
+    | '/$game/$locale/character/$region/$realm/$name'
+    | '/$game/$locale/guild/$region/$realm/$name'
+    | '/$game/$locale/pve/lfg/$id/edit'
+    | '/$game/$locale/pve/mythic-plus/archives/characters'
+    | '/$game/$locale/pve/mythic-plus/archives/runs'
+    | '/$game/$locale/pve/mythic-plus/run/$runId'
+    | '/$game/$locale/pve/raids/$raid/hall-of-fame'
+    | '/$game/$locale/pve/stats/mythic-plus/compositions'
+    | '/$game/$locale/pve/stats/mythic-plus/cutoffs'
+    | '/$game/$locale/pve/stats/mythic-plus/representation'
+    | '/$game/$locale/pvp/lfg/$id/edit'
+    | '/$game/$locale/pve/mythic-plus/archives'
+    | '/$game/$locale/pvp/leaderboards/$bracket'
+    | '/$game/$locale/pve/character/$region/$realm/$name'
+    | '/$game/$locale/pve/guild/$region/$realm/$name'
+    | '/$game/$locale/pve/mythic-plus/archives/stats/compositions'
+    | '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs'
+    | '/$game/$locale/pve/mythic-plus/archives/stats/representation'
+    | '/$game/$locale/pve/mythic-plus/roles/$class/$role'
+    | '/$game/$locale/pve/mythic-plus/specs/$class/$spec'
+    | '/$game/$locale/pve/raids/$raid/bosses/$boss'
+    | '/$game/$locale/pvp/character/$region/$realm/$name'
+    | '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec'
+    | '/$game/$locale/pve/raids/$raid/bosses'
+    | '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role'
+    | '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec'
   id:
     | '__root__'
     | '/'
-    | '/leaderboards'
-    | '/character/$region/$realm/$name'
-    | '/guild/$region/$realm/$name'
+    | '/$game/$locale'
+    | '/auth/callback'
+    | '/$game/$locale/privacy'
+    | '/$game/$locale/terms'
+    | '/$game/$locale/'
+    | '/$game/$locale/account/groups'
+    | '/$game/$locale/pve/compare'
+    | '/$game/$locale/pve/favorites'
+    | '/$game/$locale/pve/news'
+    | '/$game/$locale/pve/seasons'
+    | '/$game/$locale/pve/tier-list'
+    | '/$game/$locale/pvp/archives'
+    | '/$game/$locale/pvp/compare'
+    | '/$game/$locale/pvp/favorites'
+    | '/$game/$locale/pvp/fotm'
+    | '/$game/$locale/pvp/news'
+    | '/$game/$locale/pvp/seasons'
+    | '/$game/$locale/pvp/tier-list'
+    | '/$game/$locale/account/'
+    | '/$game/$locale/pve/'
+    | '/$game/$locale/pvp/'
+    | '/$game/$locale/pve/lfg/$id'
+    | '/$game/$locale/pve/lfg/new'
+    | '/$game/$locale/pve/mythic-plus/characters'
+    | '/$game/$locale/pve/mythic-plus/runs'
+    | '/$game/$locale/pvp/lfg/$id'
+    | '/$game/$locale/pvp/lfg/new'
+    | '/$game/$locale/pvp/stats/cutoffs'
+    | '/$game/$locale/pvp/stats/hero-talents'
+    | '/$game/$locale/pvp/stats/representation'
+    | '/$game/$locale/pve/character/'
+    | '/$game/$locale/pve/guild/'
+    | '/$game/$locale/pve/lfg/'
+    | '/$game/$locale/pve/mythic-plus/'
+    | '/$game/$locale/pve/stats/'
+    | '/$game/$locale/pvp/character/'
+    | '/$game/$locale/pvp/leaderboards/'
+    | '/$game/$locale/pvp/lfg/'
+    | '/$game/$locale/pvp/stats/'
+    | '/$game/$locale/character/$region/$realm/$name'
+    | '/$game/$locale/guild/$region/$realm/$name'
+    | '/$game/$locale/pve/lfg/$id_/edit'
+    | '/$game/$locale/pve/mythic-plus/archives/characters'
+    | '/$game/$locale/pve/mythic-plus/archives/runs'
+    | '/$game/$locale/pve/mythic-plus/run/$runId'
+    | '/$game/$locale/pve/raids/$raid/hall-of-fame'
+    | '/$game/$locale/pve/stats/mythic-plus/compositions'
+    | '/$game/$locale/pve/stats/mythic-plus/cutoffs'
+    | '/$game/$locale/pve/stats/mythic-plus/representation'
+    | '/$game/$locale/pvp/lfg/$id_/edit'
+    | '/$game/$locale/pve/mythic-plus/archives/'
+    | '/$game/$locale/pvp/leaderboards/$bracket/'
+    | '/$game/$locale/pve/character/$region/$realm/$name'
+    | '/$game/$locale/pve/guild/$region/$realm/$name'
+    | '/$game/$locale/pve/mythic-plus/archives/stats/compositions'
+    | '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs'
+    | '/$game/$locale/pve/mythic-plus/archives/stats/representation'
+    | '/$game/$locale/pve/mythic-plus/roles/$class/$role'
+    | '/$game/$locale/pve/mythic-plus/specs/$class/$spec'
+    | '/$game/$locale/pve/raids/$raid/bosses/$boss'
+    | '/$game/$locale/pvp/character/$region/$realm/$name'
+    | '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec'
+    | '/$game/$locale/pve/raids/$raid/bosses/'
+    | '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role'
+    | '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  LeaderboardsRoute: typeof LeaderboardsRoute
-  CharacterRegionRealmNameRoute: typeof CharacterRegionRealmNameRoute
-  GuildRegionRealmNameRoute: typeof GuildRegionRealmNameRoute
+  GameLocaleRouteRoute: typeof GameLocaleRouteRouteWithChildren
+  AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -92,36 +865,635 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/leaderboards': {
-      id: '/leaderboards'
-      path: '/leaderboards'
-      fullPath: '/leaderboards'
-      preLoaderRoute: typeof LeaderboardsRouteImport
+    '/$game/$locale': {
+      id: '/$game/$locale'
+      path: '/$game/$locale'
+      fullPath: '/$game/$locale'
+      preLoaderRoute: typeof GameLocaleRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/character/$region/$realm/$name': {
-      id: '/character/$region/$realm/$name'
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$game/$locale/': {
+      id: '/$game/$locale/'
+      path: '/'
+      fullPath: '/$game/$locale/'
+      preLoaderRoute: typeof GameLocaleIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/privacy': {
+      id: '/$game/$locale/privacy'
+      path: '/privacy'
+      fullPath: '/$game/$locale/privacy'
+      preLoaderRoute: typeof GameLocalePrivacyRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/terms': {
+      id: '/$game/$locale/terms'
+      path: '/terms'
+      fullPath: '/$game/$locale/terms'
+      preLoaderRoute: typeof GameLocaleTermsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/account/': {
+      id: '/$game/$locale/account/'
+      path: '/account'
+      fullPath: '/$game/$locale/account/'
+      preLoaderRoute: typeof GameLocaleAccountIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/account/groups': {
+      id: '/$game/$locale/account/groups'
+      path: '/account/groups'
+      fullPath: '/$game/$locale/account/groups'
+      preLoaderRoute: typeof GameLocaleAccountGroupsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/': {
+      id: '/$game/$locale/pve/'
+      path: '/pve'
+      fullPath: '/$game/$locale/pve/'
+      preLoaderRoute: typeof GameLocalePveIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/compare': {
+      id: '/$game/$locale/pve/compare'
+      path: '/pve/compare'
+      fullPath: '/$game/$locale/pve/compare'
+      preLoaderRoute: typeof GameLocalePveCompareRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/favorites': {
+      id: '/$game/$locale/pve/favorites'
+      path: '/pve/favorites'
+      fullPath: '/$game/$locale/pve/favorites'
+      preLoaderRoute: typeof GameLocalePveFavoritesRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/news': {
+      id: '/$game/$locale/pve/news'
+      path: '/pve/news'
+      fullPath: '/$game/$locale/pve/news'
+      preLoaderRoute: typeof GameLocalePveNewsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/seasons': {
+      id: '/$game/$locale/pve/seasons'
+      path: '/pve/seasons'
+      fullPath: '/$game/$locale/pve/seasons'
+      preLoaderRoute: typeof GameLocalePveSeasonsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/tier-list': {
+      id: '/$game/$locale/pve/tier-list'
+      path: '/pve/tier-list'
+      fullPath: '/$game/$locale/pve/tier-list'
+      preLoaderRoute: typeof GameLocalePveTierListRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/': {
+      id: '/$game/$locale/pvp/'
+      path: '/pvp'
+      fullPath: '/$game/$locale/pvp/'
+      preLoaderRoute: typeof GameLocalePvpIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/archives': {
+      id: '/$game/$locale/pvp/archives'
+      path: '/pvp/archives'
+      fullPath: '/$game/$locale/pvp/archives'
+      preLoaderRoute: typeof GameLocalePvpArchivesRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/compare': {
+      id: '/$game/$locale/pvp/compare'
+      path: '/pvp/compare'
+      fullPath: '/$game/$locale/pvp/compare'
+      preLoaderRoute: typeof GameLocalePvpCompareRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/favorites': {
+      id: '/$game/$locale/pvp/favorites'
+      path: '/pvp/favorites'
+      fullPath: '/$game/$locale/pvp/favorites'
+      preLoaderRoute: typeof GameLocalePvpFavoritesRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/fotm': {
+      id: '/$game/$locale/pvp/fotm'
+      path: '/pvp/fotm'
+      fullPath: '/$game/$locale/pvp/fotm'
+      preLoaderRoute: typeof GameLocalePvpFotmRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/news': {
+      id: '/$game/$locale/pvp/news'
+      path: '/pvp/news'
+      fullPath: '/$game/$locale/pvp/news'
+      preLoaderRoute: typeof GameLocalePvpNewsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/seasons': {
+      id: '/$game/$locale/pvp/seasons'
+      path: '/pvp/seasons'
+      fullPath: '/$game/$locale/pvp/seasons'
+      preLoaderRoute: typeof GameLocalePvpSeasonsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/tier-list': {
+      id: '/$game/$locale/pvp/tier-list'
+      path: '/pvp/tier-list'
+      fullPath: '/$game/$locale/pvp/tier-list'
+      preLoaderRoute: typeof GameLocalePvpTierListRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/character/': {
+      id: '/$game/$locale/pve/character/'
+      path: '/pve/character'
+      fullPath: '/$game/$locale/pve/character/'
+      preLoaderRoute: typeof GameLocalePveCharacterIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/guild/': {
+      id: '/$game/$locale/pve/guild/'
+      path: '/pve/guild'
+      fullPath: '/$game/$locale/pve/guild/'
+      preLoaderRoute: typeof GameLocalePveGuildIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/lfg/': {
+      id: '/$game/$locale/pve/lfg/'
+      path: '/pve/lfg'
+      fullPath: '/$game/$locale/pve/lfg/'
+      preLoaderRoute: typeof GameLocalePveLfgIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/lfg/$id': {
+      id: '/$game/$locale/pve/lfg/$id'
+      path: '/pve/lfg/$id'
+      fullPath: '/$game/$locale/pve/lfg/$id'
+      preLoaderRoute: typeof GameLocalePveLfgIdRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/lfg/new': {
+      id: '/$game/$locale/pve/lfg/new'
+      path: '/pve/lfg/new'
+      fullPath: '/$game/$locale/pve/lfg/new'
+      preLoaderRoute: typeof GameLocalePveLfgNewRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/': {
+      id: '/$game/$locale/pve/mythic-plus/'
+      path: '/pve/mythic-plus'
+      fullPath: '/$game/$locale/pve/mythic-plus/'
+      preLoaderRoute: typeof GameLocalePveMythicPlusIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/characters': {
+      id: '/$game/$locale/pve/mythic-plus/characters'
+      path: '/pve/mythic-plus/characters'
+      fullPath: '/$game/$locale/pve/mythic-plus/characters'
+      preLoaderRoute: typeof GameLocalePveMythicPlusCharactersRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/runs': {
+      id: '/$game/$locale/pve/mythic-plus/runs'
+      path: '/pve/mythic-plus/runs'
+      fullPath: '/$game/$locale/pve/mythic-plus/runs'
+      preLoaderRoute: typeof GameLocalePveMythicPlusRunsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/stats/': {
+      id: '/$game/$locale/pve/stats/'
+      path: '/pve/stats'
+      fullPath: '/$game/$locale/pve/stats/'
+      preLoaderRoute: typeof GameLocalePveStatsIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/character/': {
+      id: '/$game/$locale/pvp/character/'
+      path: '/pvp/character'
+      fullPath: '/$game/$locale/pvp/character/'
+      preLoaderRoute: typeof GameLocalePvpCharacterIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/leaderboards/': {
+      id: '/$game/$locale/pvp/leaderboards/'
+      path: '/pvp/leaderboards'
+      fullPath: '/$game/$locale/pvp/leaderboards/'
+      preLoaderRoute: typeof GameLocalePvpLeaderboardsIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/lfg/': {
+      id: '/$game/$locale/pvp/lfg/'
+      path: '/pvp/lfg'
+      fullPath: '/$game/$locale/pvp/lfg/'
+      preLoaderRoute: typeof GameLocalePvpLfgIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/lfg/$id': {
+      id: '/$game/$locale/pvp/lfg/$id'
+      path: '/pvp/lfg/$id'
+      fullPath: '/$game/$locale/pvp/lfg/$id'
+      preLoaderRoute: typeof GameLocalePvpLfgIdRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/lfg/new': {
+      id: '/$game/$locale/pvp/lfg/new'
+      path: '/pvp/lfg/new'
+      fullPath: '/$game/$locale/pvp/lfg/new'
+      preLoaderRoute: typeof GameLocalePvpLfgNewRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/stats/': {
+      id: '/$game/$locale/pvp/stats/'
+      path: '/pvp/stats'
+      fullPath: '/$game/$locale/pvp/stats/'
+      preLoaderRoute: typeof GameLocalePvpStatsIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/stats/cutoffs': {
+      id: '/$game/$locale/pvp/stats/cutoffs'
+      path: '/pvp/stats/cutoffs'
+      fullPath: '/$game/$locale/pvp/stats/cutoffs'
+      preLoaderRoute: typeof GameLocalePvpStatsCutoffsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/stats/hero-talents': {
+      id: '/$game/$locale/pvp/stats/hero-talents'
+      path: '/pvp/stats/hero-talents'
+      fullPath: '/$game/$locale/pvp/stats/hero-talents'
+      preLoaderRoute: typeof GameLocalePvpStatsHeroTalentsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/stats/representation': {
+      id: '/$game/$locale/pvp/stats/representation'
+      path: '/pvp/stats/representation'
+      fullPath: '/$game/$locale/pvp/stats/representation'
+      preLoaderRoute: typeof GameLocalePvpStatsRepresentationRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/character/$region/$realm/$name': {
+      id: '/$game/$locale/character/$region/$realm/$name'
       path: '/character/$region/$realm/$name'
-      fullPath: '/character/$region/$realm/$name'
-      preLoaderRoute: typeof CharacterRegionRealmNameRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$game/$locale/character/$region/$realm/$name'
+      preLoaderRoute: typeof GameLocaleCharacterRegionRealmNameRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
     }
-    '/guild/$region/$realm/$name': {
-      id: '/guild/$region/$realm/$name'
+    '/$game/$locale/guild/$region/$realm/$name': {
+      id: '/$game/$locale/guild/$region/$realm/$name'
       path: '/guild/$region/$realm/$name'
-      fullPath: '/guild/$region/$realm/$name'
-      preLoaderRoute: typeof GuildRegionRealmNameRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$game/$locale/guild/$region/$realm/$name'
+      preLoaderRoute: typeof GameLocaleGuildRegionRealmNameRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/lfg/$id_/edit': {
+      id: '/$game/$locale/pve/lfg/$id_/edit'
+      path: '/pve/lfg/$id/edit'
+      fullPath: '/$game/$locale/pve/lfg/$id/edit'
+      preLoaderRoute: typeof GameLocalePveLfgIdEditRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/archives/': {
+      id: '/$game/$locale/pve/mythic-plus/archives/'
+      path: '/pve/mythic-plus/archives'
+      fullPath: '/$game/$locale/pve/mythic-plus/archives/'
+      preLoaderRoute: typeof GameLocalePveMythicPlusArchivesIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/archives/characters': {
+      id: '/$game/$locale/pve/mythic-plus/archives/characters'
+      path: '/pve/mythic-plus/archives/characters'
+      fullPath: '/$game/$locale/pve/mythic-plus/archives/characters'
+      preLoaderRoute: typeof GameLocalePveMythicPlusArchivesCharactersRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/archives/runs': {
+      id: '/$game/$locale/pve/mythic-plus/archives/runs'
+      path: '/pve/mythic-plus/archives/runs'
+      fullPath: '/$game/$locale/pve/mythic-plus/archives/runs'
+      preLoaderRoute: typeof GameLocalePveMythicPlusArchivesRunsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/run/$runId': {
+      id: '/$game/$locale/pve/mythic-plus/run/$runId'
+      path: '/pve/mythic-plus/run/$runId'
+      fullPath: '/$game/$locale/pve/mythic-plus/run/$runId'
+      preLoaderRoute: typeof GameLocalePveMythicPlusRunRunIdRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/raids/$raid/hall-of-fame': {
+      id: '/$game/$locale/pve/raids/$raid/hall-of-fame'
+      path: '/pve/raids/$raid/hall-of-fame'
+      fullPath: '/$game/$locale/pve/raids/$raid/hall-of-fame'
+      preLoaderRoute: typeof GameLocalePveRaidsRaidHallOfFameRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/stats/mythic-plus/compositions': {
+      id: '/$game/$locale/pve/stats/mythic-plus/compositions'
+      path: '/pve/stats/mythic-plus/compositions'
+      fullPath: '/$game/$locale/pve/stats/mythic-plus/compositions'
+      preLoaderRoute: typeof GameLocalePveStatsMythicPlusCompositionsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/stats/mythic-plus/cutoffs': {
+      id: '/$game/$locale/pve/stats/mythic-plus/cutoffs'
+      path: '/pve/stats/mythic-plus/cutoffs'
+      fullPath: '/$game/$locale/pve/stats/mythic-plus/cutoffs'
+      preLoaderRoute: typeof GameLocalePveStatsMythicPlusCutoffsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/stats/mythic-plus/representation': {
+      id: '/$game/$locale/pve/stats/mythic-plus/representation'
+      path: '/pve/stats/mythic-plus/representation'
+      fullPath: '/$game/$locale/pve/stats/mythic-plus/representation'
+      preLoaderRoute: typeof GameLocalePveStatsMythicPlusRepresentationRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/leaderboards/$bracket/': {
+      id: '/$game/$locale/pvp/leaderboards/$bracket/'
+      path: '/pvp/leaderboards/$bracket'
+      fullPath: '/$game/$locale/pvp/leaderboards/$bracket/'
+      preLoaderRoute: typeof GameLocalePvpLeaderboardsBracketIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/lfg/$id_/edit': {
+      id: '/$game/$locale/pvp/lfg/$id_/edit'
+      path: '/pvp/lfg/$id/edit'
+      fullPath: '/$game/$locale/pvp/lfg/$id/edit'
+      preLoaderRoute: typeof GameLocalePvpLfgIdEditRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/character/$region/$realm/$name': {
+      id: '/$game/$locale/pve/character/$region/$realm/$name'
+      path: '/pve/character/$region/$realm/$name'
+      fullPath: '/$game/$locale/pve/character/$region/$realm/$name'
+      preLoaderRoute: typeof GameLocalePveCharacterRegionRealmNameRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/guild/$region/$realm/$name': {
+      id: '/$game/$locale/pve/guild/$region/$realm/$name'
+      path: '/pve/guild/$region/$realm/$name'
+      fullPath: '/$game/$locale/pve/guild/$region/$realm/$name'
+      preLoaderRoute: typeof GameLocalePveGuildRegionRealmNameRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/archives/stats/compositions': {
+      id: '/$game/$locale/pve/mythic-plus/archives/stats/compositions'
+      path: '/pve/mythic-plus/archives/stats/compositions'
+      fullPath: '/$game/$locale/pve/mythic-plus/archives/stats/compositions'
+      preLoaderRoute: typeof GameLocalePveMythicPlusArchivesStatsCompositionsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs': {
+      id: '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs'
+      path: '/pve/mythic-plus/archives/stats/cutoffs'
+      fullPath: '/$game/$locale/pve/mythic-plus/archives/stats/cutoffs'
+      preLoaderRoute: typeof GameLocalePveMythicPlusArchivesStatsCutoffsRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/archives/stats/representation': {
+      id: '/$game/$locale/pve/mythic-plus/archives/stats/representation'
+      path: '/pve/mythic-plus/archives/stats/representation'
+      fullPath: '/$game/$locale/pve/mythic-plus/archives/stats/representation'
+      preLoaderRoute: typeof GameLocalePveMythicPlusArchivesStatsRepresentationRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/roles/$class/$role': {
+      id: '/$game/$locale/pve/mythic-plus/roles/$class/$role'
+      path: '/pve/mythic-plus/roles/$class/$role'
+      fullPath: '/$game/$locale/pve/mythic-plus/roles/$class/$role'
+      preLoaderRoute: typeof GameLocalePveMythicPlusRolesClassRoleRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/specs/$class/$spec': {
+      id: '/$game/$locale/pve/mythic-plus/specs/$class/$spec'
+      path: '/pve/mythic-plus/specs/$class/$spec'
+      fullPath: '/$game/$locale/pve/mythic-plus/specs/$class/$spec'
+      preLoaderRoute: typeof GameLocalePveMythicPlusSpecsClassSpecRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/raids/$raid/bosses/': {
+      id: '/$game/$locale/pve/raids/$raid/bosses/'
+      path: '/pve/raids/$raid/bosses'
+      fullPath: '/$game/$locale/pve/raids/$raid/bosses/'
+      preLoaderRoute: typeof GameLocalePveRaidsRaidBossesIndexRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/raids/$raid/bosses/$boss': {
+      id: '/$game/$locale/pve/raids/$raid/bosses/$boss'
+      path: '/pve/raids/$raid/bosses/$boss'
+      fullPath: '/$game/$locale/pve/raids/$raid/bosses/$boss'
+      preLoaderRoute: typeof GameLocalePveRaidsRaidBossesBossRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/character/$region/$realm/$name': {
+      id: '/$game/$locale/pvp/character/$region/$realm/$name'
+      path: '/pvp/character/$region/$realm/$name'
+      fullPath: '/$game/$locale/pvp/character/$region/$realm/$name'
+      preLoaderRoute: typeof GameLocalePvpCharacterRegionRealmNameRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec': {
+      id: '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec'
+      path: '/pvp/leaderboards/$bracket/$class/$spec'
+      fullPath: '/$game/$locale/pvp/leaderboards/$bracket/$class/$spec'
+      preLoaderRoute: typeof GameLocalePvpLeaderboardsBracketClassSpecRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role': {
+      id: '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role'
+      path: '/pve/mythic-plus/archives/roles/$class/$role'
+      fullPath: '/$game/$locale/pve/mythic-plus/archives/roles/$class/$role'
+      preLoaderRoute: typeof GameLocalePveMythicPlusArchivesRolesClassRoleRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
+    }
+    '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec': {
+      id: '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec'
+      path: '/pve/mythic-plus/archives/specs/$class/$spec'
+      fullPath: '/$game/$locale/pve/mythic-plus/archives/specs/$class/$spec'
+      preLoaderRoute: typeof GameLocalePveMythicPlusArchivesSpecsClassSpecRouteImport
+      parentRoute: typeof GameLocaleRouteRoute
     }
   }
 }
 
+interface GameLocaleRouteRouteChildren {
+  GameLocalePrivacyRoute: typeof GameLocalePrivacyRoute
+  GameLocaleTermsRoute: typeof GameLocaleTermsRoute
+  GameLocaleIndexRoute: typeof GameLocaleIndexRoute
+  GameLocaleAccountGroupsRoute: typeof GameLocaleAccountGroupsRoute
+  GameLocalePveCompareRoute: typeof GameLocalePveCompareRoute
+  GameLocalePveFavoritesRoute: typeof GameLocalePveFavoritesRoute
+  GameLocalePveNewsRoute: typeof GameLocalePveNewsRoute
+  GameLocalePveSeasonsRoute: typeof GameLocalePveSeasonsRoute
+  GameLocalePveTierListRoute: typeof GameLocalePveTierListRoute
+  GameLocalePvpArchivesRoute: typeof GameLocalePvpArchivesRoute
+  GameLocalePvpCompareRoute: typeof GameLocalePvpCompareRoute
+  GameLocalePvpFavoritesRoute: typeof GameLocalePvpFavoritesRoute
+  GameLocalePvpFotmRoute: typeof GameLocalePvpFotmRoute
+  GameLocalePvpNewsRoute: typeof GameLocalePvpNewsRoute
+  GameLocalePvpSeasonsRoute: typeof GameLocalePvpSeasonsRoute
+  GameLocalePvpTierListRoute: typeof GameLocalePvpTierListRoute
+  GameLocaleAccountIndexRoute: typeof GameLocaleAccountIndexRoute
+  GameLocalePveIndexRoute: typeof GameLocalePveIndexRoute
+  GameLocalePvpIndexRoute: typeof GameLocalePvpIndexRoute
+  GameLocalePveLfgIdRoute: typeof GameLocalePveLfgIdRoute
+  GameLocalePveLfgNewRoute: typeof GameLocalePveLfgNewRoute
+  GameLocalePveMythicPlusCharactersRoute: typeof GameLocalePveMythicPlusCharactersRoute
+  GameLocalePveMythicPlusRunsRoute: typeof GameLocalePveMythicPlusRunsRoute
+  GameLocalePvpLfgIdRoute: typeof GameLocalePvpLfgIdRoute
+  GameLocalePvpLfgNewRoute: typeof GameLocalePvpLfgNewRoute
+  GameLocalePvpStatsCutoffsRoute: typeof GameLocalePvpStatsCutoffsRoute
+  GameLocalePvpStatsHeroTalentsRoute: typeof GameLocalePvpStatsHeroTalentsRoute
+  GameLocalePvpStatsRepresentationRoute: typeof GameLocalePvpStatsRepresentationRoute
+  GameLocalePveCharacterIndexRoute: typeof GameLocalePveCharacterIndexRoute
+  GameLocalePveGuildIndexRoute: typeof GameLocalePveGuildIndexRoute
+  GameLocalePveLfgIndexRoute: typeof GameLocalePveLfgIndexRoute
+  GameLocalePveMythicPlusIndexRoute: typeof GameLocalePveMythicPlusIndexRoute
+  GameLocalePveStatsIndexRoute: typeof GameLocalePveStatsIndexRoute
+  GameLocalePvpCharacterIndexRoute: typeof GameLocalePvpCharacterIndexRoute
+  GameLocalePvpLeaderboardsIndexRoute: typeof GameLocalePvpLeaderboardsIndexRoute
+  GameLocalePvpLfgIndexRoute: typeof GameLocalePvpLfgIndexRoute
+  GameLocalePvpStatsIndexRoute: typeof GameLocalePvpStatsIndexRoute
+  GameLocaleCharacterRegionRealmNameRoute: typeof GameLocaleCharacterRegionRealmNameRoute
+  GameLocaleGuildRegionRealmNameRoute: typeof GameLocaleGuildRegionRealmNameRoute
+  GameLocalePveLfgIdEditRoute: typeof GameLocalePveLfgIdEditRoute
+  GameLocalePveMythicPlusArchivesCharactersRoute: typeof GameLocalePveMythicPlusArchivesCharactersRoute
+  GameLocalePveMythicPlusArchivesRunsRoute: typeof GameLocalePveMythicPlusArchivesRunsRoute
+  GameLocalePveMythicPlusRunRunIdRoute: typeof GameLocalePveMythicPlusRunRunIdRoute
+  GameLocalePveRaidsRaidHallOfFameRoute: typeof GameLocalePveRaidsRaidHallOfFameRoute
+  GameLocalePveStatsMythicPlusCompositionsRoute: typeof GameLocalePveStatsMythicPlusCompositionsRoute
+  GameLocalePveStatsMythicPlusCutoffsRoute: typeof GameLocalePveStatsMythicPlusCutoffsRoute
+  GameLocalePveStatsMythicPlusRepresentationRoute: typeof GameLocalePveStatsMythicPlusRepresentationRoute
+  GameLocalePvpLfgIdEditRoute: typeof GameLocalePvpLfgIdEditRoute
+  GameLocalePveMythicPlusArchivesIndexRoute: typeof GameLocalePveMythicPlusArchivesIndexRoute
+  GameLocalePvpLeaderboardsBracketIndexRoute: typeof GameLocalePvpLeaderboardsBracketIndexRoute
+  GameLocalePveCharacterRegionRealmNameRoute: typeof GameLocalePveCharacterRegionRealmNameRoute
+  GameLocalePveGuildRegionRealmNameRoute: typeof GameLocalePveGuildRegionRealmNameRoute
+  GameLocalePveMythicPlusArchivesStatsCompositionsRoute: typeof GameLocalePveMythicPlusArchivesStatsCompositionsRoute
+  GameLocalePveMythicPlusArchivesStatsCutoffsRoute: typeof GameLocalePveMythicPlusArchivesStatsCutoffsRoute
+  GameLocalePveMythicPlusArchivesStatsRepresentationRoute: typeof GameLocalePveMythicPlusArchivesStatsRepresentationRoute
+  GameLocalePveMythicPlusRolesClassRoleRoute: typeof GameLocalePveMythicPlusRolesClassRoleRoute
+  GameLocalePveMythicPlusSpecsClassSpecRoute: typeof GameLocalePveMythicPlusSpecsClassSpecRoute
+  GameLocalePveRaidsRaidBossesBossRoute: typeof GameLocalePveRaidsRaidBossesBossRoute
+  GameLocalePvpCharacterRegionRealmNameRoute: typeof GameLocalePvpCharacterRegionRealmNameRoute
+  GameLocalePvpLeaderboardsBracketClassSpecRoute: typeof GameLocalePvpLeaderboardsBracketClassSpecRoute
+  GameLocalePveRaidsRaidBossesIndexRoute: typeof GameLocalePveRaidsRaidBossesIndexRoute
+  GameLocalePveMythicPlusArchivesRolesClassRoleRoute: typeof GameLocalePveMythicPlusArchivesRolesClassRoleRoute
+  GameLocalePveMythicPlusArchivesSpecsClassSpecRoute: typeof GameLocalePveMythicPlusArchivesSpecsClassSpecRoute
+}
+
+const GameLocaleRouteRouteChildren: GameLocaleRouteRouteChildren = {
+  GameLocalePrivacyRoute: GameLocalePrivacyRoute,
+  GameLocaleTermsRoute: GameLocaleTermsRoute,
+  GameLocaleIndexRoute: GameLocaleIndexRoute,
+  GameLocaleAccountGroupsRoute: GameLocaleAccountGroupsRoute,
+  GameLocalePveCompareRoute: GameLocalePveCompareRoute,
+  GameLocalePveFavoritesRoute: GameLocalePveFavoritesRoute,
+  GameLocalePveNewsRoute: GameLocalePveNewsRoute,
+  GameLocalePveSeasonsRoute: GameLocalePveSeasonsRoute,
+  GameLocalePveTierListRoute: GameLocalePveTierListRoute,
+  GameLocalePvpArchivesRoute: GameLocalePvpArchivesRoute,
+  GameLocalePvpCompareRoute: GameLocalePvpCompareRoute,
+  GameLocalePvpFavoritesRoute: GameLocalePvpFavoritesRoute,
+  GameLocalePvpFotmRoute: GameLocalePvpFotmRoute,
+  GameLocalePvpNewsRoute: GameLocalePvpNewsRoute,
+  GameLocalePvpSeasonsRoute: GameLocalePvpSeasonsRoute,
+  GameLocalePvpTierListRoute: GameLocalePvpTierListRoute,
+  GameLocaleAccountIndexRoute: GameLocaleAccountIndexRoute,
+  GameLocalePveIndexRoute: GameLocalePveIndexRoute,
+  GameLocalePvpIndexRoute: GameLocalePvpIndexRoute,
+  GameLocalePveLfgIdRoute: GameLocalePveLfgIdRoute,
+  GameLocalePveLfgNewRoute: GameLocalePveLfgNewRoute,
+  GameLocalePveMythicPlusCharactersRoute:
+    GameLocalePveMythicPlusCharactersRoute,
+  GameLocalePveMythicPlusRunsRoute: GameLocalePveMythicPlusRunsRoute,
+  GameLocalePvpLfgIdRoute: GameLocalePvpLfgIdRoute,
+  GameLocalePvpLfgNewRoute: GameLocalePvpLfgNewRoute,
+  GameLocalePvpStatsCutoffsRoute: GameLocalePvpStatsCutoffsRoute,
+  GameLocalePvpStatsHeroTalentsRoute: GameLocalePvpStatsHeroTalentsRoute,
+  GameLocalePvpStatsRepresentationRoute: GameLocalePvpStatsRepresentationRoute,
+  GameLocalePveCharacterIndexRoute: GameLocalePveCharacterIndexRoute,
+  GameLocalePveGuildIndexRoute: GameLocalePveGuildIndexRoute,
+  GameLocalePveLfgIndexRoute: GameLocalePveLfgIndexRoute,
+  GameLocalePveMythicPlusIndexRoute: GameLocalePveMythicPlusIndexRoute,
+  GameLocalePveStatsIndexRoute: GameLocalePveStatsIndexRoute,
+  GameLocalePvpCharacterIndexRoute: GameLocalePvpCharacterIndexRoute,
+  GameLocalePvpLeaderboardsIndexRoute: GameLocalePvpLeaderboardsIndexRoute,
+  GameLocalePvpLfgIndexRoute: GameLocalePvpLfgIndexRoute,
+  GameLocalePvpStatsIndexRoute: GameLocalePvpStatsIndexRoute,
+  GameLocaleCharacterRegionRealmNameRoute:
+    GameLocaleCharacterRegionRealmNameRoute,
+  GameLocaleGuildRegionRealmNameRoute: GameLocaleGuildRegionRealmNameRoute,
+  GameLocalePveLfgIdEditRoute: GameLocalePveLfgIdEditRoute,
+  GameLocalePveMythicPlusArchivesCharactersRoute:
+    GameLocalePveMythicPlusArchivesCharactersRoute,
+  GameLocalePveMythicPlusArchivesRunsRoute:
+    GameLocalePveMythicPlusArchivesRunsRoute,
+  GameLocalePveMythicPlusRunRunIdRoute: GameLocalePveMythicPlusRunRunIdRoute,
+  GameLocalePveRaidsRaidHallOfFameRoute: GameLocalePveRaidsRaidHallOfFameRoute,
+  GameLocalePveStatsMythicPlusCompositionsRoute:
+    GameLocalePveStatsMythicPlusCompositionsRoute,
+  GameLocalePveStatsMythicPlusCutoffsRoute:
+    GameLocalePveStatsMythicPlusCutoffsRoute,
+  GameLocalePveStatsMythicPlusRepresentationRoute:
+    GameLocalePveStatsMythicPlusRepresentationRoute,
+  GameLocalePvpLfgIdEditRoute: GameLocalePvpLfgIdEditRoute,
+  GameLocalePveMythicPlusArchivesIndexRoute:
+    GameLocalePveMythicPlusArchivesIndexRoute,
+  GameLocalePvpLeaderboardsBracketIndexRoute:
+    GameLocalePvpLeaderboardsBracketIndexRoute,
+  GameLocalePveCharacterRegionRealmNameRoute:
+    GameLocalePveCharacterRegionRealmNameRoute,
+  GameLocalePveGuildRegionRealmNameRoute:
+    GameLocalePveGuildRegionRealmNameRoute,
+  GameLocalePveMythicPlusArchivesStatsCompositionsRoute:
+    GameLocalePveMythicPlusArchivesStatsCompositionsRoute,
+  GameLocalePveMythicPlusArchivesStatsCutoffsRoute:
+    GameLocalePveMythicPlusArchivesStatsCutoffsRoute,
+  GameLocalePveMythicPlusArchivesStatsRepresentationRoute:
+    GameLocalePveMythicPlusArchivesStatsRepresentationRoute,
+  GameLocalePveMythicPlusRolesClassRoleRoute:
+    GameLocalePveMythicPlusRolesClassRoleRoute,
+  GameLocalePveMythicPlusSpecsClassSpecRoute:
+    GameLocalePveMythicPlusSpecsClassSpecRoute,
+  GameLocalePveRaidsRaidBossesBossRoute: GameLocalePveRaidsRaidBossesBossRoute,
+  GameLocalePvpCharacterRegionRealmNameRoute:
+    GameLocalePvpCharacterRegionRealmNameRoute,
+  GameLocalePvpLeaderboardsBracketClassSpecRoute:
+    GameLocalePvpLeaderboardsBracketClassSpecRoute,
+  GameLocalePveRaidsRaidBossesIndexRoute:
+    GameLocalePveRaidsRaidBossesIndexRoute,
+  GameLocalePveMythicPlusArchivesRolesClassRoleRoute:
+    GameLocalePveMythicPlusArchivesRolesClassRoleRoute,
+  GameLocalePveMythicPlusArchivesSpecsClassSpecRoute:
+    GameLocalePveMythicPlusArchivesSpecsClassSpecRoute,
+}
+
+const GameLocaleRouteRouteWithChildren = GameLocaleRouteRoute._addFileChildren(
+  GameLocaleRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  LeaderboardsRoute: LeaderboardsRoute,
-  CharacterRegionRealmNameRoute: CharacterRegionRealmNameRoute,
-  GuildRegionRealmNameRoute: GuildRegionRealmNameRoute,
+  GameLocaleRouteRoute: GameLocaleRouteRouteWithChildren,
+  AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}

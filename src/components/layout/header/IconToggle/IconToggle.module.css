@@ -1,0 +1,70 @@
+/* The icon size is a CSS var on the group, so a layout can shrink it (--toggle-icon-size). */
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.sm {
+  --toggle-icon-size: var(--icon-size-sm);
+}
+
+.md {
+  --toggle-icon-size: var(--icon-size-md);
+}
+
+.lg {
+  --toggle-icon-size: var(--icon-size-lg);
+}
+
+.option {
+  composes: button art from '../../../../styles/button.module.css';
+
+  display: grid;
+  place-items: center;
+  padding: var(--space-1);
+}
+
+.option img {
+  display: block;
+  width: var(--toggle-icon-size);
+  height: var(--toggle-icon-size);
+  object-fit: contain;
+  opacity: 0.6;
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.option:not(:disabled):hover img,
+.option[aria-checked='true'] img {
+  opacity: 1;
+}
+
+/* The chosen option: the shared art glow under it, in the accent or the option's own faction colour */
+/* Header art has clear space around it: the glow only under its bottom edge, not behind it */
+.option[aria-checked='true']::before {
+  inset: auto 12% -7px;
+  height: 16px;
+}
+
+.option[data-underline='horde'] {
+  --button-light: var(--color-horde);
+}
+
+.option[data-underline='alliance'] {
+  --button-light: var(--color-alliance);
+}
+
+/* Nothing behind it: fainter than an unchosen option, and no hover */
+.option:disabled {
+  opacity: 1;
+}
+
+.option:disabled img {
+  opacity: 0.25;
+}
+
+.option:not(:disabled):active img {
+  transform: scale(0.94);
+}

@@ -1,0 +1,52 @@
+/* The shield as it is (the leaderboards' art), its text on hover, focus or a tap */
+.badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-sm);
+}
+
+.badge > img {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* The percent on the shield's face (the leaderboard's place number, MplusLeaderboard) */
+.percent {
+  grid-area: 1 / 1;
+  transform: translateY(14%);
+  color: var(--color-text-highlight);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 2px #000,
+    0 0 4px rgb(0 0 0 / 0.8);
+  pointer-events: none;
+}
+
+.badge[data-state='md'] {
+  width: 40px;
+  height: 40px;
+}
+
+/* 32px in the header: under that the percent cannot be read */
+.badge[data-state='sm'] {
+  width: 32px;
+  height: 32px;
+}
+
+.badge[data-state='sm'] .percent {
+  font-size: 9px;
+}
+
+.badge:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,109 @@
+/*
+ * Global rules: the reset, element defaults and a few site-wide helpers. Component styles
+ * live next to each component (`Component.module.css`); tokens in tokens.css.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/*
+ * min-height, never height: #root contains the sticky header, and a sticky element only
+ * sticks within its parent. A fixed-height #root (one window tall) let the header scroll
+ * away after the first screen.
+ */
+#root {
+  min-height: 100%;
+  /* A column: header, content (grows), footer at the bottom of short pages */
+  display: flex;
+  flex-direction: column;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Korean wraps between words, not inside them (the browser default splits syllables) */
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--color-text-highlight);
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+}
+
+/*
+ * Element defaults in a layer: any unlayered rule beats them, whatever its weight or order,
+ * so the shared button (button.module.css, whose rules weigh nothing) still wins over them.
+ * The link hover stays outside: it lights text links whose class sets their colour.
+ */
+@layer base {
+  a {
+    color: var(--color-accent-strong);
+    text-decoration: none;
+  }
+
+  button {
+    color: inherit;
+    font: inherit;
+  }
+}
+
+a:hover {
+  color: var(--color-text-highlight);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-trim);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-accent-muted);
+  color: var(--color-text-highlight);
+}
+
+/* Read by screen readers, not shown: labels and table headers the design leaves out */
+/*
+ * Read aloud, never seen. Pinned to the corner of what contains it: left at its own place, one
+ * inside a sideways-scrolling table (a column title) sat outside the scroller's clip and
+ * widened the whole page on phones (2026-12-15)
+ */
+.sr-only {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The page behind an open dialog (the mobile menu) doesn't scroll */
+body.scroll-locked {
+  overflow: hidden;
+}

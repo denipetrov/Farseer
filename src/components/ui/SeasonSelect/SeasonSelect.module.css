@@ -1,0 +1,5 @@
+/* The finished seasons, in place of the season's name (as the widgets' region dropdowns) */
+.select {
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+}

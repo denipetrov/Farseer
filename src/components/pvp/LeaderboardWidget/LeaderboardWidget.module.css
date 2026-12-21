@@ -1,0 +1,508 @@
+/* Jumped to from the bottom page controls: clear the sticky header */
+.frame {
+  scroll-margin-top: calc(var(--header-height, 90px) + var(--space-4));
+}
+
+.pagingBottom {
+  border-top: 1px solid var(--color-border-muted);
+}
+
+.regionSelect {
+  flex: none;
+  max-width: 10rem;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+/*
+ * Fixed layout (column widths below): the place, rating, win % and faction keep their
+ * widths and the player column takes the rest, so a long name is shortened (…) instead of
+ * pushing the numbers out of the frame. The widths sit on <col>s: the header row is screen
+ * reader only, so a fixed layout would otherwise split the columns evenly.
+ */
+.table {
+  width: 100%;
+  table-layout: fixed;
+  /*
+   * Separate borders, drawn on the cells: Chrome paints a collapsed table's row borders at
+   * the row's exact, often fractional, position without snapping to the pixel grid, so on a
+   * scaled display (125%, 150%) one widget's lines came out crisp and another's smeared over
+   * two pixels, bold here and thin there. Cell borders snap, so every line looks the same.
+   */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  transition: opacity var(--transition-fast);
+}
+
+/* The previous region's rows while the next one loads */
+.table[data-stale] {
+  opacity: 0.55;
+}
+
+/* Column widths (the classes come from the column names: styles['col-rating']) */
+/* Room for the Rank 1 emblem (38px) after the cell's padding */
+.col-place {
+  width: 3.75rem;
+}
+
+.col-rating {
+  width: 4.25rem;
+}
+
+.col-won,
+.col-lost {
+  width: 4.75rem;
+}
+
+.col-winRate {
+  width: 3.75rem;
+}
+
+.col-faction {
+  width: 3rem;
+}
+
+.col-talents {
+  width: 5.5rem;
+}
+
+/* Three PvP talent slots (40px each, 2px apart) and the cell's padding */
+.col-pvpTalents {
+  width: 8.5rem;
+}
+
+/* Compare: a mark per player (the user, 2026-12-01) */
+.col-compare {
+  width: 3.5rem;
+}
+
+/* Large: room for deep places (page 4,000 reaches 200,000) */
+.table[data-size='large'] .col-place {
+  width: 5.25rem;
+}
+
+/* Large: room for the trend arrow before the rating, and a wider win % for its title */
+.table[data-size='large'] .col-rating {
+  width: 6rem;
+}
+
+.table[data-size='large'] .col-won,
+.table[data-size='large'] .col-lost,
+.table[data-size='large'] .col-winRate {
+  width: 5.5rem;
+}
+
+/* Room for its title ("Faction", "Fraktion") over the emblem */
+.table[data-size='large'] .col-faction {
+  width: 5.5rem;
+}
+
+/* Every size's table is sized by its box: the column rules below ask how wide it is */
+.scroll {
+  container-type: inline-size;
+}
+
+/* The large table keeps its columns and scrolls sideways when the page is narrower */
+.scroll[data-size='large'] {
+  overflow-x: auto;
+}
+
+/*
+ * The home widgets on a phone (the user, 2026-12-15): the win % and the faction go, so the
+ * name keeps room beside its four icons (at 392px it was cut to its first letter)
+ */
+@container (max-width: 30rem) {
+  .table:not([data-size='large']) .col-winRate,
+  .table:not([data-size='large']) .col-faction,
+  .table:not([data-size='large']) .th-winRate,
+  .table:not([data-size='large']) .th-faction,
+  .table:not([data-size='large']) .row > td.rate,
+  .table:not([data-size='large']) .row > td.faction {
+    display: none;
+  }
+
+  /*
+   * The rating ends the row then: the row's edge padding, as the faction had (the user,
+   * 2026-12-21: it sat against the frame), and its column that much wider
+   */
+  .table:not([data-size='large']) .col-rating {
+    width: calc(4.25rem + 10px);
+  }
+
+  .table:not([data-size='large']) .row > td.rating {
+    padding-right: var(--space-4);
+  }
+}
+
+.table[data-size='large'] {
+  min-width: 63.5rem;
+}
+
+/*
+ * Column titles (large size): small capitals over each column, aligned like its values.
+ * Long ones (German "Niederlagen", French "% victoires") wrap onto a second line, hyphenated
+ * in the page's language, rather than widen every column for every language; titles sit on
+ * the bottom line.
+ */
+.head th {
+  padding: var(--space-3) 6px var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-align: right;
+  text-transform: uppercase;
+  vertical-align: bottom;
+  /* Split long words at the page language's syllables (NIEDER-LAGEN), never mid-letter */
+  hyphens: auto;
+}
+
+.head th:first-child {
+  padding-left: var(--space-4);
+}
+
+.head th:last-child {
+  padding-right: var(--space-4);
+}
+
+/* Each title centred over its column, whose values are centred too (the player stays left) */
+.head th {
+  text-align: center;
+}
+
+.head .th-player {
+  text-align: left;
+}
+
+.table[data-size='large'] .row > td:not(:nth-child(2)) {
+  text-align: center;
+}
+
+/*
+ * The line under each character is in the trim of the faction chosen in the header (the
+ * user's call, 2026-11-26: not the character's own): gold for Alliance, silver for Horde.
+ */
+.row {
+  height: 52px;
+}
+
+.row > td {
+  padding: 0 6px;
+  border-bottom: 1px solid var(--color-trim-muted);
+  vertical-align: middle;
+}
+
+/* One player's characters, while one of them is hovered or focused (linkedRows.ts) */
+.row[data-linked] > td {
+  background: var(--color-linked-row);
+}
+
+.row:last-child > td {
+  border-bottom: 0;
+}
+
+.row > td:first-child {
+  padding-left: var(--space-4);
+}
+
+.row > td:last-child {
+  padding-right: var(--space-4);
+}
+
+.place {
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
+/*
+ * Rank 1 range: the place written on the Rank 1 emblem (rankedpvp_08), as the game shows
+ * it. The number sits on the shield's dark middle, white with a dark outline so it reads
+ * on the gold rim too; longer places step down a size to stay inside the shield.
+ */
+.badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  vertical-align: middle;
+}
+
+.badge > img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.badgeNumber {
+  grid-area: 1 / 1;
+  /* The shield's middle sits below the image's centre (the helmet is above it) */
+  transform: translateY(15%);
+  color: var(--color-text-highlight);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 2px #000,
+    0 0 4px rgb(0 0 0 / 0.8);
+}
+
+.badge[data-digits='3'] .badgeNumber {
+  font-size: 11px;
+}
+
+.badge[data-digits='4'] .badgeNumber,
+.badge[data-digits='5'] .badgeNumber {
+  font-size: 9.5px;
+  letter-spacing: -0.04em;
+}
+
+/* Large: the wide place column (deep places) takes a bigger emblem */
+.table[data-size='large'] .badge {
+  width: 46px;
+  height: 46px;
+}
+
+.table[data-size='large'] .badge .badgeNumber {
+  font-size: 14px;
+}
+
+.table[data-size='large'] .badge[data-digits='3'] .badgeNumber {
+  font-size: 12px;
+}
+
+.table[data-size='large'] .badge[data-digits='4'] .badgeNumber,
+.table[data-size='large'] .badge[data-digits='5'] .badgeNumber {
+  font-size: 11px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.icons {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+/* In the class colour when known (data-class-color, gameColors.css), else the highlight */
+.name,
+.nameLink > a {
+  overflow: hidden;
+  color: var(--color-text-highlight);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameLink {
+  display: flex;
+  min-width: 0;
+}
+
+/* In its rank's colour (data-rank, gameColors.css) */
+.rating {
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rate {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.faction {
+  text-align: right;
+}
+
+.faction > * {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.skeleton {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.fullLink > a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.fullLink > a:hover {
+  color: var(--color-accent-hover);
+}
+
+/*
+ * The name and the realm on one line (the user, 2026-12-01: the name is what matters). The
+ * realm never shrinks: when it does not fit beside the whole name it wraps onto a second
+ * line, cut off out of sight, so it goes rather than the name being shortened. The name
+ * shortens (an ellipsis) only when it does not fit on its own.
+ */
+.who {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-width: 0;
+  height: 1.5em;
+  overflow: hidden;
+  line-height: 1.5;
+}
+
+.who > .nameLink,
+.who > .name {
+  flex: 0 1 auto;
+}
+
+/* The favorite star before the name: centred on the line, a little closer than the realm */
+.who > .star {
+  align-self: center;
+  margin-right: calc(-1 * var(--space-1));
+}
+
+/* The realm beside the name (large size) */
+.realm {
+  flex: none;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* Previous rating, wins (green), losses (red) */
+.number {
+  color: var(--color-text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.won {
+  color: var(--color-success);
+}
+
+.lost {
+  color: var(--color-danger);
+}
+
+/* The win rate: red below 50%, grey from 50% to 55%, green above (winRateTier) */
+.rate[data-tier='low'] {
+  color: var(--color-danger);
+}
+
+.rate[data-tier='high'] {
+  color: var(--color-success);
+}
+
+/* The rating's trend: a triangle up (green) or down (red), a short line when unchanged */
+.trend {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--space-2);
+  vertical-align: 1px;
+}
+
+.trend-up {
+  background: var(--color-success);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.trend-down {
+  background: var(--color-danger);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.trend-same {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-text-subtle);
+  vertical-align: 3px;
+}
+
+.talents {
+  text-align: center;
+}
+
+.pvpTalents {
+  white-space: nowrap;
+}
+
+.pvpTalentSlots {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.table[data-size='large'] .faction {
+  text-align: center;
+}
+
+.head .th-faction {
+  text-align: center;
+}
+
+/*
+ * Opens Wowhead's talent calculator: the external-link icon in a square button, drawn in
+ * the text colour (the accent on hover); dimmed when the character has no loadout yet.
+ */
+.talentButton {
+  composes: button from '../../../styles/button.module.css';
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+/*
+ * Narrower than the large table (the user, 2026-12-01): Wins and Losses go first (the win %
+ * stays). The table then needs 55.5rem (52rem before the Compare column) before it scrolls sideways: the player's column keeps
+ * ~130px for the name beside its four icons, room for any 12-letter name (Wanderwaffle,
+ * the widest seen, is 101px; at 49rem the names were cut)
+ */
+@container (max-width: 63.5rem) {
+  .table[data-size='large'] .col-won,
+  .table[data-size='large'] .col-lost,
+  .table[data-size='large'] .th-won,
+  .table[data-size='large'] .th-lost,
+  .table[data-size='large'] .row > td.won,
+  .table[data-size='large'] .row > td.lost {
+    display: none;
+  }
+
+  .table[data-size='large'] {
+    min-width: 55.5rem;
+  }
+}
+
+/* The Compare column: a mark per player (CompareToggle) */
+.compare {
+  text-align: center;
+}

@@ -1,0 +1,28 @@
+/*
+ * A compact section (GearCompact, TalentTreeCompact): a small capital title over a centred,
+ * wrapping row of icons
+ */
+.section {
+  margin: 0 auto var(--space-3);
+}
+
+.section:last-child {
+  margin-bottom: 0;
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}

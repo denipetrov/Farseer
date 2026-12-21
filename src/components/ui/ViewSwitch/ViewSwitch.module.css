@@ -1,0 +1,19 @@
+/* Onto a second line when the row runs out (a phone: the run lists' four tabs) */
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* Small tabs (the bar's own are 40px high) */
+.switch > button {
+  min-height: 28px;
+  padding: 2px var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+/* An option that can't be picked here (an older expansion's talents: no full tree) */
+.switch > button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

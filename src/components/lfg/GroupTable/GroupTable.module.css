@@ -1,0 +1,133 @@
+/* A listing's players: a leaderboard-style table (the browse page's look) */
+.scroll {
+  composes: glass from '../../../styles/glass.module.css';
+
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 48rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.headRow th {
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--color-border-muted);
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.headRow th:first-child,
+.row > td:first-child {
+  padding-left: var(--space-4);
+}
+
+.headRow th:last-child,
+.row > td:last-child {
+  padding-right: var(--space-4);
+}
+
+.headRow th.left,
+.row > td.left {
+  text-align: left;
+}
+
+.row > td {
+  height: 52px;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-trim-muted);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.row:last-child > td {
+  border-bottom: 0;
+}
+
+.number {
+  color: var(--color-text-highlight);
+  font-weight: 700;
+}
+
+/* In its rank's colour (data-rank, gameColors.css) */
+.rating {
+  font-weight: 700;
+}
+
+/* Raider.io's colour (--score-color, set from the data) */
+.score {
+  color: var(--score-color, var(--color-text-highlight));
+}
+
+.leader {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The players' own words: plain text, their line breaks kept, long words broken */
+.note {
+  max-width: 20rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.when {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.buttons {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+/* The Progress column's head: the raid it is in below, in words (not the heads' capitals) */
+.progressHead {
+  display: inline-grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.progressRaid {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.progressRaid > img {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+}

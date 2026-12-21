@@ -1,0 +1,12 @@
+/* Grows between header and footer, so the footer sits at the bottom of short pages */
+.body {
+  display: flex;
+  flex: 1 0 auto;
+}
+
+/* The middle of the page: pure black under the glass panels */
+.content {
+  flex: 1;
+  min-width: 0;
+  background: var(--color-bg-sunken);
+}

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: farseer
+description: >-
+  The Farseer front end (rankwarden.gg): a Node server that renders every page
+  (SSR, reading Soulseeker inside the cluster) and serves the static files,
+  behind the cluster gateway. The browser then talks to Soulseeker directly.
+type: application
+version: 0.1.0
+appVersion: '0.1.0'

@@ -1,0 +1,128 @@
+/*
+ * Post a listing: the type tabs, then a panel per part (who, the type's options, when, who
+ * is wanted, the message), the fields in a wrapping grid; the button under them
+ */
+main.page {
+  gap: var(--space-4);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 64rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-lg);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* A field across the whole row (checkbox groups, the message, the windows) */
+.wide {
+  grid-column: 1 / -1;
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  display: grid;
+  /* The date, then the two times as wide as their dropdowns, then the remove button */
+  grid-template-columns: minmax(9rem, 13rem) max-content max-content auto;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+/* A phone: the fields wrap by their own widths (a time is three dropdowns, wider than half a phone) */
+@media (width <= 600px) {
+  .slot {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.slotRemove {
+  min-width: 36px;
+  padding: 0;
+}
+
+.hintLine {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.wanted {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  grid-column: 1 / -1;
+}
+
+.toggleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* A role, class or spec to want: dim until picked, as the icon filter */
+.toggle {
+  composes: button from '../../../styles/button.module.css';
+
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+}
+
+.anySpec {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}

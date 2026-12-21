@@ -1,0 +1,75 @@
+/* The PvE character's own parts (its header, tabs and panels: pages/profileView.module.css) */
+.talents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Copy and Wowhead, centred over the trees */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.actions > a,
+.actions > button {
+  min-height: 32px;
+  padding: 2px var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.actions > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actions > button[data-state='copied'] {
+  --button-light: var(--color-success);
+  --button-light-x: 50%;
+
+  color: var(--color-text-highlight);
+}
+
+.actions > button[data-state='failed'] {
+  --button-light: var(--color-danger);
+
+  color: var(--color-danger);
+}
+
+/* Copied or failed: lit in that colour for a moment */
+.actions > button[data-state='copied']::before,
+.actions > button[data-state='failed']::before {
+  opacity: 1;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* The value and, beside it, its rise (PvE: the Mythic+ score since Rankwarden stored it) */
+.statLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+/* A triangle up, as the PvP ratings' and the leaderboards' trend */
+.gainArrow {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}

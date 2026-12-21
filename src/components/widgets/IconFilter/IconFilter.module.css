@@ -1,0 +1,169 @@
+/*
+ * Icon rows, centred, one per level of the filter: the top row 40px icons in 46px buttons,
+ * the rows below 36px in 42px (tightened on 2026-11-27 so a 1080p screen shows the board
+ * under it).
+ */
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.choice {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  transition: opacity var(--transition-fast);
+}
+
+/* A picture alone (class, spec, role, logo): game art, so the art variant (no face, a glow when picked) */
+.pictured {
+  composes: button art from '../../../styles/button.module.css';
+}
+
+/* A name, or a picture with its name: the full shared button */
+.labelled {
+  composes: button from '../../../styles/button.module.css';
+}
+
+/* The top row holds the most (13 classes and 5 roles): tighter, so it stays one line */
+.row[data-level='0'] {
+  gap: var(--space-1);
+}
+
+/* The top row: a step above the rows below */
+.row[data-level='0'] .choice {
+  width: 46px;
+  height: 46px;
+}
+
+.row[data-level='0'] .choice > img {
+  width: 40px;
+  height: 40px;
+}
+
+.row:not([data-level='0']) .choice > img {
+  width: 36px;
+  height: 36px;
+}
+
+/*
+ * A wide picture (an expansion's logo). The files are square with clear space above and
+ * below the logo: drawn large, that space reaching past the button (negative margins), the
+ * file as given.
+ */
+.row[data-level] .choice[data-wide] {
+  width: auto;
+  height: 56px;
+  padding: 0 var(--space-2);
+}
+
+.row[data-level] .choice[data-wide] > img {
+  width: 80px;
+  height: 80px;
+  margin: -14px 0;
+}
+
+/* A logo has clear space around it: its glow only under its bottom edge, not behind it */
+.choice[data-wide][aria-pressed='true']::before {
+  inset: auto 15% -4px;
+  height: 14px;
+}
+
+/* A logo's dark colours vanish when dimmed as far as a class icon: dimmed less */
+.choice[data-wide][data-dimmed] {
+  opacity: 0.6;
+}
+
+/* A picture with its name beside it */
+.row[data-level] .choice[data-caption] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: auto;
+  /* A square picture at the start: card corners and an even inset, or the round end cuts it */
+  padding: 0 var(--space-4) 0 3px;
+  border-radius: var(--radius-md);
+}
+
+/* A name alone (a season) */
+.row[data-level] .choice[data-text] {
+  width: auto;
+  padding: 0 var(--space-4);
+}
+
+.caption {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The rest of a row that has a pick: dimmed, as in the user's design; back on hover */
+.choice[data-dimmed] {
+  opacity: 0.4;
+}
+
+.choice[data-dimmed]:hover {
+  opacity: 0.8;
+}
+
+/* Nothing to show for it: fainter than dimmed */
+.choice:disabled {
+  opacity: 0.2;
+}
+
+/* Clears the whole filter */
+.clear {
+  composes: button from '../../../styles/button.module.css';
+
+  width: 36px;
+  height: 36px;
+  margin-left: var(--space-2);
+  padding: 0;
+}
+
+/* The ×: two 2px bars crossed at the button's exact centre */
+.cross {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+.cross::before,
+.cross::after {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  content: '';
+}
+
+.cross::before {
+  transform: rotate(45deg);
+}
+
+.cross::after {
+  transform: rotate(-45deg);
+}
+
+/* Between groups in a row (the classes | the roles) */
+.divider {
+  align-self: stretch;
+  width: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--color-trim-muted);
+}

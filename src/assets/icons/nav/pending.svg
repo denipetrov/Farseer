@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 12 224 224">
+  <!-- Pending: a clock (ticks at 12, 3 and 9; hands at 12 and 9) with an exclamation badge,
+       traced from the user's reference (2026-12-17). The clock's ring stops short of the badge. -->
+  <defs>
+    <mask id="pending-ring">
+      <rect x="0" y="0" width="256" height="256" fill="#fff"/>
+      <circle cx="168" cy="185" r="55" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round">
+    <circle cx="128" cy="111" r="87" mask="url(#pending-ring)"/>
+    <path d="M128 36V54M52 118H70M188 118H206M128 68V118H92"/>
+  </g>
+  <path fill="currentColor" fill-rule="evenodd" d="M168 138a47 47 0 1 1 0 94a47 47 0 1 1 0-94ZM163.5 162h9l-2.2 31h-4.6ZM168 197a5.5 5.5 0 1 1 0 11a5.5 5.5 0 1 1 0-11Z"/>
+</svg>

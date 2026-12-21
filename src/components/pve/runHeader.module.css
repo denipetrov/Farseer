@@ -1,0 +1,92 @@
+/*
+ * A run's header, a Mythic+ run's (MplusRunWidget) and a raid kill's (GuildBossKill): the
+ * title over its summary line, then the facts, each its art over its number and name
+ */
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border-bottom: 1px solid var(--color-trim-muted);
+  text-align: center;
+  position: relative;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-2xl);
+}
+
+/* The dungeon's art, as given */
+.title > img {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  color: var(--color-text);
+}
+
+/* Every fact has its art on top: lined up along the top, the pictures share one line */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-4) var(--space-8);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 7rem;
+}
+
+/* An affix's art, as given */
+.facts img {
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+/* Round art (the item level's): no square corners to soften */
+.facts img.round {
+  border-radius: 50%;
+}
+
+.facts strong {
+  color: var(--color-text-highlight);
+}
+
+.facts span {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+}
+
+.bigNumber {
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-muted);
+  text-align: center;
+}

@@ -1,20 +1,19 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { Page, PageTitle, Panel, Muted } from '@/components/Page';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { preferredLocale } from '@/i18n/preferredLocale';
+import { DEFAULT_GAME } from '@/lib/site/games';
+import { visitor } from '@/preferences/visitor';
 
+/**
+ * `/` has no page of its own: it opens the home of the mode last chosen (PvP by default), in
+ * the default game (Retail), in the language last chosen, else the browser's, else English:
+ * `/retail/de/pvp`.
+ */
 export const Route = createFileRoute('/')({
-  component: HomePage,
+  beforeLoad: async () => {
+    const seen = await visitor();
+    throw redirect({
+      href: `/${DEFAULT_GAME}/${preferredLocale(seen)}/${seen.preferences.gameMode}`,
+      replace: true,
+    });
+  },
 });
-
-function HomePage() {
-  return (
-    <Page>
-      <PageTitle>Farseer</PageTitle>
-      <Muted>Leaderboards, characters, guilds and more — powered by Soulseeker.</Muted>
-      <Panel>
-        <Link to="/leaderboards" search={{ region: 'eu' }}>
-          Browse leaderboards →
-        </Link>
-      </Panel>
-    </Page>
-  );
-}

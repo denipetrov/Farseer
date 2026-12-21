@@ -1,0 +1,86 @@
+/* An LFG form field: the label, the control as the site's selects, a hint or the problem */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  padding: 0;
+  color: var(--color-trim-strong);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.field :is(input:not([type='checkbox'], [type='radio'], [type='date']), textarea) {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-highlight);
+  font: inherit;
+  color-scheme: dark;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field :is(input, textarea):hover {
+  border-color: var(--color-trim);
+}
+
+.field :is(input, textarea):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.field[data-invalid] :is(input, textarea) {
+  border-color: var(--color-danger);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+.group label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+
+.group input[type='checkbox'] {
+  accent-color: var(--color-accent);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+/* Shown, not editable (a guild from the character; a listing's fixed parts when editing) */
+.field input[readonly],
+.field input[readonly]:hover {
+  border-color: var(--color-trim-muted);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.field input[readonly]:focus-visible {
+  outline: none;
+}

@@ -1,0 +1,71 @@
+/* The PvE home's Mythic+ spec representation widget: the PvP home's (RepresentationWidget) */
+.frame {
+  justify-content: space-between;
+}
+
+.header {
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.title {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.meta {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+}
+
+.body {
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  transition: opacity var(--transition-fast);
+}
+
+.message {
+  margin: 0;
+  padding: var(--space-6) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.skeleton {
+  height: 190px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.fullLink > a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.fullLink > a:hover {
+  color: var(--color-accent-hover);
+}
+
+/* The previous chart, faded, while the next region's or dungeon's loads */
+.body[data-stale] {
+  opacity: 0.55;
+}
+
+/* The compositions widget's five rows, while they load */
+.listSkeleton {
+  height: 220px;
+  margin: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+/* The compositions' list stays under its header; a taller neighbour only lowers the footer */
+.listFrame > footer {
+  margin-top: auto;
+}

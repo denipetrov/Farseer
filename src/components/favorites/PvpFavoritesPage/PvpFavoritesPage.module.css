@@ -1,0 +1,15 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+/* The table edge to edge in its panel, as a leaderboard's */
+.board {
+  padding: 0;
+  overflow: hidden;
+}

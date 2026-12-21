@@ -1,0 +1,89 @@
+/* The model fills the dialog's body; the loading dots or the error over its middle */
+.viewer {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/*
+ * The Rankwarden watermark behind the model (the user, 2026-12-17: as Wowhead's, the name in
+ * place of an icon): the name in dark letters, row on row, each row half a step on from the
+ * last, the whole layer tilted. The tile is drawn here (no file: one word in Georgia), and
+ * larger than the viewer so the tilt leaves no corner bare. Under the canvas, never over it.
+ */
+.viewer::before {
+  position: absolute;
+  inset: -50%;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='110'%3E%3Cg%20font-family='Georgia,Times%20New%20Roman,serif'%20font-weight='700'%20font-size='24'%20letter-spacing='1'%20fill='rgba(0,0,0,0.55)'%3E%3Ctext%20x='20'%20y='38'%3ERANKWARDEN%3C/text%3E%3Ctext%20x='170'%20y='93'%3ERANKWARDEN%3C/text%3E%3Ctext%20x='-130'%20y='93'%3ERANKWARDEN%3C/text%3E%3C/g%3E%3C/svg%3E");
+  content: '';
+  pointer-events: none;
+  transform: rotate(-20deg);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.2s;
+  cursor: grab;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage[data-ready] {
+  opacity: 1;
+}
+
+/* three.js draws into its canvas; its size comes from here, not from inline styles */
+.stage > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.hint {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-2);
+  left: 0;
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* A mount's clips: a row of small toggles over the model's top */
+.clips {
+  position: absolute;
+  top: var(--space-2);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.clip {
+  composes: button from '../../../styles/button.module.css';
+
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}

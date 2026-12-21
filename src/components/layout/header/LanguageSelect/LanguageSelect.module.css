@@ -1,0 +1,80 @@
+.wrap {
+  position: relative;
+  flex: none;
+}
+
+.button {
+  composes: button from '../../../../styles/button.module.css';
+
+  height: 40px;
+  padding: 0 var(--space-4);
+  color: var(--color-text-highlight);
+  letter-spacing: 0.04em;
+}
+
+.code {
+  font-size: var(--font-size-sm);
+}
+
+/* A small chevron drawn with borders, pointing down (up when open) */
+.chevron {
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid var(--color-text-subtle);
+  border-bottom: 2px solid var(--color-text-subtle);
+  transform: rotate(45deg);
+  transition: transform var(--transition-fast);
+}
+
+.button[aria-expanded='true'] .chevron {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 12rem;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+  list-style: none;
+}
+
+.option {
+  composes: button from '../../../../styles/button.module.css';
+
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 38px;
+  padding: var(--space-1) var(--space-4);
+  font-weight: 500;
+}
+
+/* The keyboard's option: lit as on hover */
+.option[data-active] {
+  --button-face-top: var(--color-button-hover-top);
+  --button-face-bottom: var(--color-button-hover-bottom);
+
+  color: var(--color-text-highlight);
+}
+
+.option[data-active]::before {
+  opacity: 1;
+}
+
+.optionCode {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}

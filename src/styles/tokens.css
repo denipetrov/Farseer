@@ -1,0 +1,183 @@
+/*
+ * Design tokens as CSS custom properties: the values of src/styles/palette.ts (the single
+ * source of hex values; tokens.test.ts fails if the two drift apart).
+ * Accent and trim colours switch with <html data-faction="horde|alliance">.
+ *
+ * Borders: --color-trim* for frames and outlines (panels, icons, controls, focus rings);
+ * --color-border* stays neutral for dividers inside content (table rows).
+ * Components may define their own local vars that default to these, e.g.
+ *   --button-bg: var(--color-accent);
+ */
+:root {
+  /* Surfaces */
+  --color-bg: #020202;
+  --color-bg-sunken: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-raised: #141414;
+  --color-surface-hover: #101010;
+  --color-border: #282828;
+  --color-border-muted: #141414;
+
+  /* Text */
+  --color-text: #ececec;
+  --color-text-highlight: #ffffff;
+  --color-text-muted: #939393;
+  --color-text-subtle: #757575;
+  --color-text-on-accent: #ffffff;
+
+  /* Status */
+  --color-success: #3fb950;
+  --color-warning: #d29922;
+  --color-danger: #f85149;
+  --color-info: #58a6ff;
+  /* Rows of one player's characters on a board, lit together on hover (linkedRows.ts) */
+  --color-linked-row: rgb(63 185 80 / 0.16);
+  /* A favorite's star (FavoriteButton): gold, whichever faction's trim */
+  --color-favorite: #f2c14e;
+  /* The shared button's face (button.module.css): --color-button-face-top, ... */
+  --color-button-face-top: #2a2a2a;
+  --color-button-face-bottom: #161616;
+  --color-button-hover-top: #303030;
+  --color-button-hover-bottom: #1a1a1a;
+  --color-button-selected-top: #232323;
+  --color-button-selected-bottom: #121212;
+
+  /* Faction colours (always available, regardless of the active faction) */
+  --color-horde: #990000;
+  --color-alliance: #183a9e;
+  --color-horde-trim: #363332;
+  --color-alliance-trim: #4a330c;
+  /* A guild's or player's faction as text on dark surfaces */
+  --color-horde-text: #ff5f57;
+  --color-alliance-text: #5ea1ff;
+
+  /* Item quality: --color-quality-epic, ... */
+  --color-quality-poor: #9d9d9d;
+  --color-quality-common: #ffffff;
+  --color-quality-uncommon: #1eff00;
+  --color-quality-rare: #0070dd;
+  --color-quality-epic: #a335ee;
+  --color-quality-legendary: #ff8000;
+  --color-quality-artifact: #e6cc80;
+  --color-quality-heirloom: #00ccff;
+
+  /* Ordered chart series, light to dark: --color-ordinal-1 … 6 */
+  --color-ordinal-1: #e3efff;
+  --color-ordinal-2: #b7d3f9;
+  --color-ordinal-3: #8bb8f3;
+  --color-ordinal-4: #629dea;
+  --color-ordinal-5: #3f82dc;
+  --color-ordinal-6: #2c69bd;
+
+  /* Detailed gear: --color-gear-gem, --color-gear-embellishment */
+  --color-gear-gem: #71a7ff;
+  --color-gear-embellishment: #ffd100;
+
+  /* Talent trees: --color-talent-picked, -partial, -open */
+  --color-talent-picked: #ffd100;
+  --color-talent-partial: #1eff00;
+  --color-talent-open: #5a5a5a;
+
+  /* In-game tooltips: a spell's description (Wowhead's .q) */
+  --color-tooltip-description: #ffd100;
+
+  /* Class colours: --color-class-death-knight, ... */
+  --color-class-death-knight: #c41e3a;
+  --color-class-demon-hunter: #a330c9;
+  --color-class-druid: #ff7c0a;
+  --color-class-evoker: #33937f;
+  --color-class-hunter: #aad372;
+  --color-class-mage: #3fc7eb;
+  --color-class-monk: #00ff98;
+  --color-class-paladin: #f48cba;
+  --color-class-priest: #ffffff;
+  --color-class-rogue: #fff468;
+  --color-class-shaman: #0070dd;
+  --color-class-warlock: #8788ee;
+  --color-class-warrior: #c69b6d;
+
+  /* Rated PvP ranks: --color-rank-elite, --color-rank-rank-one, ... (gameColors.css) */
+  --color-rank-unranked: #b8927f;
+  --color-rank-combatant: #c3c8d0;
+  --color-rank-challenger: #e2b85b;
+  --color-rank-rival: #a9cdef;
+  --color-rank-duelist: #4cb0f0;
+  --color-rank-elite: #b47cf2;
+  --color-rank-gladiator: #ffc53d;
+  --color-rank-rank-one: #ff8a24;
+
+  /* Ladder roles (the Rank One role split): --color-role-melee, ... */
+  --color-role-melee: #f0524f;
+  --color-role-ranged: #58a6ff;
+  --color-role-healer: #3fb950;
+  --color-role-tank: #d07cf2;
+
+  /* Tier list rows: --color-tier-s ... --color-tier-d */
+  --color-tier-s: #ff7f7f;
+  --color-tier-a: #ffbf7f;
+  --color-tier-b: #ffff7f;
+  --color-tier-c: #7fff7f;
+  --color-tier-d: #7fffff;
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Game icon sizes (iconSizes.ts) */
+  --icon-size-sm: 24px;
+  --icon-size-md: 40px;
+  --icon-size-lg: 64px;
+
+  /* Shape & motion */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.4);
+  --transition-fast: 120ms ease;
+
+  --layout-max-width: 1280px;
+
+  /* Accent and trim: Horde by default */
+  --color-accent: #990000;
+  --color-accent-hover: #bd1212;
+  --color-accent-active: #800000;
+  --color-accent-strong: #f07070;
+  --color-accent-muted: #930000;
+  --color-accent-subtle: #1c0000;
+  --color-accent-emblem: #930000;
+
+  /* Frames and outlines: gold for Alliance, silver for Horde */
+  --color-trim: #8f8986;
+  --color-trim-strong: #d6d1ce;
+  --color-trim-muted: #363332;
+}
+
+:root[data-faction='alliance'] {
+  --color-accent: #183a9e;
+  --color-accent-hover: #2a54c4;
+  --color-accent-active: #132f82;
+  --color-accent-strong: #8eaaf5;
+  --color-accent-muted: #002853;
+  --color-accent-subtle: #07112e;
+  --color-accent-emblem: #002853;
+
+  /* Frames and outlines: gold for Alliance, silver for Horde */
+  --color-trim: #b67b11;
+  --color-trim-strong: #e6bf4a;
+  --color-trim-muted: #4a330c;
+}

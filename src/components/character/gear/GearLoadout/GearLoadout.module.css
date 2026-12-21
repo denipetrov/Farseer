@@ -1,0 +1,20 @@
+.loadout {
+  margin-bottom: var(--space-4);
+}
+
+/* Compact / Detailed, centred over the gear */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+/* Armory: a link, the size of the switch's tabs (ViewSwitch) */
+.bar > a {
+  min-height: 28px;
+  padding: 2px var(--space-3);
+  font-size: var(--font-size-sm);
+}

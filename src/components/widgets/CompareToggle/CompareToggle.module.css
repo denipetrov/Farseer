@@ -1,0 +1,13 @@
+/* The Compare column (PvP and Mythic+ boards): its glyph for a title; a mark per player, pressed while waiting */
+.head {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.toggle {
+  composes: button from '../../../styles/button.module.css';
+
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}

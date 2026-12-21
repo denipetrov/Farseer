@@ -1,0 +1,56 @@
+/*
+ * The site's shared panel: black glass (the user's choice C, 2026-12-18). Panels compose it,
+ * e.g.
+ *
+ *   .frame {
+ *     composes: glass from '../../../styles/glass.module.css';
+ *     border-top: 2px solid var(--color-accent);
+ *   }
+ *
+ * and keep their own layout, padding and radius. All rules sit in :where(), so a panel's own
+ * declarations (a border-top accent line, a radius) win over these.
+ *
+ * - Face: pure black with a faint light falling from the top edge.
+ * - Rim: a 1px edge of light, brightest at the top left, fading round to a softer glint at
+ *   the bottom right (::before, masked to a ring; so a panel must not use ::before itself).
+ * - Depth: a lit inner top edge, a faint inner glow and a deep drop shadow.
+ */
+:where(.glass) {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.05),
+      rgb(255 255 255 / 0.012) 120px,
+      rgb(255 255 255 / 0.006)
+    ),
+    var(--color-bg-sunken);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 -1px 0 rgb(255 255 255 / 0.05),
+    inset 0 0 24px rgb(255 255 255 / 0.025),
+    0 10px 40px rgb(0 0 0 / 0.7);
+}
+
+:where(.glass)::before {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    150deg,
+    rgb(255 255 255 / 0.5),
+    rgb(255 255 255 / 0.11) 22%,
+    rgb(255 255 255 / 0.05) 60%,
+    rgb(255 255 255 / 0.27)
+  );
+  content: '';
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}

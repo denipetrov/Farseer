@@ -1,0 +1,33 @@
+/* An LFG action: the shared button; the tone sets its light (hover and selected) */
+.button {
+  composes: button from '../../../styles/button.module.css';
+
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+}
+
+.button:disabled {
+  opacity: 0.6;
+}
+
+.plain {
+  --button-light: var(--color-trim);
+}
+
+.danger {
+  --button-light: var(--color-danger);
+}
+
+/* Approve: the check in green */
+.success {
+  --button-light: var(--color-success);
+
+  color: var(--color-success);
+}
+
+/* Only an icon (Post listing: send, Cancel: cancel): square */
+.icon {
+  min-width: 40px;
+  padding: 0 var(--space-2);
+}

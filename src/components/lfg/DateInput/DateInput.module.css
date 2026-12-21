@@ -1,0 +1,39 @@
+/* A date in the device's format: a shared button as the form's dropdowns (Dropdown), the
+ * browser's date input under it (invisible) so its calendar opens at the right place */
+.date {
+  position: relative;
+  display: flex;
+}
+
+.button {
+  composes: button from '../../../styles/button.module.css';
+
+  flex: 1;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 38px;
+  padding: var(--space-1) var(--space-4);
+  color: var(--color-text-highlight);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* The dropdowns' chevron, drawn with borders */
+.chevron {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid var(--color-text-subtle);
+  border-bottom: 2px solid var(--color-text-subtle);
+  transform: rotate(45deg);
+}
+
+.picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}

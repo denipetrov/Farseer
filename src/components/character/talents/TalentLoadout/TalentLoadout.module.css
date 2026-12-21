@@ -1,0 +1,44 @@
+.loadout {
+  margin-top: var(--space-3);
+}
+
+/* Compact / Full tree (two small tabs) and Copy, centred over the talents */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+/* Copy, the size of the switch's tabs (ViewSwitch) */
+.bar > button {
+  min-height: 28px;
+  padding: 2px var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.bar > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Copied: lit green for a moment (failed: red) */
+.bar > button[data-state='copied'] {
+  --button-light: var(--color-success);
+  --button-light-x: 50%;
+
+  color: var(--color-text-highlight);
+}
+
+.bar > button[data-state='failed'] {
+  --button-light: var(--color-danger);
+
+  color: var(--color-danger);
+}
+
+.bar > button[data-state='copied']::before,
+.bar > button[data-state='failed']::before {
+  opacity: 1;
+}

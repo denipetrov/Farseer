@@ -1,0 +1,155 @@
+/*
+ * Glass (the user, 2026-12-18, as the header, mirrored): a black face with a faint light
+ * under the accent line, a light rim just below that line, and a shadow up onto the page.
+ * No blur: nothing scrolls behind the footer.
+ */
+.footer {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.012) 120px),
+    var(--color-bg-sunken);
+  box-shadow:
+    inset 0 2px 0 var(--color-accent),
+    0 -10px 40px rgb(0 0 0 / 0.6);
+}
+
+/* The rim: a line of light just below the accent line, brightest towards the sides */
+.footer::after {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.05),
+    rgb(255 255 255 / 0.4) 18%,
+    rgb(255 255 255 / 0.08) 50%,
+    rgb(255 255 255 / 0.25) 85%,
+    rgb(255 255 255 / 0.05)
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+/* Logo with the slogan below it */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.brand a {
+  display: flex;
+  border-radius: var(--radius-md);
+}
+
+.brand img {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+
+.slogan {
+  /* Under the logo's wordmark, not its emblem */
+  padding-left: 52px;
+  color: var(--color-text-subtle);
+  font-family: 'Caveat', 'Nanum Pen Script', cursive;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+/*
+ * Korean: its own font first, so the whole line is in one hand. Chinese: its own font
+ * first (the Korean font would draw the Han).
+ */
+:root:lang(ko) .slogan {
+  font-family: 'Nanum Pen Script', 'Caveat', cursive;
+}
+
+:root:lang(zh) .slogan {
+  font-family: 'Ma Shan Zheng', 'Caveat', cursive;
+  font-size: 1.35rem;
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.legal a {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Cookie settings: a button (it opens the consent banner) dressed as the links beside it */
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.linkButton:hover,
+.legal a:hover,
+.legal a[data-status='active'] {
+  color: var(--color-text-highlight);
+}
+
+.legal a[data-status='active'] {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Copyright and trademark notice: a small centred row under a thin divider */
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-6) var(--space-4);
+  border-top: 1px solid var(--color-border-muted);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+/* Narrow: logo and slogan above the links, all centred */
+@media (max-width: 820px) {
+  .inner {
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-3);
+    text-align: center;
+  }
+
+  .brand {
+    align-items: center;
+  }
+
+  .slogan {
+    padding-left: 0;
+  }
+
+  .notice {
+    padding-inline: var(--space-3);
+  }
+}

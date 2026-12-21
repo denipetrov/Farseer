@@ -1,0 +1,19 @@
+/* The stats pages' controls (PvP and Mythic+): the dropdowns (StatsSelect) and the icon role tabs */
+.select {
+  min-width: 7rem;
+  font-weight: 600;
+}
+
+/* An icon-only role tab: the icon its picture (no hover title of its own) */
+.roleTab {
+  composes: art from '../../../styles/button.module.css';
+
+  justify-content: center;
+  padding: var(--space-1);
+}
+
+.roleTab > img {
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}

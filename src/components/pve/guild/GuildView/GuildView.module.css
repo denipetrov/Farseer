@@ -1,0 +1,88 @@
+/*
+ * The guild's picture: its logo, else the faction's emblem, whole, centred in the character render's box
+ * (square, as tall as the header's lines), framed in the faction's trim
+ */
+.crest {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  min-width: 9rem;
+  min-height: 9rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-sunken);
+}
+
+.crest[data-faction='horde'] {
+  border-color: var(--color-horde-trim);
+}
+
+.crest[data-faction='alliance'] {
+  border-color: var(--color-alliance-trim);
+}
+
+/*
+ * In the guild comparison: beside both the name's lines and the raids under them, as the
+ * character's render there (PvpCharacterView .portrait); square, it left the header too short
+ * for its raids, which spilled over the panel below
+ */
+[data-comparing] .crest {
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  width: 9rem;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.crest > img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+}
+
+/*
+ * The header stacked (profileView's narrow layout): a full-width band, as the character's
+ * render, the emblem inside it. Square, it was as tall as wide in theory only: the band kept
+ * its 9rem and the emblem spilled out below (2026-12-15)
+ */
+@container (max-width: 36rem) {
+  .crest {
+    width: 100%;
+    height: 10rem;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  /* 70% of the band's height: a percentage of its auto grid row came out as the image's own */
+  .crest > img {
+    width: auto;
+    max-width: 70%;
+    height: 7rem;
+  }
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* The guild master's name, in their class colour */
+.master {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/*
+ * The header's raids in the guild comparison: on one line, sharing the column (their names
+ * wrap instead). Wrapped onto a second line, they spilled over the panel below: the page's
+ * header row is sized before they wrap.
+ */
+[data-comparing] .raids {
+  flex-wrap: nowrap;
+}
+
+[data-comparing] .raids > li {
+  flex: 1 1 0;
+  min-width: 0;
+}

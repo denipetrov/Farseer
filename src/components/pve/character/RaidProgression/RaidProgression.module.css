@@ -1,0 +1,7 @@
+/* Raid Progression's own: the placeholder while the raids load (the cards: pve/raidCard.module.css) */
+.skeleton {
+  height: 12rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  opacity: 0.5;
+}

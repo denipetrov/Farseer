@@ -1,0 +1,193 @@
+/* The LFG views' shared pieces (lfgParts.tsx) */
+
+.what {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.main {
+  color: var(--color-text-highlight);
+  font-weight: 600;
+}
+
+/* One line (a listing's title): the extra in the muted colour */
+.inline {
+  min-width: 0;
+}
+
+.inlineExtra {
+  color: var(--color-text-muted);
+}
+
+.extra {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+
+/* The browse rows' dungeons: each its icon over its short name (the form's picker, smaller) */
+/* Room for four a line (the column takes that width), the rest below */
+.dungeons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-1);
+  width: calc(4 * 38px + 3 * 4px);
+  margin-bottom: var(--space-1);
+}
+
+.dungeon {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 38px;
+}
+
+.dungeon > img {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-sm);
+}
+
+.dungeonShort {
+  color: var(--color-text-highlight);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The browse table's hours on one line, "+2" with them */
+.nowrap {
+  white-space: nowrap;
+}
+
+/* The browse table's "+2": the windows after the next one (their count on hover) */
+.more {
+  white-space: nowrap;
+}
+
+.live {
+  margin-right: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-success) 15%, transparent);
+  color: var(--color-success);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Up to four a line (the user, 2026-12-17), the rest below */
+.wanted {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  /* The column takes four's width even when its cell has fewer */
+  width: calc(4 * 24px + 3 * var(--space-1));
+}
+
+/* The seats: one frame each, a player's spec in a taken one (up to five a line: RBG's ten in two) */
+.seats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  /* Five's width even with fewer, so a narrow table never wraps a five-seat group */
+  width: calc(5 * 28px + 4 * 4px);
+}
+
+.seat,
+.openSeat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-trim-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+}
+
+.openSeat {
+  border-style: dashed;
+  background: transparent;
+}
+
+.seatCount {
+  font-weight: 700;
+}
+
+.factions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* In its rank's colour (data-rank, gameColors.css) */
+.leaderRating {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Mythic+ leader's score: Raider.io's colour (--score-color, set from the data) */
+.leaderScore {
+  color: var(--score-color, var(--color-text-highlight));
+  font-weight: 700;
+}
+
+/* A listing page's raid or dungeons under its title: large icons, names below, centred */
+.art {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artTile {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  max-width: 14rem;
+  color: var(--color-text-highlight);
+  font-weight: 600;
+  text-align: center;
+}
+
+.artTile > img {
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--color-trim);
+  border-radius: var(--radius-md);
+}
+
+/* A guild listing's name: the guild overlay */
+.guildLink {
+  color: inherit;
+  text-decoration: none;
+}

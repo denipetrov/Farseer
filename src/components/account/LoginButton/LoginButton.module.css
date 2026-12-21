@@ -1,0 +1,23 @@
+/* Log in: the shared button */
+.button {
+  composes: button from '../../../styles/button.module.css';
+
+  flex: none;
+  height: 40px;
+  /*
+   * 2px more below lifts the text 1px (the user, 2026-12-21: it sat low). Inter's ascent is
+   * taller than its capitals, so a centred line box puts them about 1px below the middle, and
+   * "g" and "p" hang lower still.
+   */
+  padding: 0 var(--space-4) 2px;
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.button[data-compact] {
+  padding: 0 var(--space-3) 2px;
+  font-size: var(--font-size-sm);
+}
