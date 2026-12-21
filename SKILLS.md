@@ -2765,6 +2765,11 @@ README. `src/assets/README.md` has the rules. The key concept:
 
 - Vitest has its **own config** (`vitest.config.ts`). It does not merge `vite.config.ts`,
   because the router codegen plugin breaks the test runner.
+- **Tests never depend on `.env.local`: CI has none.** A `// @vitest-environment node` file
+  is server code (`import.meta.env.SSR`). The setup file pulls in the API client, which
+  throws when there is no Soulseeker address. So `test.env` sets a placeholder
+  `SOULSEEKER_INTERNAL_URL`. Before pushing a test that reads an env value, run it with
+  `VITE_SOULSEEKER_API_URL=` set to empty to see it the way CI does.
 - Build modules with injectable dependencies (`fetch`, `storage`, `now`, `locks`), as
   `createTokenManager` and `createApiClient` do, so tests need no global mocks.
 - **Mutation-check a concurrency test.** Remove the mechanism under test (for example the
