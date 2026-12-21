@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-21",
   "intro": [
     {
       "p": "Rankwarden (rankwarden.gg) is a free fan site that shows World of Warcraft rankings, characters and guilds. It is run by Deni Emilov Petrov, a private individual based in Bulgaria (\"we\", \"us\"). This policy explains what information the website and the service behind it handle, why, how long it is kept, and what you can do about it."
@@ -108,11 +108,11 @@
     {
       "id": "sharing",
       "heading": "Who do we share information with?",
-      "summary": "Our hosting provider, Google for analytics and ads, Blizzard for the Battle.net login, other players for what you post in Looking for Group, and the services whose content your browser loads. Never with data brokers.",
+      "summary": "Our hosting and network providers, Google for analytics and ads, Blizzard for the Battle.net login, other players for what you post in Looking for Group, and the services whose content your browser loads. Never with data brokers.",
       "blocks": [
         {
           "list": [
-            "**Hosting**: our servers and databases run on DigitalOcean, LLC, in its Frankfurt (Germany) data centre. DigitalOcean processes data on our behalf under its data processing terms.",
+            "**Hosting**: our servers and databases run on DigitalOcean, LLC, in its Frankfurt (Germany) data centre. Every request to the site and its API first passes through Cloudflare, Inc., which protects it against attacks, encrypts the connection and may serve files from its cache; Cloudflare therefore receives your IP address and the request. Our server logs are stored with Grafana Labs. DigitalOcean, Cloudflare and Grafana Labs process data on our behalf under their data processing terms.",
             "**Google**: Google Ireland Limited (for visitors in the EEA, the UK and Switzerland) and Google LLC provide Google Analytics and Google AdSense. For analytics Google processes data on our behalf; for advertising, Google and the ad partners listed in the consent banner act as independent controllers under their own policies, such as [Google's Privacy Policy](https://policies.google.com/privacy).",
             "**Blizzard Entertainment**: when you log in, Battle.net handles the login under Blizzard's own privacy policy, and we read your character list with your permission. We send Blizzard nothing about how you use Rankwarden.",
             "**Other players**: Looking for Group listings, with the poster's BattleTag, character card, message and Discord link, are public. Your requests go to the listing's poster, and the members of a group see one another's BattleTags.",
@@ -132,7 +132,7 @@
       "summary": "Our servers are in the EU; where a provider based outside it may access data, the transfer is protected by EU-approved safeguards.",
       "blocks": [
         {
-          "p": "Our servers are in Frankfurt, Germany. DigitalOcean is a company based in the United States, so it may access data from outside the European Economic Area, for example for support. Such transfers rely on the EU Standard Contractual Clauses or the EU–US Data Privacy Framework. When your browser loads guild logos from Raider.io, that request goes directly to Raider.io, which is based in the United States. Google may process analytics and advertising data in the United States and other countries; Google LLC is certified under the EU–US Data Privacy Framework and also relies on the EU Standard Contractual Clauses. The same applies to the other services whose content your browser loads directly (Blizzard, Wowhead, Twitch and Cloudflare), most of which are based in the United States."
+          "p": "Our servers are in Frankfurt, Germany. DigitalOcean is a company based in the United States, so it may access data from outside the European Economic Area, for example for support. Such transfers rely on the EU Standard Contractual Clauses or the EU–US Data Privacy Framework. When your browser loads guild logos from Raider.io, that request goes directly to Raider.io, which is based in the United States. Google may process analytics and advertising data in the United States and other countries; Google LLC is certified under the EU–US Data Privacy Framework and also relies on the EU Standard Contractual Clauses. The same applies to the other services whose content your browser loads directly (Blizzard, Wowhead, Twitch and Cloudflare), most of which are based in the United States. Cloudflare handles each request in its data centre nearest to you, which may be outside the EEA, and Cloudflare and Grafana Labs are based in the United States; these transfers also rely on the EU Standard Contractual Clauses or the EU–US Data Privacy Framework."
         }
       ]
     },

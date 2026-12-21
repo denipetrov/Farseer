@@ -21,8 +21,9 @@ config:
   # hostname in `httpRoute.hostnames`, or each token request is refused with 403.
   soulseekerApiUrl: https://api.rankwarden.gg
   # The gear renders (Cloudflare R2 bucket rankwarden-gear). Its CORS policy must list
-  # every site hostname. r2.dev is rate-limited: use a custom domain before launch.
-  gearAssetsUrl: https://pub-533bb3ea0dd14b47a470b37ce79da725.r2.dev
+  # every site hostname. Served from the bucket's custom domain on the Cloudflare zone, not
+  # its rate-limited r2.dev address.
+  gearAssetsUrl: https://assets.rankwarden.gg
   # Log in with Battle.net. Turn on only once Soulseeker serves the login
   # (SKILLS.md, auth rule 8): the header then shows Log in / the BattleTag.
   loginEnabled: true

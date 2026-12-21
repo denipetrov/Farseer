@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-21",
   "intro": [
     {
       "p": "本文为译文。如与英文版本有出入，以英文版本为准。"
@@ -111,11 +111,11 @@
     {
       "id": "sharing",
       "heading": "我们与谁共享信息？",
-      "summary": "与我们的托管服务商、用于分析和广告的 Google、用于 Battle.net 登录的 Blizzard、你在寻求组队中发布内容所面向的其他玩家，以及你的浏览器加载其内容的服务共享。绝不与数据经纪商共享。",
+      "summary": "与我们的托管和网络服务商、用于分析和广告的 Google、用于 Battle.net 登录的 Blizzard、你在寻求组队中发布内容所面向的其他玩家，以及你的浏览器加载其内容的服务共享。绝不与数据经纪商共享。",
       "blocks": [
         {
           "list": [
-            "**托管**：我们的服务器和数据库运行在 DigitalOcean, LLC 位于法兰克福（德国）的数据中心。DigitalOcean 依据其数据处理条款代表我们处理数据。",
+            "**托管**：我们的服务器和数据库运行在 DigitalOcean, LLC 位于法兰克福（德国）的数据中心。对网站及其 API 的每个请求都会先经过 Cloudflare, Inc.，它保护请求免受攻击、加密连接，并可能从其缓存提供文件，因此 Cloudflare 会收到你的 IP 地址和请求内容。我们的服务器日志存储在 Grafana Labs。DigitalOcean、Cloudflare 和 Grafana Labs 依据各自的数据处理条款代表我们处理数据。",
             "**Google**：Google Ireland Limited（面向欧洲经济区、英国和瑞士的访客）和 Google LLC 提供 Google Analytics 和 Google AdSense。在分析方面，Google 代表我们处理数据；在广告方面，Google 以及同意横幅中列出的广告合作伙伴作为独立控制者，依照各自的政策（例如 [Google 隐私权政策](https://policies.google.com/privacy)）处理数据。",
             "**Blizzard Entertainment**：你登录时，Battle.net 依照 Blizzard 自己的隐私政策处理登录，我们经你许可读取你的角色列表。我们不会向 Blizzard 发送任何关于你如何使用 Rankwarden 的信息。",
             "**其他玩家**：寻求组队的招募信息连同发布者的 BattleTag、角色卡片、留言和 Discord 链接是公开的。你的申请会发送给招募发布者，队伍成员之间可以看到彼此的 BattleTag。",
@@ -135,7 +135,7 @@
       "summary": "我们的服务器位于欧盟境内；如果欧盟以外的服务商可能访问数据，该转移受到欧盟认可的保障措施保护。",
       "blocks": [
         {
-          "p": "我们的服务器位于德国法兰克福。DigitalOcean 是一家美国公司，因此可能会从欧洲经济区以外访问数据，例如用于技术支持。此类转移依据欧盟标准合同条款或欧盟-美国数据隐私框架。当你的浏览器从 Raider.io 加载公会标志时，该请求会直接发送给总部位于美国的 Raider.io。 Google 可能在美国和其他国家处理分析和广告数据；Google LLC 已获得欧盟-美国数据隐私框架认证，并同时采用欧盟标准合同条款。 你的浏览器直接加载其内容的其他服务（Blizzard、Wowhead、Twitch 和 Cloudflare）也是如此，其中大多数位于美国。"
+          "p": "我们的服务器位于德国法兰克福。DigitalOcean 是一家美国公司，因此可能会从欧洲经济区以外访问数据，例如用于技术支持。此类转移依据欧盟标准合同条款或欧盟-美国数据隐私框架。当你的浏览器从 Raider.io 加载公会标志时，该请求会直接发送给总部位于美国的 Raider.io。 Google 可能在美国和其他国家处理分析和广告数据；Google LLC 已获得欧盟-美国数据隐私框架认证，并同时采用欧盟标准合同条款。 你的浏览器直接加载其内容的其他服务（Blizzard、Wowhead、Twitch 和 Cloudflare）也是如此，其中大多数位于美国。Cloudflare 在离你最近的数据中心处理每个请求，该数据中心可能位于欧洲经济区以外；Cloudflare 和 Grafana Labs 均为美国公司，这些转移同样依据欧盟标准合同条款或欧盟-美国数据隐私框架。"
         }
       ]
     },

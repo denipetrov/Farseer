@@ -129,8 +129,11 @@ as one Helm release (`deploy/helm/farseer`):
 2. In GitHub, create a `production` environment with a required reviewer. Give it the
    secrets `DIGITALOCEAN_ACCESS_TOKEN`, `GHCR_USERNAME` and `GHCR_TOKEN`
    (`read:packages`), and the variable `DO_CLUSTER_NAME`.
-3. Give the cluster Gateway (`public` in namespace `gateway`, listener `https`) a
-   certificate for `rankwarden.gg`, and point DNS at it.
+3. The cluster Gateway (`public` in namespace `gateway`, listener `https`) exists: Rankwarden's
+   `deploy/scripts/install-gateway.sh` creates it, with a Cloudflare Origin CA certificate.
+   Point the proxied Cloudflare DNS records at the load balancer address it prints.
+   The gear renders come from the R2 bucket's custom domain, `assets.rankwarden.gg`
+   (`config.gearAssetsUrl`); its CORS policy must allow `https://rankwarden.gg`.
 4. Soulseeker's `CORS_ORIGINS` and `OIDC_REDIRECT_URIS` must cover every hostname in
    `httpRoute.hostnames`. Today that is `https://rankwarden.gg` only.
 
