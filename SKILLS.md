@@ -3247,8 +3247,8 @@ News (`nav.seasonsRewards`).
   dialog (`GearRender`), drawn by three.js, loaded only then (`GearModelViewer`, lazy chunk
   ~160 KB gzip). The loader asks `gearAssetUrl` for each file a model names
   (`/__gear__/<path>` → the bucket; a shared texture found from any depth). The bucket's
-  CORS policy must list every site origin. r2.dev is rate-limited: use a custom domain
-  before launch. Uploads: `upload-r2.mjs` in the wow-export-gear skill. A class-season wearing the very
+  CORS policy must list every site origin. Production reads it from the custom domain
+  `assets.rankwarden.gg` (r2.dev is rate-limited). Uploads: `upload-r2.mjs` in the wow-export-gear skill. A class-season wearing the very
   outfit of another (a set kept two seasons; one set per armor type) is exported once: the
   manifest's `same` (`{"paladin/26": "deathknight/26"}`) points it at that render
   (`findGearRenders`). Nothing of it is in the

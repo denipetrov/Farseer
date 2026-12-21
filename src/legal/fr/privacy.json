@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-21",
   "intro": [
     {
       "p": "Ceci est une traduction. En cas de divergence, la version anglaise prévaut."
@@ -111,11 +111,11 @@
     {
       "id": "sharing",
       "heading": "Avec qui partageons-nous des informations ?",
-      "summary": "Notre hébergeur, Google pour la mesure d’audience et la publicité, Blizzard pour la connexion Battle.net, les autres joueurs pour ce que vous publiez dans la Recherche de groupe, et les services dont votre navigateur charge le contenu. Jamais avec des courtiers en données.",
+      "summary": "Nos hébergeurs et fournisseurs réseau, Google pour la mesure d’audience et la publicité, Blizzard pour la connexion Battle.net, les autres joueurs pour ce que vous publiez dans la Recherche de groupe, et les services dont votre navigateur charge le contenu. Jamais avec des courtiers en données.",
       "blocks": [
         {
           "list": [
-            "**Hébergement** : nos serveurs et bases de données fonctionnent chez DigitalOcean, LLC, dans son centre de données de Francfort (Allemagne). DigitalOcean traite des données pour notre compte, conformément à ses conditions de traitement des données.",
+            "**Hébergement** : nos serveurs et bases de données fonctionnent chez DigitalOcean, LLC, dans son centre de données de Francfort (Allemagne). Chaque requête vers le site et son API passe d’abord par Cloudflare, Inc., qui la protège contre les attaques, chiffre la connexion et peut servir des fichiers depuis son cache ; Cloudflare reçoit donc votre adresse IP et la requête. Nos journaux de serveur sont conservés chez Grafana Labs. DigitalOcean, Cloudflare et Grafana Labs traitent des données pour notre compte, conformément à leurs conditions de traitement des données.",
             "**Google** : Google Ireland Limited (pour les visiteurs de l’EEE, du Royaume-Uni et de Suisse) et Google LLC fournissent Google Analytics et Google AdSense. Pour la mesure d’audience, Google traite les données pour notre compte ; pour la publicité, Google et les partenaires publicitaires listés dans la bannière de consentement agissent en tant que responsables de traitement indépendants, selon leurs propres règles, comme les [Règles de confidentialité de Google](https://policies.google.com/privacy).",
             "**Blizzard Entertainment** : lorsque vous vous connectez, Battle.net gère la connexion selon la politique de confidentialité de Blizzard, et nous lisons la liste de vos personnages avec votre autorisation. Nous n’envoyons rien à Blizzard sur votre utilisation de Rankwarden.",
             "**Autres joueurs** : les annonces de la Recherche de groupe, avec le BattleTag, la fiche de personnage, le message et le lien Discord de leur auteur, sont publiques. Vos demandes sont transmises à l’auteur de l’annonce, et les membres d’un groupe voient les BattleTags les uns des autres.",
@@ -135,7 +135,7 @@
       "summary": "Nos serveurs sont situés dans l’UE ; lorsqu’un prestataire établi hors de l’UE peut accéder aux données, le transfert est encadré par des garanties approuvées par l’UE.",
       "blocks": [
         {
-          "p": "Nos serveurs sont situés à Francfort, en Allemagne. DigitalOcean est une société établie aux États-Unis ; elle peut donc accéder à des données depuis l’extérieur de l’Espace économique européen, par exemple pour l’assistance. Ces transferts reposent sur les clauses contractuelles types de l’UE ou sur le cadre de protection des données UE-États-Unis. Lorsque votre navigateur charge des logos de guilde depuis Raider.io, cette requête est envoyée directement à Raider.io, établi aux États-Unis. Google peut traiter des données de mesure d’audience et de publicité aux États-Unis et dans d’autres pays ; Google LLC est certifiée au titre du cadre de protection des données UE–États-Unis et s’appuie également sur les clauses contractuelles types de l’UE. Il en va de même pour les autres services dont votre navigateur charge directement le contenu (Blizzard, Wowhead, Twitch et Cloudflare), pour la plupart établis aux États-Unis."
+          "p": "Nos serveurs sont situés à Francfort, en Allemagne. DigitalOcean est une société établie aux États-Unis ; elle peut donc accéder à des données depuis l’extérieur de l’Espace économique européen, par exemple pour l’assistance. Ces transferts reposent sur les clauses contractuelles types de l’UE ou sur le cadre de protection des données UE-États-Unis. Lorsque votre navigateur charge des logos de guilde depuis Raider.io, cette requête est envoyée directement à Raider.io, établi aux États-Unis. Google peut traiter des données de mesure d’audience et de publicité aux États-Unis et dans d’autres pays ; Google LLC est certifiée au titre du cadre de protection des données UE–États-Unis et s’appuie également sur les clauses contractuelles types de l’UE. Il en va de même pour les autres services dont votre navigateur charge directement le contenu (Blizzard, Wowhead, Twitch et Cloudflare), pour la plupart établis aux États-Unis. Cloudflare traite chaque requête dans son centre de données le plus proche de vous, qui peut se trouver hors de l’EEE, et Cloudflare et Grafana Labs sont établis aux États-Unis ; ces transferts reposent également sur les clauses contractuelles types de l’UE ou sur le cadre de protection des données UE-États-Unis."
         }
       ]
     },
