@@ -51,6 +51,7 @@
   "legal.terms": "서비스 약관",
   "footer.copyright": "© {year} Rankwarden. World of Warcraft는 Blizzard Entertainment의 상표입니다.",
   "footer.notAffiliated": "Blizzard Entertainment와 제휴 관계가 없습니다.",
+  "footer.dataSource": "쐐기돌 및 공격대 데이터 제공: {source}",
   "footer.cookieSettings": "쿠키 설정",
   "legal.updated": "최종 업데이트: {date}",
   "legal.contents": "목차",

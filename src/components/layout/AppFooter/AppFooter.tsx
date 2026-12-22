@@ -14,7 +14,8 @@ import { useNow } from '@/lib/ui/clock';
  * The site footer: the logo (home of the current game mode) with the slogan below it, and
  * the legal links: Privacy Policy and Terms of Service, and Cookie settings (reopens Google's
  * consent banner; only where AdSense is configured). Below, the copyright and the
- * Blizzard trademark notice (the year is the current one).
+ * Blizzard trademark notice (the year is the current one), and the link back to raider.io
+ * that Raider.io's API terms require of public sites using its data.
  *
  * The slogan, one of `SLOGANS` at random each load (never the home page's; the user,
  * 2026-11-28), without quote marks (the user), grey, in a handwritten font. The
@@ -31,6 +32,8 @@ export function AppFooter() {
   const slogans = useSiteSlogans();
   const site = useSite();
   const [mode] = useGameMode();
+  // `{source}` is left unfilled and split on, so each language places the link where its word order needs it
+  const [before, after = ''] = t('footer.dataSource').split('{source}');
 
   return (
     <footer className={styles.footer}>
@@ -60,6 +63,13 @@ export function AppFooter() {
       <div className={styles.notice}>
         <p>{t('footer.copyright', { year: new Date(now).getUTCFullYear() })}</p>
         <p>{t('footer.notAffiliated')}</p>
+        <p>
+          {before}
+          <a href="https://raider.io" target="_blank" rel="noopener">
+            Raider.IO
+          </a>
+          {after}
+        </p>
       </div>
     </footer>
   );

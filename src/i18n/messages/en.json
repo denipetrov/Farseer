@@ -51,6 +51,7 @@
   "legal.terms": "Terms of Service",
   "footer.copyright": "© {year} Rankwarden. World of Warcraft is a trademark of Blizzard Entertainment.",
   "footer.notAffiliated": "Not affiliated with Blizzard Entertainment.",
+  "footer.dataSource": "Mythic+ and raid data from {source}.",
   "footer.cookieSettings": "Cookie settings",
   "legal.updated": "Last updated: {date}",
   "legal.contents": "Contents",
