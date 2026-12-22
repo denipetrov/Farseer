@@ -132,6 +132,11 @@
   text-align: center;
 }
 
+.notice a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* Narrow: logo and slogan above the links, all centred */
 @media (max-width: 820px) {
   .inner {

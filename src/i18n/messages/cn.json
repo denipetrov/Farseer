@@ -51,6 +51,7 @@
   "legal.terms": "服务条款",
   "footer.copyright": "© {year} Rankwarden。World of Warcraft 是 Blizzard Entertainment 的商标。",
   "footer.notAffiliated": "与 Blizzard Entertainment 无关联。",
+  "footer.dataSource": "史诗钥石与团队副本数据来自 {source}。",
   "footer.cookieSettings": "Cookie 设置",
   "legal.updated": "最后更新：{date}",
   "legal.contents": "目录",

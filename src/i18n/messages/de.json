@@ -51,6 +51,7 @@
   "legal.terms": "Nutzungsbedingungen",
   "footer.copyright": "© {year} Rankwarden. World of Warcraft ist eine Marke von Blizzard Entertainment.",
   "footer.notAffiliated": "Nicht mit Blizzard Entertainment verbunden.",
+  "footer.dataSource": "Mythisch+- und Schlachtzugsdaten von {source}.",
   "footer.cookieSettings": "Cookie-Einstellungen",
   "legal.updated": "Zuletzt aktualisiert: {date}",
   "legal.contents": "Inhalt",

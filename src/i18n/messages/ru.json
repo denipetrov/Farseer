@@ -51,6 +51,7 @@
   "legal.terms": "Условия использования",
   "footer.copyright": "© {year} Rankwarden. World of Warcraft — товарный знак Blizzard Entertainment.",
   "footer.notAffiliated": "Не связан с Blizzard Entertainment.",
+  "footer.dataSource": "Данные об Эпохальном+ и рейдах: {source}.",
   "footer.cookieSettings": "Настройки cookie",
   "legal.updated": "Последнее обновление: {date}",
   "legal.contents": "Содержание",
