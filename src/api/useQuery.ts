@@ -47,6 +47,21 @@ declare module '@tanstack/react-query' {
   }
 }
 
+/**
+ * A request's own queries on the server are never collected by timer. React Query holds a
+ * timer per query for its `gcTime` (24 hours on some), and a pending timer keeps the whole
+ * request's QueryClient, every answer the page fetched, in memory until it fires: a crawler
+ * reading thousands of pages filled the 384 MB heap within the hour (2026-12-22, OOM). With
+ * no timer the request's cache goes with the request. The shared cache keeps its own times.
+ */
+const SERVER_GC_TIME = Infinity;
+
+/** A query's options as the server's request cache must take them (see `SERVER_GC_TIME`) */
+const forServer = <T extends { gcTime?: number }>(options: T): T => ({
+  ...options,
+  gcTime: SERVER_GC_TIME,
+});
+
 /** Per request (one QueryClient each): the server's wait for each query, by its hash */
 const waits = new WeakMap<QueryClient, Map<string, Promise<void>>>();
 
@@ -66,6 +81,7 @@ function fetchShared<T>(
   return queryClient
     .fetchQuery({
       ...defaulted,
+      gcTime: SERVER_GC_TIME,
       retry: false,
       queryFn: async () => {
         const answer = await sharedQueryCache().fetch<T>(defaulted);
@@ -142,6 +158,7 @@ export const useQuery: typeof useReactQuery = ((options: AnyQueryOptions, client
   if (import.meta.env.SSR) {
     const wait = serverWait(useQueryClient(client), options);
     if (wait) use(wait);
+    return useReactQuery(forServer(options), client);
   }
   return useReactQuery(options, client);
 }) as typeof useReactQuery;
@@ -155,6 +172,12 @@ export const useQueries: typeof useReactQueries = ((
     // Every fetch starts before the first wait, so they run side by side
     const pending = options.queries.map((query) => serverWait(queryClient, query));
     for (const wait of pending) if (wait) use(wait);
+    return useReactQueries(
+      { ...options, queries: options.queries.map(forServer) } as Parameters<
+        typeof useReactQueries
+      >[0],
+      client,
+    );
   }
   return useReactQueries(options as Parameters<typeof useReactQueries>[0], client);
 }) as typeof useReactQueries;
