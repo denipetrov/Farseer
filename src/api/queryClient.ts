@@ -13,7 +13,9 @@ export const createQueryClient = () =>
     defaultOptions: {
       queries: {
         staleTime: 60_000,
-        gcTime: 10 * 60_000,
+        // On the server no collection timer: it would keep the request's whole cache in
+        // memory after the response (see `SERVER_GC_TIME` in `useQuery.ts`)
+        gcTime: import.meta.env.SSR ? Infinity : 10 * 60_000,
         refetchOnWindowFocus: false,
         // 401s are already renewed and retried once by the API client, and other 4xx
         // will not change on a retry. 429 and 503 are retried once when they say how

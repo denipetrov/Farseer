@@ -56,8 +56,16 @@ function keepFor(staleTime: unknown, maxAgeMs: number): number {
   return typeof staleTime === 'number' ? Math.min(Math.max(staleTime, 0), maxAgeMs) : 60_000;
 }
 
+/**
+ * The answers' budget, in JSON characters. Held as objects they take about 5 times that in
+ * heap (measured 2026-12-22: 1 MB of heap per 200,000 characters of rows), so 12 million is
+ * about 60 MB of the 384 MB heap. It was 40 million (about 200 MB), which a crawler reading
+ * every page would fill.
+ */
+const BUDGET_CHARS = 12_000_000;
+
 export function createSharedQueryCache({
-  budgetChars = 40_000_000,
+  budgetChars = BUDGET_CHARS,
   maxAgeMs = 60 * 60_000,
   staleMs = 6 * 60 * 60_000,
 }: { budgetChars?: number; maxAgeMs?: number; staleMs?: number } = {}): SharedQueryCache {
