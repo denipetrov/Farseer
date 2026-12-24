@@ -2658,9 +2658,17 @@ README. `src/assets/README.md` has the rules. The key concept:
 
 ### Search Console (2026-12-18)
 
-- **Not set up yet** as of 2026-12-18: the user adds it after deploying `feature/ssr`, as a
-  **Domain property** (`rankwarden.gg`, a DNS TXT record: covers https, http and any
-  subdomain; no verification tag in the code). Then submit `https://rankwarden.gg/sitemap.xml`.
+- **Set up** (the site went live about 2026-12-21) as a **Domain property** (`rankwarden.gg`,
+  a DNS TXT record: covers https, http and any subdomain; no verification tag in the code),
+  with `https://rankwarden.gg/sitemap.xml` submitted.
+- **First report (2026-12-24):** 440 crawled, 0 indexed. 431 "Crawled - currently not
+  indexed" is Google's normal wait on a days-old domain; 7 "Alternate page with proper
+  canonical tag" (search-param variants and PvE News, by design); 2 "Page with redirect"
+  (`/` and other redirects, by design). A live sample of 240 sitemap addresses found two
+  faults, since fixed: characters whose profile is gone (`profileStatus`, they answer 404)
+  were in `profiles.xml`, and raids not yet open (empty pages) in `pages.xml`. **Every
+  address in a sitemap must answer 200 with itself as canonical**; check new sources against
+  that (`server/sitemap.ts`).
 - What to watch there, and what in the code answers it: Pages → "Not indexed" reasons
   (soft 404, redirect, duplicate without canonical: see the redirect and `lookupMissing`
   rules in §5), Sitemaps (16 files, pages and profiles per language), Enhancements →

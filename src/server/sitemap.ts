@@ -8,6 +8,8 @@ import { QueryClient } from '@tanstack/react-query';
 import { mplusLeaderboardQuery, raidBoardQuery, raidsQuery } from '@/api/pve';
 import { currentPvpSeason, leaderboardQuery, PVP_BRACKETS, pvpSeasonsQuery } from '@/api/pvp';
 import { loadQuery } from '@/api/useQuery';
+import { raidOpens } from '@/lib/pve/raids/raids';
+import { profileGone } from '@/lib/pvp/profileStatus';
 import { loadGameData } from '@/lib/wow/gameData';
 import {
   pagePaths,
@@ -42,7 +44,11 @@ const settled = async <T>(work: Promise<T[]>[]): Promise<T[]> =>
 
 async function raids(queryClient: QueryClient): Promise<SitemapRaid[]> {
   const { raids } = await loadQuery(queryClient, raidsQuery(), { ensure: true });
-  return raids.map((r) => ({ slug: r.slug, bosses: r.encounters.map((e) => e.slug) }));
+  // A raid not yet open has an empty page: Google crawls it and leaves it out (2026-12-24)
+  const now = new Date();
+  return raids
+    .filter((r) => raidOpens(r, now) === null)
+    .map((r) => ({ slug: r.slug, bosses: r.encounters.map((e) => e.slug) }));
 }
 
 async function pvpProfiles(queryClient: QueryClient): Promise<SitemapProfile[]> {
@@ -56,8 +62,9 @@ async function pvpProfiles(queryClient: QueryClient): Promise<SitemapProfile[]> 
           queryClient,
           leaderboardQuery({ region: 'world', seasonId, bracket, page }),
         );
+        // A character whose profile is gone answers 404: never list it (2026-12-24)
         return board.entries.flatMap((e) =>
-          e.characterName && e.realmSlug
+          e.characterName && e.realmSlug && !profileGone(e.profileStatus)
             ? [
                 {
                   kind: 'pvp/character' as const,
