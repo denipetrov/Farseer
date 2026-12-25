@@ -122,7 +122,7 @@ export function MplusCharactersPage({
   // The live season: the region's own, on World the newest any region is on (Soulseeker's
   // `current`), or the archive's pick; its dungeons are the board's tile columns
   const seasons = useQuery(mplusSeasonsQuery());
-  const past = archive ? pastSeasons(seasons.data?.seasons) : [];
+  const past = archive ? pastSeasons(seasons.data?.seasons, new Date(now)) : [];
   const season = archive
     ? archiveSeason(past, search.season)
     : liveSeason(seasons.data?.seasons, region, new Date(now));

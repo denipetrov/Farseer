@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { QueryClient } from '@tanstack/react-query';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { api } from '.';
 import {
   RAID_ICON_FALLBACK,
   isRunningIn,
+  mplusRunsQuery,
   mplusSeasonsQuery,
   raidIconUrl,
   raidName,
@@ -70,5 +73,35 @@ describe('raid names', () => {
     expect(raidName(names, raid('fated-castle-nathria', 'Fated Castle Nathria', true))).toBe(
       'Fated Castle Nathria',
     );
+  });
+});
+
+describe('mplusRunsQuery', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('asks without the board total (total=none) only when told to, in its own cache entry', async () => {
+    const get = vi.spyOn(api, 'get').mockResolvedValue({ runs: [] });
+    const client = new QueryClient();
+    await client.fetchQuery(mplusRunsQuery({ pageSize: 5, withTotal: false }));
+    await client.fetchQuery(mplusRunsQuery({}));
+    expect(get.mock.calls.map((c) => c[1])).toEqual([
+      {
+        region: 'world',
+        season: 'current',
+        dungeon: undefined,
+        page: 1,
+        pageSize: 5,
+        total: 'none',
+      },
+      {
+        region: 'world',
+        season: 'current',
+        dungeon: undefined,
+        page: 1,
+        pageSize: 50,
+        total: undefined,
+      },
+    ]);
+    expect(mplusRunsQuery({ withTotal: false }).queryKey).not.toEqual(mplusRunsQuery({}).queryKey);
   });
 });

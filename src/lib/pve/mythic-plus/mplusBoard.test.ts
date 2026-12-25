@@ -6,6 +6,8 @@ import {
   archiveSeason,
   pastSeasons,
   clock,
+  liveSeason,
+  openedSeasons,
   mplusSeasonName,
   runState,
   runsBySeasonDungeon,
@@ -149,9 +151,49 @@ describe('mplusSeasonName', () => {
   });
 });
 
+describe('liveSeason', () => {
+  const now = new Date('2026-12-25T00:00:00Z');
+  const season = (slug: string, us: string, eu: string, ended = false) =>
+    ({ slug, starts: { us, eu }, ends: { us: ended ? us : null, eu: null } }) as MplusSeason;
+  // As Soulseeker listed them in 2026-12: the next season, not open anywhere yet, first
+  const list = [
+    season('season-mn-3', '2027-02-23T15:00:00Z', '2027-02-24T04:00:00Z'),
+    season('season-mn-2', '2026-08-18T15:00:00Z', '2026-08-19T04:00:00Z'),
+    season('season-mn-1', '2026-03-24T15:00:00Z', '2026-03-25T04:00:00Z', true),
+  ];
+
+  it('is, on World, the newest season any region has opened, not a coming one', () => {
+    expect(liveSeason(list, 'world', now)?.slug).toBe('season-mn-2');
+    // Open in the US only: already World's
+    expect(liveSeason(list, 'world', new Date('2027-02-23T20:00:00Z'))?.slug).toBe('season-mn-3');
+    expect(liveSeason([list[0]!], 'world', now)).toBeUndefined();
+    expect(liveSeason(undefined, 'world', now)).toBeUndefined();
+  });
+
+  it('is, in a region, the season running there (opened, not ended)', () => {
+    expect(liveSeason(list, 'eu', new Date('2027-02-23T20:00:00Z'))?.slug).toBe('season-mn-2');
+    expect(liveSeason(list.slice(2), 'us', now)).toBeUndefined();
+  });
+
+  it('leaves the coming and the live season out of the archive', () => {
+    expect(pastSeasons(list, now).map((s) => s.slug)).toEqual(['season-mn-1']);
+  });
+
+  it('offers only the seasons opened somewhere (a character page dropdown)', () => {
+    expect(openedSeasons(list, now).map((s) => s.slug)).toEqual(['season-mn-2', 'season-mn-1']);
+    expect(openedSeasons(undefined, now)).toEqual([]);
+  });
+});
+
 describe('the archive seasons', () => {
+  const now = new Date('2026-12-25T00:00:00Z');
   const season = (slug: string, hasArchivedData: boolean) =>
-    ({ slug, hasArchivedData }) as MplusSeason;
+    ({
+      slug,
+      hasArchivedData,
+      starts: { us: '2020-01-01T00:00:00Z' },
+      ends: { us: null },
+    }) as MplusSeason;
   const list = [
     season('season-mn-2', false),
     season('season-mn-1', true),
@@ -160,16 +202,21 @@ describe('the archive seasons', () => {
   ];
 
   it('lists every season but the live one, with or without data', () => {
-    expect(pastSeasons(list).map((s) => s.slug)).toEqual([
+    expect(pastSeasons(list, now).map((s) => s.slug)).toEqual([
       'season-mn-1',
       'season-df-2',
       'season-df-1',
     ]);
-    expect(pastSeasons(undefined)).toEqual([]);
+    expect(pastSeasons(undefined, now)).toEqual([]);
+  });
+
+  it('counts a live season already archived as past', () => {
+    const ended = [season('season-mn-2', true), ...list.slice(1)];
+    expect(pastSeasons(ended, now)[0]?.slug).toBe('season-mn-2');
   });
 
   it('shows the season asked for only when it has data, else the latest that does', () => {
-    const past = pastSeasons(list);
+    const past = pastSeasons(list, now);
     expect(archiveSeason(past, 'season-df-2')?.slug).toBe('season-df-2');
     expect(archiveSeason(past, 'season-df-1')?.slug).toBe('season-mn-1');
     expect(archiveSeason(past, undefined)?.slug).toBe('season-mn-1');

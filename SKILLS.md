@@ -1774,6 +1774,24 @@ region&dungeon&role`, `PveRepresentationPage.tsx`; the user, 2026-11-28, was Com
     validated in `storage.ts`, World by default); footer "View full leaderboard" to
     `mythic-plus/characters?role=&region=`. The live season comes from `liveSeason`
     (`mplusBoard.ts`), shared with the full board.
+  - **World's live season is the newest one any region has opened, not the catalogue's
+    first** (2026-12-25): Soulseeker lists a season before it opens (MN Season 3 from
+    2026-12, opening 2027-02-23). Taking `seasons[0]` gave every World board the coming
+    season's dungeons (the home's top runs lost their dungeon icons) and put the live
+    season in the archive dropdown. `liveSeason`, `pastSeasons` and `openedSeasons` (the
+    character page's season dropdown) all go by `starts`; tested. Never index the M+
+    catalogue by position. Checked safe on 2026-12-25: PvP (`currentPvpSeason` and
+    `archiveSeasons` go by Soulseeker's `current`), raids (`openedRaids`, `raidOpens`,
+    Soulseeker's `current`), the season rewards pages (Soulseeker picks the season and lists
+    the seasons), and look-ups by slug (favourites, alts, LFG dungeon chips).
+  - **`/pve/mplus-runs` is slow cold because of its `total`** (measured 2026-12-25 on the
+    local copy, 802,735 live runs): the page of runs takes 5 ms, the board's
+    `countDocuments` 0.6–0.9 s, because its `missedSince: {$exists:false}` reads every run
+    (60 ms without it, from the index alone). Fixed with Soulseeker (2026-12-25):
+    `total=none` skips the count (`total`, `totalPages` null), and the total is cached
+    1 hour (`MPLUS_RUNS_TOTAL_CACHE_TTL_SECONDS`), pages still 5 minutes. The compact
+    widget asks `withTotal: false` (`mplusRunsQuery`, its own cache entry); the full Runs
+    page keeps the count for its paging and shows no paging while the total is missing.
   - **Top 0.1% / 1% badges** (the user, 2026-11-28): the place is written on
     `icons/pve/ranks/zeropointonepercent.webp` (gold) or `onepercent.webp` (silver) when
     the score reaches the season's `quantiles.p999` / `p990` `all.minScore`

@@ -461,9 +461,10 @@ export interface MplusRunsResponse {
   dungeon: string | null;
   page: number;
   pageSize: number;
-  total: number;
-  /** Capped at the last page Soulseeker serves (row 200,000) */
-  totalPages: number;
+  /** Runs on the board; null when asked with `total=none` */
+  total: number | null;
+  /** Capped at the last page Soulseeker serves (row 200,000); null with `total=none` */
+  totalPages: number | null;
   runs: MplusRun[];
 }
 
@@ -474,6 +475,7 @@ export const mplusRunsQuery = ({
   dungeon,
   page = 1,
   pageSize = 50,
+  withTotal = true,
 }: {
   region?: PveBoard;
   /** A season slug, or `current` */
@@ -482,13 +484,19 @@ export const mplusRunsQuery = ({
   dungeon?: string;
   page?: number;
   pageSize?: number;
+  /**
+   * false: `total=none`, no board total (`total`, `totalPages` null). The count reads every
+   * run of the board (~0.7 s for the live World board's 800,000, cold); the home's widget
+   * never shows it (Soulseeker, 2026-12-25).
+   */
+  withTotal?: boolean;
 }) =>
   queryOptions({
-    queryKey: ['pve', 'mplus-runs', region, season, dungeon, page, pageSize],
+    queryKey: ['pve', 'mplus-runs', region, season, dungeon, page, pageSize, withTotal],
     queryFn: ({ signal }) =>
       api.get<MplusRunsResponse>(
         '/pve/mplus-runs',
-        { region, season, dungeon, page, pageSize },
+        { region, season, dungeon, page, pageSize, total: withTotal ? undefined : 'none' },
         signal,
       ),
     staleTime: 60_000,
