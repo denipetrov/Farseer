@@ -17,9 +17,11 @@ export function getRouter() {
   const router = createRouter({
     routeTree,
     context: { queryClient },
-    defaultPreload: 'intent',
-    // Let React Query own caching; loaders just prime the query cache
-    defaultPreloadStaleTime: 0,
+    // No preloading (the user, 2026-12-25). With 'intent', hovering a link (on a phone, every
+    // touch) ran the target route's loader: sweeping the mouse down a 50-row ladder started a
+    // character page load (`/pvp/character` and the rest) for each name it lingered on, and
+    // Soulseeker took the load. A page now loads when it is opened.
+    defaultPreload: false,
     scrollRestoration: true,
     // The game's lists the page was drawn with, in use in the browser before it hydrates
     dehydrate: () => ({ gameData: gameDataSnapshot() }),
