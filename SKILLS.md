@@ -408,6 +408,15 @@ Through CORS, the browser can read the `retry-after` and `www-authenticate` head
   when reading (see `validateLeaderboardSearch` in `src/lib/pvp/leaderboardSearch.ts`). Drop invalid values to `undefined` instead of throwing.
 - The router context carries `queryClient`. A loader can prime data with
   `context.queryClient.ensureQueryData(someQuery(...))`.
+- **No link preloading** (`defaultPreload: false` in `src/router.tsx`, the user,
+  2026-12-25): a page's code and data load when it is opened, never on hover or touch. With
+  `'intent'`, any loader that fetches in the browser would run for every link the pointer
+  lingers on (a 50-row ladder, the menu). Measured before the change, on the live site:
+  hovering 15 ladder names sent **0** requests to Soulseeker, because the character loader
+  (`lookupMissing`) fetches on the server only. Preload fetched just the route's code file
+  and the hover cards' icons. The loaders that do fetch in the browser are the menu's
+  Character and Guild links and the PvE character index. Don't add `preload` to a `<Link>`
+  without the user's say.
 
 ### Server rendering (TanStack Start, 2026-12-18)
 

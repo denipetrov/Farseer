@@ -15,7 +15,8 @@
  * then the content comes after the footer and ~500 KB of data scripts, hidden until a script
  * moves it into place: crawlers that run no script saw no content, and people saw the footer
  * jump down (CLS 0.30) and the content paint seconds late (measured 2026-12-18; crawlers got
- * this render first, everyone since the performance pass).
+ * this render first, everyone since the performance pass). A visitor who hangs up mid-render
+ * is answered quietly (`server/pageResponse.ts`).
  */
 import { createServerEntry } from '@tanstack/react-start/server-entry';
 import {
@@ -23,18 +24,19 @@ import {
   defineHandlerCallback,
   StartServer,
 } from '@tanstack/react-start/server';
-import { renderSsrHtmlResponse } from '@tanstack/react-router/ssr/server';
 import { prerender } from 'react-dom/static';
 import { compress } from '@/server/compress';
+import { pageResponse } from '@/server/pageResponse';
 import { unrefQueryTimers } from '@/server/queryTimers';
 import { loadRaidbots, raidbotsResponse } from '@/server/raidbots';
 import { sitemapResponse } from '@/server/sitemap';
 
 const handler = defineHandlerCallback((context) => {
   const { request, router, responseHeaders } = context;
-  return renderSsrHtmlResponse({
+  return pageResponse({
     router,
     responseHeaders,
+    signal: request.signal,
     render: async () => {
       const { prelude } = await prerender(<StartServer router={router} />, {
         signal: request.signal,

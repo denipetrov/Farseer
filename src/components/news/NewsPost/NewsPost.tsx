@@ -1,5 +1,5 @@
 import { useQuery } from '@/api/useQuery';
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { ApiError } from '@/api';
 import { newsPostQuery } from '@/api/news';
 import { NavGlyph } from '@/components/ui/NavGlyph/NavGlyph';
@@ -15,12 +15,26 @@ import { useDates } from '@/lib/ui/useDates';
  * forum's avatar, name in Blizzard blue, title), when it was posted and last edited, the
  * text as the forum renders it (only through `forumHtml`'s allow-list), and a link to it on
  * the forums.
+ *
+ * The text is sanitized in the browser only: `forumHtml` needs the DOM, which the server has
+ * none of (it threw `DOMParser is not defined` on every server-rendered post). The server and
+ * the hydrating render both leave the body out, so they match; the browser then adds it.
  */
+const subscribeNever = () => () => {};
+
 export function NewsPost({ id }: { id: number }) {
   const dates = useDates();
   const { t } = useI18n();
   const post = useQuery(newsPostQuery(id));
-  const html = useMemo(() => (post.data ? forumHtml(post.data.html) : null), [post.data]);
+  const inBrowser = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+  const html = useMemo(
+    () => (inBrowser && post.data ? forumHtml(post.data.html) : null),
+    [inBrowser, post.data],
+  );
 
   if (post.isError)
     return (
