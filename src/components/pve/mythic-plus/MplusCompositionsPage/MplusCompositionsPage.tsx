@@ -64,7 +64,7 @@ export function MplusCompositionsPage({
   const region = search.region ?? 'world';
   const top = search.top ?? DEFAULT_COMPOSITION_TOP;
   const seasons = useQuery(mplusSeasonsQuery());
-  const past = archive ? pastSeasons(seasons.data?.seasons) : [];
+  const past = archive ? pastSeasons(seasons.data?.seasons, new Date(now)) : [];
   const season = archive
     ? archiveSeason(past, search.season)
     : liveSeason(seasons.data?.seasons, region, new Date(now));

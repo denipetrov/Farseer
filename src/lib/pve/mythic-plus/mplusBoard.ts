@@ -111,8 +111,10 @@ export function scoreTier(
 }
 
 /**
- * The live season of a board: the region's own; on World the newest any region is on
- * (Soulseeker's `current`, the catalogue's first)
+ * The live season of a board: the region's own; on World the newest any region has opened
+ * (Soulseeker's `current`). Not simply the catalogue's first: Soulseeker lists a season
+ * before it opens (MN Season 3 from 2026-12, opening 2027-02-23), and its dungeons are not
+ * the ones being run (the home's top runs lost their dungeon art to it).
  */
 export function liveSeason(
   seasons: readonly MplusSeason[] | undefined,
@@ -120,7 +122,23 @@ export function liveSeason(
   now: Date = new Date(),
 ): MplusSeason | undefined {
   if (!seasons) return undefined;
-  return region === 'world' ? seasons[0] : seasons.find((s) => isRunningIn(s, region, now));
+  if (region !== 'world') return seasons.find((s) => isRunningIn(s, region, now));
+  return seasons.find((s) => hasOpened(s, now));
+}
+
+/** Whether a season has opened in at least one region */
+const hasOpened = (season: MplusSeason, now: Date) =>
+  Object.values(season.starts).some((at) => at != null && Date.parse(at) <= now.getTime());
+
+/**
+ * The seasons that have opened somewhere, in the catalogue's order: a season Soulseeker
+ * lists before it opens (MN Season 3 in 2026-12) has nothing to show yet
+ */
+export function openedSeasons(
+  seasons: readonly MplusSeason[] | undefined,
+  now: Date = new Date(),
+): MplusSeason[] {
+  return seasons?.filter((s) => hasOpened(s, now)) ?? [];
 }
 
 /**
@@ -139,12 +157,19 @@ export function mplusSeasonName(
 }
 
 /**
- * The archive dropdown's seasons, newest first: every one but the live season (the
- * catalogue's first). Those without `hasArchivedData` are listed but cannot be picked.
+ * The archive dropdown's seasons, newest first: those older than World's live season
+ * (`liveSeason`); one not yet open (listed ahead of it) is neither. Those without
+ * `hasArchivedData` are listed but cannot be picked.
  */
-export function pastSeasons(seasons: readonly MplusSeason[] | undefined): MplusSeason[] {
-  // A first season that is already archived has ended: it is past too
-  return seasons?.filter((s, i) => i > 0 || s.hasArchivedData) ?? [];
+export function pastSeasons(
+  seasons: readonly MplusSeason[] | undefined,
+  now: Date = new Date(),
+): MplusSeason[] {
+  const live = liveSeason(seasons, 'world', now);
+  if (!seasons || !live) return [];
+  const at = seasons.indexOf(live);
+  // A live season that is already archived has ended: it is past too
+  return seasons.filter((s, i) => i > at || (i === at && s.hasArchivedData));
 }
 
 /** The season an archive page shows: the one asked for if it has data, else the latest that does */

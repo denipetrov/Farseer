@@ -75,6 +75,8 @@ export function MplusRunsBoard({
       dungeon,
       page: Math.min(page, lastReachablePage(Infinity, pageSize)),
       pageSize,
+      // The widget shows no paging: it skips the board's slow count (the user, 2026-12-25)
+      withTotal: large,
     }),
     placeholderData: (previous) => previous,
   });
@@ -83,7 +85,8 @@ export function MplusRunsBoard({
   );
   const art = new Map(dungeons.map((d) => [d.id, d.iconUrl]));
   const runs = board.data?.runs;
-  const lastPage = board.data ? Math.max(1, board.data.totalPages) : null;
+  const total = board.data?.total ?? null;
+  const lastPage = board.data?.totalPages != null ? Math.max(1, board.data.totalPages) : null;
   const offset = (page - 1) * pageSize;
   // The runs opened to their details (the full board only)
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
@@ -99,11 +102,11 @@ export function MplusRunsBoard({
   }, [onPageChange, lastPage, page]);
 
   const paging = (where: 'top' | 'bottom') =>
-    onPageChange && board.data && lastPage ? (
+    onPageChange && lastPage && total != null ? (
       <Pagination
         page={page}
         totalPages={lastPage}
-        total={board.data.total}
+        total={total}
         unit="runs"
         onChange={(next) => {
           onPageChange(next);

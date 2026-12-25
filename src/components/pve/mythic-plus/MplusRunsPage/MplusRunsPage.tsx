@@ -51,7 +51,7 @@ export function MplusRunsPage({
   const site = useSite();
   const region = search.region ?? 'world';
   const seasons = useQuery(mplusSeasonsQuery());
-  const past = archive ? pastSeasons(seasons.data?.seasons) : [];
+  const past = archive ? pastSeasons(seasons.data?.seasons, new Date(now)) : [];
   const season = archive
     ? archiveSeason(past, search.season)
     : liveSeason(seasons.data?.seasons, region, new Date(now));

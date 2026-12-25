@@ -9,7 +9,8 @@ import { SpecIcon } from '@/components/icons/SpecIcon/SpecIcon';
 import { ViewSwitch } from '@/components/ui/ViewSwitch/ViewSwitch';
 import { MplusRunWidget } from '@/components/pve/mythic-plus/MplusRunWidget/MplusRunWidget';
 import { useI18n } from '@/i18n/useI18n';
-import { mplusSeasonName } from '@/lib/pve/mythic-plus/mplusBoard';
+import { mplusSeasonName, openedSeasons } from '@/lib/pve/mythic-plus/mplusBoard';
+import { useNow } from '@/lib/ui/clock';
 import { preciseClock } from '@/lib/pve/mplusRun';
 import {
   pveRunId,
@@ -49,7 +50,9 @@ export function MplusProgression({
   onSeason: (season: string) => void;
 }) {
   const { t, locale, expansionName } = useI18n();
-  const seasons = useQuery(mplusSeasonsQuery()).data?.seasons ?? [];
+  const now = useNow();
+  // Seasons opened somewhere: one listed before it opens has no runs yet
+  const seasons = openedSeasons(useQuery(mplusSeasonsQuery()).data?.seasons, new Date(now));
   const { season, isCurrent, scores, pending } = useSeasonScores(data, chosen);
   const roles = roleScores(scores);
   // The top-% band is the season's best score's: shown in the card of the role it was set in
