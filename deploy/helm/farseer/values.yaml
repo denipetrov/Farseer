@@ -66,17 +66,20 @@ autoscaling:
   maxReplicas: 4
   targetCPUUtilizationPercentage: 70
 
-# Measured locally (2026-12-18): about 200 MB after rendering every page type once.
+# Measured locally (2026-12-18): about 200 MB after rendering every page type once. In
+# production under a ~370 pages/min crawl (2026-12-26) every pod sat at 300-360 Mi and the
+# heap hit its 384 MB cap ("JavaScript heap out of memory") 9-10 times a pod: the limit and
+# heap were raised by half. The request stays: it is what an ordinary day uses.
 resources:
   requests:
     cpu: 100m
     memory: 256Mi
   limits:
-    memory: 512Mi
+    memory: 768Mi
 
 # Node's heap limit (MB), below the memory limit so the heap collects before the pod is
-# killed (the rest: code, buffers, streams).
-nodeHeapMb: 384
+# killed (the rest, ~190 Mi: code, buffers, streams).
+nodeHeapMb: 576
 
 # Public entry through the Gateway API. The Gateway itself belongs to the cluster.
 httpRoute:
