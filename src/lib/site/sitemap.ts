@@ -148,11 +148,29 @@ export const sitemapIndex = (): string =>
     .join('\n') +
   '\n</sitemapindex>\n';
 
-/** `/robots.txt`: everything but the login's return, and where the sitemaps are */
+/**
+ * Seconds ClaudeBot is asked to wait between pages. On 26 Dec 2026 it read ~370 server-rendered
+ * pages a minute from one address, holding every pod at 4× its CPU request and its heap at the
+ * limit until it crashed. 2 s is 30 a minute: the whole site still within days.
+ */
+export const CLAUDEBOT_CRAWL_DELAY_SECONDS = 2;
+
+/**
+ * `/robots.txt`: everything but the login's return, and where the sitemaps are. A crawler that
+ * finds a group of its own reads only that group, so ClaudeBot's repeats the Disallow.
+ */
 export const robotsTxt = (): string =>
-  ['User-agent: *', 'Disallow: /auth/', '', `Sitemap: ${config.siteUrl}/sitemap.xml`, ''].join(
-    '\n',
-  );
+  [
+    'User-agent: *',
+    'Disallow: /auth/',
+    '',
+    'User-agent: ClaudeBot',
+    'Disallow: /auth/',
+    `Crawl-delay: ${CLAUDEBOT_CRAWL_DELAY_SECONDS}`,
+    '',
+    `Sitemap: ${config.siteUrl}/sitemap.xml`,
+    '',
+  ].join('\n');
 
 /** `/sitemaps/<game>/<lang>/<kind>.xml` → its parts; null for any other path */
 export function parseSitemapPath(

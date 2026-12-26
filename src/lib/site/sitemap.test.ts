@@ -85,6 +85,14 @@ describe('the index and robots.txt', () => {
     expect(robotsTxt()).toContain('Disallow: /auth/');
   });
 
+  it('slows ClaudeBot down, keeping it off the login return too', () => {
+    const groups = robotsTxt().split('\n\n');
+    const claude = groups.find((g) => g.startsWith('User-agent: ClaudeBot'));
+    expect(claude).toBe('User-agent: ClaudeBot\nDisallow: /auth/\nCrawl-delay: 2');
+    // Every other crawler: no delay
+    expect(groups.find((g) => g.startsWith('User-agent: *'))).not.toContain('Crawl-delay');
+  });
+
   it('accepts only real sitemap addresses', () => {
     expect(parseSitemapPath('/sitemaps/retail/cn/pages.xml')).toEqual({
       game: 'retail',
