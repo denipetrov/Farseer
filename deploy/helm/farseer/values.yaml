@@ -65,6 +65,11 @@ autoscaling:
   minReplicas: 2
   maxReplicas: 4
   targetCPUUtilizationPercentage: 70
+  # How long CPU has to stay above the target before replicas are added. A new pod
+  # spikes CPU while it starts; with no window those spikes alone pushed the HPA to its
+  # maximum, which added a node, whose later removal evicted pods and started it again
+  # (2026-12-26). Real load still scales out within about two minutes.
+  scaleUpStabilizationSeconds: 120
 
 # Measured locally (2026-12-18): about 200 MB after rendering every page type once. In
 # production under a ~370 pages/min crawl (2026-12-26) every pod sat at 300-360 Mi and the
