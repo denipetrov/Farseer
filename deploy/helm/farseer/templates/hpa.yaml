@@ -19,4 +19,20 @@ spec:
         target:
           type: Utilization
           averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
+  behavior:
+    # Out after a sustained rise, in slowly: CPU has to stay above the target for
+    # scaleUpStabilizationSeconds (so startup spikes alone don't scale out), then at
+    # most two pods a minute; a lull has to last five minutes before pods are removed.
+    scaleUp:
+      stabilizationWindowSeconds: {{ .Values.autoscaling.scaleUpStabilizationSeconds }}
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
 {{- end }}
