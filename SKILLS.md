@@ -2696,6 +2696,21 @@ README. `src/assets/README.md` has the rules. The key concept:
   were in `profiles.xml`, and raids not yet open (empty pages) in `pages.xml`. **Every
   address in a sitemap must answer 200 with itself as canonical**; check new sources against
   that (`server/sitemap.ts`).
+- **Second report (2026-12-28):** "Server error (5xx)" 395 and "Not found (404)" 296, all
+  Raider.io-shaped addresses on our domain (`/characters/kr/azshara/<name>`,
+  `/guilds/us/jubeithos/Aspects`), first seen about 2026-12-23. Not ours: no sitemap, link
+  or code makes them (guild pages carry Raider.io's absolute `profile_url`s in their data,
+  read only for the realm slug), and their source is unknown (URL Inspection's "Referring
+  page" would tell). `canonicalFix` put the game and language in front of any address, so
+  Latin names went 307 → `/retail/en/characters/…` → 404, and Korean or Chinese ones
+  failed with a 500 (the raw name in the `Location` header). Fixed: only a section the site
+  has (`SECTIONS`, a test keeps it equal to the route folders) is moved; anything else is a
+  404 where it stands; the moved-to path is percent-encoded once. **Unknown addresses
+  answer 404, never 5xx or a redirect.**
+- **Cloudflare challenges character pages** (seen 2026-12-28: `cf-mitigated: challenge` on
+  `/retail/en/pvp|pve/character/…` for curl and headless browsers, so they can't be
+  checked from scripts). Search engines get through only if the rule skips verified bots
+  (`cf.client.bot`); otherwise Search Console will report those pages blocked.
 - What to watch there, and what in the code answers it: Pages → "Not indexed" reasons
   (soft 404, redirect, duplicate without canonical: see the redirect and `lookupMissing`
   rules in §5), Sitemaps (16 files, pages and profiles per language), Enhancements →
