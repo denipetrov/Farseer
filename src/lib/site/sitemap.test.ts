@@ -85,12 +85,15 @@ describe('the index and robots.txt', () => {
     expect(robotsTxt()).toContain('Disallow: /auth/');
   });
 
-  it('slows ClaudeBot down, keeping it off the login return too', () => {
+  it('slows every crawler but the search engines down, keeping all off the login return', () => {
     const groups = robotsTxt().split('\n\n');
-    const claude = groups.find((g) => g.startsWith('User-agent: ClaudeBot'));
-    expect(claude).toBe('User-agent: ClaudeBot\nDisallow: /auth/\nCrawl-delay: 2');
-    // Every other crawler: no delay
-    expect(groups.find((g) => g.startsWith('User-agent: *'))).not.toContain('Crawl-delay');
+    // Google and Bing share one group, with no delay
+    expect(groups[0]).toBe('User-agent: Googlebot\nUser-agent: bingbot\nDisallow: /auth/');
+    // Everyone else: GPTBot, ClaudeBot and the rest fall to * and wait 5 s a page
+    expect(groups.find((g) => g.startsWith('User-agent: *'))).toBe(
+      'User-agent: *\nDisallow: /auth/\nCrawl-delay: 5',
+    );
+    expect(robotsTxt()).not.toContain('ClaudeBot');
   });
 
   it('accepts only real sitemap addresses', () => {

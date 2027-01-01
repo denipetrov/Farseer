@@ -149,24 +149,36 @@ export const sitemapIndex = (): string =>
   '\n</sitemapindex>\n';
 
 /**
- * Seconds ClaudeBot is asked to wait between pages. On 26 Dec 2026 it read ~370 server-rendered
- * pages a minute from one address, holding every pod at 4× its CPU request and its heap at the
- * limit until it crashed. 2 s is 30 a minute: the whole site still within days.
+ * Seconds every crawler but the search engines is asked to wait between pages.
+ *
+ * Crawlers are most of the site's traffic, and a character page costs a server render here and
+ * about 13 Blizzard requests in Soulseeker. On 26 Dec 2026 ClaudeBot alone read ~370 pages a
+ * minute until the pods ran out of heap; on 1 Jan 2027 GPTBot (~42 a minute), ClaudeBot (~29,
+ * under a 2 s delay), Reflectionbot and MJ12bot were 97% of requests, kept Farseer and Soulseeker
+ * scaled out, and filled both nodes' memory until a Farseer pod was evicted. 5 s is 12 pages a
+ * minute per crawler: the whole site still within weeks, without the cluster growing for them.
  */
-export const CLAUDEBOT_CRAWL_DELAY_SECONDS = 2;
+export const CRAWL_DELAY_SECONDS = 5;
 
 /**
- * `/robots.txt`: everything but the login's return, and where the sitemaps are. A crawler that
- * finds a group of its own reads only that group, so ClaudeBot's repeats the Disallow.
+ * Search engines, left without a delay so indexing is not slowed: Google ignores `Crawl-delay`
+ * anyway, Bing honours it. Their traffic is small (~5 pages a minute).
+ */
+export const UNDELAYED_CRAWLERS = ['Googlebot', 'bingbot'] as const;
+
+/**
+ * `/robots.txt`: everything but the login's return, and where the sitemaps are. A crawler reads
+ * only the most specific group naming it, so each group repeats the Disallow; every crawler not
+ * named (GPTBot, ClaudeBot, Reflectionbot, MJ12bot, ...) falls to `*` and its delay.
  */
 export const robotsTxt = (): string =>
   [
-    'User-agent: *',
+    ...UNDELAYED_CRAWLERS.map((agent) => `User-agent: ${agent}`),
     'Disallow: /auth/',
     '',
-    'User-agent: ClaudeBot',
+    'User-agent: *',
     'Disallow: /auth/',
-    `Crawl-delay: ${CLAUDEBOT_CRAWL_DELAY_SECONDS}`,
+    `Crawl-delay: ${CRAWL_DELAY_SECONDS}`,
     '',
     `Sitemap: ${config.siteUrl}/sitemap.xml`,
     '',

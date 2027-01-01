@@ -541,7 +541,9 @@ Every page is rendered by a Node server first, then hydrated in the browser. The
     once per 6 h in memory; a failing source is left out. **Adding an indexable page:**
     add it to `STATIC_PAGES` (or its generator) in `lib/site/sitemap.ts`; a `noindex` or
     duplicate page must stay out. `robots.txt` disallows only `/auth/` (noindex pages must
-    stay crawlable so the tag is seen). Verified 2026-12-18: all 698 pages and a sample of
+    stay crawlable so the tag is seen). Every crawler but Googlebot and bingbot is asked for
+    `Crawl-delay: 5` (`CRAWL_DELAY_SECONDS`, 2027-01-01): AI crawlers were 97% of requests and
+    kept the pods scaled out. Verified 2026-12-18: all 698 pages and a sample of
     profiles answer 200 with a canonical equal to their sitemap address.
   - **`meta: { ssr: false }`** on a query options object keeps it browser-only: personal
     data (session, account, favorites, the viewer's LFG listings and groups), browser-only
