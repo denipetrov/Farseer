@@ -15,6 +15,11 @@ import { DEFAULT_GAME, isGameEnabled, isGameSlug } from './games';
  *
  * `/auth/…` (the Battle.net login's callback) is left alone: its address is registered with
  * Soulseeker exactly, so it can't carry a game or a language.
+ *
+ * Only an address that would lead somewhere is moved: one whose section (after the game and
+ * language) the site has (`SECTIONS`). Any other is left to the router's 404, at once
+ * (Search Console, 2026-12-28: Raider.io-shaped `/characters/kr/azshara/<name>` addresses,
+ * found somewhere, were sent to a `/retail/en/characters/…` that does not exist).
  */
 export const canonicalPath = (pathname: string, preferred: LocaleSlug): string | null =>
   canonicalFix(pathname, preferred)?.path ?? null;
@@ -25,6 +30,33 @@ export const canonicalPath = (pathname: string, preferred: LocaleSlug): string |
  * depends on the defaults and the visitor's preference, and Forever's redirect ends when it
  * opens (307).
  */
+/**
+ * The site's sections: the folders and pages under `src/routes/$game/$locale/` (a test checks
+ * the two agree)
+ */
+export const SECTIONS: ReadonlySet<string> = new Set([
+  'account',
+  'character',
+  'guild',
+  'privacy',
+  'pve',
+  'pvp',
+  'terms',
+]);
+
+/**
+ * A path segment percent-encoded once: the redirect's `Location` header must be ASCII (a
+ * Korean or Chinese name sent raw failed the whole answer with a 500). An already encoded one
+ * (`Swamp%20Animals`) is decoded first, so it is not encoded twice.
+ */
+function encodeSegment(segment: string): string {
+  try {
+    return encodeURIComponent(decodeURIComponent(segment));
+  } catch {
+    return encodeURIComponent(segment);
+  }
+}
+
 export function canonicalFix(
   pathname: string,
   preferred: LocaleSlug,
@@ -61,6 +93,8 @@ export function canonicalFix(
   }
 
   if (!changed) return null;
+  // Nothing to move to: a section the site doesn't have is a 404 where it stands
+  if (rest[1] !== undefined && !SECTIONS.has(rest[1])) return null;
   const trailing = pathname.endsWith('/') && rest.length > 1 ? '/' : '';
-  return { path: `/${[first, ...rest].join('/')}${trailing}`, permanent };
+  return { path: `/${[first, ...rest].map(encodeSegment).join('/')}${trailing}`, permanent };
 }
